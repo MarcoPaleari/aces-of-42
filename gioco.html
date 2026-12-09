@@ -84,6 +84,8 @@
       header.safe-top > div:first-child { width: 100%; justify-content: space-between; }
       header.safe-top > div:last-child { margin-left: auto; }
     }
+    footer > div { width: max-content; margin-left: auto; margin-right: auto; }
+    footer > div > div:first-of-type, footer > div > div:nth-of-type(2) > div { display: none !important; }
   </style>
 </head>
 <body class="text-amber-50">
@@ -202,7 +204,7 @@
         <button id="closeHelpBtn" class="w-8 h-8 rounded-xl bg-stone-800 text-amber-300 font-bold border border-amber-700/60">✕</button>
       </div>
       <ul class="space-y-2.5 text-xs sm:text-sm text-amber-100/90 leading-relaxed">
-        <li><strong class="text-amber-300">1. Ordine Libero & Menu Radiale sull'Aereo:</strong> Tocca un tuo aereo per selezionarlo, poi fai <strong>doppio tap / doppio clic</strong> (o tieni premuto) sull'aereo per aprire i <strong>pallini delle azioni speciali</strong> direttamente sul velivolo!</li>
+        <li><strong class="text-amber-300">1. Selezione e azioni speciali:</strong> Tocca un aereo per selezionarlo; trascina la freccia di arrivo per impostare la rotta e tocca i bonus accanto alla destinazione.</li>
         <li><strong class="text-emerald-300">2. Caccia Intercettore (Spitfire vs Bf 109):</strong> Lo Spitfire vira più stretto, mentre il Bf 109 tedesco ha muso affusolato e tiro più lungo ma stretto.</li>
         <li><strong class="text-amber-300">3. Bombardiere Tattico (B-25 vs Ju 88):</strong> Il B-25 Mitchell ha doppio impennaggio di coda, corazza pesante e attacco al suolo ×2.4; il Ju 88 tedesco è più veloce ma meno corazzato.</li>
         <li><strong class="text-violet-300">4. Caccia-Ricognitore Snello (Mosquito vs Bf 110):</strong> Il Mosquito è un bimotore leggero e affusolato in legno con cono ampio e <span class="text-violet-300 font-semibold">🌀 Barrel Roll</span> (-75% danni).</li>
@@ -275,6 +277,29 @@
     </div>
   </div>
 
+  <script>
+/* Funzioni pure usate dai controlli della mappa e dai test. */
+var PlanningControls = (() => {
+  function pickPlanningTarget(planes, x, y, zoom) {
+    const scale = Math.max(zoom, 0.01);
+    const alive = planes.filter(p => p.alive);
+    const distance = (a, b) => Math.hypot(x - a, y - b) * scale;
+    const nearest = candidates => candidates.sort((a,b) => a.distance - b.distance)[0] || null;
+    const aircraft = alive.map(plane => ({type:plane.team === 'player' ? 'plane' : 'enemy',plane,distance:distance(plane.x,plane.y)}));
+    // Un tocco vicino al centro dell'aereo non deve essere intercettato dalla rotta di un altro.
+    const closeAircraft = nearest(aircraft.filter(hit => hit.distance <= 24));
+    if (closeAircraft) return closeAircraft;
+    const handles = alive.filter(p => p.team === 'player' && p.plan).map(plane => ({type:'handle',plane,distance:distance(plane.plan.endX,plane.plan.endY)}));
+    return nearest([...aircraft,...handles].filter(hit => hit.distance <= 42));
+  }
+  function availablePlayerAbilities(planeClass, abilities, limits) {
+    if (!limits || !Object.hasOwn(limits, planeClass)) return abilities;
+    return abilities.filter(ability => limits[planeClass].includes(ability.id));
+  }
+  return {pickPlanningTarget, availablePlayerAbilities};
+})();
+
+  </script>
   <script>
     // --- AUDIO PROCEDURALE ---
     class SteampunkAudio {
@@ -378,7 +403,7 @@
         enemyTitle: 'Caccia Bf 109G',
         roleHint: 'Intercettore agile • Virata stretta • Immelmann',
         enemyIntel: 'Bf 109G: Più veloce dello Spitfire (+20 km/h) e cannone al mozzo a lungo raggio (295px), ma cono stretto e virata più larga. Attaccalo nei duelli manovrati stretti!',
-        briefingDesc: 'Caccia intercettore britannico dalle ali ellittiche: eccelle nelle virate strette rispetto al Bf 109 tedesco. Doppio clic sull’aereo per aprire le azioni speciali (con pro e contro tattici).',
+        briefingDesc: 'Caccia intercettore britannico dalle ali ellittiche: eccelle nelle virate strette rispetto al Bf 109 tedesco. Seleziona un aereo e usa i bonus accanto alla freccia di arrivo.',
         maxHp: 95,
         minSpeed: 150,
         maxSpeed: 295,
@@ -413,7 +438,7 @@
         enemyTitle: 'Bombardiere Ju 88',
         roleHint: 'Attacco al Suolo ×2.5 • Torretta 360°',
         enemyIntel: 'Junkers Ju 88: Più rapido del B-25 ma meno corazzato (140 HP). Dispone di torretta difensiva a 360° (195px): colpiscilo da lontano o in Imboscata!',
-        briefingDesc: 'Bombardiere medio americano con doppia deriva, molto corazzato e devastante contro bersagli a terra (×2.5). Doppio clic sull’aereo per scegliere le azioni speciali indipendenti.',
+        briefingDesc: 'Bombardiere medio americano con doppia deriva, molto corazzato e devastante contro bersagli a terra (×2.5). Le azioni speciali disponibili sono accanto alla freccia di arrivo.',
         maxHp: 165,
         minSpeed: 110,
         maxSpeed: 210,
@@ -446,7 +471,7 @@
         enemyTitle: 'Caccia Pesante Bf 110',
         roleHint: 'Bimotore snello • Cono ampio • Looping',
         enemyIntel: 'Bf 110 Zerstörer: Bimotore pesante con muso armato (raggio 255px) ma virata lenta. Il Mosquito lo supera nettamente in agilità e velocità di punta.',
-        briefingDesc: 'Caccia-ricognitore britannico leggero e affusolato in legno: cono frontale ampio, Barrel Roll e Giro della Morte completo (Looping). Doppio clic per il menu bonus.',
+        briefingDesc: 'Caccia-ricognitore britannico leggero e affusolato in legno: cono frontale ampio, Barrel Roll e Giro della Morte completo (Looping). I bonus disponibili sono accanto alla freccia di arrivo.',
         maxHp: 85,
         minSpeed: 155,
         maxSpeed: 295,
@@ -480,7 +505,7 @@
         enemyTitle: 'Caccia Pesante Fw 190A',
         roleHint: 'Assalto Pesante • 8 Mitragliatrici',
         enemyIntel: 'Focke-Wulf Fw 190A: Estremamente pericoloso nel tiro ravvicinato (2.85 dmg) e rapido nel rollio, ma meno corazzato del P-47 (118 HP).',
-        briefingDesc: 'Robusto cacciabombardiere USA ad alta resistenza; eccelle negli assalti pesanti e nelle picchiate. Doppio clic sull’aereo per scegliere il bonus indipendente.',
+        briefingDesc: 'Robusto cacciabombardiere USA ad alta resistenza; eccelle negli assalti pesanti e nelle picchiate. I bonus disponibili sono accanto alla freccia di arrivo.',
         maxHp: 140,
         minSpeed: 145,
         maxSpeed: 275,
@@ -514,7 +539,7 @@
         enemyTitle: 'Caccia a Reazione Me 262',
         roleHint: 'Velocità a getto • Raggio lungo',
         enemyIntel: 'Me 262 Schwalbe: Il caccia più veloce del gioco (395 px) con cannoni Mk 108 devastanti (330px), ma virata molto larga e struttura delicata (98 HP).',
-        briefingDesc: 'Caccia a reazione britannico con turbine alari e cannoni Hispano a lungo raggio. Doppio clic sull’aereo per scegliere le azioni speciali.',
+        briefingDesc: 'Caccia a reazione britannico con turbine alari e cannoni Hispano a lungo raggio. Le azioni speciali disponibili sono accanto alla freccia di arrivo.',
         maxHp: 108,
         minSpeed: 200,
         maxSpeed: 365,
@@ -845,6 +870,11 @@
     "title": "1. Pattuglia sul Canale",
     "sectorTag": "1940 • Squadriglia Aurora",
     "biome": "ocean",
+    "abilityLimits": {
+      "fighter": [
+        "tight_turn"
+      ]
+    },
     "story": "Estate 1940. La squadriglia Aurora decolla per intercettare una pattuglia sopra il Canale. Questo scenario è un episodio di fantasia ambientato nel contesto della Battaglia d'Inghilterra.",
     "objective": {
       "type": "eliminate_all",
@@ -895,6 +925,12 @@
     "title": "2. Il porto tra i rilievi",
     "sectorTag": "1941 • Squadriglia Aurora",
     "biome": "ocean",
+    "abilityLimits": {
+      "fighter": [
+        "tight_turn",
+        "overdrive"
+      ]
+    },
     "story": "Un deposito alleato è minacciato da bombardieri in avvicinamento. Aurora deve intercettarli prima che raggiungano la costa.",
     "objective": {
       "type": "protect_ground",
@@ -984,6 +1020,15 @@
     "title": "3. Correnti sul passo",
     "sectorTag": "1943 • Squadriglia Aurora",
     "biome": "ocean",
+    "abilityLimits": {
+      "fighter": [
+        "tight_turn",
+        "overdrive"
+      ],
+      "bomber": [
+        "repair"
+      ]
+    },
     "story": "Aurora riceve un ordine d'attacco contro un deposito nemico. Forti correnti attraversano la rotta fra i rilievi.",
     "objective": {
       "type": "destroy_ground",
@@ -1177,6 +1222,7 @@
     }
 
     function initCartographicWorld(missionData) {
+      state.abilityLimits = missionData.abilityLimits || null;
       state.currentBiome = missionData.biome || 'ocean';
       state.terrainLayout = missionData.terrainLayout || null;
       state.currentObjective = missionData.objective || {
@@ -1863,7 +1909,7 @@
 
       planEnemyTurns();
       updateHUD();
-      showToast(`Turno ${state.turn}: doppio tap su un aereo per il menu bonus`);
+      showToast(`Turno ${state.turn}: seleziona un aereo e usa i bonus accanto alla destinazione`);
     }
 
     // --- GESTIONE TELECAMERA & COORDINATE ---
@@ -1907,34 +1953,7 @@
     }
 
     function findTouchedHandleOrPlane(wx, wy) {
-      const hitRadius = 48 / state.camera.zoom;
-      const playerPlanes = state.planes.filter(p => p.alive && p.team === 'player');
-      const enemyPlanes = state.planes.filter(p => p.alive && p.team === 'enemy');
-
-      const sel = getSelectedPlane();
-      if (sel && sel.plan && dist(wx, wy, sel.plan.endX, sel.plan.endY) <= hitRadius * 1.15) {
-        return { type: 'handle', plane: sel };
-      }
-
-      for (const p of playerPlanes) {
-        if (p.plan && dist(wx, wy, p.plan.endX, p.plan.endY) <= hitRadius) {
-          return { type: 'handle', plane: p };
-        }
-      }
-
-      for (const p of playerPlanes) {
-        if (dist(wx, wy, p.x, p.y) <= hitRadius) {
-          return { type: 'plane', plane: p };
-        }
-      }
-
-      for (const e of enemyPlanes) {
-        if (dist(wx, wy, e.x, e.y) <= hitRadius) {
-          return { type: 'enemy', plane: e };
-        }
-      }
-
-      return null;
+      return PlanningControls.pickPlanningTarget(state.planes, wx, wy, state.camera.zoom);
     }
 
     function checkRadarClick(sx, sy) {
@@ -1958,7 +1977,8 @@
     }
 
     function checkRadialBubbleClick(wx, wy) {
-      if (!state.radialMenuPlaneId || state.radialBubbles.length === 0) return false;
+      if (state.radialBubbles.length === 0) return false;
+      state.radialMenuPlaneId = state.selectedPlaneId;
       const plane = state.planes.find(p => p.id === state.radialMenuPlaneId && p.alive);
       if (!plane) {
         state.radialMenuPlaneId = null;
@@ -2075,6 +2095,7 @@
       }
 
       if (state.pointer.mode === 'drag-handle' && state.phase === 'planning') {
+        if (dist(e.clientX, e.clientY, state.pointer.startX, state.pointer.startY) < 8 && !state.pointer.dragSnapshotTaken) return;
         const sel = getSelectedPlane();
         if (!sel) return;
 
@@ -3166,32 +3187,27 @@
 
     function drawRadialAbilityMenu() {
       state.radialBubbles = [];
-      if (!state.radialMenuPlaneId || state.phase !== 'planning') return;
-      const plane = state.planes.find(p => p.id === state.radialMenuPlaneId && p.alive);
+      if (state.phase !== 'planning') return;
+      const plane = state.planes.find(p => p.id === state.selectedPlaneId && p.alive && p.team === 'player');
       if (!plane) return;
 
       const cls = PLANE_CLASSES[plane.planeClass];
-      const abilities = cls.abilities || [];
-      if (abilities.length === 0) return;
-      const orbitR = 68;
-      const bubbleR = 23;
-      const startAngle = -Math.PI * 0.88;
-      const arcStep = abilities.length > 1 ? (Math.PI * 0.76) / (abilities.length - 1) : 0;
+      const abilities = PlanningControls.availablePlayerAbilities(plane.planeClass, cls.abilities || [], state.abilityLimits);
+      if (abilities.length === 0 || !plane.plan) return;
+      const zoom = state.camera.zoom;
+      const bubbleR = 23 / zoom;
+      const gap = 52 / zoom;
+      const anchor = worldToScreen(plane.plan.endX, plane.plan.endY);
+      const halfWidth = (abilities.length - 1) * 26;
+      const centerX = clamp(anchor.x, 25 + halfWidth, canvas.width - 25 - halfWidth);
+      const above = anchor.y >= 95;
+      const centerY = clamp(anchor.y + (above ? -62 : 62), 25, canvas.height - 25);
+      const center = screenToWorld(centerX, centerY);
 
       ctx.save();
-      // Anello di collegamento
-      ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
-      ctx.lineWidth = 1.5;
-      ctx.setLineDash([4, 4]);
-      ctx.beginPath();
-      ctx.arc(plane.x, plane.y, orbitR, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
       abilities.forEach((ab, idx) => {
-        const ang = startAngle + idx * arcStep;
-        const bx = plane.x + Math.cos(ang) * orbitR;
-        const by = plane.y + Math.sin(ang) * orbitR;
+        const bx = center.x + (idx - (abilities.length - 1) / 2) * gap;
+        const by = center.y;
         const isActive = plane.activeAbilityId === ab.id;
         const cd = plane.abilityCooldowns[ab.id] || 0;
         const isCooling = cd > 0;
@@ -3208,14 +3224,14 @@
         ctx.lineWidth = isActive ? 2.6 : 1.8;
         ctx.stroke();
 
-        ctx.font = '15px Inter, sans-serif';
+        ctx.font = `${15 / zoom}px Inter, sans-serif`;
         ctx.textAlign = 'center';
         ctx.fillStyle = isCooling ? '#78716c' : '#ffffff';
-        ctx.fillText(ab.icon, bx, by + 2);
+        ctx.fillText(ab.icon, bx, by + 2 / zoom);
 
-        ctx.font = '700 9px Inter, sans-serif';
+        ctx.font = `700 ${9 / zoom}px Inter, sans-serif`;
         ctx.fillStyle = isCooling ? '#78716c' : '#fde68a';
-        ctx.fillText(isCooling ? `${cd}t` : ab.shortLabel, bx, by + 15);
+        ctx.fillText(isCooling ? `${cd}t` : ab.shortLabel, bx, by + 15 / zoom);
       });
       ctx.restore();
     }
@@ -3493,7 +3509,7 @@
       canvas.height = window.innerHeight;
     }
 
-    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('resize', () => { resizeCanvas(); if (state.planes.length) centerCameraOnAction(); });
     resizeCanvas();
 
     document.getElementById('executeTurnBtn').addEventListener('click', startTurnSimulation);

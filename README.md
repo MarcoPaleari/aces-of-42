@@ -6,7 +6,7 @@ Gioco tattico a turni ispirato a SteamBirds. Questa versione usa il motore e la 
 
 Apri **`gioco.html`** nel browser. Non è necessario avviare un server per caricare le missioni: il file generato le contiene già. Come il prototipo originale, la pagina utilizza Tailwind e font caricati dalla rete: senza connessione la presentazione potrebbe non funzionare correttamente. Per un'esperienza su iPhone apri il file o un sito che lo ospita in Safari; la compatibilità su dispositivo fisico va ancora verificata.
 
-Pianifica le rotte trascinando i mirini dorati. Ogni aereo può usare le abilità indicate dal menu radiale; premi **Esegui** per risolvere simultaneamente le mosse. Il pulsante `?` apre la guida e le opzioni della colonna sonora. La musica generativa si avvia solo dopo averla selezionata.
+Tocca un aereo per selezionarlo e pianifica la rotta trascinando il mirino. I bonus disponibili compaiono accanto alla destinazione della rotta; toccali per attivarli o disattivarli. Premi **Esegui** per risolvere simultaneamente le mosse. Il pulsante `?` apre la guida e le opzioni della colonna sonora. La musica generativa si avvia solo dopo averla selezionata.
 
 ## Modificare le missioni
 
