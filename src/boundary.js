@@ -33,5 +33,28 @@ var FlightBoundary = (() => {
     candidates.sort((a,b)=>Math.hypot(a.endX-requested.endX,a.endY-requested.endY)-Math.hypot(b.endX-requested.endX,b.endY-requested.endY));
     return candidates[0]||null;
   }
-  return {inside,choose};
+  // Earliest intersection with any map edge, including a tangential touch.
+  function contact(plan,w,h){
+    let first=null;
+    for(const [key,max] of [['x',w],['y',h]]){
+      const [p0,p1,p2,p3]=[plan.p0[key],plan.p1[key],plan.p2[key],plan.p3[key]];
+      const a=-p0+3*p1-3*p2+p3,b=3*p0-6*p1+3*p2,c=-3*p0+3*p1;
+      const value=t=>((a*t+b)*t+c)*t+p0;
+      const cuts=[0,1], A=3*a,B=2*b,C=c;
+      if(Math.abs(A)<1e-10){if(Math.abs(B)>1e-10)cuts.push(-C/B);}
+      else {const d=B*B-4*A*C;if(d>=0)cuts.push((-B+Math.sqrt(d))/(2*A),(-B-Math.sqrt(d))/(2*A));}
+      const points=cuts.filter(t=>t>=0&&t<=1).sort((x,y)=>x-y);
+      for(const edge of [0,max]) for(let i=0;i<points.length;i++){
+        const l=points[i],v=value(l)-edge;
+        if(Math.abs(v)<1e-7){if(first===null||l<first)first=l;continue;}
+        if(i+1===points.length)continue;
+        let lo=l,hi=points[i+1],end=value(hi)-edge;
+        if(v*end>0)continue;
+        for(let j=0;j<45;j++){const mid=(lo+hi)/2;if((value(mid)-edge)*v>0)lo=mid;else hi=mid;}
+        const t=(lo+hi)/2;if(first===null||t<first)first=t;
+      }
+    }
+    return first;
+  }
+  return {inside,choose,contact};
 })();

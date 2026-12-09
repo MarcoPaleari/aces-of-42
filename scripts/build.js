@@ -81,26 +81,34 @@ replaceRequired("      if (state.pointer.mode === 'drag-handle' && state.phase =
 replaceRequired("    window.addEventListener('resize', resizeCanvas);", "    window.addEventListener('resize', () => { resizeCanvas(); if (state.planes.length) centerCameraOnAction(); });");
 replaceRequired('  <script>\n    // --- AUDIO PROCEDURALE ---',`  <script>\n${planning}\n${presentation}\n${tutorial}\n${tactics}\n${boundary}\n  </script>\n  <script>\n    // --- AUDIO PROCEDURALE ---`);
 replaceRequired('    function computeFlightPlan(plane, rawTargetX, rawTargetY) {', '    function computeRawFlightPlan(plane, rawTargetX, rawTargetY) {');
+// Non comprimere la rotta contro il bordo: il contatto è un incidente.
+for (const expression of [
+  'plane.x + Math.cos(plane.angle) * advance', 'plane.y + Math.sin(plane.angle) * advance',
+  'plane.x + Math.cos(plane.angle) * drift', 'plane.y + Math.sin(plane.angle) * drift',
+  'plane.x + Math.cos(plane.angle + angleDiff * 0.55) * travelDist + wind.wx',
+  'plane.y + Math.sin(plane.angle + angleDiff * 0.55) * travelDist + wind.wy'
+]) {
+  const limit=expression.startsWith('plane.x')?'MAP_WIDTH':'MAP_HEIGHT';
+  replaceRequired(`clamp(${expression}, 90, ${limit} - 90)`, expression);
+}
 replaceRequired('    // --- STATO GLOBALE DEL GIOCO ---', `    function computeFlightPlan(plane, rawTargetX, rawTargetY) {
       const requested = computeRawFlightPlan(plane, rawTargetX, rawTargetY);
-      const stats = getPlaneStats({...plane, activeAbilityId:null});
-      const generate = (position, angle, length) => {
-        const simulated = {...plane, ...position, activeAbilityId:position === plane ? plane.activeAbilityId : null};
-        return computeRawFlightPlan(simulated, simulated.x + Math.cos(angle) * length, simulated.y + Math.sin(angle) * length);
-      };
-      const safe = FlightBoundary.choose(plane, requested, generate, MAP_WIDTH, MAP_HEIGHT, {turn:stats.maxTurnAngle, speed:stats.minSpeed});
-      if (safe) { safe.boundaryAdjusted = safe !== requested; return safe; }
-      // Fallback conservativo per stati già irrecuperabili: la curva resta comunque nella mappa.
-      const bounded = {...requested};
-      for (const key of ['p0','p1','p2','p3']) bounded[key] = {x:clamp(requested[key].x, 0, MAP_WIDTH), y:clamp(requested[key].y, 0, MAP_HEIGHT)};
-      bounded.endX=bounded.p3.x; bounded.endY=bounded.p3.y;
-      bounded.boundaryAdjusted=true; bounded.boundaryFallback=true;
-      return bounded;
+      requested.boundaryHit = FlightBoundary.contact(requested, MAP_WIDTH, MAP_HEIGHT);
+      return requested;
     }
 
     // --- STATO GLOBALE DEL GIOCO ---`);
 replaceRequired('      enemies.forEach(enemy => {\n        const cls = getPlaneStats(enemy);', '      const plannedCompanions = [];\n      enemies.forEach(enemy => {\n        const cls = getPlaneStats(enemy);');
 replaceRequired('              let score = 0;\n\n              const margin = 240;', '              let score = TacticalAI.formationScore(plan, plannedCompanions, MAP_WIDTH, MAP_HEIGHT);\n\n              const margin = 240;');
+replaceRequired('              let score = TacticalAI.formationScore(plan, plannedCompanions, MAP_WIDTH, MAP_HEIGHT);', '              let score = TacticalAI.formationScore(plan, plannedCompanions, MAP_WIDTH, MAP_HEIGHT);\n              if (plan.boundaryHit !== null) score -= 1000000;');
+replaceRequired('          const pos = cubicBezier(p.plan.p0, p.plan.p1, p.plan.p2, p.plan.p3, t);', `          const hit = p.plan.boundaryHit;
+          const pos = cubicBezier(p.plan.p0, p.plan.p1, p.plan.p2, p.plan.p3, hit !== null && t >= hit ? hit : t);
+          if (hit !== null && t >= hit) {
+            p.x = pos.x; p.y = pos.y; p.hp = 0; p.alive = false;
+            triggerExplosion(p.x, p.y);
+            spawnFloatingText(p.x, p.y - 24, p.name + ' · FUORI MAPPA', '#f87171');
+            return;
+          }`);
 replaceRequired('        enemy.plan = bestPlan;\n      });', '        enemy.plan = bestPlan;\n        plannedCompanions.push(enemy);\n      });');
 // La carta conserva le coordinate e i livelli di terreno del prototipo.
 replaceRequired("        seaGrad.addColorStop(0, '#6c9cb3');\n        seaGrad.addColorStop(0.6, '#4f7f96');\n        seaGrad.addColorStop(1, '#386175');", "        seaGrad.addColorStop(0, '#8a9b91');\n        seaGrad.addColorStop(0.6, '#758980');\n        seaGrad.addColorStop(1, '#5d7169');");
@@ -110,9 +118,9 @@ replaceRequired("ctx.strokeStyle = 'rgba(245, 215, 145, 0.16)';", "ctx.strokeSty
 replaceRequired('      ctx.translate(x, y);\n      ctx.rotate(angle);\n      if (isGhost) ctx.globalAlpha = 0.45;', '      ctx.translate(x, y);\n      ctx.rotate(angle);\n      if (!isGhost) { const iconScale = Math.max(1, 0.75 / state.camera.zoom); ctx.scale(iconScale, iconScale); }\n      if (isGhost) ctx.globalAlpha = 0.45;');
 replaceRequired('        const barW = 46;\n        const barH = 5.5;\n        const bx = plane.x - barW * 0.5;\n        const by = plane.y - 36;', '        const markerScale = Math.max(1, 0.75 / state.camera.zoom);\n        const barW = 46 * markerScale;\n        const barH = 5.5 * markerScale;\n        const bx = plane.x - barW * 0.5;\n        const by = plane.y - 42 * markerScale;');
 replaceRequired("        ctx.font = '700 11px Inter, sans-serif';\n        ctx.textAlign = 'center';\n        ctx.fillStyle = plane.team", "        ctx.font = `700 ${11 * markerScale}px Inter, sans-serif`;\n        ctx.textAlign = 'center';\n        ctx.fillStyle = plane.team");
-replaceRequired('        // Badge tattici sulla silhouette (Copertura orografica o Imboscata)', `        if (isSelected && p.boundaryAdjusted) {
+replaceRequired('        // Badge tattici sulla silhouette (Copertura orografica o Imboscata)', `        if (isSelected && p.boundaryHit !== null) {
           ctx.save(); ctx.font = '700 12px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff1be';
-          ctx.fillText('ROTTA CORRETTA: BORDO', p.endX, p.endY + 45); ctx.restore();
+          ctx.fillText('PERICOLO: IMPATTO COL BORDO', player.x, player.y + 55); ctx.restore();
         }
         // Badge tattici sulla silhouette (Copertura orografica o Imboscata)`);
 const groundStart=html.indexOf('        ctx.translate(g.x, g.y);',html.indexOf('    function drawGroundUnits()'));
@@ -127,6 +135,16 @@ replaceRequired('<div id="tutorialDiagram" hidden', '<div id="tutorialDiagram" d
 replaceRequired('<path d="M29 40 l15 -8 16 8 -16 8z" fill="#8ca88b"/>', '<g transform="translate(45 40) rotate(90)" fill="#627e5c" stroke="#d9d3b2" stroke-width="1"><path d="M0 -19 Q4 -18 4 -8 L15 1 L15 5 L4 3 L4 12 L8 17 L8 19 L0 17 L-8 19 L-8 17 L-4 12 L-4 3 L-15 5 L-15 1 L-4 -8 Q-4 -18 0 -19Z"/><path d="M-15 1 H15 M0 -16 V14" fill="none"/></g>');
 replaceRequired('      <button id="launchMissionBtn"',`      <div id="turnDiagram" data-lesson="turn" hidden style="margin:8px 0 14px;padding:8px;background:#1a2926;border:1px solid #8e815c;border-radius:12px"><svg viewBox="0 0 360 100" width="100%" height="100" role="img" aria-label="Virata normale a sinistra e virata stretta a destra, che usa meno velocità"><g fill="none" stroke-width="3"><path d="M26 75 Q110 75 110 18" stroke="#a8b8a5"/><path d="M204 75 Q250 75 250 18" stroke="#d8c28a"/></g><g fill="#d8c28a"><path d="M105 22 l5 -10 5 10z"/><path d="M245 22 l5 -10 5 10z"/><circle cx="250" cy="18" r="5"/></g><text x="70" y="95" fill="#e2d5b5" font-size="12" text-anchor="middle">NORMALE</text><text x="255" y="95" fill="#e2d5b5" font-size="12" text-anchor="middle">VIRATA STRETTA</text></svg></div>\n      <button id="launchMissionBtn"`);
 replaceRequired('<g fill="#d8c28a"><path d="M105 22', '<g fill="#627e5c" stroke="#d9d3b2" stroke-width="1"><g transform="translate(26 75) rotate(90) scale(.65)"><path d="M0 -19 Q4 -18 4 -8 L15 1 L15 5 L4 3 L4 12 L8 17 L8 19 L0 17 L-8 19 L-8 17 L-4 12 L-4 3 L-15 5 L-15 1 L-4 -8 Q-4 -18 0 -19Z"/></g><g transform="translate(204 75) rotate(90) scale(.65)"><path d="M0 -19 Q4 -18 4 -8 L15 1 L15 5 L4 3 L4 12 L8 17 L8 19 L0 17 L-8 19 L-8 17 L-4 12 L-4 3 L-15 5 L-15 1 L-4 -8 Q-4 -18 0 -19Z"/></g></g><g fill="#d8c28a"><path d="M105 22');
+// Immagini catturate dal canvas del gioco, incorporate per funzionare anche da file.
+for (const [id,file,alt] of [
+  ['tutorialDiagram','content/tutorial-volo.png','Esempio di pianificazione sulla mappa di gioco'],
+  ['turnDiagram','content/tutorial-virata.png','Esempio di virata sulla mappa di gioco']
+]) {
+  const picture=(await readFile(file)).toString('base64');
+  const regex=new RegExp(`<div id="${id}"[^>]*>.*?</svg></div>`);
+  if(!regex.test(html))throw Error(`Illustrazione tutorial non trovata: ${id}`);
+  html=html.replace(regex, `<div id="${id}" data-lesson="${id==='turnDiagram'?'turn':'flight'}" hidden style="margin:8px 0 14px;border:1px solid #8e815c;border-radius:12px;overflow:hidden"><img src="data:image/png;base64,${picture}" alt="${alt}" style="display:block;width:100%;height:160px;object-fit:cover;object-position:center 49%"></div>`);
+}
 const oldEndCondition='if (playersAlive.length === 0 || enemiesAlive.length === 0 || bossEliminated || enemyGroundDestroyed)';
 if(!html.includes(oldEndCondition))throw Error('Condizione di vittoria originale non trovata');
 html=html.replace(oldEndCondition,"if (playersAlive.length === 0 || (enemiesAlive.length === 0 && state.currentObjective.type !== 'destroy_ground') || bossEliminated || enemyGroundDestroyed)");
