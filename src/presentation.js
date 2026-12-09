@@ -1,6 +1,6 @@
 /* Presentazione della carta: nessuna regola di combattimento dipende da questi disegni. */
 var TacticalPresentation = (() => {
-  const symbols={tight_turn:'VR',overdrive:'FU',immelmann:'IM',turbo:'VE',repair:'RP',evade:'DF',looping:'LP'};
+  const symbols={tight_turn:'↶',overdrive:'FU',immelmann:'IM',turbo:'VE',repair:'RP',evade:'DF',looping:'LP'};
   function abilityDisplay(ability, overrides) {
     const config=overrides?.[ability.id] || {};
     return {symbol:config.symbol || symbols[ability.id] || '✦',label:config.label || ability.shortLabel};

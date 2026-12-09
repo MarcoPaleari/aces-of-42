@@ -87,7 +87,7 @@
     footer > div { width: max-content; margin-left: auto; margin-right: auto; }
     footer > div > div:first-of-type, footer > div > div:nth-of-type(2) > div { display: none !important; }
     #tutorialCoach { position:fixed; z-index:25; left:12px; bottom:max(88px,env(safe-area-inset-bottom)); max-width:min(360px,calc(100vw - 24px)); display:flex; gap:12px; align-items:start; padding:12px 14px; background:rgba(35,47,40,.96); color:#f0e2bd; border:1px solid #bca879; border-radius:12px; font:600 13px/1.45 Inter,sans-serif; box-shadow:0 6px 24px #0006; }
-    #tutorialCoach[hidden], #tutorialDiagram[hidden] { display:none !important; }
+    #tutorialCoach[hidden], [data-lesson][hidden] { display:none !important; }
     #tutorialCoach button { border:0; color:#e4d1a5; background:transparent; font-size:20px; line-height:1; cursor:pointer; }
   </style>
 </head>
@@ -245,7 +245,8 @@
         <div id="briefingAircraftList" class="space-y-2"></div>
       </div>
 
-      <div id="tutorialDiagram" hidden aria-label="Schema: seleziona l'aereo, trascina la freccia di arrivo e premi esegui" style="margin:8px 0 14px;padding:8px;background:#1a2926;border:1px solid #8e815c;border-radius:12px"><svg viewBox="0 0 360 70" width="100%" height="70" role="img" aria-label="Una rotta tratteggiata collega l'aereo alla freccia di arrivo"><path d="M45 40 Q 145 -5 280 35" fill="none" stroke="#d8c28a" stroke-width="3" stroke-dasharray="8 5"/><path d="M29 40 l15 -8 16 8 -16 8z" fill="#8ca88b"/><circle cx="280" cy="35" r="13" fill="#d3b16b"/><path d="M276 29 l10 6 -10 6z" fill="#26362f"/><text x="45" y="64" fill="#e2d5b5" font-size="11" text-anchor="middle">AEREO</text><text x="280" y="64" fill="#e2d5b5" font-size="11" text-anchor="middle">DESTINAZIONE</text></svg></div>
+      <div id="tutorialDiagram" data-lesson="flight" hidden aria-label="Schema: seleziona l'aereo, trascina la freccia di arrivo e premi esegui" style="margin:8px 0 14px;padding:8px;background:#1a2926;border:1px solid #8e815c;border-radius:12px"><svg viewBox="0 0 360 70" width="100%" height="70" role="img" aria-label="Una rotta tratteggiata collega l'aereo alla freccia di arrivo"><path d="M45 40 Q 145 -5 280 35" fill="none" stroke="#d8c28a" stroke-width="3" stroke-dasharray="8 5"/><g transform="translate(45 40) rotate(90)" fill="#627e5c" stroke="#d9d3b2" stroke-width="1"><path d="M0 -19 Q4 -18 4 -8 L15 1 L15 5 L4 3 L4 12 L8 17 L8 19 L0 17 L-8 19 L-8 17 L-4 12 L-4 3 L-15 5 L-15 1 L-4 -8 Q-4 -18 0 -19Z"/><path d="M-15 1 H15 M0 -16 V14" fill="none"/></g><circle cx="280" cy="35" r="13" fill="#d3b16b"/><path d="M276 29 l10 6 -10 6z" fill="#26362f"/><text x="45" y="64" fill="#e2d5b5" font-size="11" text-anchor="middle">AEREO</text><text x="280" y="64" fill="#e2d5b5" font-size="11" text-anchor="middle">DESTINAZIONE</text></svg></div>
+      <div id="turnDiagram" data-lesson="turn" hidden style="margin:8px 0 14px;padding:8px;background:#1a2926;border:1px solid #8e815c;border-radius:12px"><svg viewBox="0 0 360 100" width="100%" height="100" role="img" aria-label="Virata normale a sinistra e virata stretta a destra, che usa meno velocità"><g fill="none" stroke-width="3"><path d="M26 75 Q110 75 110 18" stroke="#a8b8a5"/><path d="M204 75 Q250 75 250 18" stroke="#d8c28a"/></g><g fill="#627e5c" stroke="#d9d3b2" stroke-width="1"><g transform="translate(26 75) rotate(90) scale(.65)"><path d="M0 -19 Q4 -18 4 -8 L15 1 L15 5 L4 3 L4 12 L8 17 L8 19 L0 17 L-8 19 L-8 17 L-4 12 L-4 3 L-15 5 L-15 1 L-4 -8 Q-4 -18 0 -19Z"/></g><g transform="translate(204 75) rotate(90) scale(.65)"><path d="M0 -19 Q4 -18 4 -8 L15 1 L15 5 L4 3 L4 12 L8 17 L8 19 L0 17 L-8 19 L-8 17 L-4 12 L-4 3 L-15 5 L-15 1 L-4 -8 Q-4 -18 0 -19Z"/></g></g><g fill="#d8c28a"><path d="M105 22 l5 -10 5 10z"/><path d="M245 22 l5 -10 5 10z"/><circle cx="250" cy="18" r="5"/></g><text x="70" y="95" fill="#e2d5b5" font-size="12" text-anchor="middle">NORMALE</text><text x="255" y="95" fill="#e2d5b5" font-size="12" text-anchor="middle">VIRATA STRETTA</text></svg></div>
       <button id="launchMissionBtn" class="brass-btn w-full py-3 rounded-2xl font-steampunk font-black uppercase tracking-wider text-sm">
         Decolla in Missione ✈️
       </button>
@@ -305,7 +306,7 @@ var PlanningControls = (() => {
 
 /* Presentazione della carta: nessuna regola di combattimento dipende da questi disegni. */
 var TacticalPresentation = (() => {
-  const symbols={tight_turn:'VR',overdrive:'FU',immelmann:'IM',turbo:'VE',repair:'RP',evade:'DF',looping:'LP'};
+  const symbols={tight_turn:'↶',overdrive:'FU',immelmann:'IM',turbo:'VE',repair:'RP',evade:'DF',looping:'LP'};
   function abilityDisplay(ability, overrides) {
     const config=overrides?.[ability.id] || {};
     return {symbol:config.symbol || symbols[ability.id] || '✦',label:config.label || ability.shortLabel};
@@ -354,7 +355,7 @@ var TutorialCoach = (() => {
   function startMission(mission){
     if(!box){box=document.createElement('div');box.id='tutorialCoach';box.innerHTML='<span></span><button type="button" aria-label="Chiudi suggerimento">×</button>';box.setAttribute('role','status');document.body.appendChild(box);box.querySelector('button').addEventListener('click',()=>{step=-1;show();});}
     step=mission.tutorial?0:-1;start=null;dragged=false;show();
-    const tip=document.getElementById('tutorialDiagram');if(tip)tip.hidden=!mission.tutorial;
+    document.querySelectorAll('[data-lesson]').forEach(tip=>{tip.hidden=tip.dataset.lesson!==mission.lesson;});
   }
   function connect(canvas,execute){
     canvas.addEventListener('pointerdown',e=>{if(step<0)return;start={x:e.clientX,y:e.clientY,mode:state.pointer.mode};dragged=false;});
@@ -368,6 +369,62 @@ var TutorialCoach = (() => {
     execute.addEventListener('click',()=>{if(step>=0&&step<3){step=3;show();}});
   }
   return {startMission,connect};
+})();
+
+/* Valutazione delle posizioni di squadra per i piani nemici. */
+var TacticalAI = (() => {
+  function formationScore(plan, companions, width=2560, height=1920) {
+    let score=0;
+    const edge=Math.min(plan.endX,plan.endY,width-plan.endX,height-plan.endY);
+    if(edge<320)score-=Math.max(0,320-edge)*1.25;
+    for(const ally of companions){
+      if(!ally.alive||!ally.plan)continue;
+      const gap=Math.hypot(plan.endX-ally.plan.endX,plan.endY-ally.plan.endY);
+      // I gregari cercano posizioni diverse, mantenendo però una distanza utile.
+      if(gap<180)score-=(180-gap)*0.8;
+      else if(gap<600)score+=18;
+    }
+    return score;
+  }
+  return {formationScore};
+})();
+
+/* Valuta l'intera curva e prova vie di rientro senza bonus. */
+var FlightBoundary = (() => {
+  function inside(plan,w,h) {
+    function axis(key,max){
+      const [p0,p1,p2,p3]=[plan.p0[key],plan.p1[key],plan.p2[key],plan.p3[key]];
+      const a=-p0+3*p1-3*p2+p3,b=3*p0-6*p1+3*p2,c=-3*p0+3*p1;
+      const points=[0,1],A=3*a,B=2*b,C=c;
+      if(Math.abs(A)<1e-9){if(Math.abs(B)>1e-9)points.push(-C/B);}
+      else {const d=B*B-4*A*C;if(d>=0){points.push((-B+Math.sqrt(d))/(2*A),(-B-Math.sqrt(d))/(2*A));}}
+      return points.filter(t=>t>=0&&t<=1).every(t=>{const value=((a*t+b)*t+c)*t+p0;return value>=0&&value<=max;});
+    }
+    return axis('x',w)&&axis('y',h);
+  }
+  const edge=(p,w,h)=>Math.min(p.endX,p.endY,w-p.endX,h-p.endY);
+  function inward(plan,w,h){return Math.cos(plan.endAngle)*(w/2-plan.endX)+Math.sin(plan.endAngle)*(h/2-plan.endY)>0;}
+  function escapes(plan,generate,w,h,opts,depth){
+    if(!inside(plan,w,h))return false;
+    const safeMargin=Math.min(480,Math.min(w,h)*0.2);
+    if(edge(plan,w,h)>safeMargin || (edge(plan,w,h)>safeMargin*0.42 && inward(plan,w,h)))return true;
+    if(depth===0)return false;
+    const p={x:plan.endX,y:plan.endY,angle:plan.endAngle};
+    const options=[-1,-0.5,0,0.5,1].map(turn=>generate(p,p.angle+turn*opts.turn,opts.speed));
+    options.sort((a,b)=>edge(b,w,h)-edge(a,w,h));
+    return options.some(next=>escapes(next,generate,w,h,opts,depth-1));
+  }
+  function choose(plane,requested,generate,w,h,opts={turn:Math.PI/2,speed:150}) {
+    if(escapes(requested,generate,w,h,opts,2))return requested;
+    const candidates=[];
+    for(const t of [-1,-0.75,-0.5,-0.25,0,0.25,0.5,0.75,1]){
+      const candidate=generate(plane,plane.angle+t*opts.turn,opts.speed);
+      if(escapes(candidate,generate,w,h,opts,2))candidates.push(candidate);
+    }
+    candidates.sort((a,b)=>Math.hypot(a.endX-requested.endX,a.endY-requested.endY)-Math.hypot(b.endX-requested.endX,b.endY-requested.endY));
+    return candidates[0]||null;
+  }
+  return {inside,choose};
 })();
 
   </script>
@@ -466,177 +523,317 @@ var TutorialCoach = (() => {
     // Definizione delle 5 classi distinte di aeromobili WWII (Alleati vs Luftwaffe)
     // Ogni abilità ha cooldown INDIPENDENTE e trade-off tattici (pro & contro)
     const PLANE_CLASSES = {
-      fighter: {
-        key: 'fighter',
-        label: 'Spitfire',
-        enemyLabel: 'Bf 109',
-        fullTitle: 'Caccia Spitfire Mk.V',
-        enemyTitle: 'Caccia Bf 109G',
-        roleHint: 'Intercettore agile • Virata stretta',
-        enemyIntel: 'Bf 109G: Più veloce dello Spitfire (+20 km/h) e cannone al mozzo a lungo raggio (295px), ma cono stretto e virata più larga. Attaccalo nei duelli manovrati stretti!',
-        briefingDesc: 'Caccia intercettore britannico dalle ali ellittiche: eccelle nelle virate strette rispetto al Bf 109 tedesco. Seleziona un aereo e usa i bonus accanto alla freccia di arrivo.',
-        maxHp: 95,
-        minSpeed: 150,
-        maxSpeed: 295,
-        maxTurnAngle: Math.PI * 0.54,
-        gunRange: 270,
-        gunHalfAngle: Math.PI * 0.15,
-        damagePerHit: 2.35,
-        groundDamageMult: 0.65,
-        turretRange: 0,
-        turretDamage: 0,
-        enemyStats: {
-          maxHp: 90,
-          minSpeed: 168,
-          maxSpeed: 318,
-          maxTurnAngle: Math.PI * 0.44,
-          gunRange: 295,
-          gunHalfAngle: Math.PI * 0.11,
-          damagePerHit: 2.45
-        },
-        abilities: [
-          { id: 'overdrive', name: 'Salva 20mm Concentrata', shortLabel: '20mm', icon: '🎯', desc: '+55% danni ma cono stretto (-45%)', cooldown: 1, coneMult: 0.55, dmgMult: 1.55 },
-          { id: 'tight_turn', name: 'Virata Stretta', shortLabel: 'Virata', icon: '↪️', desc: '+38% sterzata ma velocità -25%', cooldown: 1, turnMult: 1.38, speedMult: 0.75 },
-          { id: 'immelmann', name: 'Mezzo Giro (Immelmann)', shortLabel: 'Immelm.', icon: '🔄', desc: 'Inversione acrobatica (-50% danni), niente fuoco', cooldown: 2, noFire: true, dmgTakenMult: 0.5 },
-          { id: 'turbo', name: 'WEP Turbo', shortLabel: 'Turbo', icon: '⚡', desc: '+40% velocità ma virata -25%', cooldown: 2, speedMult: 1.40, turnMult: 0.75 }
-        ]
+  "fighter": {
+    "key": "fighter",
+    "label": "Spitfire",
+    "enemyLabel": "Bf 109",
+    "fullTitle": "Caccia Spitfire Mk.V",
+    "enemyTitle": "Caccia Bf 109G",
+    "roleHint": "Intercettore agile • Virata stretta",
+    "enemyIntel": "Bf 109G: Più veloce dello Spitfire (+20 km/h) e cannone al mozzo a lungo raggio (295px), ma cono stretto e virata più larga. Attaccalo nei duelli manovrati stretti!",
+    "briefingDesc": "Caccia intercettore britannico dalle ali ellittiche: eccelle nelle virate strette rispetto al Bf 109 tedesco. Seleziona un aereo e usa i bonus accanto alla freccia di arrivo.",
+    "maxHp": 95,
+    "minSpeed": 150,
+    "maxSpeed": 295,
+    "maxTurnAngle": 1.6964600329384885,
+    "gunRange": 270,
+    "gunHalfAngle": 0.47123889803846897,
+    "damagePerHit": 2.35,
+    "groundDamageMult": 0.65,
+    "turretRange": 0,
+    "turretDamage": 0,
+    "enemyStats": {
+      "maxHp": 90,
+      "minSpeed": 168,
+      "maxSpeed": 318,
+      "maxTurnAngle": 1.382300767579509,
+      "gunRange": 295,
+      "gunHalfAngle": 0.34557519189487723,
+      "damagePerHit": 2.45
+    },
+    "renderClass": "fighter",
+    "abilities": [
+      {
+        "id": "overdrive",
+        "name": "Salva 20mm Concentrata",
+        "shortLabel": "20mm",
+        "icon": "🎯",
+        "desc": "+55% danni ma cono stretto (-45%)",
+        "cooldown": 1,
+        "coneMult": 0.55,
+        "dmgMult": 1.55
       },
-      bomber: {
-        key: 'bomber',
-        label: 'B-25',
-        enemyLabel: 'Ju 88',
-        fullTitle: 'Bombardiere B-25 Mitchell',
-        enemyTitle: 'Bombardiere Ju 88',
-        roleHint: 'Attacco al Suolo ×2.5 • Torretta 360°',
-        enemyIntel: 'Junkers Ju 88: Più rapido del B-25 ma meno corazzato (140 HP). Dispone di torretta difensiva a 360° (195px): colpiscilo da lontano o in Imboscata!',
-        briefingDesc: 'Bombardiere medio americano con doppia deriva, molto corazzato e devastante contro bersagli a terra (×2.5). Le azioni speciali disponibili sono accanto alla freccia di arrivo.',
-        maxHp: 165,
-        minSpeed: 110,
-        maxSpeed: 210,
-        maxTurnAngle: Math.PI * 0.29,
-        gunRange: 235,
-        gunHalfAngle: Math.PI * 0.12,
-        damagePerHit: 1.95,
-        groundDamageMult: 2.5,
-        turretRange: 195,
-        turretDamage: 1.45,
-        enemyStats: {
-          maxHp: 140,
-          minSpeed: 125,
-          maxSpeed: 235,
-          maxTurnAngle: Math.PI * 0.32,
-          gunRange: 245,
-          gunHalfAngle: Math.PI * 0.12,
-          damagePerHit: 1.85
-        },
-        abilities: [
-          { id: 'repair', name: 'Riparazione Volo (+30 HP)', shortLabel: 'Ripara', icon: '🔧', desc: '+30 HP ma niente fuoco e virata dolce', cooldown: 3, noFire: true, turnMult: 0.45 },
-          { id: 'evade', name: 'Assetto Corazzato', shortLabel: 'Scudo', icon: '🛡️', desc: '-60% danni subiti ma velocità -20%', cooldown: 2, dmgTakenMult: 0.4, speedMult: 0.8 }
-        ]
+      {
+        "id": "tight_turn",
+        "name": "Virata Stretta",
+        "shortLabel": "Virata",
+        "icon": "↪️",
+        "desc": "+38% sterzata ma velocità -25%",
+        "cooldown": 1,
+        "turnMult": 1.38,
+        "speedMult": 0.75
       },
-      scout: {
-        key: 'scout',
-        label: 'Mosquito',
-        enemyLabel: 'Bf 110',
-        fullTitle: 'Caccia-Ricognitore Mosquito',
-        enemyTitle: 'Caccia Pesante Bf 110',
-        roleHint: 'Bimotore snello • Cono ampio • Looping',
-        enemyIntel: 'Bf 110 Zerstörer: Bimotore pesante con muso armato (raggio 255px) ma virata lenta. Il Mosquito lo supera nettamente in agilità e velocità di punta.',
-        briefingDesc: 'Caccia-ricognitore britannico leggero e affusolato in legno: cono frontale ampio, Barrel Roll e Giro della Morte completo (Looping). I bonus disponibili sono accanto alla freccia di arrivo.',
-        maxHp: 85,
-        minSpeed: 155,
-        maxSpeed: 295,
-        maxTurnAngle: Math.PI * 0.58,
-        gunRange: 235,
-        gunHalfAngle: Math.PI * 0.24,
-        damagePerHit: 2.15,
-        groundDamageMult: 1.25,
-        turretRange: 0,
-        turretDamage: 0,
-        enemyStats: {
-          maxHp: 105,
-          minSpeed: 140,
-          maxSpeed: 270,
-          maxTurnAngle: Math.PI * 0.43,
-          gunRange: 255,
-          gunHalfAngle: Math.PI * 0.18,
-          damagePerHit: 2.2
-        },
-        abilities: [
-          { id: 'evade', name: 'Barrel Roll', shortLabel: 'Roll', icon: '🌀', desc: '-75% danni subiti ma danni inflitti -40%', cooldown: 2, dmgTakenMult: 0.25, dmgMult: 0.6 },
-          { id: 'looping', name: 'Giro della Morte (Loop)', shortLabel: 'Looping', icon: '🔁', desc: 'Looping sul posto (-65% danni), niente fuoco', cooldown: 3, noFire: true, dmgTakenMult: 0.35 },
-          { id: 'turbo', name: 'Spinta Merlin', shortLabel: 'Spinta', icon: '⚡', desc: '+40% velocità ma cono tiro -25%', cooldown: 2, speedMult: 1.4, coneMult: 0.75 }
-        ]
+      {
+        "id": "immelmann",
+        "name": "Mezzo Giro (Immelmann)",
+        "shortLabel": "Immelm.",
+        "icon": "🔄",
+        "desc": "Inversione acrobatica (-50% danni), niente fuoco",
+        "cooldown": 2,
+        "noFire": true,
+        "dmgTakenMult": 0.5
       },
-      thunderbolt: {
-        key: 'thunderbolt',
-        label: 'P-47',
-        enemyLabel: 'Fw 190',
-        fullTitle: 'Cacciabombardiere P-47 Thunderbolt',
-        enemyTitle: 'Caccia Pesante Fw 190A',
-        roleHint: 'Assalto Pesante • 8 Mitragliatrici',
-        enemyIntel: 'Focke-Wulf Fw 190A: Estremamente pericoloso nel tiro ravvicinato (2.85 dmg) e rapido nel rollio, ma meno corazzato del P-47 (118 HP).',
-        briefingDesc: 'Robusto cacciabombardiere USA ad alta resistenza; eccelle negli assalti pesanti e nelle picchiate. I bonus disponibili sono accanto alla freccia di arrivo.',
-        maxHp: 140,
-        minSpeed: 145,
-        maxSpeed: 275,
-        maxTurnAngle: Math.PI * 0.38,
-        gunRange: 280,
-        gunHalfAngle: Math.PI * 0.16,
-        damagePerHit: 2.75,
-        groundDamageMult: 1.65,
-        turretRange: 0,
-        turretDamage: 0,
-        enemyStats: {
-          maxHp: 118,
-          minSpeed: 155,
-          maxSpeed: 295,
-          maxTurnAngle: Math.PI * 0.46,
-          gunRange: 270,
-          gunHalfAngle: Math.PI * 0.15,
-          damagePerHit: 2.85
-        },
-        abilities: [
-          { id: 'overdrive', name: 'Salva 8 Browning', shortLabel: 'Salva', icon: '🔥', desc: '+50% danni ma cono stretto (-35%)', cooldown: 2, dmgMult: 1.5, coneMult: 0.65 },
-          { id: 'turbo', name: 'Iniezione Acqua', shortLabel: 'Turbo', icon: '⚡', desc: '+42% velocità ma virata -25%', cooldown: 2, speedMult: 1.42, turnMult: 0.75 },
-          { id: 'immelmann', name: 'Mezzo Giro (Immelmann)', shortLabel: 'Immelm.', icon: '🔄', desc: 'Inversione acrobatica (-55% danni), niente fuoco', cooldown: 2, noFire: true, dmgTakenMult: 0.45 }
-        ]
-      },
-      jet: {
-        key: 'jet',
-        label: 'Meteor',
-        enemyLabel: 'Me 262',
-        fullTitle: 'Caccia a Reazione Gloster Meteor',
-        enemyTitle: 'Caccia a Reazione Me 262',
-        roleHint: 'Velocità a getto • Raggio lungo',
-        enemyIntel: 'Me 262 Schwalbe: Il caccia più veloce del gioco (395 px) con cannoni Mk 108 devastanti (330px), ma virata molto larga e struttura delicata (98 HP).',
-        briefingDesc: 'Caccia a reazione britannico con turbine alari e cannoni Hispano a lungo raggio. Le azioni speciali disponibili sono accanto alla freccia di arrivo.',
-        maxHp: 108,
-        minSpeed: 200,
-        maxSpeed: 365,
-        maxTurnAngle: Math.PI * 0.36,
-        gunRange: 315,
-        gunHalfAngle: Math.PI * 0.13,
-        damagePerHit: 2.65,
-        groundDamageMult: 1.0,
-        turretRange: 0,
-        turretDamage: 0,
-        enemyStats: {
-          maxHp: 98,
-          minSpeed: 220,
-          maxSpeed: 395,
-          maxTurnAngle: Math.PI * 0.30,
-          gunRange: 330,
-          gunHalfAngle: Math.PI * 0.115,
-          damagePerHit: 2.85
-        },
-        abilities: [
-          { id: 'turbo', name: 'Postbruciatore', shortLabel: 'Jet', icon: '🚀', desc: '+40% velocità ma virata -30%', cooldown: 2, speedMult: 1.4, turnMult: 0.7 },
-          { id: 'overdrive', name: 'Cannoni Hispano', shortLabel: '20mm', icon: '🎯', desc: '+50% danni ma cono stretto (-40%)', cooldown: 1, dmgMult: 1.5, coneMult: 0.6 },
-          { id: 'looping', name: 'Giro della Morte (Loop)', shortLabel: 'Looping', icon: '🔁', desc: 'Looping verticale (-65% danni), niente fuoco', cooldown: 3, noFire: true, dmgTakenMult: 0.35 }
-        ]
+      {
+        "id": "turbo",
+        "name": "WEP Turbo",
+        "shortLabel": "Turbo",
+        "icon": "⚡",
+        "desc": "+40% velocità ma virata -25%",
+        "cooldown": 2,
+        "speedMult": 1.4,
+        "turnMult": 0.75
       }
-    };
+    ]
+  },
+  "bomber": {
+    "key": "bomber",
+    "label": "B-25",
+    "enemyLabel": "Ju 88",
+    "fullTitle": "Bombardiere B-25 Mitchell",
+    "enemyTitle": "Bombardiere Ju 88",
+    "roleHint": "Attacco al Suolo ×2.5 • Torretta 360°",
+    "enemyIntel": "Junkers Ju 88: Più rapido del B-25 ma meno corazzato (140 HP). Dispone di torretta difensiva a 360° (195px): colpiscilo da lontano o in Imboscata!",
+    "briefingDesc": "Bombardiere medio americano con doppia deriva, molto corazzato e devastante contro bersagli a terra (×2.5). Le azioni speciali disponibili sono accanto alla freccia di arrivo.",
+    "maxHp": 165,
+    "minSpeed": 110,
+    "maxSpeed": 210,
+    "maxTurnAngle": 0.91106186954104,
+    "gunRange": 235,
+    "gunHalfAngle": 0.37699111843077515,
+    "damagePerHit": 1.95,
+    "groundDamageMult": 2.5,
+    "turretRange": 195,
+    "turretDamage": 1.45,
+    "enemyStats": {
+      "maxHp": 140,
+      "minSpeed": 125,
+      "maxSpeed": 235,
+      "maxTurnAngle": 1.0053096491487339,
+      "gunRange": 245,
+      "gunHalfAngle": 0.37699111843077515,
+      "damagePerHit": 1.85
+    },
+    "renderClass": "bomber",
+    "abilities": [
+      {
+        "id": "repair",
+        "name": "Riparazione Volo (+30 HP)",
+        "shortLabel": "Ripara",
+        "icon": "🔧",
+        "desc": "+30 HP ma niente fuoco e virata dolce",
+        "cooldown": 3,
+        "noFire": true,
+        "turnMult": 0.45
+      },
+      {
+        "id": "evade",
+        "name": "Assetto Corazzato",
+        "shortLabel": "Scudo",
+        "icon": "🛡️",
+        "desc": "-60% danni subiti ma velocità -20%",
+        "cooldown": 2,
+        "dmgTakenMult": 0.4,
+        "speedMult": 0.8
+      }
+    ]
+  },
+  "scout": {
+    "key": "scout",
+    "label": "Mosquito",
+    "enemyLabel": "Bf 110",
+    "fullTitle": "Caccia-Ricognitore Mosquito",
+    "enemyTitle": "Caccia Pesante Bf 110",
+    "roleHint": "Bimotore snello • Cono ampio • Looping",
+    "enemyIntel": "Bf 110 Zerstörer: Bimotore pesante con muso armato (raggio 255px) ma virata lenta. Il Mosquito lo supera nettamente in agilità e velocità di punta.",
+    "briefingDesc": "Caccia-ricognitore britannico leggero e affusolato in legno: cono frontale ampio, Barrel Roll e Giro della Morte completo (Looping). I bonus disponibili sono accanto alla freccia di arrivo.",
+    "maxHp": 85,
+    "minSpeed": 155,
+    "maxSpeed": 295,
+    "maxTurnAngle": 1.82212373908208,
+    "gunRange": 235,
+    "gunHalfAngle": 0.7539822368615503,
+    "damagePerHit": 2.15,
+    "groundDamageMult": 1.25,
+    "turretRange": 0,
+    "turretDamage": 0,
+    "enemyStats": {
+      "maxHp": 105,
+      "minSpeed": 140,
+      "maxSpeed": 270,
+      "maxTurnAngle": 1.350884841043611,
+      "gunRange": 255,
+      "gunHalfAngle": 0.5654866776461628,
+      "damagePerHit": 2.2
+    },
+    "renderClass": "scout",
+    "abilities": [
+      {
+        "id": "evade",
+        "name": "Barrel Roll",
+        "shortLabel": "Roll",
+        "icon": "🌀",
+        "desc": "-75% danni subiti ma danni inflitti -40%",
+        "cooldown": 2,
+        "dmgTakenMult": 0.25,
+        "dmgMult": 0.6
+      },
+      {
+        "id": "looping",
+        "name": "Giro della Morte (Loop)",
+        "shortLabel": "Looping",
+        "icon": "🔁",
+        "desc": "Looping sul posto (-65% danni), niente fuoco",
+        "cooldown": 3,
+        "noFire": true,
+        "dmgTakenMult": 0.35
+      },
+      {
+        "id": "turbo",
+        "name": "Spinta Merlin",
+        "shortLabel": "Spinta",
+        "icon": "⚡",
+        "desc": "+40% velocità ma cono tiro -25%",
+        "cooldown": 2,
+        "speedMult": 1.4,
+        "coneMult": 0.75
+      }
+    ]
+  },
+  "thunderbolt": {
+    "key": "thunderbolt",
+    "label": "P-47",
+    "enemyLabel": "Fw 190",
+    "fullTitle": "Cacciabombardiere P-47 Thunderbolt",
+    "enemyTitle": "Caccia Pesante Fw 190A",
+    "roleHint": "Assalto Pesante • 8 Mitragliatrici",
+    "enemyIntel": "Focke-Wulf Fw 190A: Estremamente pericoloso nel tiro ravvicinato (2.85 dmg) e rapido nel rollio, ma meno corazzato del P-47 (118 HP).",
+    "briefingDesc": "Robusto cacciabombardiere USA ad alta resistenza; eccelle negli assalti pesanti e nelle picchiate. I bonus disponibili sono accanto alla freccia di arrivo.",
+    "maxHp": 140,
+    "minSpeed": 145,
+    "maxSpeed": 275,
+    "maxTurnAngle": 1.1938052083641213,
+    "gunRange": 280,
+    "gunHalfAngle": 0.5026548245743669,
+    "damagePerHit": 2.75,
+    "groundDamageMult": 1.65,
+    "turretRange": 0,
+    "turretDamage": 0,
+    "enemyStats": {
+      "maxHp": 118,
+      "minSpeed": 155,
+      "maxSpeed": 295,
+      "maxTurnAngle": 1.4451326206513049,
+      "gunRange": 270,
+      "gunHalfAngle": 0.47123889803846897,
+      "damagePerHit": 2.85
+    },
+    "renderClass": "thunderbolt",
+    "abilities": [
+      {
+        "id": "overdrive",
+        "name": "Salva 8 Browning",
+        "shortLabel": "Salva",
+        "icon": "🔥",
+        "desc": "+50% danni ma cono stretto (-35%)",
+        "cooldown": 2,
+        "dmgMult": 1.5,
+        "coneMult": 0.65
+      },
+      {
+        "id": "turbo",
+        "name": "Iniezione Acqua",
+        "shortLabel": "Turbo",
+        "icon": "⚡",
+        "desc": "+42% velocità ma virata -25%",
+        "cooldown": 2,
+        "speedMult": 1.42,
+        "turnMult": 0.75
+      },
+      {
+        "id": "immelmann",
+        "name": "Mezzo Giro (Immelmann)",
+        "shortLabel": "Immelm.",
+        "icon": "🔄",
+        "desc": "Inversione acrobatica (-55% danni), niente fuoco",
+        "cooldown": 2,
+        "noFire": true,
+        "dmgTakenMult": 0.45
+      }
+    ]
+  },
+  "jet": {
+    "key": "jet",
+    "label": "Meteor",
+    "enemyLabel": "Me 262",
+    "fullTitle": "Caccia a Reazione Gloster Meteor",
+    "enemyTitle": "Caccia a Reazione Me 262",
+    "roleHint": "Velocità a getto • Raggio lungo",
+    "enemyIntel": "Me 262 Schwalbe: Il caccia più veloce del gioco (395 px) con cannoni Mk 108 devastanti (330px), ma virata molto larga e struttura delicata (98 HP).",
+    "briefingDesc": "Caccia a reazione britannico con turbine alari e cannoni Hispano a lungo raggio. Le azioni speciali disponibili sono accanto alla freccia di arrivo.",
+    "maxHp": 108,
+    "minSpeed": 200,
+    "maxSpeed": 365,
+    "maxTurnAngle": 1.1309733552923256,
+    "gunRange": 315,
+    "gunHalfAngle": 0.4084070449666731,
+    "damagePerHit": 2.65,
+    "groundDamageMult": 1,
+    "turretRange": 0,
+    "turretDamage": 0,
+    "enemyStats": {
+      "maxHp": 98,
+      "minSpeed": 220,
+      "maxSpeed": 395,
+      "maxTurnAngle": 0.9424777960769379,
+      "gunRange": 330,
+      "gunHalfAngle": 0.3612831551628262,
+      "damagePerHit": 2.85
+    },
+    "renderClass": "jet",
+    "abilities": [
+      {
+        "id": "turbo",
+        "name": "Postbruciatore",
+        "shortLabel": "Jet",
+        "icon": "🚀",
+        "desc": "+40% velocità ma virata -30%",
+        "cooldown": 2,
+        "speedMult": 1.4,
+        "turnMult": 0.7
+      },
+      {
+        "id": "overdrive",
+        "name": "Cannoni Hispano",
+        "shortLabel": "20mm",
+        "icon": "🎯",
+        "desc": "+50% danni ma cono stretto (-40%)",
+        "cooldown": 1,
+        "dmgMult": 1.5,
+        "coneMult": 0.6
+      },
+      {
+        "id": "looping",
+        "name": "Giro della Morte (Loop)",
+        "shortLabel": "Looping",
+        "icon": "🔁",
+        "desc": "Looping verticale (-65% danni), niente fuoco",
+        "cooldown": 3,
+        "noFire": true,
+        "dmgTakenMult": 0.35
+      }
+    ]
+  }
+};
 
     function getPlaneStats(plane) {
       const base = PLANE_CLASSES[plane.planeClass] || PLANE_CLASSES.fighter;
@@ -797,7 +994,7 @@ var TutorialCoach = (() => {
      * Calcola la traiettoria curva dell'aereo applicando i vincoli della sua classe,
      * i trade-off dell'abilità attiva (velocità/sterzata/acrobazie) e le correnti aeree.
      */
-    function computeFlightPlan(plane, rawTargetX, rawTargetY) {
+    function computeRawFlightPlan(plane, rawTargetX, rawTargetY) {
       const cls = getPlaneStats(plane);
       const activeAb = getActiveAbilityObj(plane);
 
@@ -885,6 +1082,23 @@ var TutorialCoach = (() => {
       };
     }
 
+    function computeFlightPlan(plane, rawTargetX, rawTargetY) {
+      const requested = computeRawFlightPlan(plane, rawTargetX, rawTargetY);
+      const stats = getPlaneStats({...plane, activeAbilityId:null});
+      const generate = (position, angle, length) => {
+        const simulated = {...plane, ...position, activeAbilityId:position === plane ? plane.activeAbilityId : null};
+        return computeRawFlightPlan(simulated, simulated.x + Math.cos(angle) * length, simulated.y + Math.sin(angle) * length);
+      };
+      const safe = FlightBoundary.choose(plane, requested, generate, MAP_WIDTH, MAP_HEIGHT, {turn:stats.maxTurnAngle, speed:stats.minSpeed});
+      if (safe) { safe.boundaryAdjusted = safe !== requested; return safe; }
+      // Fallback conservativo per stati già irrecuperabili: la curva resta comunque nella mappa.
+      const bounded = {...requested};
+      for (const key of ['p0','p1','p2','p3']) bounded[key] = {x:clamp(requested[key].x, 0, MAP_WIDTH), y:clamp(requested[key].y, 0, MAP_HEIGHT)};
+      bounded.endX=bounded.p3.x; bounded.endY=bounded.p3.y;
+      bounded.boundaryAdjusted=true; bounded.boundaryFallback=true;
+      return bounded;
+    }
+
     // --- STATO GLOBALE DEL GIOCO ---
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
@@ -942,6 +1156,7 @@ var TutorialCoach = (() => {
     "sectorTag": "1940 • Addestramento Aurora",
     "biome": "ocean",
     "tutorial": true,
+    "lesson": "flight",
     "abilityLimits": {
       "fighter": []
     },
@@ -984,9 +1199,10 @@ var TutorialCoach = (() => {
         "tight_turn"
       ]
     },
+    "lesson": "turn",
     "abilityPresentation": {
       "tight_turn": {
-        "symbol": "VR",
+        "symbol": "↶",
         "label": "Virata"
       }
     },
@@ -995,7 +1211,7 @@ var TutorialCoach = (() => {
       "type": "eliminate_all",
       "label": "Intercetta la pattuglia nemica"
     },
-    "tacticalTip": "Nuovo: il comando VR accanto alla destinazione stringe la virata ma riduce la velocità. Toccalo per attivarlo e toccalo di nuovo per annullarlo.",
+    "tacticalTip": "Nuovo: la freccia curva accanto alla destinazione stringe la virata ma riduce la velocità. Tocca Virata per attivarla; toccala di nuovo per annullarla.",
     "islands": [],
     "windStreams": [],
     "groundUnits": [],
@@ -1552,6 +1768,7 @@ var TutorialCoach = (() => {
 
       if (players.length === 0) return;
 
+      const plannedCompanions = [];
       enemies.forEach(enemy => {
         const cls = getPlaneStats(enemy);
         enemy.activeAbilityId = null;
@@ -1582,7 +1799,7 @@ var TutorialCoach = (() => {
 
               enemy.activeAbilityId = abId;
               const plan = computeFlightPlan(enemy, tx, ty);
-              let score = 0;
+              let score = TacticalAI.formationScore(plan, plannedCompanions, MAP_WIDTH, MAP_HEIGHT);
 
               const margin = 240;
               if (plan.endX < margin || plan.endX > MAP_WIDTH - margin || plan.endY < margin || plan.endY > MAP_HEIGHT - margin) {
@@ -1655,6 +1872,7 @@ var TutorialCoach = (() => {
 
         enemy.activeAbilityId = bestAbilityId;
         enemy.plan = bestPlan;
+        plannedCompanions.push(enemy);
       });
     }
 
@@ -2823,6 +3041,7 @@ var TutorialCoach = (() => {
 
     function drawBiplane(plane, x, y, angle, isGhost) {
       const cls = PLANE_CLASSES[plane.planeClass] || PLANE_CLASSES.fighter;
+      const visualClass = cls.renderClass || plane.planeClass;
       const isPlayer = plane.team === 'player';
       const isSelected = plane.id === state.selectedPlaneId && !isGhost;
       const isInspected = plane.id === state.inspectedEnemyId && !isGhost;
@@ -2872,7 +3091,7 @@ var TutorialCoach = (() => {
       const secondaryColor = isPlayer ? '#364d32' : '#38404a';
       const trimColor = isPlayer ? '#d97706' : '#eab308';
 
-      if (plane.planeClass === 'bomber') {
+      if (visualClass === 'bomber') {
         if (isPlayer) {
           // B-25 Mitchell (USA/RAF): impennaggio a doppia deriva e muso vetrato corto
           ctx.fillStyle = primaryColor;
@@ -2945,7 +3164,7 @@ var TutorialCoach = (() => {
         ctx.beginPath();
         ctx.arc(-4, 0, 4.2, 0, Math.PI * 2);
         ctx.fill();
-      } else if (plane.planeClass === 'scout') {
+      } else if (visualClass === 'scout') {
         if (isPlayer) {
           // De Havilland Mosquito: caccia-ricognitore snello, fusoliera sottile e ali rastremate ad alto allungamento
           ctx.fillStyle = primaryColor;
@@ -3010,7 +3229,7 @@ var TutorialCoach = (() => {
           ctx.lineTo(12, wy + propSpan);
           ctx.stroke();
         });
-      } else if (plane.planeClass === 'jet') {
+      } else if (visualClass === 'jet') {
         // Caccia a Reazione: Gloster Meteor (ali dritte) vs Messerschmitt Me 262 (ali a freccia e muso triangolare)
         ctx.fillStyle = isPlayer ? '#64748b' : '#475569';
         ctx.strokeStyle = '#0f172a';
@@ -3049,7 +3268,7 @@ var TutorialCoach = (() => {
         });
       } else {
         // Caccia Monomotore: Spitfire/P-47 (ali ellittiche) vs Bf 109/Fw 190 (ali trapezoidali tedesche)
-        const isHeavy = plane.planeClass === 'thunderbolt';
+        const isHeavy = visualClass === 'thunderbolt';
         const span = isHeavy ? 28 : 25;
         const chord = isHeavy ? 7.5 : 6;
 
@@ -3232,6 +3451,10 @@ var TutorialCoach = (() => {
         // Silhouette ghost di arrivo
         drawBiplane(player, p.endX, p.endY, p.endAngle, true);
 
+        if (isSelected && p.boundaryAdjusted) {
+          ctx.save(); ctx.font = '700 12px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff1be';
+          ctx.fillText('ROTTA CORRETTA: BORDO', p.endX, p.endY + 45); ctx.restore();
+        }
         // Badge tattici sulla silhouette (Copertura orografica o Imboscata)
         const inCoverAtEnd = state.islands.length > 0 && aliveEnemies.length > 0 &&
           aliveEnemies.every(e => !hasClearLineOfSight(e.x, e.y, p.endX, p.endY));

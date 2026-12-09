@@ -1,0 +1,152 @@
+{
+  "fighter.overdrive": {
+    "id": "overdrive",
+    "name": "Salva 20mm Concentrata",
+    "shortLabel": "20mm",
+    "icon": "🎯",
+    "desc": "+55% danni ma cono stretto (-45%)",
+    "cooldown": 1,
+    "coneMult": 0.55,
+    "dmgMult": 1.55
+  },
+  "fighter.tight_turn": {
+    "id": "tight_turn",
+    "name": "Virata Stretta",
+    "shortLabel": "Virata",
+    "icon": "↪️",
+    "desc": "+38% sterzata ma velocità -25%",
+    "cooldown": 1,
+    "turnMult": 1.38,
+    "speedMult": 0.75
+  },
+  "fighter.immelmann": {
+    "id": "immelmann",
+    "name": "Mezzo Giro (Immelmann)",
+    "shortLabel": "Immelm.",
+    "icon": "🔄",
+    "desc": "Inversione acrobatica (-50% danni), niente fuoco",
+    "cooldown": 2,
+    "noFire": true,
+    "dmgTakenMult": 0.5
+  },
+  "fighter.turbo": {
+    "id": "turbo",
+    "name": "WEP Turbo",
+    "shortLabel": "Turbo",
+    "icon": "⚡",
+    "desc": "+40% velocità ma virata -25%",
+    "cooldown": 2,
+    "speedMult": 1.4,
+    "turnMult": 0.75
+  },
+  "bomber.repair": {
+    "id": "repair",
+    "name": "Riparazione Volo (+30 HP)",
+    "shortLabel": "Ripara",
+    "icon": "🔧",
+    "desc": "+30 HP ma niente fuoco e virata dolce",
+    "cooldown": 3,
+    "noFire": true,
+    "turnMult": 0.45
+  },
+  "bomber.evade": {
+    "id": "evade",
+    "name": "Assetto Corazzato",
+    "shortLabel": "Scudo",
+    "icon": "🛡️",
+    "desc": "-60% danni subiti ma velocità -20%",
+    "cooldown": 2,
+    "dmgTakenMult": 0.4,
+    "speedMult": 0.8
+  },
+  "scout.evade": {
+    "id": "evade",
+    "name": "Barrel Roll",
+    "shortLabel": "Roll",
+    "icon": "🌀",
+    "desc": "-75% danni subiti ma danni inflitti -40%",
+    "cooldown": 2,
+    "dmgTakenMult": 0.25,
+    "dmgMult": 0.6
+  },
+  "scout.looping": {
+    "id": "looping",
+    "name": "Giro della Morte (Loop)",
+    "shortLabel": "Looping",
+    "icon": "🔁",
+    "desc": "Looping sul posto (-65% danni), niente fuoco",
+    "cooldown": 3,
+    "noFire": true,
+    "dmgTakenMult": 0.35
+  },
+  "scout.turbo": {
+    "id": "turbo",
+    "name": "Spinta Merlin",
+    "shortLabel": "Spinta",
+    "icon": "⚡",
+    "desc": "+40% velocità ma cono tiro -25%",
+    "cooldown": 2,
+    "speedMult": 1.4,
+    "coneMult": 0.75
+  },
+  "thunderbolt.overdrive": {
+    "id": "overdrive",
+    "name": "Salva 8 Browning",
+    "shortLabel": "Salva",
+    "icon": "🔥",
+    "desc": "+50% danni ma cono stretto (-35%)",
+    "cooldown": 2,
+    "dmgMult": 1.5,
+    "coneMult": 0.65
+  },
+  "thunderbolt.turbo": {
+    "id": "turbo",
+    "name": "Iniezione Acqua",
+    "shortLabel": "Turbo",
+    "icon": "⚡",
+    "desc": "+42% velocità ma virata -25%",
+    "cooldown": 2,
+    "speedMult": 1.42,
+    "turnMult": 0.75
+  },
+  "thunderbolt.immelmann": {
+    "id": "immelmann",
+    "name": "Mezzo Giro (Immelmann)",
+    "shortLabel": "Immelm.",
+    "icon": "🔄",
+    "desc": "Inversione acrobatica (-55% danni), niente fuoco",
+    "cooldown": 2,
+    "noFire": true,
+    "dmgTakenMult": 0.45
+  },
+  "jet.turbo": {
+    "id": "turbo",
+    "name": "Postbruciatore",
+    "shortLabel": "Jet",
+    "icon": "🚀",
+    "desc": "+40% velocità ma virata -30%",
+    "cooldown": 2,
+    "speedMult": 1.4,
+    "turnMult": 0.7
+  },
+  "jet.overdrive": {
+    "id": "overdrive",
+    "name": "Cannoni Hispano",
+    "shortLabel": "20mm",
+    "icon": "🎯",
+    "desc": "+50% danni ma cono stretto (-40%)",
+    "cooldown": 1,
+    "dmgMult": 1.5,
+    "coneMult": 0.6
+  },
+  "jet.looping": {
+    "id": "looping",
+    "name": "Giro della Morte (Loop)",
+    "shortLabel": "Looping",
+    "icon": "🔁",
+    "desc": "Looping verticale (-65% danni), niente fuoco",
+    "cooldown": 3,
+    "noFire": true,
+    "dmgTakenMult": 0.35
+  }
+}

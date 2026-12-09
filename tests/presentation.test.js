@@ -10,7 +10,7 @@ test('bonus presentation can be overridden without changing its mechanics',()=>{
 });
 test('fallback bonus presentation contains no emoji',()=>{
   const result=context.TacticalPresentation.abilityDisplay({id:'tight_turn',shortLabel:'Virata'},null);
-  assert.equal(result.symbol,'VR');assert.equal(result.label,'Virata');
+  assert.equal(result.symbol,'↶');assert.equal(result.label,'Virata');
 });
 test('training mission introduces controls without active bonuses',()=>{
   const missions=JSON.parse(readFileSync('content/aurora.json','utf8'));

@@ -10,4 +10,10 @@ La verifica della build intercetta dati essenziali mancanti, ID duplicati, tipi 
 
 Con `abilityLimits` si possono introdurre gradualmente le abilità del giocatore: ad esempio `{"fighter":["tight_turn"]}` mostra ai caccia solo la virata stretta. Una classe non indicata mantiene tutte le sue abilità; un array vuoto le disabilita. Le abilità dell'IA non vengono modificate.
 
-Con `abilityPresentation` è possibile modificare sigla e testo mostrati in un singolo scenario, ad esempio `{"tight_turn":{"symbol":"VR","label":"Virata"}}`. Questi campi cambiano solo la presentazione: effetti e ricarica delle abilità esistenti sono ancora definiti nel motore. `tutorial: true` attiva la guida iniziale e il diagramma nel briefing; non rende automaticamente una missione adatta all'addestramento.
+Con `abilityPresentation` è possibile modificare simbolo e testo mostrati in un singolo scenario, ad esempio `{"tight_turn":{"symbol":"↶","label":"Virata"}}`. Questi campi cambiano solo la presentazione; i parametri del bonus sono nel catalogo descritto sotto. `tutorial: true` attiva la guida iniziale e il diagramma nel briefing; non rende automaticamente una missione adatta all'addestramento.
+
+## Cataloghi degli aerei e dei bonus
+
+`content/aircraft.json` contiene le caratteristiche dei velivoli e `content/abilities.json` contiene i bonus, separati dalle missioni. Per aggiungere un velivolo, copia una definizione, assegna una chiave e un `key` uguali, aggiorna le statistiche e imposta `renderClass` su una delle sagome disponibili (`fighter`, `bomber`, `scout`, `thunderbolt`, `jet`). Collega i bonus tramite `abilityIds`. Per aggiungere o modificare un bonus, aggiorna il catalogo e i riferimenti dell'aereo; per rimuoverlo elimina prima i riferimenti dalle definizioni e dalle missioni.
+
+I bonus possono combinare gli effetti e i parametri già interpretati dal motore (ad esempio moltiplicatori e ricarica). Manovre con logiche nuove richiedono codice; non esiste ancora un editor visuale. `renderClass` riusa una sagoma esistente: importare grafiche personalizzate non è ancora supportato.

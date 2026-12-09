@@ -11,7 +11,7 @@ var TutorialCoach = (() => {
   function startMission(mission){
     if(!box){box=document.createElement('div');box.id='tutorialCoach';box.innerHTML='<span></span><button type="button" aria-label="Chiudi suggerimento">×</button>';box.setAttribute('role','status');document.body.appendChild(box);box.querySelector('button').addEventListener('click',()=>{step=-1;show();});}
     step=mission.tutorial?0:-1;start=null;dragged=false;show();
-    const tip=document.getElementById('tutorialDiagram');if(tip)tip.hidden=!mission.tutorial;
+    document.querySelectorAll('[data-lesson]').forEach(tip=>{tip.hidden=tip.dataset.lesson!==mission.lesson;});
   }
   function connect(canvas,execute){
     canvas.addEventListener('pointerdown',e=>{if(step<0)return;start={x:e.clientX,y:e.clientY,mode:state.pointer.mode};dragged=false;});

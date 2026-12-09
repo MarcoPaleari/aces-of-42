@@ -10,7 +10,7 @@ Inizia dalla **Scuola di volo** e segui le indicazioni sulla mappa. Tocca un aer
 
 ## Modificare le missioni
 
-Modifica `content/aurora.json` e poi esegui `npm run build` con Node.js 20 o successivo. Lo script valida le missioni e genera `gioco.html` e `index.html`; usa il file originale come riferimento del motore e non lo modifica. Dopo ogni modifica esegui `npm test`. Il formato è descritto in [docs/missioni.md](docs/missioni.md).
+Modifica `content/aurora.json` per le missioni, `content/aircraft.json` per i velivoli e `content/abilities.json` per i bonus. Esegui `npm run build` con Node.js 20 o successivo. Lo script valida i riferimenti e genera `gioco.html` e `index.html`; usa il file originale come riferimento del motore e non lo modifica. Dopo ogni modifica esegui `npm test`. Il formato è descritto in [docs/missioni.md](docs/missioni.md).
 
 Per ospitare il gioco online pubblica `index.html` su un hosting statico. `npm run serve` è facoltativo e serve soltanto per provarlo in locale; per giocare aprendo `gioco.html` non occorre.
 
