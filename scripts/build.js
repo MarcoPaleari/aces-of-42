@@ -84,6 +84,7 @@ html=html.replaceAll('Doppio clic sull’aereo per scegliere il bonus indipenden
 html=html.replaceAll('Doppio clic sull’aereo per scegliere le azioni speciali.','Le azioni speciali disponibili sono accanto alla freccia di arrivo.');
 html=html.replaceAll('doppio tap su un aereo per il menu bonus','seleziona un aereo e usa i bonus accanto alla destinazione');
 html=html.replace("roleHint: 'Intercettore agile • Virata stretta • Immelmann'", "roleHint: 'Intercettore agile • Virata stretta'");
+replaceRequired('${cls.briefingDesc}</p>', "${missionData.tutorial ? 'Inizia dai comandi di base: le abilità saranno introdotte nella missione successiva.' : cls.briefingDesc}</p>");
 html=html.replace('</style>',`@media (max-width: 600px) {
       header.safe-top { flex-wrap: wrap; }
       header.safe-top > div:first-child { width: 100%; justify-content: space-between; }

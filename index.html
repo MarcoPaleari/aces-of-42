@@ -1488,7 +1488,7 @@ var TutorialCoach = (() => {
               ${isFirstTime ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/20 text-sky-300 border border-sky-400/40">NUOVO</span>' : ''}
             </div>
             <div class="text-[11px] text-amber-300/80 font-medium mt-0.5">${cls.roleHint}</div>
-            <p class="text-[11px] sm:text-xs text-amber-100/85 mt-1 leading-relaxed">${cls.briefingDesc}</p>
+            <p class="text-[11px] sm:text-xs text-amber-100/85 mt-1 leading-relaxed">${missionData.tutorial ? 'Inizia dai comandi di base: le abilità saranno introdotte nella missione successiva.' : cls.briefingDesc}</p>
           </div>
         `;
         listEl.appendChild(card);
