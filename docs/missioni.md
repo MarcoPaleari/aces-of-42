@@ -1,0 +1,9 @@
+# Missioni
+
+La campagna iniziale è un array JSON in `content/aurora.json`. Dopo averlo modificato, esegui `npm run build` per incorporarlo in `gioco.html` e `index.html`, poi `npm test`. Non serve un server per giocare al file generato. Il formato non è ancora stabilizzato.
+
+Ogni missione richiede `title`, `objective`, `playerFleet` ed `enemyFleet`. `sectorTag`, `story` e `tacticalTip` sono mostrati nel briefing. I velivoli hanno `id` unico, `name`, `planeClass`, `dx`, `dy` (relativi al centro della mappa 2560×1920) e `angle` in radianti. Le classi disponibili sono quelle del prototipo: `fighter`, `bomber`, `scout`, `thunderbolt`, `jet`.
+
+`objective.type` può essere `eliminate_all`, `assassinate_boss`, `destroy_ground` o `protect_ground`; gli ultimi tre richiedono un `targetId` presente nella missione. `objective.label` è il testo del briefing. `islands` definisce rilievi con `x`, `y`, `baseR`, `seed` e `name`; `windStreams` usa `x`, `y`, `radius`, `angle`, `strength` e `label`; `groundUnits` contiene ID, nome, squadra, tipo, coordinate, HP, gittata e danni. Consulta gli esempi nella campagna e il codice del prototipo per i dettagli.
+
+La verifica della build intercetta dati essenziali mancanti, ID duplicati, tipi di obiettivo sconosciuti e bersagli inesistenti. Non garantisce il bilanciamento né verifica tutte le proprietà possibili: prova ogni missione nel gioco.

@@ -1,0 +1,19 @@
+# Aces of '42 — Cieli d'Europa
+
+Gioco tattico a turni ispirato a SteamBirds. Questa versione usa il motore e la grafica del prototipo originale, senza modificarne il file. Le missioni della Squadriglia Aurora sono nuove e si trovano in `content/aurora.json`.
+
+## Giocare
+
+Apri **`gioco.html`** nel browser. Non è necessario avviare un server per caricare le missioni: il file generato le contiene già. Come il prototipo originale, la pagina utilizza Tailwind e font caricati dalla rete: senza connessione la presentazione potrebbe non funzionare correttamente. Per un'esperienza su iPhone apri il file o un sito che lo ospita in Safari; la compatibilità su dispositivo fisico va ancora verificata.
+
+Pianifica le rotte trascinando i mirini dorati. Ogni aereo può usare le abilità indicate dal menu radiale; premi **Esegui** per risolvere simultaneamente le mosse. Il pulsante `?` apre la guida e le opzioni della colonna sonora. La musica generativa si avvia solo dopo averla selezionata.
+
+## Modificare le missioni
+
+Modifica `content/aurora.json` e poi esegui `npm run build` con Node.js 20 o successivo. Lo script valida le missioni e genera `gioco.html` e `index.html`; usa il file originale come riferimento del motore e non lo modifica. Dopo ogni modifica esegui `npm test`. Il formato è descritto in [docs/missioni.md](docs/missioni.md).
+
+Per ospitare il gioco online pubblica `index.html` su un hosting statico. `npm run serve` è facoltativo e serve soltanto per provarlo in locale; per giocare aprendo `gioco.html` non occorre.
+
+## Stato
+
+La campagna contiene tre missioni iniziali di fantasia; non è una campagna storica completa. Le meccaniche sono quelle del prototipo originale, con una correzione alla vittoria nelle missioni che richiedono la distruzione di un bersaglio a terra. La grafica è quella del prototipo, non una nuova direzione artistica. Verifiche e limiti sono descritti in [docs/test.md](docs/test.md).
