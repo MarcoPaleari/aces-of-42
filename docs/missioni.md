@@ -9,3 +9,5 @@ Ogni missione richiede `title`, `objective`, `playerFleet` ed `enemyFleet`. `sec
 La verifica della build intercetta dati essenziali mancanti, ID duplicati, tipi di obiettivo sconosciuti e bersagli inesistenti. Non garantisce il bilanciamento né verifica tutte le proprietà possibili: prova ogni missione nel gioco.
 
 Con `abilityLimits` si possono introdurre gradualmente le abilità del giocatore: ad esempio `{"fighter":["tight_turn"]}` mostra ai caccia solo la virata stretta. Una classe non indicata mantiene tutte le sue abilità; un array vuoto le disabilita. Le abilità dell'IA non vengono modificate.
+
+Con `abilityPresentation` è possibile modificare sigla e testo mostrati in un singolo scenario, ad esempio `{"tight_turn":{"symbol":"VR","label":"Virata"}}`. Questi campi cambiano solo la presentazione: effetti e ricarica delle abilità esistenti sono ancora definiti nel motore. `tutorial: true` attiva la guida iniziale e il diagramma nel briefing; non rende automaticamente una missione adatta all'addestramento.

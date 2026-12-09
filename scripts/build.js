@@ -4,6 +4,8 @@ const source=await readFile("aces_of_42_cieli_d_europa (2).html",'utf8');
 const missions=JSON.parse(await readFile('content/aurora.json','utf8'));
 const music=await readFile('src/campaign-music.js','utf8');
 const planning=await readFile('src/planning.js','utf8');
+const presentation=await readFile('src/presentation.js','utf8');
+const tutorial=await readFile('src/tutorial.js','utf8');
 if(!Array.isArray(missions)||!missions.length)throw Error('La campagna è vuota');
 const ids=new Set();
 for(const m of missions){
@@ -26,6 +28,8 @@ html=html.slice(0,hitStart)+`    function findTouchedHandleOrPlane(wx, wy) {
 
 `+html.slice(hitEnd);
 replaceRequired('      state.currentBiome = missionData.biome || \'ocean\';',"      state.abilityLimits = missionData.abilityLimits || null;\n      state.currentBiome = missionData.biome || 'ocean';");
+replaceRequired('      state.abilityLimits = missionData.abilityLimits || null;', '      state.abilityLimits = missionData.abilityLimits || null;\n      state.abilityPresentation = missionData.abilityPresentation || null;');
+replaceRequired('      showMissionBriefing(missionData);\n    }', '      TutorialCoach.startMission(missionData);\n      showMissionBriefing(missionData);\n    }');
 replaceRequired('      if (!state.radialMenuPlaneId || state.radialBubbles.length === 0) return false;',"      if (state.radialBubbles.length === 0) return false;\n      state.radialMenuPlaneId = state.selectedPlaneId;");
 replaceRequired("      if (!state.radialMenuPlaneId || state.phase !== 'planning') return;\n      const plane = state.planes.find(p => p.id === state.radialMenuPlaneId && p.alive);", "      if (state.phase !== 'planning') return;\n      const plane = state.planes.find(p => p.id === state.selectedPlaneId && p.alive && p.team === 'player');");
 replaceRequired('      const abilities = cls.abilities || [];\n      if (abilities.length === 0) return;\n      const orbitR = 68;\n      const bubbleR = 23;\n      const startAngle = -Math.PI * 0.88;\n      const arcStep = abilities.length > 1 ? (Math.PI * 0.76) / (abilities.length - 1) : 0;', `      const abilities = PlanningControls.availablePlayerAbilities(plane.planeClass, cls.abilities || [], state.abilityLimits);
@@ -44,12 +48,30 @@ const loopStart=html.indexOf('      abilities.forEach((ab, idx) => {',ringStart)
 if(ringStart<0||loopStart<0)throw Error('Menu bonus non trovato');
 html=html.slice(0,ringStart)+html.slice(loopStart);
 replaceRequired('        const ang = startAngle + idx * arcStep;\n        const bx = plane.x + Math.cos(ang) * orbitR;\n        const by = plane.y + Math.sin(ang) * orbitR;', '        const bx = center.x + (idx - (abilities.length - 1) / 2) * gap;\n        const by = center.y;');
+replaceRequired('        const by = center.y;\n        const isActive', '        const by = center.y;\n        const display = TacticalPresentation.abilityDisplay(ab, state.abilityPresentation);\n        const isActive');
 replaceRequired("        ctx.font = '15px Inter, sans-serif';\n        ctx.textAlign = 'center';", "        ctx.font = `${15 / zoom}px Inter, sans-serif`;\n        ctx.textAlign = 'center';");
 replaceRequired("        ctx.fillText(ab.icon, bx, by + 2);\n\n        ctx.font = '700 9px Inter, sans-serif';", "        ctx.fillText(ab.icon, bx, by + 2 / zoom);\n\n        ctx.font = `700 ${9 / zoom}px Inter, sans-serif`;");
-replaceRequired('        ctx.fillText(isCooling ? `${cd}t` : ab.shortLabel, bx, by + 15);', '        ctx.fillText(isCooling ? `${cd}t` : ab.shortLabel, bx, by + 15 / zoom);');
+replaceRequired('        ctx.fillText(ab.icon, bx, by + 2 / zoom);', '        ctx.fillText(display.symbol, bx, by + 2 / zoom);');
+replaceRequired('        ctx.fillText(isCooling ? `${cd}t` : ab.shortLabel, bx, by + 15);', '        ctx.fillText(isCooling ? `${cd}t` : display.label, bx, by + 15 / zoom);');
 replaceRequired("      if (state.pointer.mode === 'drag-handle' && state.phase === 'planning') {\n        const sel = getSelectedPlane();", "      if (state.pointer.mode === 'drag-handle' && state.phase === 'planning') {\n        if (dist(e.clientX, e.clientY, state.pointer.startX, state.pointer.startY) < 8 && !state.pointer.dragSnapshotTaken) return;\n        const sel = getSelectedPlane();");
 replaceRequired("    window.addEventListener('resize', resizeCanvas);", "    window.addEventListener('resize', () => { resizeCanvas(); if (state.planes.length) centerCameraOnAction(); });");
-replaceRequired('  <script>\n    // --- AUDIO PROCEDURALE ---',`  <script>\n${planning}\n  </script>\n  <script>\n    // --- AUDIO PROCEDURALE ---`);
+replaceRequired('  <script>\n    // --- AUDIO PROCEDURALE ---',`  <script>\n${planning}\n${presentation}\n${tutorial}\n  </script>\n  <script>\n    // --- AUDIO PROCEDURALE ---`);
+// La carta conserva le coordinate e i livelli di terreno del prototipo.
+replaceRequired("        seaGrad.addColorStop(0, '#6c9cb3');\n        seaGrad.addColorStop(0.6, '#4f7f96');\n        seaGrad.addColorStop(1, '#386175');", "        seaGrad.addColorStop(0, '#8a9b91');\n        seaGrad.addColorStop(0.6, '#758980');\n        seaGrad.addColorStop(1, '#5d7169');");
+replaceRequired("      // Griglia di navigazione con coordinate (A-H, 1-6)","      TacticalPresentation.chartTexture(ctx, MAP_WIDTH, MAP_HEIGHT);\n\n      // Griglia di navigazione con coordinate (A-H, 1-6)");
+replaceRequired("ctx.strokeStyle = 'rgba(245, 215, 145, 0.16)';", "ctx.strokeStyle = 'rgba(222, 209, 171, 0.07)';");
+// Le sagome effettive rimangono leggibili anche quando la mappa è molto ridotta.
+replaceRequired('      ctx.translate(x, y);\n      ctx.rotate(angle);\n      if (isGhost) ctx.globalAlpha = 0.45;', '      ctx.translate(x, y);\n      ctx.rotate(angle);\n      if (!isGhost) { const iconScale = Math.max(1, 0.75 / state.camera.zoom); ctx.scale(iconScale, iconScale); }\n      if (isGhost) ctx.globalAlpha = 0.45;');
+replaceRequired('        const barW = 46;\n        const barH = 5.5;\n        const bx = plane.x - barW * 0.5;\n        const by = plane.y - 36;', '        const markerScale = Math.max(1, 0.75 / state.camera.zoom);\n        const barW = 46 * markerScale;\n        const barH = 5.5 * markerScale;\n        const bx = plane.x - barW * 0.5;\n        const by = plane.y - 42 * markerScale;');
+replaceRequired("        ctx.font = '700 11px Inter, sans-serif';\n        ctx.textAlign = 'center';\n        ctx.fillStyle = plane.team", "        ctx.font = `700 ${11 * markerScale}px Inter, sans-serif`;\n        ctx.textAlign = 'center';\n        ctx.fillStyle = plane.team");
+const groundStart=html.indexOf('        ctx.translate(g.x, g.y);',html.indexOf('    function drawGroundUnits()'));
+const groundEnd=html.indexOf('        const barW = 42;',groundStart);
+if(groundStart<0||groundEnd<0)throw Error('Grafica delle strutture non trovata');
+html=html.slice(0,groundStart)+`        TacticalPresentation.groundSymbol(ctx, g);\n        ctx.translate(g.x, g.y);\n`+html.slice(groundEnd);
+// I badge delle abilità usano colori e sigle da plancia, non emoji.
+replaceRequired("          : (isActive ? 'rgba(217, 119, 6, 0.96)' : 'rgba(15, 23, 42, 0.94)');", "          : (isActive ? 'rgba(151, 117, 61, 0.98)' : 'rgba(42, 52, 45, 0.97)');");
+replaceRequired("        ctx.strokeStyle = isCooling ? '#57534e' : (isActive ? '#fef08a' : '#38bdf8');", "        ctx.strokeStyle = isCooling ? '#706d60' : (isActive ? '#f1dda6' : '#cbb98a');");
+replaceRequired('      <button id="launchMissionBtn"',`      <div id="tutorialDiagram" hidden aria-label="Schema: seleziona l'aereo, trascina la freccia di arrivo e premi esegui" style="margin:8px 0 14px;padding:8px;background:#1a2926;border:1px solid #8e815c;border-radius:12px"><svg viewBox="0 0 360 70" width="100%" height="70" role="img" aria-label="Una rotta tratteggiata collega l'aereo alla freccia di arrivo"><path d="M45 40 Q 145 -5 280 35" fill="none" stroke="#d8c28a" stroke-width="3" stroke-dasharray="8 5"/><path d="M29 40 l15 -8 16 8 -16 8z" fill="#8ca88b"/><circle cx="280" cy="35" r="13" fill="#d3b16b"/><path d="M276 29 l10 6 -10 6z" fill="#26362f"/><text x="45" y="64" fill="#e2d5b5" font-size="11" text-anchor="middle">AEREO</text><text x="280" y="64" fill="#e2d5b5" font-size="11" text-anchor="middle">DESTINAZIONE</text></svg></div>\n      <button id="launchMissionBtn"`);
 const oldEndCondition='if (playersAlive.length === 0 || enemiesAlive.length === 0 || bossEliminated || enemyGroundDestroyed)';
 if(!html.includes(oldEndCondition))throw Error('Condizione di vittoria originale non trovata');
 html=html.replace(oldEndCondition,"if (playersAlive.length === 0 || (enemiesAlive.length === 0 && state.currentObjective.type !== 'destroy_ground') || bossEliminated || enemyGroundDestroyed)");
@@ -61,6 +83,7 @@ html=html.replaceAll('Doppio clic per il menu bonus.','I bonus disponibili sono 
 html=html.replaceAll('Doppio clic sull’aereo per scegliere il bonus indipendente.','I bonus disponibili sono accanto alla freccia di arrivo.');
 html=html.replaceAll('Doppio clic sull’aereo per scegliere le azioni speciali.','Le azioni speciali disponibili sono accanto alla freccia di arrivo.');
 html=html.replaceAll('doppio tap su un aereo per il menu bonus','seleziona un aereo e usa i bonus accanto alla destinazione');
+html=html.replace("roleHint: 'Intercettore agile • Virata stretta • Immelmann'", "roleHint: 'Intercettore agile • Virata stretta'");
 html=html.replace('</style>',`@media (max-width: 600px) {
       header.safe-top { flex-wrap: wrap; }
       header.safe-top > div:first-child { width: 100%; justify-content: space-between; }
@@ -68,9 +91,12 @@ html=html.replace('</style>',`@media (max-width: 600px) {
     }
     footer > div { width: max-content; margin-left: auto; margin-right: auto; }
     footer > div > div:first-of-type, footer > div > div:nth-of-type(2) > div { display: none !important; }
+    #tutorialCoach { position:fixed; z-index:25; left:12px; bottom:max(88px,env(safe-area-inset-bottom)); max-width:min(360px,calc(100vw - 24px)); display:flex; gap:12px; align-items:start; padding:12px 14px; background:rgba(35,47,40,.96); color:#f0e2bd; border:1px solid #bca879; border-radius:12px; font:600 13px/1.45 Inter,sans-serif; box-shadow:0 6px 24px #0006; }
+    #tutorialCoach[hidden], #tutorialDiagram[hidden] { display:none !important; }
+    #tutorialCoach button { border:0; color:#e4d1a5; background:transparent; font-size:20px; line-height:1; cursor:pointer; }
   </style>`);
 html=html.replace('<button id="startPlayingBtn"',`<div class="mt-4 border-t border-amber-800/60 pt-3"><label for="musicControl" class="text-xs font-bold text-amber-200">Colonna sonora</label><select id="musicControl" class="ml-2 bg-stone-900 text-amber-100 rounded-lg p-2 text-xs"><option value="off">Disattivata</option><option value="0">Rotta all'alba</option><option value="1">Cieli lontani</option><option value="shuffle">Shuffle</option></select><label for="musicVolume" class="text-xs ml-2">Volume</label><input id="musicVolume" aria-label="Volume musica" type="range" min="0" max="100" value="35" class="w-20 align-middle"></div><button id="startPlayingBtn"`);
-html=html.replace('</body>',`<script>\n${music}\n</script>\n</body>`);
+html=html.replace('</body>',`<script>\n${music}\nTutorialCoach.connect(document.getElementById('gameCanvas'), document.getElementById('executeTurnBtn'));\n</script>\n</body>`);
 await writeFile('gioco.html',html,'utf8');
 await writeFile('index.html',html,'utf8');
 console.log(`Creati gioco.html e index.html con ${missions.length} missioni.`);

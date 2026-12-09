@@ -6,7 +6,7 @@ Gioco tattico a turni ispirato a SteamBirds. Questa versione usa il motore e la 
 
 Apri **`gioco.html`** nel browser. Non è necessario avviare un server per caricare le missioni: il file generato le contiene già. Come il prototipo originale, la pagina utilizza Tailwind e font caricati dalla rete: senza connessione la presentazione potrebbe non funzionare correttamente. Per un'esperienza su iPhone apri il file o un sito che lo ospita in Safari; la compatibilità su dispositivo fisico va ancora verificata.
 
-Tocca un aereo per selezionarlo e pianifica la rotta trascinando il mirino. I bonus disponibili compaiono accanto alla destinazione della rotta; toccali per attivarli o disattivarli. Premi **Esegui** per risolvere simultaneamente le mosse. Il pulsante `?` apre la guida e le opzioni della colonna sonora. La musica generativa si avvia solo dopo averla selezionata.
+Inizia dalla **Scuola di volo** e segui le indicazioni sulla mappa. Tocca un aereo per selezionarlo e pianifica la rotta trascinando il mirino. I bonus disponibili compaiono accanto alla destinazione della rotta; toccali per attivarli o disattivarli. Premi **Esegui** per risolvere simultaneamente le mosse. Il pulsante `?` apre la guida e le opzioni della colonna sonora. La musica generativa si avvia solo dopo averla selezionata.
 
 ## Modificare le missioni
 
@@ -16,4 +16,4 @@ Per ospitare il gioco online pubblica `index.html` su un hosting statico. `npm r
 
 ## Stato
 
-La campagna contiene tre missioni iniziali di fantasia; non è una campagna storica completa. Le meccaniche sono quelle del prototipo originale, con una correzione alla vittoria nelle missioni che richiedono la distruzione di un bersaglio a terra. La grafica è quella del prototipo, non una nuova direzione artistica. Verifiche e limiti sono descritti in [docs/test.md](docs/test.md).
+La campagna contiene un addestramento e tre missioni iniziali di fantasia; non è una campagna storica completa. Le meccaniche sono quelle del prototipo originale, con una correzione alla vittoria nelle missioni che richiedono la distruzione di un bersaglio a terra. La carta, le strutture e i bonus hanno ricevuto una prima revisione grafica; velivoli e altre risorse restano da affinare. Verifiche e limiti sono descritti in [docs/test.md](docs/test.md).
