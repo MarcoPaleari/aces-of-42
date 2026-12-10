@@ -68,7 +68,7 @@
     "fullTitle": "Bombardiere B-25 Mitchell",
     "enemyTitle": "Bombardiere Ju 88",
     "roleHint": "Bombardamento sotto il velivolo • Torretta difensiva",
-    "enemyIntel": "Il Ju 88 ha una torretta difensiva: osserva i settori di tiro e intercettalo prima che raggiunga il bersaglio.",
+    "enemyIntel": "Bombardiere lento e resistente: il cannone frontale e la postazione posteriore hanno gittata limitata.",
     "briefingDesc": "Bombardiere medio: colpisce automaticamente gli obiettivi a terra quando li sorvola. Le armi frontali sono poco efficaci contro le strutture.",
     "maxHp": 165,
     "minSpeed": 110,
@@ -81,13 +81,13 @@
     "turretRange": 195,
     "turretDamage": 1.45,
     "enemyStats": {
-      "maxHp": 140,
-      "minSpeed": 125,
-      "maxSpeed": 235,
+      "maxHp": 110,
+      "minSpeed": 100,
+      "maxSpeed": 180,
       "maxTurnAngle": 1.0053096491487339,
-      "gunRange": 245,
+      "gunRange": 185,
       "gunHalfAngle": 0.37699111843077515,
-      "damagePerHit": 1.85
+      "damagePerHit": 1.15
     },
     "renderClass": "bomber",
     "abilityIds": [
@@ -98,7 +98,7 @@
       {
         "id": "front",
         "position": {
-          "forward": 0,
+          "forward": 22,
           "right": 0
         },
         "angle": 0,
@@ -113,20 +113,20 @@
         "abilityNoFire": true,
         "ambush": true,
         "enemy": {
-          "range": 245,
+          "range": 185,
           "halfAngle": 0.37699111843077515,
-          "airDamage": 1.85,
-          "groundDamage": 0.222
+          "airDamage": 1.15,
+          "groundDamage": 0.13799999999999998
         }
       },
       {
         "id": "turret",
         "position": {
-          "forward": 0,
+          "forward": -18,
           "right": 0
         },
-        "angle": 0,
-        "halfAngle": 3.141592653589793,
+        "angle": 3.141592653589793,
+        "halfAngle": 1.5707963267948966,
         "range": 195,
         "airDamage": 1.45,
         "groundDamage": 0,
@@ -135,7 +135,11 @@
         "abilityCone": false,
         "abilityDamage": false,
         "abilityNoFire": false,
-        "ambush": false
+        "ambush": false,
+        "enemy": {
+          "range": 145,
+          "airDamage": 0.6
+        }
       }
     ],
     "bombDamage": 55,
@@ -323,89 +327,5 @@
         }
       }
     ]
-  },
-  "bomber_port": {
-    "key": "bomber_port",
-    "label": "B-25",
-    "enemyLabel": "Ju 88",
-    "fullTitle": "Bombardiere B-25 Mitchell",
-    "enemyTitle": "Bombardiere Ju 88",
-    "roleHint": "Bombardamento sotto il velivolo • Torretta difensiva",
-    "enemyIntel": "Bombardiere lento e resistente: il cannone frontale e la postazione posteriore hanno gittata limitata.",
-    "briefingDesc": "Bombardiere medio: colpisce automaticamente gli obiettivi a terra quando li sorvola. Le armi frontali sono poco efficaci contro le strutture.",
-    "maxHp": 165,
-    "minSpeed": 110,
-    "maxSpeed": 210,
-    "maxTurnAngle": 0.91106186954104,
-    "gunRange": 235,
-    "gunHalfAngle": 0.37699111843077515,
-    "damagePerHit": 1.95,
-    "groundDamageMult": 0.12,
-    "turretRange": 195,
-    "turretDamage": 1.45,
-    "enemyStats": {
-      "maxHp": 110,
-      "minSpeed": 100,
-      "maxSpeed": 180,
-      "maxTurnAngle": 1.0053096491487339,
-      "gunRange": 185,
-      "gunHalfAngle": 0.37699111843077515,
-      "damagePerHit": 1.15
-    },
-    "renderClass": "bomber",
-    "abilityIds": [
-      "bomber.repair",
-      "bomber.evade"
-    ],
-    "weapons": [
-      {
-        "id": "front",
-        "position": {
-          "forward": 22,
-          "right": 0
-        },
-        "angle": 0,
-        "halfAngle": 0.37699111843077515,
-        "range": 235,
-        "airDamage": 1.95,
-        "groundDamage": 0.23399999999999999,
-        "retarget": "when_invalid",
-        "allowFocus": true,
-        "abilityCone": true,
-        "abilityDamage": true,
-        "abilityNoFire": true,
-        "ambush": true,
-        "enemy": {
-          "range": 185,
-          "halfAngle": 0.37699111843077515,
-          "airDamage": 1.15,
-          "groundDamage": 0.13799999999999998
-        }
-      },
-      {
-        "id": "turret",
-        "position": {
-          "forward": -18,
-          "right": 0
-        },
-        "angle": 3.141592653589793,
-        "halfAngle": 1.5707963267948966,
-        "range": 195,
-        "airDamage": 1.45,
-        "groundDamage": 0,
-        "retarget": "when_invalid",
-        "allowFocus": true,
-        "abilityCone": false,
-        "abilityDamage": false,
-        "abilityNoFire": false,
-        "ambush": false,
-        "enemy": {
-          "range": 145,
-          "airDamage": 0.6
-        }
-      }
-    ],
-    "bombDamage": 55,
-    "bombRadius": 45
   }
 }

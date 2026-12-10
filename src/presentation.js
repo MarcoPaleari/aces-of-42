@@ -140,24 +140,48 @@ var TacticalPresentation = (() => {
       ctx.font='700 14px Inter,sans-serif';ctx.textAlign='center';ctx.fillStyle='#f6ead3';chartLabel(ctx,'▲ RILIEVO',ridge.x,ridge.y+4,gridRotation);ctx.restore();
     }
   }
+  // Geografia della carta notturna, nelle stesse coordinate degli obiettivi.
+  function nightLayout(width,height) {
+    const sx=width/2560,sy=height/1920;
+    const scale=([x,y])=>({x:x*sx,y:y*sy});
+    return {
+      river:[[-120,1190],[250,1115],[520,1080],[850,1120],[1130,1020],[1470,1050],[1790,930],[2110,980],[2680,880]].map(scale),
+      roads:[
+        [[-120,890],[220,870],[590,960],[1040,850],[1500,800],[2050,730],[2700,770]].map(scale),
+        [[-100,1370],[250,1270],[600,1260],[1000,1300],[1470,1170],[2050,1260],[2690,1160]].map(scale),
+        [[260,-100],[330,400],[590,960],[770,1410],[860,2020]].map(scale),
+        [[1080,-100],[1000,450],[980,850],[1130,1340],[1190,2020]].map(scale)
+      ],
+      districts:[[590,960,270,185],[335,790,210,135],[850,825,230,150],[715,1320,245,130],[1230,865,165,110],[1470,1210,170,115]].map(([x,y,rx,ry])=>({x:x*sx,y:y*sy,rx:rx*sx,ry:ry*sy}))
+    };
+  }
   function nightCity(ctx,width,height) {
+    const layout=nightLayout(width,height);
     ctx.save();ctx.fillStyle='rgba(12,24,39,.63)';ctx.fillRect(0,0,width,height);
-    // Tessuto urbano e Tamigi, disegnati sulla carta e senza effetti sul combattimento.
-    ctx.strokeStyle='rgba(185,181,154,.17)';ctx.lineWidth=3;
-    for(let x=80;x<1450;x+=110){ctx.beginPath();ctx.moveTo(x,320);ctx.lineTo(x+170,1600);ctx.stroke();}
-    for(let y=380;y<1620;y+=105){ctx.beginPath();ctx.moveTo(20,y);ctx.lineTo(1450,y-130);ctx.stroke();}
-    ctx.strokeStyle='rgba(67,103,127,.83)';ctx.lineWidth=50;ctx.beginPath();ctx.moveTo(0,1250);ctx.bezierCurveTo(340,1180,440,1020,760,1050);ctx.bezierCurveTo(1020,1080,1100,920,1500,930);ctx.stroke();
-    ctx.strokeStyle='rgba(164,181,177,.35)';ctx.lineWidth=2;ctx.stroke();
-    for(let i=0;i<220;i++){
-      const x=90+(i*137)%1320,y=350+(i*263)%1200;
-      if(Math.hypot((x-590)/1.4,y-960)>620)continue;
-      ctx.fillStyle=i%5===0?'rgba(234,197,122,.35)':'rgba(172,174,157,.19)';ctx.fillRect(x,y,10+i%4*3,8+i%3*3);
+    // Quartieri irregolari, più fitti attorno al centro: nessuna griglia di case ripetute.
+    for(const [index,d] of layout.districts.entries()){
+      ctx.save();ctx.translate(d.x,d.y);ctx.rotate((index%3-1)*.19);
+      ctx.fillStyle='rgba(198,190,157,.07)';ctx.strokeStyle='rgba(214,203,166,.18)';ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.moveTo(-d.rx*.92,-d.ry*.25);ctx.lineTo(-d.rx*.66,-d.ry*.83);ctx.lineTo(d.rx*.2,-d.ry);ctx.lineTo(d.rx*.9,-d.ry*.48);ctx.lineTo(d.rx,d.ry*.35);ctx.lineTo(d.rx*.35,d.ry*.88);ctx.lineTo(-d.rx*.6,d.ry*.76);ctx.closePath();ctx.fill();ctx.stroke();
+      for(let i=0;i<34;i++){
+        const x=((i*73+index*29)%180/90-1)*d.rx*.83,y=((i*47+index*11)%160/80-1)*d.ry*.7;
+        if(x*x/(d.rx*d.rx)+y*y/(d.ry*d.ry)>.72)continue;
+        ctx.fillStyle=i%7===0?'rgba(234,197,122,.35)':'rgba(190,188,166,.24)';ctx.fillRect(x,y,5+i%4*2,4+i%3*2);
+      }
+      ctx.restore();
     }
-    // Fasci di ricerca decorativi: la visibilità delle unità rimane invariata.
+    function trace(points){ctx.beginPath();ctx.moveTo(points[0].x,points[0].y);for(let i=1;i<points.length-1;i++){const p=points[i],n=points[i+1];ctx.quadraticCurveTo(p.x,p.y,(p.x+n.x)/2,(p.y+n.y)/2);}const last=points[points.length-1];ctx.lineTo(last.x,last.y);}
+    for(const road of layout.roads){trace(road);ctx.strokeStyle='rgba(206,193,157,.23)';ctx.lineWidth=3;ctx.stroke();}
+    // Il Tamigi continua fino ai bordi e le strade lo attraversano su piccoli ponti.
+    trace(layout.river);ctx.strokeStyle='rgba(41,64,76,.94)';ctx.lineWidth=64;ctx.lineCap='round';ctx.stroke();
+    ctx.strokeStyle='rgba(149,170,169,.35)';ctx.lineWidth=2;ctx.stroke();
+    ctx.strokeStyle='rgba(211,199,164,.48)';ctx.lineWidth=5;
+    for(const [x,y,a] of [[420,1088,-.25],[760,1104,.25],[1125,1031,-.12],[1510,1036,-.18],[2050,958,.12]]){ctx.save();ctx.translate(x*width/2560,y*height/1920);ctx.rotate(a);ctx.beginPath();ctx.moveTo(0,-38);ctx.lineTo(0,38);ctx.stroke();ctx.restore();}
+    // Fasci discreti; non modificano la visibilità delle unità.
     for(const [x,y,a] of [[420,1210,-1.05],[830,1050,-.8],[270,820,-1.3]]){
-      ctx.save();ctx.translate(x,y);ctx.rotate(a);const beam=ctx.createLinearGradient(0,0,500,0);
-      beam.addColorStop(0,'rgba(250,230,174,.22)');beam.addColorStop(1,'rgba(250,230,174,0)');ctx.fillStyle=beam;
-      ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(500,-50);ctx.lineTo(500,50);ctx.closePath();ctx.fill();ctx.restore();
+      ctx.save();ctx.translate(x*width/2560,y*height/1920);ctx.rotate(a);const beam=ctx.createLinearGradient(0,0,500,0);
+      beam.addColorStop(0,'rgba(250,230,174,.13)');beam.addColorStop(1,'rgba(250,230,174,0)');ctx.fillStyle=beam;
+      ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(500,-42);ctx.lineTo(500,42);ctx.closePath();ctx.fill();ctx.restore();
     }
     ctx.restore();
   }
@@ -272,11 +296,11 @@ var TacticalPresentation = (() => {
     }else if(unit.visualType==='chart_flak'){
       ctx.shadowBlur=0;ctx.strokeStyle='#544d3d';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,9,0,Math.PI*2);ctx.moveTo(-6,0);ctx.lineTo(6,0);ctx.moveTo(0,-6);ctx.lineTo(0,6);ctx.stroke();
     }else if(unit.visualType==='city'){
-      ctx.shadowBlur=0;ctx.fillStyle='rgba(216,192,145,.24)';ctx.beginPath();ctx.arc(0,0,100,0,Math.PI*2);ctx.fill();
-      for(let y=-72;y<=72;y+=24)for(let x=-100;x<=100;x+=30){
-        if(Math.abs(x)+Math.abs(y)>155)continue;ctx.fillStyle=(x+y)%3===0?'#918b76':'#73796d';ctx.fillRect(x,y,23,16);ctx.strokeStyle='#c9bea2';ctx.lineWidth=1;ctx.strokeRect(x,y,23,16);
-        ctx.fillStyle='#e7c781';ctx.fillRect(x+5,y+5,3,3);ctx.fillRect(x+15,y+5,3,3);
-      }
+      // Centro urbano bersaglio: un settore marcato sulla carta, non un'icona sovradimensionata.
+      ctx.shadowBlur=0;ctx.strokeStyle='rgba(233,209,152,.8)';ctx.lineWidth=1.5;
+      ctx.setLineDash([6,5]);ctx.beginPath();ctx.arc(0,0,45,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+      ctx.fillStyle='#b9ac8c';ctx.strokeStyle='#e3d2a3';ctx.lineWidth=1;
+      for(const [x,y,w,h] of [[-25,-18,20,11],[4,-23,14,15],[-28,8,12,16],[-6,5,28,12],[23,-4,9,20]]){ctx.fillRect(x,y,w,h);ctx.strokeRect(x,y,w,h);}
     }else if(unit.visualType==='harbor'){
       // Porto terrestre a ovest della linea di costa, con moli che si protendono in mare.
       ctx.shadowBlur=0;ctx.fillStyle='#7b896e';ctx.strokeStyle='#59624f';ctx.lineWidth=2;
@@ -307,5 +331,5 @@ var TacticalPresentation = (() => {
     }
     ctx.restore();
   }
-  return {abilityDisplay,chartLabel,loadSprites,aircraftAsset,drawAircraftSprite,chartTexture,terrainElevation,contourSegments,shoreX,harborGeometry,harborChart,coastalContours,landRidge,nightCity,trainingChart,chartDeskDetails,groundSymbol};
+  return {abilityDisplay,chartLabel,loadSprites,aircraftAsset,drawAircraftSprite,chartTexture,terrainElevation,contourSegments,shoreX,harborGeometry,harborChart,coastalContours,landRidge,nightLayout,nightCity,trainingChart,chartDeskDetails,groundSymbol};
 })();

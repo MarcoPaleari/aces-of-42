@@ -23,7 +23,7 @@ test('operational sheet renders allied and enemy sections without exposing hidde
 });
 test('bomber preview uses real enemy weapon sectors and range',()=>{
  const aircraft=JSON.parse(readFileSync('content/aircraft.json','utf8'));
- for(const name of ['bomber','bomber_port']){
+ for(const name of ['bomber']){
   const plane=aircraft[name],stats={...plane,...plane.enemyStats};
   const expected=c.Weapons.effective(stats,'enemy',null).filter(w=>w.airDamage>0);
   const shown=c.MissionBriefing.sectors(plane,'enemy');
@@ -35,8 +35,8 @@ test('bomber diagram calls the game aircraft renderer and draws each real sector
  const aircraft=JSON.parse(readFileSync('content/aircraft.json','utf8')),arcs=[];
  const ctx={beginPath(){},moveTo(){},arc(...args){arcs.push(args)},closePath(){},fill(){},stroke(){}};
  const canvas={width:130,height:120,getContext:()=>ctx};let used=null;
- c.MissionBriefing.preview(canvas,aircraft.bomber_port,'bomber_port','enemy',(...args)=>{used=args},true);
- assert.equal(used[0].planeClass,'bomber_port');assert.equal(used[0].team,'enemy');assert.equal(used[5],ctx);
+ c.MissionBriefing.preview(canvas,aircraft.bomber,'bomber','enemy',(...args)=>{used=args},true);
+ assert.equal(used[0].planeClass,'bomber');assert.equal(used[0].team,'enemy');assert.equal(used[5],ctx);
  assert.equal(arcs.length,2);assert.ok(Math.abs((arcs[1][4]-arcs[1][3])-Math.PI)<1e-8);
 });
 

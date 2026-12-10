@@ -21,9 +21,8 @@ var WeaponVisuals = (() => {
       if(selected&&w.id!=='front'&&options.length){
         const zoom=typeof state==='undefined'?1:Math.max(state.camera?.zoom||1,.1);
         const name=w.label||(w.id==='turret'?'TORRETTA':w.id.toUpperCase());
-        const ranges=options.map(o=>`${options.length>1?o.label+' ':''}${Math.round(o.range)}`).join(' / ');
         ctx.save();ctx.fillStyle=plane.team==='enemy'?'#9b2631':'#155c70';ctx.textAlign='center';ctx.font=`bold ${12/zoom}px Inter,sans-serif`;
-        ctx.fillText(`${name} ${when} · ${ranges}`,p.x,p.y-(45+labelIndex*15)/zoom);ctx.restore();labelIndex++;
+        ctx.fillText(`${name} ${when}`,p.x,p.y-(45+labelIndex*15)/zoom);ctx.restore();labelIndex++;
       }
     }
   }

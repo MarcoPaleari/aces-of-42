@@ -248,8 +248,7 @@
     },
     "enemyAbilityLimits": {
       "fighter": [],
-      "bomber": [],
-      "bomber_port": []
+      "bomber": []
     },
     "windStreams": [],
     "id": "aurora-porto",
@@ -384,7 +383,7 @@
       {
         "id": "b1",
         "name": "Bombardiere 1",
-        "planeClass": "bomber_port",
+        "planeClass": "bomber",
         "dx": 900,
         "dy": -100,
         "angle": 3.14
@@ -392,7 +391,7 @@
       {
         "id": "b2",
         "name": "Bombardiere 2",
-        "planeClass": "bomber_port",
+        "planeClass": "bomber",
         "dx": 900,
         "dy": 100,
         "angle": 3.14

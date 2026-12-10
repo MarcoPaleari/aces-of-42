@@ -76,7 +76,7 @@ let html=source.slice(0,start)+'    const CAMPAIGN_MISSIONS = '+JSON.stringify(m
 function replaceRequired(before,after){if(!html.includes(before))throw Error(`Punto di integrazione non trovato: ${before.slice(0,80)}`);html=html.replace(before,after);}
 replaceRequired('      <p id="briefingStory"',`      <img id="chapterOneArt" hidden alt="Illustrazione: caccia sopra il Canale e bombardieri in lontananza" src="data:image/png;base64,${chapterArt}" style="display:block;width:100%;height:100px;object-fit:cover;border-radius:10px;margin-bottom:12px" />\n      <p id="briefingStory"`);
 replaceRequired("      const storyEl = document.getElementById('briefingStory');", "      const chapterArt = document.getElementById('chapterOneArt'); chapterArt.style.display = missionData.sectorTag?.startsWith('ATTO I •') ? 'block' : 'none';\n      const storyEl = document.getElementById('briefingStory');");
-replaceRequired("if (storyEl) storyEl.textContent = missionData.story || '';", "if (storyEl) storyEl.textContent = missionData.id === 'aurora-canale' ? '' : (missionData.story || '');");
+replaceRequired("if (storyEl) storyEl.textContent = missionData.story || '';", "if (storyEl) storyEl.textContent = missionData.tutorial ? (missionData.story || '') : '';");
 const hitStart=html.indexOf('    function findTouchedHandleOrPlane(wx, wy) {');
 const hitEnd=html.indexOf('    function checkRadarClick(sx, sy) {',hitStart);
 if(hitStart<0||hitEnd<0)throw Error('Controlli di selezione non trovati');
@@ -246,6 +246,7 @@ replaceRequired('      TacticalPresentation.trainingChart(ctx, MAP_WIDTH, MAP_HE
 replaceRequired('for (let y = 0; y <= MAP_HEIGHT; y += 60) {\n          const wave = Math.sin(y * 0.006) * 48 + Math.cos(y * 0.015) * 22;\n          ctx.lineTo(cx + wave, y);', 'for (let y = 0; y <= MAP_HEIGHT; y += 20) {\n          ctx.lineTo(TacticalPresentation.shoreX(y, layout), y);');
 replaceRequired('      state.islands.forEach(drawCartographicIsland);', "      TacticalPresentation.harborChart(ctx, state.groundUnits.find(g => g.visualType === 'chart_port' && g.alive), state.terrainLayout);\n      state.islands.forEach(drawCartographicIsland);");
 replaceRequired('ctx.fillText(`🗺️ ${layout.landName.toUpperCase()}`, 55, 68);', 'ctx.fillText(layout.landName.toUpperCase(), 55, 68);');
+replaceRequired('      state.clouds.forEach(c => {\n        ctx.fillStyle', "      state.clouds.forEach(c => {\n        if (state.currentMissionData?.visualTheme === 'night') return;\n        ctx.fillStyle");
 replaceRequired('      state.islands.forEach(drawCartographicIsland);', '      state.islands.forEach(island => island.landRidge ? TacticalPresentation.landRidge(ctx, island, state.currentMissionData?.gridRotation || 0) : drawCartographicIsland(island));');
 replaceRequired('ctx.fillText(layout.landName.toUpperCase(), 55, 72);', "TacticalPresentation.chartLabel(ctx, layout.landName.toUpperCase(), 55, 72, state.currentMissionData?.gridRotation || 0);");
 replaceRequired('ctx.fillText(island.name.toUpperCase(), island.x, island.y + island.baseR + 22);', "TacticalPresentation.chartLabel(ctx, island.name.toUpperCase(), island.x, island.y + island.baseR + 22, state.currentMissionData?.gridRotation || 0);");
@@ -269,9 +270,9 @@ const groundStart=html.indexOf('        ctx.translate(g.x, g.y);',html.indexOf('
 const groundEnd=html.indexOf('        const barW = 42;',groundStart);
 if(groundStart<0||groundEnd<0)throw Error('Grafica delle strutture non trovata');
 html=html.slice(0,groundStart)+`        TacticalPresentation.groundSymbol(ctx, g);\n        ctx.translate(g.x, g.y);\n`+html.slice(groundEnd);
-replaceRequired('        ctx.fillRect(-barW * 0.5, -24, barW, 5);', "        const groundLabelY = g.unitType === 'flak' ? -24 : (g.visualType === 'harbor' ? -145 : (g.visualType === 'city' ? -115 : -62));\n        ctx.fillRect(-barW * 0.5, groundLabelY, barW, 5);");
+replaceRequired('        ctx.fillRect(-barW * 0.5, -24, barW, 5);', "        const groundLabelY = g.unitType === 'flak' ? -24 : (g.visualType === 'harbor' ? -145 : (g.visualType === 'city' ? -62 : -62));\n        ctx.fillRect(-barW * 0.5, groundLabelY, barW, 5);");
 replaceRequired('        ctx.fillRect(-barW * 0.5, -24, barW * hpRatio, 5);', '        ctx.fillRect(-barW * 0.5, groundLabelY, barW * hpRatio, 5);');
-replaceRequired('        ctx.fillText(g.name, 0, 26);', "        TacticalPresentation.chartLabel(ctx, g.name, 0, g.unitType === 'flak' ? 32 : (g.visualType === 'harbor' ? 145 : (g.visualType === 'city' ? 115 : 62)), state.currentMissionData?.gridRotation || 0);");
+replaceRequired('        ctx.fillText(g.name, 0, 26);', "        TacticalPresentation.chartLabel(ctx, g.name, 0, g.unitType === 'flak' ? 32 : (g.visualType === 'harbor' ? 145 : (g.visualType === 'city' ? 62 : 62)), state.currentMissionData?.gridRotation || 0);");
 replaceRequired("        ctx.font = '700 10px Inter, sans-serif';\n        ctx.textAlign = 'center';\n        ctx.fillStyle = isAlly", "        ctx.font = '700 14px Inter, sans-serif';\n        ctx.textAlign = 'center';\n        ctx.fillStyle = isAlly");
 // I badge delle abilità usano colori e sigle da plancia, non emoji.
 replaceRequired("          : (isActive ? 'rgba(217, 119, 6, 0.96)' : 'rgba(15, 23, 42, 0.94)');", "          : (isActive ? 'rgba(151, 117, 61, 0.98)' : 'rgba(42, 52, 45, 0.97)');");
