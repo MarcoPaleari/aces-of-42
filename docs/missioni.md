@@ -12,17 +12,17 @@ La verifica della build intercetta dati essenziali mancanti, ID duplicati, tipi 
 
 ## Rinforzi
 
-Un array facoltativo `reinforcements` permette a una o più pattuglie alleate (`player`) o nemiche (`enemy`) di arrivare all'inizio di un turno successivo. `x` e `y` sono coordinate assolute sulla mappa; `dx` e `dy` sono scostamenti rispetto al punto d'ingresso. Gli ID devono essere unici nell'intera missione, i velivoli devono comparire all'interno della mappa e fuori dai rilievi. Esempio:
+Un array facoltativo `reinforcements` permette a una o più pattuglie alleate (`player`) o nemiche (`enemy`) di arrivare all'inizio di un turno successivo. `edge` indica il bordo (`west`, `east`, `north`, `south`); `x` e `y` sono coordinate assolute sulla mappa. Per est e ovest conta `y` con lo scostamento `dy` di ogni velivolo; per nord e sud contano `x` e `dx`. Il centro dei velivoli è posizionato 40 unità all'interno del bordo, per evitare una collisione immediata; l'angolo deve puntare verso l'interno. Gli ID devono essere unici nell'intera missione e i punti d'ingresso devono essere liberi dai rilievi. Esempio:
 
 ```json
 "reinforcements": [{
-  "turn": 3, "team": "enemy", "x": 2200, "y": 960,
+  "turn": 3, "team": "enemy", "edge": "east", "x": 2560, "y": 960,
   "message": "Radio: rinforzi nemici da est!",
   "fleet": [{"id":"e3", "name":"Rinforzo", "planeClass":"fighter", "dx":0, "dy":0, "angle":3.14159}]
 }]
 ```
 
-L'arrivo compare prima della pianificazione del turno indicato, con messaggio e mappa centrata sul punto d'ingresso. Turno e direzione stimata rispetto al centro della mappa sono visibili nel briefing e come indicazione sulla mappa. Le ondate sono inserite una sola volta e ripristinate al riavvio della missione. Negli obiettivi di eliminazione le ondate nemiche in attesa impediscono una vittoria anticipata. Se tutti gli alleati presenti sono abbattuti ma ne arriveranno altri, la missione prosegue: premi ESEGUI per far passare i turni fino all'arrivo. La distruzione di un obiettivo a terra o dei soli bersagli richiesti può portare alla vittoria mentre esistono altre ondate future.
+L'arrivo compare prima della pianificazione del turno indicato, con messaggio e mappa centrata sul punto d'ingresso. Turno e direzione sono visibili nel briefing e sul radar; durante il turno precedente le sagome trasparenti appaiono sulla mappa nella posizione di ingresso, senza essere ancora selezionabili. Le definizioni precedenti senza `edge` sono proiettate sul bordo più vicino al loro punto `x`, `y`. Le ondate sono inserite una sola volta e ripristinate al riavvio della missione. Negli obiettivi di eliminazione le ondate nemiche in attesa impediscono una vittoria anticipata. Se tutti gli alleati presenti sono abbattuti ma ne arriveranno altri, la missione prosegue: premi ESEGUI per far passare i turni fino all'arrivo. La distruzione di un obiettivo a terra o dei soli bersagli richiesti può portare alla vittoria mentre esistono altre ondate future.
 
 ## Stelle e vittoria
 
@@ -83,3 +83,5 @@ Ogni voce dell'array `weapons` in `content/aircraft.json` è una **postazione in
 Con `retarget: "when_invalid"` la postazione mantiene il bersaglio finché è valido e può cercarne un altro quando viene distrutto, esce dal settore o dalla gittata oppure è coperto. Con `"never"` rimane vincolata al primo bersaglio per la sortita, anche quando non può più colpirlo. `allowFocus: true` permette di concentrarsi sullo stesso bersaglio di un'altra postazione solo se anche quest'ultima lo consente; `false` lo impedisce. Queste regole valgono per ogni intervallo e non fanno corrispondere automaticamente le canne disegnate al numero di bersagli.
 
 I flag `abilityCone`, `abilityDamage`, `abilityNoFire` e `ambush` indicano rispettivamente se la postazione risente del modificatore di cono del bonus, del modificatore di danno, della manovra che impedisce il fuoco e del bonus imboscata aria-aria. `enemy` permette di sovrascrivere i parametri della singola postazione per la versione nemica dello stesso aereo. Per i velivoli esistenti sono state create postazioni esplicite con i valori precedenti, inclusa la torretta del bombardiere a 360°; i campi legacy restano disponibili per compatibilità ma, se esiste `weapons`, la configurazione delle postazioni determina il fuoco e gli archi mostrati.
+
+In pianificazione gli archi alleati rappresentano la posizione prevista a fine rotta. Selezionando un velivolo si leggono le postazioni aggiuntive e le relative gittate; ispezionando un nemico si vedono quelle nella sua posizione attuale, senza rivelarne la rotta. I settori sono limitati dai rilievi e solo una postazione configurata esplicitamente a 360° produce un anello completo.

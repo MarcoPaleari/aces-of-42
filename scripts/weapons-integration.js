@@ -34,10 +34,24 @@ export async function integrateWeapons(html,classes){
   if(overlays<0||from<0||to<0)throw Error('Archi nemici non trovati');
   html=html.slice(0,from)+'          WeaponVisuals.draw(enemy, p, false);\n\n'+html.slice(to);
   overlays=html.indexOf('    function drawPlanningOverlays()');
+  const enemyPlan='        const p = enemy.plan;\n';
+  from=html.indexOf(enemyPlan,overlays);
+  if(from<0)throw Error('Ispezione nemica non trovata');
+  html=html.slice(0,from)+html.slice(from).replace(enemyPlan,enemyPlan+`        if (state.inspectedEnemyId === enemy.id) {
+          WeaponVisuals.draw({...enemy, activeAbilityId:null}, {endX:enemy.x,endY:enemy.y,endAngle:enemy.angle}, true, 'ATTUALE');
+        }
+`);
+  overlays=html.indexOf('    function drawPlanningOverlays()');
   from=html.indexOf('        // Cono di tiro futuro alla fine della rotta',overlays);
   to=html.indexOf('        // Silhouette ghost di arrivo',from);
   if(from<0||to<0)throw Error('Archi alleati non trovati');
   html=html.slice(0,from)+'        WeaponVisuals.draw(player, p, isSelected);\n\n'+html.slice(to);
+
+  from=html.indexOf('    function drawTurretRing(');
+  to=html.indexOf('    function drawCartographicIsland(',from);
+  if(from<0||to<0)throw Error('Disegno torretta non trovato');
+  const ring=html.slice(from,to).replace('ctx.lineWidth = 1.2;', 'ctx.lineWidth = 2 / state.camera.zoom;').replace('ctx.setLineDash([5, 5]);','ctx.setLineDash([6 / state.camera.zoom, 4 / state.camera.zoom]);');
+  html=html.slice(0,from)+ring+html.slice(to);
 
   // Anche il percorso di emergenza dell'IA usa postazioni e visuale reali.
   const legacy=html.indexOf('    function planEnemyTurnsLegacy()');

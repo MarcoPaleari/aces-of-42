@@ -1,6 +1,6 @@
 /* Ciclo di missione, messaggi di rinforzo e risultato persistente. */
 var MissionRuntime = (() => {
-  const direction=w=>{const x=(w.x-1280)/1280,y=(w.y-960)/960;return Math.abs(x)>=Math.abs(y)?(x<0?'ovest':'est'):(y<0?'nord':'sud');};
+  const direction=w=>({west:'ovest',east:'est',north:'nord',south:'sud'})[Reinforcements.edge(w,MAP_WIDTH,MAP_HEIGHT)];
   const desc=c=>c.label||({max_losses:`Perdite massime: ${c.max}`,max_turn:`Entro il turno ${c.max}`,structure_health:`Struttura almeno al ${c.minPercent}%`}[c.type]||c.type);
   function briefing(m){
     const lines=(m.reinforcements||[]).map(w=>`${w.team==='player'?'Alleati':'Nemici'}: turno ${w.turn}, da ${direction(w)}`);
@@ -10,16 +10,24 @@ var MissionRuntime = (() => {
   function markers(){
     if(state.phase!=='planning')return;
     for(const w of state.pendingReinforcements||[]){
-      ctx.save();ctx.translate(w.x,w.y);ctx.scale(1/state.camera.zoom,1/state.camera.zoom);ctx.strokeStyle=w.team==='player'?'#65d6a5':'#ff9991';ctx.fillStyle=ctx.strokeStyle;ctx.lineWidth=2;
+      const side=Reinforcements.edge(w,MAP_WIDTH,MAP_HEIGHT),anchor=Reinforcements.entry(w,{},MAP_WIDTH,MAP_HEIGHT);
+      ctx.save();ctx.translate(anchor.x,anchor.y);ctx.scale(1/state.camera.zoom,1/state.camera.zoom);ctx.strokeStyle=w.team==='player'?'#65d6a5':'#ff9991';ctx.fillStyle=ctx.strokeStyle;ctx.lineWidth=2;
       ctx.beginPath();ctx.arc(0,0,24,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.moveTo(-12,0);ctx.lineTo(12,0);ctx.moveTo(0,-12);ctx.lineTo(0,12);ctx.stroke();
-      ctx.textAlign='center';ctx.font='bold 13px Inter, sans-serif';ctx.fillText(`${w.team==='player'?'ALLEATI':'NEMICI'} · T${w.turn} · ${direction(w).toUpperCase()}`,0,-34);ctx.restore();
+      ctx.textAlign=side==='west'?'left':side==='east'?'right':'center';ctx.font='bold 13px Inter, sans-serif';ctx.fillText(`${w.team==='player'?'ALLEATI':'NEMICI'} · T${w.turn} · ${direction(w).toUpperCase()}`,0,-34);ctx.restore();
+      if(w.turn===state.turn+1){
+        for(const plane of w.fleet){
+          const point=Reinforcements.entry(w,plane,MAP_WIDTH,MAP_HEIGHT),scale=Math.max(1,.75/state.camera.zoom);
+          const ghost={id:'preview-'+plane.id,team:w.team,planeClass:plane.planeClass,activeAbilityId:null};
+          ctx.save();ctx.translate(point.x,point.y);ctx.scale(scale,scale);drawBiplane(ghost,0,0,plane.angle,true);ctx.restore();
+        }
+      }
     }
   }
   function radar(x,y,w,h){
     if(state.phase!=='planning')return;
     ctx.save();ctx.font='bold 9px Inter,sans-serif';ctx.textAlign='center';
     for(const wave of state.pendingReinforcements||[]){
-      const px=x+wave.x/MAP_WIDTH*w,py=y+wave.y/MAP_HEIGHT*h;
+      const entry=Reinforcements.entry(wave,{},MAP_WIDTH,MAP_HEIGHT),px=x+entry.x/MAP_WIDTH*w,py=y+entry.y/MAP_HEIGHT*h;
       ctx.strokeStyle=wave.team==='player'?'#65d6a5':'#ff9991';ctx.fillStyle=ctx.strokeStyle;ctx.lineWidth=1.5;
       ctx.beginPath();ctx.rect(px-4,py-4,8,8);ctx.stroke();ctx.fillText('T'+wave.turn,px,py-6);
     }
@@ -48,7 +56,7 @@ var MissionRuntime = (() => {
     state.planes.forEach(p=>{if(!p.alive)return;p.activeAbilityId=null;p.customPlanned=false;const c=getPlaneStats(p),d=(c.minSpeed+c.maxSpeed)*.5;p.plan=computeFlightPlan(p,p.x+Math.cos(p.angle)*d,p.y+Math.sin(p.angle)*d);});
     if(!state.planes.some(p=>p.id===state.selectedPlaneId&&p.alive))state.selectedPlaneId=state.planes.find(p=>p.alive&&p.team==='player')?.id||null;
     planEnemyTurns();updateHUD();document.getElementById('finishAfterVictory').hidden=!state.continuingVictory;
-    if(!arrivals)showToast(state.selectedPlaneId?`Turno ${state.turn}: pianifica le rotte`:'Attendi i rinforzi alleati: premi ESEGUI');
+    if(!arrivals){const upcoming=Reinforcements.preview(state.pendingReinforcements||[],state.turn);showToast(upcoming.length?'Rinforzi nel prossimo turno: controlla il radar':(state.selectedPlaneId?`Turno ${state.turn}: pianifica le rotte`:'Attendi i rinforzi alleati: premi ESEGUI'));}
   }
   function finish(){
     if(state.victoryLocked){

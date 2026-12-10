@@ -1,5 +1,6 @@
 import {readFile,writeFile} from 'node:fs/promises';
 import {integrateWeapons} from './weapons-integration.js';
+import {runInNewContext} from 'node:vm';
 
 let source=(await readFile("aces_of_42_cieli_d_europa (2).html",'utf8')).replace(/\r\n/g,'\n');
 const campaign=JSON.parse(await readFile('content/aurora.json','utf8'));
@@ -16,6 +17,7 @@ const teamAI=await readFile('src/team-ai.js','utf8');
 const boundary=await readFile('src/boundary.js','utf8');
 const terrain=await readFile('src/terrain.js','utf8');
 const reinforcements=await readFile('src/reinforcements.js','utf8');
+const reinforcementRules=runInNewContext(reinforcements+'\nReinforcements');
 const rules=await readFile('src/mission-rules.js','utf8');
 const missionRuntime=await readFile('src/mission-runtime.js','utf8');
 const missiles=await readFile('src/missiles.js','utf8');
@@ -42,9 +44,12 @@ for(const m of missions){
   if(m.id){if(missionIds.has(m.id))throw Error(`ID missione duplicato: ${m.id}`);missionIds.add(m.id);}
   ids.clear();for(const unit of [...m.playerFleet,...m.enemyFleet,...(m.groundUnits||[])]){if(!unit.id||ids.has(unit.id))throw Error(`ID duplicato nella missione ${m.title}: ${unit.id}`);ids.add(unit.id);if(unit.planeClass&&!runtimeClasses[unit.planeClass])throw Error(`Aereo sconosciuto: ${unit.planeClass}`);}
   for(const wave of m.reinforcements||[]){
-    if(!Number.isInteger(wave.turn)||wave.turn<2||!['player','enemy'].includes(wave.team)||!Number.isFinite(wave.x)||!Number.isFinite(wave.y)||!Array.isArray(wave.fleet)||!wave.fleet.length)throw Error(`Rinforzi non validi: ${m.title}`);
+    if(!Number.isInteger(wave.turn)||wave.turn<2||!['player','enemy'].includes(wave.team)||!Number.isFinite(wave.x)||!Number.isFinite(wave.y)||wave.x<0||wave.x>2560||wave.y<0||wave.y>1920||(wave.edge!==undefined&&!['west','east','north','south'].includes(wave.edge))||!Array.isArray(wave.fleet)||!wave.fleet.length)throw Error(`Rinforzi non validi: ${m.title}`);
+    const side=reinforcementRules.edge(wave,2560,1920);
     for(const unit of wave.fleet){
-      if(!unit.id||ids.has(unit.id)||!runtimeClasses[unit.planeClass]||!Number.isFinite(unit.dx)||!Number.isFinite(unit.dy)||!Number.isFinite(unit.angle)||wave.x+unit.dx<=0||wave.x+unit.dx>=2560||wave.y+unit.dy<=0||wave.y+unit.dy>=1920)throw Error(`Aereo rinforzo non valido: ${unit.id||m.title}`);
+      const offset=side==='west'||side==='east'?wave.y+unit.dy:wave.x+unit.dx;
+      const limit=side==='west'||side==='east'?1920:2560;
+      if(!unit.id||ids.has(unit.id)||!runtimeClasses[unit.planeClass]||!Number.isFinite(unit.dx)||!Number.isFinite(unit.dy)||!Number.isFinite(unit.angle)||offset<40||offset>limit-40||!reinforcementRules.pointsInward(side,unit.angle))throw Error(`Aereo rinforzo non valido o non diretto verso l'interno: ${unit.id||m.title}`);
       ids.add(unit.id);
     }
   }
@@ -122,12 +127,14 @@ replaceRequired('    function finishTurnSimulation() {', `    function deployRei
       for (const wave of due) {
         for(const p of wave.fleet) {
           if(wave.team==='enemy')state.seenEnemyClasses.add(p.planeClass);
-          state.planes.push(createPlane(p.id,p.name || p.id,wave.team,p.planeClass,wave.x+p.dx,wave.y+p.dy,p.angle,!!p.isBoss));
+          const point=Reinforcements.entry(wave,p,MAP_WIDTH,MAP_HEIGHT);
+          state.planes.push(createPlane(p.id,p.name || p.id,wave.team,p.planeClass,point.x,point.y,p.angle,!!p.isBoss));
         }
       }
       if(due.length){
         const wave=due[due.length-1];
-        state.camera.x=wave.x;state.camera.y=wave.y;
+        const point=Reinforcements.entry(wave,{},MAP_WIDTH,MAP_HEIGHT);
+        state.camera.x=point.x;state.camera.y=point.y;
         showToast(due.map(w=>w.message || (w.team==='player'?'Rinforzi alleati in arrivo!':'Rinforzi nemici in arrivo!')).join(' · '));
       }
       return due.length>0;
