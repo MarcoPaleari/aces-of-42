@@ -15,6 +15,7 @@ function planEnemyTurnsTeam() {
     for(const id of abilities){
       const plane={...enemy,activeAbilityId:id}, ability=(base.abilities||[]).find(a=>a.id===id)||null;
       const stats=getPlaneStats(plane);
+      const weapons=Weapons.effective(stats,enemy.team,ability);
       for(const turn of [-1,-.68,-.34,0,.34,.68,1])for(const speed of [.35,1]){
         const angle=enemy.angle+turn*base.maxTurnAngle*(ability?.turnMult||1);
         const distance=base.minSpeed+(base.maxSpeed-base.minSpeed)*speed;
@@ -28,19 +29,24 @@ function planEnemyTurnsTeam() {
           for(const offset of [-.3,0,.3]){
             const travel=(ps.minSpeed+ps.maxSpeed)*.5, heading=player.angle+offset*ps.maxTurnAngle;
             const x=player.x+Math.cos(heading)*travel, y=player.y+Math.sin(heading)*travel;
-            const d=dist(plan.endX,plan.endY,x,y), aim=Math.abs(normalizeAngle(Math.atan2(y-plan.endY,x-plan.endX)-plan.endAngle));
-            const los=hasClearLineOfSight(plan.endX,plan.endY,x,y);
-            const fires=!ability?.noFire&&los&&d<stats.gunRange&&aim<stats.gunHalfAngle;
-            const risk=los&&d<ps.gunRange*1.1&&Math.abs(normalizeAngle(Math.atan2(plan.endY-y,plan.endX-x)-heading))<ps.gunHalfAngle*1.25;
-            sum+=-d*.09+(fires?130-aim*90:0)+(stats.turretRange>0&&d<stats.turretRange&&los?65:0)-(risk?(difficulty==='barone'?135:70):0);
-            shot ||= fires; threat ||= risk;
+            const d=dist(plan.endX,plan.endY,x,y);
+            const projectedEnemy={...enemy,x:plan.endX,y:plan.endY,angle:plan.endAngle,weaponTargets:{...(enemy.weaponTargets||{})}};
+            const predictedPlayers=opponents.map(other=>{const os=getPlaneStats({...other,activeAbilityId:null}),h=other.angle+offset*os.maxTurnAngle,t=(os.minSpeed+os.maxSpeed)*.5;return {...other,x:other.x+Math.cos(h)*t,y:other.y+Math.sin(h)*t,angle:h,weaponTargets:{}};});
+            const projectedPlayer=predictedPlayers.find(p=>p.id===player.id);
+            const fired=Weapons.select(projectedEnemy,weapons,predictedPlayers,[],hasClearLineOfSight).filter(hit=>hit.target.id===player.id);
+            const hostile=Weapons.select(projectedPlayer,Weapons.effective(ps,player.team,null),[projectedEnemy],[],hasClearLineOfSight);
+            let attack=0;
+            for(const hit of fired){const w=hit.weapon,origin=hit.origin,aim=Math.abs(normalizeAngle(Math.atan2(y-origin.y,x-origin.x)-plan.endAngle-w.angle));attack+=w.abilityDamage?130-aim*90:65;}
+            const risk=hostile.length>0;
+            sum+=-d*.09+attack-(risk?(difficulty==='barone'?135:70):0);
+            shot ||= fired.some(hit=>hit.weapon.abilityDamage); threat ||= risk;
           }
           targetScore=Math.max(targetScore,sum/3);
         }
         score+=targetScore+TacticalAI.abilityScore(ability,enemy,{shot,threat});
         if(enemy.planeClass==='bomber'&&['protect_ground','protect_targets'].includes(state.currentObjective?.type)){
           const target=state.groundUnits.find(g=>g.alive&&g.team==='player'&&g.id===state.currentObjective.targetId);
-          if(target){const d=dist(plan.endX,plan.endY,target.x,target.y),aim=Math.abs(normalizeAngle(Math.atan2(target.y-plan.endY,target.x-plan.endX)-plan.endAngle));score-=d*.12;if(!ability?.noFire&&d<stats.gunRange&&aim<stats.gunHalfAngle&&hasClearLineOfSight(plan.endX,plan.endY,target.x,target.y))score+=140;}
+          if(target){const d=dist(plan.endX,plan.endY,target.x,target.y),projected={...enemy,x:plan.endX,y:plan.endY,angle:plan.endAngle,weaponTargets:{...(enemy.weaponTargets||{})}};const predicted=opponents.map(p=>{const ps=getPlaneStats({...p,activeAbilityId:null}),d=(ps.minSpeed+ps.maxSpeed)*.5;return {...p,x:p.x+Math.cos(p.angle)*d,y:p.y+Math.sin(p.angle)*d};});score-=d*.12;if(Weapons.select(projected,weapons,predicted,[target],hasClearLineOfSight).some(hit=>hit.kind==='ground'))score+=140;}
         }
         if(state.portZones.length&&enemy.planeClass==='scout')score-=dist(plan.endX,plan.endY,state.portZones[0].x,state.portZones[0].y)*.14;
         if(difficulty==='cadetto')score+=(Math.random()-.5)*95; else if(difficulty==='asso')score+=(Math.random()-.5)*24;

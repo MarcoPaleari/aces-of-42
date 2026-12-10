@@ -60,3 +60,26 @@ Con `abilityPresentation` è possibile modificare simbolo e testo mostrati in un
 `content/aircraft.json` contiene le caratteristiche dei velivoli e `content/abilities.json` contiene i bonus, separati dalle missioni. Per aggiungere un velivolo, copia una definizione, assegna una chiave e un `key` uguali, aggiorna le statistiche e imposta `renderClass` su una delle sagome disponibili (`fighter`, `bomber`, `scout`, `thunderbolt`, `jet`). Collega i bonus tramite `abilityIds`. Per aggiungere o modificare un bonus, aggiorna il catalogo e i riferimenti dell'aereo; per rimuoverlo elimina prima i riferimenti dalle definizioni e dalle missioni.
 
 I bonus possono combinare gli effetti e i parametri già interpretati dal motore (ad esempio moltiplicatori e ricarica). Manovre con logiche nuove richiedono codice; non esiste ancora un editor visuale. `renderClass` riusa una sagoma esistente: importare grafiche personalizzate non è ancora supportato.
+
+## Armi e postazioni
+
+Ogni voce dell'array `weapons` in `content/aircraft.json` è una **postazione indipendente**: può rappresentare anche un gruppo di mitragliatrici che spara insieme e ingaggia comunque un solo bersaglio per intervallo di fuoco. Una seconda voce rappresenta una seconda postazione, capace di colpire contemporaneamente un altro bersaglio. Le definizioni precedenti prive di `weapons` continuano a usare l'arma frontale e, se presente, la torretta legacy.
+
+```json
+{
+  "id": "rear", "position": {"forward": -20, "right": 0},
+  "angle": 3.141592653589793, "halfAngle": 0.7853981633974483,
+  "range": 195, "airDamage": 1.45, "groundDamage": 0,
+  "retarget": "when_invalid", "allowFocus": true,
+  "abilityCone": false, "abilityDamage": false,
+  "abilityNoFire": false, "ambush": false
+}
+```
+
+`position.forward` e `position.right` sono scostamenti rispetto al centro dell'aereo; valori negativi indicano rispettivamente retro e sinistra. Si può così collocare la postazione davanti, dietro, di lato o al centro. `angle` orienta il settore rispetto alla prua e `halfAngle` è la sua semiampiezza, entrambi in radianti e positivi in senso orario. La posizione centrale **non implica** copertura circolare: per 360° impostare esplicitamente `halfAngle` a π. Posizione e settore ruotano con l'aereo.
+
+`range` è la gittata contro bersagli aerei e, per impostazione predefinita, anche terrestri; `groundRange` può specificare una gittata diversa per il suolo. `airDamage` e `groundDamage` sono i danni per intervallo: zero esclude il tipo di bersaglio. A parità di altre condizioni vengono scelti prima gli aerei, poi gli obiettivi al suolo, e il più vicino entro ciascuna categoria. A pari distanza si preferisce un bersaglio non già ingaggiato. L'ostacolo interrompe sempre la linea di tiro.
+
+Con `retarget: "when_invalid"` la postazione mantiene il bersaglio finché è valido e può cercarne un altro quando viene distrutto, esce dal settore o dalla gittata oppure è coperto. Con `"never"` rimane vincolata al primo bersaglio per la sortita, anche quando non può più colpirlo. `allowFocus: true` permette di concentrarsi sullo stesso bersaglio di un'altra postazione solo se anche quest'ultima lo consente; `false` lo impedisce. Queste regole valgono per ogni intervallo e non fanno corrispondere automaticamente le canne disegnate al numero di bersagli.
+
+I flag `abilityCone`, `abilityDamage`, `abilityNoFire` e `ambush` indicano rispettivamente se la postazione risente del modificatore di cono del bonus, del modificatore di danno, della manovra che impedisce il fuoco e del bonus imboscata aria-aria. `enemy` permette di sovrascrivere i parametri della singola postazione per la versione nemica dello stesso aereo. Per i velivoli esistenti sono state create postazioni esplicite con i valori precedenti, inclusa la torretta del bombardiere a 360°; i campi legacy restano disponibili per compatibilità ma, se esiste `weapons`, la configurazione delle postazioni determina il fuoco e gli archi mostrati.

@@ -803,6 +803,118 @@ var MissileRuntime = (() => {
 
   </script>
   <script>
+/* Una voce descrive una postazione indipendente, non il numero di canne visibili. */
+var Weapons = (() => {
+  const norm=a=>Math.atan2(Math.sin(a),Math.cos(a));
+  function origin(plane,w){
+    const f=w.position?.forward||0,r=w.position?.right||0,c=Math.cos(plane.angle),s=Math.sin(plane.angle);
+    return {x:plane.x+f*c-r*s,y:plane.y+f*s+r*c};
+  }
+  function effective(stats,team,ability){
+    let list=stats.weapons;
+    if(!Array.isArray(list)){
+      list=[{id:'front',position:{forward:0,right:0},angle:0,halfAngle:stats.gunHalfAngle,range:stats.gunRange,airDamage:stats.damagePerHit,groundDamage:stats.damagePerHit*(stats.groundDamageMult||1),retarget:'when_invalid',allowFocus:true,abilityNoFire:true,abilityDamage:true,ambush:true}];
+      if(stats.turretRange>0)list.push({id:'turret',position:{forward:0,right:0},angle:0,halfAngle:Math.PI,range:stats.turretRange,airDamage:stats.turretDamage,groundDamage:0,retarget:'when_invalid',allowFocus:true});
+    }
+    return list.map(item=>{
+      const w={...item,...(team==='enemy'?item.enemy||{}:{})};
+      w.halfAngle=Math.min(Math.PI,w.halfAngle*(w.abilityCone&&ability?.coneMult?ability.coneMult:1));
+      w.disabled=!!(w.abilityNoFire&&ability?.noFire);
+      const multiplier=w.abilityDamage&&ability?.dmgMult?ability.dmgMult:1;
+      w.airDamage=(w.airDamage||0)*multiplier;w.groundDamage=(w.groundDamage||0)*multiplier;
+      return w;
+    });
+  }
+  function valid(plane,w,t,kind,clear){
+    if(!plane.alive||w.disabled||!t.alive||t.team===plane.team)return false;
+    const damage=kind==='ground'?w.groundDamage:w.airDamage;if(!(damage>0))return false;
+    const p=origin(plane,w),dx=t.x-p.x,dy=t.y-p.y,range=kind==='ground'?(w.groundRange??w.range):w.range;
+    if(Math.hypot(dx,dy)>range)return false;
+    if(w.halfAngle<Math.PI&&Math.abs(norm(Math.atan2(dy,dx)-plane.angle-w.angle))>w.halfAngle)return false;
+    return clear(p.x,p.y,t.x,t.y);
+  }
+  function select(plane,weapons,air,ground,clear){
+    if(!plane.alive)return [];
+    const locks=plane.weaponTargets||(plane.weaponTargets={}),shots=[],reserved=new Map();
+    for(const w of weapons){
+      if(w.disabled)continue;
+      const entries=[...air.map(target=>({target,kind:'air'})),...ground.map(target=>({target,kind:'ground'}))];
+      const usable=e=>valid(plane,w,e.target,e.kind,clear)&&(!reserved.has(e.target.id)||(w.allowFocus!==false&&reserved.get(e.target.id)));
+      let chosen=entries.find(e=>e.target.id===locks[w.id]&&usable(e));
+      if(!chosen&&locks[w.id]&&w.retarget==='never')continue;
+      if(!chosen){
+        const p=origin(plane,w);
+        chosen=entries.filter(usable).sort((a,b)=>{
+          const type=(a.kind==='air'?0:1)-(b.kind==='air'?0:1);if(type)return type;
+          const distance=Math.hypot(a.target.x-p.x,a.target.y-p.y)-Math.hypot(b.target.x-p.x,b.target.y-p.y);
+          return Math.abs(distance)>1e-9?distance:Number(reserved.has(a.target.id))-Number(reserved.has(b.target.id));
+        })[0];
+      }
+      if(!chosen){if(w.retarget!=='never')delete locks[w.id];continue;}
+      locks[w.id]=chosen.target.id;reserved.set(chosen.target.id,w.allowFocus!==false);
+      shots.push({weapon:w,target:chosen.target,kind:chosen.kind,origin:origin(plane,w),damage:chosen.kind==='ground'?w.groundDamage:w.airDamage});
+    }
+    return shots;
+  }
+  return {origin,effective,valid,select};
+})();
+
+/* Ogni postazione produce al massimo un colpo per intervallo di combattimento. */
+var WeaponCombat = (() => {
+  function resolve(){
+    for(const shooter of state.planes){
+      // L'elenco iniziale può contenere aerei appena abbattuti dalla contraerea o da un'altra postazione.
+      if(!shooter.alive)continue;
+      const stats=getPlaneStats(shooter),ability=getActiveAbilityObj(shooter);
+      const stations=Weapons.effective(stats,shooter.team,ability);
+      const shots=Weapons.select(shooter,stations,state.planes,state.groundUnits,hasClearLineOfSight);
+      for(const shot of shots){
+        const target=shot.target,w=shot.weapon;if(!shooter.alive||!target.alive)continue;
+        const spread=(Math.random()-.5)*(shot.kind==='air'?14:16),a=Math.atan2(target.y-shot.origin.y,target.x-shot.origin.x);
+        const hx=target.x+Math.cos(a+Math.PI/2)*spread,hy=target.y+Math.sin(a+Math.PI/2)*spread;
+        const key=shooter.id+':'+w.id;
+        // Non sovrapporre tracce residue della stessa postazione su bersagli diversi.
+        state.tracers=state.tracers.filter(t=>t.weaponKey!==key);
+        state.tracers.push({x1:shot.origin.x,y1:shot.origin.y,x2:hx,y2:hy,life:.13,maxLife:.13,weaponKey:key,color:w.abilityNoFire?(shooter.startedInCover?'#34d399':(shooter.team==='player'?'#fde047':'#fb7185')):(shooter.team==='player'?'#38bdf8':'#f43f5e')});
+        if(w.abilityNoFire)audio.playGunshot();
+        const damage=shot.damage*(shot.kind==='air'&&w.ambush&&shooter.startedInCover?1.35:1);
+        if(shot.kind==='air')applyDamage(target,damage,hx,hy);
+        else{
+          target.hp-=damage;
+          if(target.hp<=0&&target.alive){target.hp=0;target.alive=false;triggerExplosion(target.x,target.y);spawnFloatingText(target.x,target.y-26,`${target.name} DISTRUTTO!`,'#fb923c');}
+        }
+      }
+    }
+  }
+  return {resolve};
+})();
+
+/* Gli stessi parametri usati dal combattimento definiscono ogni settore visibile. */
+var WeaponVisuals = (() => {
+  function draw(plane,plan,selected){
+    const simulated={...plane,x:plan.endX,y:plan.endY,angle:plan.endAngle};
+    const stations=Weapons.effective(getPlaneStats(plane),plane.team,getActiveAbilityObj(plane));
+    for(const w of stations){
+      if(w.disabled)continue;
+      const p=Weapons.origin(simulated,w),angle=simulated.angle+w.angle;
+      const options=[];
+      if(w.airDamage>0)options.push({range:w.range,label:'A'});
+      if(w.groundDamage>0&&(w.airDamage<=0||(w.groundRange??w.range)!==w.range))options.push({range:w.groundRange??w.range,label:'T'});
+      for(const option of options){
+        const turret=w.halfAngle>=Math.PI,enemy=plane.team==='enemy';
+        const fill=enemy?'rgba(244,63,94,0.08)':turret?'rgba(56,189,248,0.07)':`rgba(52,211,153,${selected ? 0.14 : 0.06})`;
+        const stroke=enemy?'rgba(244,63,94,.35)':turret?'rgba(56,189,248,.42)':'rgba(52,211,153,.5)';
+        if(turret)drawTurretRing(p.x,p.y,option.range,fill,stroke);
+        else drawFiringCone(p.x,p.y,angle,option.range,w.halfAngle,fill,stroke);
+        if(options.length>1){ctx.save();ctx.fillStyle=stroke;ctx.font='bold 13px Inter,sans-serif';ctx.fillText(option.label,p.x+Math.cos(angle)*option.range*.8,p.y+Math.sin(angle)*option.range*.8);ctx.restore();}
+      }
+    }
+  }
+  return {draw};
+})();
+
+  </script>
+  <script>
     // --- AUDIO PROCEDURALE ---
     class SteampunkAudio {
       constructor() {
@@ -926,6 +1038,32 @@ var MissileRuntime = (() => {
       "damagePerHit": 2.45
     },
     "renderClass": "fighter",
+    "weapons": [
+      {
+        "id": "front",
+        "position": {
+          "forward": 0,
+          "right": 0
+        },
+        "angle": 0,
+        "halfAngle": 0.47123889803846897,
+        "range": 270,
+        "airDamage": 2.35,
+        "groundDamage": 1.5275,
+        "retarget": "when_invalid",
+        "allowFocus": true,
+        "abilityCone": true,
+        "abilityDamage": true,
+        "abilityNoFire": true,
+        "ambush": true,
+        "enemy": {
+          "range": 295,
+          "halfAngle": 0.34557519189487723,
+          "airDamage": 2.45,
+          "groundDamage": 1.5925000000000002
+        }
+      }
+    ],
     "abilities": [
       {
         "id": "overdrive",
@@ -998,6 +1136,50 @@ var MissileRuntime = (() => {
       "damagePerHit": 1.85
     },
     "renderClass": "bomber",
+    "weapons": [
+      {
+        "id": "front",
+        "position": {
+          "forward": 0,
+          "right": 0
+        },
+        "angle": 0,
+        "halfAngle": 0.37699111843077515,
+        "range": 235,
+        "airDamage": 1.95,
+        "groundDamage": 4.875,
+        "retarget": "when_invalid",
+        "allowFocus": true,
+        "abilityCone": true,
+        "abilityDamage": true,
+        "abilityNoFire": true,
+        "ambush": true,
+        "enemy": {
+          "range": 245,
+          "halfAngle": 0.37699111843077515,
+          "airDamage": 1.85,
+          "groundDamage": 4.625
+        }
+      },
+      {
+        "id": "turret",
+        "position": {
+          "forward": 0,
+          "right": 0
+        },
+        "angle": 0,
+        "halfAngle": 3.141592653589793,
+        "range": 195,
+        "airDamage": 1.45,
+        "groundDamage": 0,
+        "retarget": "when_invalid",
+        "allowFocus": true,
+        "abilityCone": false,
+        "abilityDamage": false,
+        "abilityNoFire": false,
+        "ambush": false
+      }
+    ],
     "abilities": [
       {
         "id": "repair",
@@ -1050,6 +1232,32 @@ var MissileRuntime = (() => {
       "damagePerHit": 2.2
     },
     "renderClass": "scout",
+    "weapons": [
+      {
+        "id": "front",
+        "position": {
+          "forward": 0,
+          "right": 0
+        },
+        "angle": 0,
+        "halfAngle": 0.7539822368615503,
+        "range": 235,
+        "airDamage": 2.15,
+        "groundDamage": 2.6875,
+        "retarget": "when_invalid",
+        "allowFocus": true,
+        "abilityCone": true,
+        "abilityDamage": true,
+        "abilityNoFire": true,
+        "ambush": true,
+        "enemy": {
+          "range": 255,
+          "halfAngle": 0.5654866776461628,
+          "airDamage": 2.2,
+          "groundDamage": 2.75
+        }
+      }
+    ],
     "abilities": [
       {
         "id": "evade",
@@ -1112,6 +1320,32 @@ var MissileRuntime = (() => {
       "damagePerHit": 2.85
     },
     "renderClass": "thunderbolt",
+    "weapons": [
+      {
+        "id": "front",
+        "position": {
+          "forward": 0,
+          "right": 0
+        },
+        "angle": 0,
+        "halfAngle": 0.5026548245743669,
+        "range": 280,
+        "airDamage": 2.75,
+        "groundDamage": 4.5375,
+        "retarget": "when_invalid",
+        "allowFocus": true,
+        "abilityCone": true,
+        "abilityDamage": true,
+        "abilityNoFire": true,
+        "ambush": true,
+        "enemy": {
+          "range": 270,
+          "halfAngle": 0.47123889803846897,
+          "airDamage": 2.85,
+          "groundDamage": 4.7025
+        }
+      }
+    ],
     "abilities": [
       {
         "id": "overdrive",
@@ -1174,6 +1408,32 @@ var MissileRuntime = (() => {
       "damagePerHit": 2.85
     },
     "renderClass": "jet",
+    "weapons": [
+      {
+        "id": "front",
+        "position": {
+          "forward": 0,
+          "right": 0
+        },
+        "angle": 0,
+        "halfAngle": 0.4084070449666731,
+        "range": 315,
+        "airDamage": 2.65,
+        "groundDamage": 2.65,
+        "retarget": "when_invalid",
+        "allowFocus": true,
+        "abilityCone": true,
+        "abilityDamage": true,
+        "abilityNoFire": true,
+        "ambush": true,
+        "enemy": {
+          "range": 330,
+          "halfAngle": 0.3612831551628262,
+          "airDamage": 2.85,
+          "groundDamage": 2.85
+        }
+      }
+    ],
     "abilities": [
       {
         "id": "turbo",
@@ -2600,37 +2860,24 @@ var MissileRuntime = (() => {
                 score -= dist(plan.endX, plan.endY, pz.x, pz.y) * 0.14;
               }
 
-              const candidateStats = getPlaneStats(enemy);
-              let bestTargetScore = -Infinity, shot = false, threat = false;
-              for (const player of players) {
-                // L'IA stima la posizione dal moto corrente, senza leggere la rotta scelta dal giocatore.
-                const playerStats = getPlaneStats({...player, activeAbilityId:null});
-                const px = player.x + Math.cos(player.angle) * (playerStats.minSpeed + playerStats.maxSpeed) * 0.5;
-                const py = player.y + Math.sin(player.angle) * (playerStats.minSpeed + playerStats.maxSpeed) * 0.5;
-                const distance = dist(plan.endX, plan.endY, px, py);
-                const aim = Math.abs(normalizeAngle(Math.atan2(py-plan.endY, px-plan.endX)-plan.endAngle));
-                const los = hasClearLineOfSight(plan.endX, plan.endY, px, py);
-                const hasShot = !ability?.noFire && los && distance < candidateStats.gunRange && aim < candidateStats.gunHalfAngle;
-                const threatened = los && distance < playerStats.gunRange * 1.1 && Math.abs(normalizeAngle(Math.atan2(plan.endY-py, plan.endX-px)-player.angle)) < playerStats.gunHalfAngle * 1.25;
-                let targetScore = -distance * 0.09;
-                if (hasShot) targetScore += 130 - aim * 90;
-                if (candidateStats.turretRange > 0 && distance < candidateStats.turretRange && los) targetScore += 65;
-                if (!los && enemy.hp < enemy.maxHp * 0.55) targetScore += 38;
-                bestTargetScore = Math.max(bestTargetScore,targetScore);
-                shot ||= hasShot;
-                threat ||= threatened;
+              const candidateStats=getPlaneStats(enemy);
+              const weapons=Weapons.effective(candidateStats,enemy.team,ability);
+              const projected={...enemy,x:plan.endX,y:plan.endY,angle:plan.endAngle,weaponTargets:{...(enemy.weaponTargets||{})}};
+              const predictedPlayers=players.map(player=>{const safe={};for(const key of Object.keys(player))if(key!=='plan')safe[key]=player[key];safe.activeAbilityId=null;const ps=getPlaneStats(safe),step=(ps.minSpeed+ps.maxSpeed)*.5;return {...safe,x:safe.x+Math.cos(safe.angle)*step,y:safe.y+Math.sin(safe.angle)*step,weaponTargets:{}};});
+              let bestTargetScore=-Infinity,shot=false,threat=false;
+              for(const predicted of predictedPlayers){
+                const ps=getPlaneStats(predicted);
+                const attacks=Weapons.select({...projected,weaponTargets:{...(enemy.weaponTargets||{})}},weapons,predictedPlayers,[],hasClearLineOfSight).filter(a=>a.target.id===predicted.id);
+                const risks=Weapons.select({...predicted,weaponTargets:{}},Weapons.effective(ps,predicted.team,null),[projected],[],hasClearLineOfSight);
+                const d=dist(plan.endX,plan.endY,predicted.x,predicted.y);
+                bestTargetScore=Math.max(bestTargetScore,-d*.09+attacks.reduce((n,a)=>n+(a.weapon.abilityDamage?130:65),0));
+                shot ||= attacks.some(a=>a.weapon.abilityDamage);threat ||= risks.length>0;
               }
-              score += bestTargetScore + TacticalAI.abilityScore(ability, enemy, {shot,threat});
-              if (threat) score -= difficulty === 'barone' ? 135 : 70;
-              // I bombardieri attaccano il bersaglio della missione, non solo i caccia.
-              if (enemy.planeClass === 'bomber' && ['protect_ground','protect_targets'].includes(state.currentObjective?.type)) {
-                const target = state.groundUnits.find(g => g.alive && g.team === 'player' && g.id === state.currentObjective.targetId);
-                if (target) {
-                  const d = dist(plan.endX, plan.endY, target.x, target.y);
-                  const aim = Math.abs(normalizeAngle(Math.atan2(target.y-plan.endY,target.x-plan.endX)-plan.endAngle));
-                  score -= d * 0.12;
-                  if (!ability?.noFire && d < candidateStats.gunRange && aim < candidateStats.gunHalfAngle && hasClearLineOfSight(plan.endX,plan.endY,target.x,target.y)) score += 140;
-                }
+              score+=bestTargetScore+TacticalAI.abilityScore(ability,enemy,{shot,threat});
+              if(threat)score-=difficulty==='barone'?135:70;
+              if(enemy.planeClass==='bomber'&&['protect_ground','protect_targets'].includes(state.currentObjective?.type)){
+                const target=state.groundUnits.find(g=>g.alive&&g.team==='player'&&g.id===state.currentObjective.targetId);
+                if(target){score-=dist(plan.endX,plan.endY,target.x,target.y)*.12;if(Weapons.select({...projected,weaponTargets:{...(enemy.weaponTargets||{})}},weapons,predictedPlayers,[target],hasClearLineOfSight).some(a=>a.kind==='ground'))score+=140;}
               }
 
               if (difficulty === 'cadetto') {
@@ -2671,6 +2918,7 @@ function planEnemyTurnsTeam() {
     for(const id of abilities){
       const plane={...enemy,activeAbilityId:id}, ability=(base.abilities||[]).find(a=>a.id===id)||null;
       const stats=getPlaneStats(plane);
+      const weapons=Weapons.effective(stats,enemy.team,ability);
       for(const turn of [-1,-.68,-.34,0,.34,.68,1])for(const speed of [.35,1]){
         const angle=enemy.angle+turn*base.maxTurnAngle*(ability?.turnMult||1);
         const distance=base.minSpeed+(base.maxSpeed-base.minSpeed)*speed;
@@ -2684,19 +2932,24 @@ function planEnemyTurnsTeam() {
           for(const offset of [-.3,0,.3]){
             const travel=(ps.minSpeed+ps.maxSpeed)*.5, heading=player.angle+offset*ps.maxTurnAngle;
             const x=player.x+Math.cos(heading)*travel, y=player.y+Math.sin(heading)*travel;
-            const d=dist(plan.endX,plan.endY,x,y), aim=Math.abs(normalizeAngle(Math.atan2(y-plan.endY,x-plan.endX)-plan.endAngle));
-            const los=hasClearLineOfSight(plan.endX,plan.endY,x,y);
-            const fires=!ability?.noFire&&los&&d<stats.gunRange&&aim<stats.gunHalfAngle;
-            const risk=los&&d<ps.gunRange*1.1&&Math.abs(normalizeAngle(Math.atan2(plan.endY-y,plan.endX-x)-heading))<ps.gunHalfAngle*1.25;
-            sum+=-d*.09+(fires?130-aim*90:0)+(stats.turretRange>0&&d<stats.turretRange&&los?65:0)-(risk?(difficulty==='barone'?135:70):0);
-            shot ||= fires; threat ||= risk;
+            const d=dist(plan.endX,plan.endY,x,y);
+            const projectedEnemy={...enemy,x:plan.endX,y:plan.endY,angle:plan.endAngle,weaponTargets:{...(enemy.weaponTargets||{})}};
+            const predictedPlayers=opponents.map(other=>{const os=getPlaneStats({...other,activeAbilityId:null}),h=other.angle+offset*os.maxTurnAngle,t=(os.minSpeed+os.maxSpeed)*.5;return {...other,x:other.x+Math.cos(h)*t,y:other.y+Math.sin(h)*t,angle:h,weaponTargets:{}};});
+            const projectedPlayer=predictedPlayers.find(p=>p.id===player.id);
+            const fired=Weapons.select(projectedEnemy,weapons,predictedPlayers,[],hasClearLineOfSight).filter(hit=>hit.target.id===player.id);
+            const hostile=Weapons.select(projectedPlayer,Weapons.effective(ps,player.team,null),[projectedEnemy],[],hasClearLineOfSight);
+            let attack=0;
+            for(const hit of fired){const w=hit.weapon,origin=hit.origin,aim=Math.abs(normalizeAngle(Math.atan2(y-origin.y,x-origin.x)-plan.endAngle-w.angle));attack+=w.abilityDamage?130-aim*90:65;}
+            const risk=hostile.length>0;
+            sum+=-d*.09+attack-(risk?(difficulty==='barone'?135:70):0);
+            shot ||= fired.some(hit=>hit.weapon.abilityDamage); threat ||= risk;
           }
           targetScore=Math.max(targetScore,sum/3);
         }
         score+=targetScore+TacticalAI.abilityScore(ability,enemy,{shot,threat});
         if(enemy.planeClass==='bomber'&&['protect_ground','protect_targets'].includes(state.currentObjective?.type)){
           const target=state.groundUnits.find(g=>g.alive&&g.team==='player'&&g.id===state.currentObjective.targetId);
-          if(target){const d=dist(plan.endX,plan.endY,target.x,target.y),aim=Math.abs(normalizeAngle(Math.atan2(target.y-plan.endY,target.x-plan.endX)-plan.endAngle));score-=d*.12;if(!ability?.noFire&&d<stats.gunRange&&aim<stats.gunHalfAngle&&hasClearLineOfSight(plan.endX,plan.endY,target.x,target.y))score+=140;}
+          if(target){const d=dist(plan.endX,plan.endY,target.x,target.y),projected={...enemy,x:plan.endX,y:plan.endY,angle:plan.endAngle,weaponTargets:{...(enemy.weaponTargets||{})}};const predicted=opponents.map(p=>{const ps=getPlaneStats({...p,activeAbilityId:null}),d=(ps.minSpeed+ps.maxSpeed)*.5;return {...p,x:p.x+Math.cos(p.angle)*d,y:p.y+Math.sin(p.angle)*d};});score-=d*.12;if(Weapons.select(projected,weapons,predicted,[target],hasClearLineOfSight).some(hit=>hit.kind==='ground'))score+=140;}
         }
         if(state.portZones.length&&enemy.planeClass==='scout')score-=dist(plan.endX,plan.endY,state.portZones[0].x,state.portZones[0].y)*.14;
         if(difficulty==='cadetto')score+=(Math.random()-.5)*95; else if(difficulty==='asso')score+=(Math.random()-.5)*24;
@@ -2916,138 +3169,7 @@ function planEnemyTurnsTeam() {
         }
       }
 
-      // 2. Combattimento aria-aria e aria-terra: OGNI AEREO SPARA A UN SOLO BERSAGLIO ALLA VOLTA
-      for (const shooter of alivePlanes) {
-        const cls = getPlaneStats(shooter);
-        const activeAb = getActiveAbilityObj(shooter);
-        const canFirePrimary = !(activeAb && activeAb.noFire);
-
-        // Cerca il singolo bersaglio migliore nel cono frontale (priorità aerei, poi suolo)
-        if (canFirePrimary) {
-          let bestTarget = null;
-          let bestTargetType = null; // 'plane' | 'ground'
-          let bestDist = cls.gunRange;
-          let blockedTerrainHit = null;
-
-          for (const target of alivePlanes) {
-            if (shooter.team === target.team || !target.alive) continue;
-            const d = dist(shooter.x, shooter.y, target.x, target.y);
-            const angleToTarget = Math.atan2(target.y - shooter.y, target.x - shooter.x);
-            const angleDiff = Math.abs(normalizeAngle(angleToTarget - shooter.angle));
-            if (d <= bestDist && angleDiff <= cls.gunHalfAngle) {
-              const terrainHit = getTerrainImpactPoint(shooter.x, shooter.y, target.x, target.y);
-              if (!terrainHit) {
-                bestDist = d;
-                bestTarget = target;
-                bestTargetType = 'plane';
-              } else if (!blockedTerrainHit) {
-                blockedTerrainHit = terrainHit;
-              }
-            }
-          }
-
-          if (!bestTarget) {
-            for (const gTarget of aliveGround) {
-              if (shooter.team === gTarget.team || !gTarget.alive) continue;
-              const d = dist(shooter.x, shooter.y, gTarget.x, gTarget.y);
-              const angleToGround = Math.atan2(gTarget.y - shooter.y, gTarget.x - shooter.x);
-              const angleDiff = Math.abs(normalizeAngle(angleToGround - shooter.angle));
-              if (d <= bestDist && angleDiff <= cls.gunHalfAngle) {
-                const terrainHit = getTerrainImpactPoint(shooter.x, shooter.y, gTarget.x, gTarget.y);
-                if (!terrainHit) {
-                  bestDist = d;
-                  bestTarget = gTarget;
-                  bestTargetType = 'ground';
-                }
-              }
-            }
-          }
-
-          if (bestTarget && bestTargetType === 'plane') {
-            audio.playGunshot();
-            const angleToTarget = Math.atan2(bestTarget.y - shooter.y, bestTarget.x - shooter.x);
-            const spread = (Math.random() - 0.5) * 14;
-            const hitX = bestTarget.x + Math.cos(angleToTarget + Math.PI / 2) * spread;
-            const hitY = bestTarget.y + Math.sin(angleToTarget + Math.PI / 2) * spread;
-            const ambushMult = shooter.startedInCover ? 1.35 : 1.0;
-            const abDmgMult = (activeAb && activeAb.dmgMult) ? activeAb.dmgMult : 1.0;
-
-            state.tracers.push({
-              x1: shooter.x + Math.cos(shooter.angle) * 20,
-              y1: shooter.y + Math.sin(shooter.angle) * 20,
-              x2: hitX,
-              y2: hitY,
-              life: 0.14,
-              maxLife: 0.14,
-              color: shooter.startedInCover ? '#34d399' : (abDmgMult > 1 ? '#fb923c' : (shooter.team === 'player' ? '#fde047' : '#fb7185'))
-            });
-
-            applyDamage(bestTarget, cls.damagePerHit * ambushMult * abDmgMult, hitX, hitY);
-          } else if (bestTarget && bestTargetType === 'ground') {
-            audio.playGunshot();
-            const hitX = bestTarget.x + (Math.random() - 0.5) * 14;
-            const hitY = bestTarget.y + (Math.random() - 0.5) * 14;
-            const groundMult = cls.groundDamageMult || 1.0;
-            const abDmgMult = (activeAb && activeAb.dmgMult) ? activeAb.dmgMult : 1.0;
-
-            state.tracers.push({
-              x1: shooter.x + Math.cos(shooter.angle) * 20,
-              y1: shooter.y + Math.sin(shooter.angle) * 20,
-              x2: hitX,
-              y2: hitY,
-              life: 0.14,
-              maxLife: 0.14,
-              color: groundMult >= 2 ? '#fb923c' : '#fde047'
-            });
-
-            bestTarget.hp -= cls.damagePerHit * groundMult * abDmgMult;
-            if (bestTarget.hp <= 0 && bestTarget.alive) {
-              bestTarget.hp = 0;
-              bestTarget.alive = false;
-              triggerExplosion(bestTarget.x, bestTarget.y);
-              spawnFloatingText(bestTarget.x, bestTarget.y - 26, `${bestTarget.name} DISTRUTTO!`, '#fb923c');
-            }
-          } else if (blockedTerrainHit && Math.random() < 0.35) {
-            state.tracers.push({
-              x1: shooter.x + Math.cos(shooter.angle) * 20,
-              y1: shooter.y + Math.sin(shooter.angle) * 20,
-              x2: blockedTerrainHit.x,
-              y2: blockedTerrainHit.y,
-              life: 0.11,
-              maxLife: 0.11,
-              color: 'rgba(203, 213, 225, 0.55)'
-            });
-          }
-        }
-
-        // Torretta difensiva indipendente a 360° (anche questa ingaggia un singolo bersaglio alla volta)
-        if (cls.turretRange > 0) {
-          let turretTarget = null;
-          let minTurretDist = cls.turretRange;
-          for (const target of alivePlanes) {
-            if (shooter.team === target.team || !target.alive) continue;
-            const d = dist(shooter.x, shooter.y, target.x, target.y);
-            if (d <= minTurretDist && !getTerrainImpactPoint(shooter.x, shooter.y, target.x, target.y)) {
-              minTurretDist = d;
-              turretTarget = target;
-            }
-          }
-          if (turretTarget) {
-            const hitX = turretTarget.x + (Math.random() - 0.5) * 12;
-            const hitY = turretTarget.y + (Math.random() - 0.5) * 12;
-            state.tracers.push({
-              x1: shooter.x,
-              y1: shooter.y,
-              x2: hitX,
-              y2: hitY,
-              life: 0.12,
-              maxLife: 0.12,
-              color: shooter.team === 'player' ? '#38bdf8' : '#f43f5e'
-            });
-            applyDamage(turretTarget, cls.turretDamage, hitX, hitY);
-          }
-        }
-      }
+      WeaponCombat.resolve();
     }
 
     function triggerExplosion(x, y) {
@@ -4229,20 +4351,7 @@ function planEnemyTurnsTeam() {
           ctx.setLineDash([]);
           ctx.restore();
 
-          drawFiringCone(
-            p.endX, p.endY, p.endAngle,
-            cls.gunRange, cls.gunHalfAngle,
-            'rgba(244, 63, 94, 0.10)',
-            'rgba(244, 63, 94, 0.35)'
-          );
-
-          if (cls.turretRange > 0) {
-            drawTurretRing(
-              p.endX, p.endY, cls.turretRange,
-              'rgba(244, 63, 94, 0.06)',
-              'rgba(244, 63, 94, 0.32)'
-            );
-          }
+          WeaponVisuals.draw(enemy, p, false);
 
           drawBiplane(enemy, p.endX, p.endY, p.endAngle, true);
         } else {
@@ -4282,21 +4391,7 @@ function planEnemyTurnsTeam() {
         ctx.stroke();
         ctx.restore();
 
-        // Cono di tiro futuro alla fine della rotta
-        drawFiringCone(
-          p.endX, p.endY, p.endAngle,
-          cls.gunRange, cls.gunHalfAngle,
-          isSelected ? 'rgba(52, 211, 153, 0.16)' : 'rgba(52, 211, 153, 0.07)',
-          isSelected ? 'rgba(52, 211, 153, 0.55)' : 'rgba(52, 211, 153, 0.25)'
-        );
-
-        if (cls.turretRange > 0) {
-          drawTurretRing(
-            p.endX, p.endY, cls.turretRange,
-            'rgba(56, 189, 248, 0.08)',
-            'rgba(56, 189, 248, 0.42)'
-          );
-        }
+        WeaponVisuals.draw(player, p, isSelected);
 
         // Silhouette ghost di arrivo
         drawBiplane(player, p.endX, p.endY, p.endAngle, true);

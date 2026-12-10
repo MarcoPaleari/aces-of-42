@@ -33,6 +33,32 @@
       "fighter.tight_turn",
       "fighter.immelmann",
       "fighter.turbo"
+    ],
+    "weapons": [
+      {
+        "id": "front",
+        "position": {
+          "forward": 0,
+          "right": 0
+        },
+        "angle": 0,
+        "halfAngle": 0.47123889803846897,
+        "range": 270,
+        "airDamage": 2.35,
+        "groundDamage": 1.5275,
+        "retarget": "when_invalid",
+        "allowFocus": true,
+        "abilityCone": true,
+        "abilityDamage": true,
+        "abilityNoFire": true,
+        "ambush": true,
+        "enemy": {
+          "range": 295,
+          "halfAngle": 0.34557519189487723,
+          "airDamage": 2.45,
+          "groundDamage": 1.5925000000000002
+        }
+      }
     ]
   },
   "bomber": {
@@ -67,6 +93,50 @@
     "abilityIds": [
       "bomber.repair",
       "bomber.evade"
+    ],
+    "weapons": [
+      {
+        "id": "front",
+        "position": {
+          "forward": 0,
+          "right": 0
+        },
+        "angle": 0,
+        "halfAngle": 0.37699111843077515,
+        "range": 235,
+        "airDamage": 1.95,
+        "groundDamage": 4.875,
+        "retarget": "when_invalid",
+        "allowFocus": true,
+        "abilityCone": true,
+        "abilityDamage": true,
+        "abilityNoFire": true,
+        "ambush": true,
+        "enemy": {
+          "range": 245,
+          "halfAngle": 0.37699111843077515,
+          "airDamage": 1.85,
+          "groundDamage": 4.625
+        }
+      },
+      {
+        "id": "turret",
+        "position": {
+          "forward": 0,
+          "right": 0
+        },
+        "angle": 0,
+        "halfAngle": 3.141592653589793,
+        "range": 195,
+        "airDamage": 1.45,
+        "groundDamage": 0,
+        "retarget": "when_invalid",
+        "allowFocus": true,
+        "abilityCone": false,
+        "abilityDamage": false,
+        "abilityNoFire": false,
+        "ambush": false
+      }
     ]
   },
   "scout": {
@@ -102,6 +172,32 @@
       "scout.evade",
       "scout.looping",
       "scout.turbo"
+    ],
+    "weapons": [
+      {
+        "id": "front",
+        "position": {
+          "forward": 0,
+          "right": 0
+        },
+        "angle": 0,
+        "halfAngle": 0.7539822368615503,
+        "range": 235,
+        "airDamage": 2.15,
+        "groundDamage": 2.6875,
+        "retarget": "when_invalid",
+        "allowFocus": true,
+        "abilityCone": true,
+        "abilityDamage": true,
+        "abilityNoFire": true,
+        "ambush": true,
+        "enemy": {
+          "range": 255,
+          "halfAngle": 0.5654866776461628,
+          "airDamage": 2.2,
+          "groundDamage": 2.75
+        }
+      }
     ]
   },
   "thunderbolt": {
@@ -137,6 +233,32 @@
       "thunderbolt.overdrive",
       "thunderbolt.turbo",
       "thunderbolt.immelmann"
+    ],
+    "weapons": [
+      {
+        "id": "front",
+        "position": {
+          "forward": 0,
+          "right": 0
+        },
+        "angle": 0,
+        "halfAngle": 0.5026548245743669,
+        "range": 280,
+        "airDamage": 2.75,
+        "groundDamage": 4.5375,
+        "retarget": "when_invalid",
+        "allowFocus": true,
+        "abilityCone": true,
+        "abilityDamage": true,
+        "abilityNoFire": true,
+        "ambush": true,
+        "enemy": {
+          "range": 270,
+          "halfAngle": 0.47123889803846897,
+          "airDamage": 2.85,
+          "groundDamage": 4.7025
+        }
+      }
     ]
   },
   "jet": {
@@ -172,6 +294,32 @@
       "jet.turbo",
       "jet.overdrive",
       "jet.looping"
+    ],
+    "weapons": [
+      {
+        "id": "front",
+        "position": {
+          "forward": 0,
+          "right": 0
+        },
+        "angle": 0,
+        "halfAngle": 0.4084070449666731,
+        "range": 315,
+        "airDamage": 2.65,
+        "groundDamage": 2.65,
+        "retarget": "when_invalid",
+        "allowFocus": true,
+        "abilityCone": true,
+        "abilityDamage": true,
+        "abilityNoFire": true,
+        "ambush": true,
+        "enemy": {
+          "range": 330,
+          "halfAngle": 0.3612831551628262,
+          "airDamage": 2.85,
+          "groundDamage": 2.85
+        }
+      }
     ]
   }
 }

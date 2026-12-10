@@ -1,6 +1,7 @@
 import {readFile,writeFile} from 'node:fs/promises';
+import {integrateWeapons} from './weapons-integration.js';
 
-let source=await readFile("aces_of_42_cieli_d_europa (2).html",'utf8');
+let source=(await readFile("aces_of_42_cieli_d_europa (2).html",'utf8')).replace(/\r\n/g,'\n');
 const campaign=JSON.parse(await readFile('content/aurora.json','utf8'));
 const trials=JSON.parse(await readFile('content/scenari-prova.json','utf8')).map(m=>({...m,isTestScenario:true}));
 const missions=[...campaign,...trials];
@@ -302,6 +303,7 @@ html=html.replace('</style>',`@media (max-width: 600px) {
   </style>`);
 html=html.replace('<button id="startPlayingBtn"',`<div class="mt-4 border-t border-amber-800/60 pt-3"><label for="musicControl" class="text-xs font-bold text-amber-200">Colonna sonora</label><select id="musicControl" class="ml-2 bg-stone-900 text-amber-100 rounded-lg p-2 text-xs"><option value="shuffle">Alterna i brani</option><option value="0">Heroic Age</option><option value="1">Evil March</option><option value="off">Disattivata</option></select><label for="musicVolume" class="text-xs ml-2">Volume</label><input id="musicVolume" aria-label="Volume musica" type="range" min="0" max="100" value="35" class="w-20 align-middle"><p class="text-xs mt-2">Musiche: Kevin MacLeod · <a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p></div><button id="startPlayingBtn"`);
 html=html.replace('</body>',`<script>\n${music}\nTutorialCoach.connect(document.getElementById('gameCanvas'), document.getElementById('executeTurnBtn'));\nMissionRuntime.connect();\nMissileRuntime.connect();\n</script>\n</body>`);
+html=await integrateWeapons(html,runtimeClasses);
 await writeFile('gioco.html',html,'utf8');
 await writeFile('index.html',html,'utf8');
 console.log(`Creati gioco.html e index.html con ${missions.length} missioni.`);
