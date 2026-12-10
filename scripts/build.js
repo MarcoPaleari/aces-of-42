@@ -275,7 +275,7 @@ replaceRequired('      <div class="flex items-center gap-2">\n        <button id
         <button id="restartGameBtn"`);
 replaceRequired('>Velivoli Rientrati</div>', '>Velivoli Rimasti</div>');
 replaceRequired('  <footer class="fixed bottom-0', `  <button id="missileButton" hidden style="position:fixed;top:150px;left:12px;z-index:25;max-width:210px;padding:10px;background:#28352d;color:#ffe7a7;border:1px solid #bea36d;border-radius:10px;font-weight:bold"></button>
-  <button id="finishAfterVictory" hidden style="position:fixed;top:205px;left:12px;z-index:25;padding:10px;background:#28352d;color:#ffe7a7;border:1px solid #bea36d;border-radius:10px;font-weight:bold">CONCLUDI VITTORIA</button>
+  <button id="finishAfterVictory" hidden style="position:fixed;top:235px;left:12px;z-index:25;padding:10px;background:#28352d;color:#ffe7a7;border:1px solid #bea36d;border-radius:10px;font-weight:bold">CONCLUDI VITTORIA</button>
   <footer class="fixed bottom-0`);
 html=html.replace('Campagna 20 Livelli','Campagna').replace('le 20 missioni della campagna','le missioni della campagna').replace('tutte le 20 missioni della campagna europea (1940-1945)','tutte le missioni della campagna');
 html=html.replace("<strong class=\"text-amber-300\">1. Ordine Libero & Menu Radiale sull'Aereo:</strong> Tocca un tuo aereo per selezionarlo, poi fai <strong>doppio tap / doppio clic</strong> (o tieni premuto) sull'aereo per aprire i <strong>pallini delle azioni speciali</strong> direttamente sul velivolo!",'<strong class="text-amber-300">1. Selezione e azioni speciali:</strong> Tocca un aereo per selezionarlo; trascina la freccia di arrivo per impostare la rotta e tocca i bonus accanto alla destinazione.');
