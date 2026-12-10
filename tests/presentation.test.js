@@ -21,9 +21,37 @@ test('contours follow one shared elevation field rather than overlapping decorat
 test('port mission places harbor at the coast and hills on land',()=>{
   const mission=JSON.parse(readFileSync('content/aurora.json','utf8')).find(m=>m.title.includes('porto tra i rilievi'));
   const port=mission.groundUnits.find(g=>g.id===mission.objective.targetId);
-  assert.equal(port.visualType,'harbor');
-  assert.ok(mission.terrainLayout.coastX-port.x<160);
-  assert.ok(mission.islands.every(hill=>hill.landRidge && hill.x+hill.baseR<mission.terrainLayout.coastX));
+  assert.equal(port.visualType,'chart_port');
+  const {shoreX,harborGeometry}=context.TacticalPresentation;
+  const coast=shoreX(port.y,mission.terrainLayout),harbor=harborGeometry(port,mission.terrainLayout);
+  assert.ok(shoreX(port.y-350,mission.terrainLayout)>coast+180);
+  assert.ok(port.x<coast && harbor.pierEndX>coast);
+  assert.ok(harbor.roadStartX<port.x);
+  assert.ok(mission.islands.every(hill=>hill.landRidge && hill.x<shoreX(hill.y,mission.terrainLayout)));
+});
+test('port has flat ground, a tilted chart grid and room to maneuver',()=>{
+  const m=JSON.parse(readFileSync('content/aurora.json','utf8')).find(m=>m.title.includes('porto tra i rilievi'));
+  assert.equal(m.visualTheme,'naval_chart');assert.equal(m.gridRotation,15);
+  const base=m.groundUnits.find(g=>g.id===m.objective.targetId);
+  const area=m.terrainLayout.flatAreas.find(a=>a.x===base.x&&a.y===base.y);
+  assert.ok(area.radius>=100);
+  const {terrainElevation,contourSegments}=context.TacticalPresentation;
+  const centre=terrainElevation(base.x,base.y,m.islands,m.terrainLayout.flatAreas);
+  assert.equal(terrainElevation(base.x+area.radius*.5,base.y,m.islands,m.terrainLayout.flatAreas),centre);
+  assert.ok(contourSegments(1100,1920,m.islands,m.terrainLayout.flatAreas).every(s=>[s.a,s.b].every(([x,y])=>Math.hypot(x-base.x,y-base.y)>area.radius-20)));
+  assert.ok(Math.min(...m.enemyFleet.map(e=>e.dx))-Math.max(...m.playerFleet.map(p=>p.dx))>=1200);
+});
+test('harbor headlands remain on land and offer cover from flank approaches',()=>{
+  const m=JSON.parse(readFileSync('content/aurora.json','utf8')).find(m=>m.title.includes('porto tra i rilievi'));
+  const source=readFileSync('aces_of_42_cieli_d_europa (2).html','utf8');
+  const start=source.indexOf('    function getIslandPeakPolygon('),end=source.indexOf('    function segmentsIntersect(',start);
+  const engine={};vm.runInNewContext(source.slice(start,end)+readFileSync('src/terrain.js','utf8')+';this.poly=getIslandPeakPolygon;this.terrain=TerrainCollision;',engine);
+  const hills=m.islands.map(h=>({...h,peakPoly:engine.poly(h)}));
+  for(const hill of hills)for(const p of hill.peakPoly)assert.ok(p.x<context.TacticalPresentation.shoreX(p.y,m.terrainLayout));
+  const line=(x,y)=>({p0:{x,y},p1:{x:x+(660-x)/3,y:y+(960-y)/3},p2:{x:x+2*(660-x)/3,y:y+2*(960-y)/3},p3:{x:660,y:960}});
+  assert.equal(engine.terrain.contact(line(1500,100),hills)?.island.name,'Alture Nord');
+  assert.equal(engine.terrain.contact(line(1500,1920),hills)?.island.name,'Alture Sud');
+  assert.equal(engine.terrain.contact(line(1900,960),hills),null);
 });
 test('fallback bonus presentation contains no emoji',()=>{
   const result=context.TacticalPresentation.abilityDisplay({id:'tight_turn',shortLabel:'Virata'},null);
@@ -40,7 +68,7 @@ test('chapter coastal objectives have land beneath them and narrative without pr
   for(const mission of missions.filter(m=>m.objective.type==='protect_targets')){
     if(mission.id==='capitolo1-blitz') continue;
     assert.equal(mission.terrainLayout.type,'coast_left');
-    for(const g of mission.groundUnits) assert.ok(g.x < mission.terrainLayout.coastX-70, `${mission.title}: ${g.name}`);
+    for(const g of mission.groundUnits) assert.ok(g.x < context.TacticalPresentation.shoreX(g.y,mission.terrainLayout), `${mission.title}: ${g.name}`);
   }
 });
 test('Blitz takes place above a distinct night city',()=>{

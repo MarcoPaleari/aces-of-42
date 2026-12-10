@@ -10,6 +10,8 @@ Ogni missione richiede `title`, `objective`, `playerFleet` ed `enemyFleet`. `sec
 
 La cresta scura di ogni rilievo usa lo stesso poligono sia per bloccare il fuoco sia per le collisioni degli aerei. Un impatto distrugge il velivolo; la costa e le aree chiare intorno alla cresta restano sorvolabili. La rotta selezionata diventa rossa se è previsto un impatto. Posizionare i velivoli iniziali fuori dalle creste.
 
+La missione del porto usa `visualTheme: "naval_chart"` e `gridRotation: 15` per una prova cartografica. `terrainLayout.bay` definisce un'insenatura e i suoi promontori; la costa e il ritaglio delle curve di livello usano la stessa geometria. Le `flatAreas` sono zone pianeggianti decorative, con `x`, `y`, `radius` e ampiezza della `transition`. Una struttura con `visualType: "chart_port"` disegna i moli dalla costa verso la rada, insieme agli accessi terrestri. Questi elementi non modificano le regole del combattimento.
+
 La verifica della build intercetta dati essenziali mancanti, ID duplicati, tipi di obiettivo sconosciuti e bersagli inesistenti. Non garantisce il bilanciamento né verifica tutte le proprietà possibili: prova ogni missione nel gioco.
 
 ## Rinforzi

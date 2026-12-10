@@ -239,10 +239,14 @@
     "windStreams": [],
     "id": "aurora-porto",
     "title": "3. Il porto tra i rilievi",
+    "visualTheme": "naval_chart",
+    "gridRotation": 15,
     "terrainLayout": {
       "type": "coast_left",
       "coastX": 1020,
-      "landName": "Costa britannica"
+      "landName": "Costa britannica",
+      "bay": {"centerY":960,"halfWidth":260,"depth":300,"headlands":[{"y":610,"width":210,"projection":180},{"y":1310,"width":210,"projection":180}]},
+      "flatAreas": [{"x":660,"y":960,"radius":130,"transition":160},{"x":520,"y":1160,"radius":70,"transition":100}]
     },
     "sectorTag": "CAPITOLO I • 1941 • COSTA BRITANNICA",
     "story": "Un deposito costiero è minacciato dai bombardieri. La contraerea è pronta, ma i rilievi possono offrire copertura a entrambe le formazioni.",
@@ -272,17 +276,17 @@
     "tacticalTip": "Le creste scure bloccano il fuoco e distruggono gli aerei che le toccano. La contraerea spara automaticamente ai nemici a portata.",
     "islands": [
       {
-        "x": 650,
-        "y": 430,
-        "baseR": 210,
+        "x": 850,
+        "y": 690,
+        "baseR": 200,
         "landRidge": true,
         "seed": 3,
         "name": "Alture Nord"
       },
       {
-        "x": 690,
-        "y": 1490,
-        "baseR": 210,
+        "x": 880,
+        "y": 1230,
+        "baseR": 200,
         "landRidge": true,
         "seed": 7,
         "name": "Alture Sud"
@@ -294,8 +298,8 @@
         "name": "Porto e depositi",
         "team": "player",
         "unitType": "base",
-        "visualType": "harbor",
-        "x": 930,
+        "visualType": "chart_port",
+        "x": 660,
         "y": 960,
         "hp": 180,
         "range": 0,
@@ -306,8 +310,9 @@
         "name": "Contraerea",
         "team": "player",
         "unitType": "flak",
-        "x": 720,
-        "y": 1060,
+        "visualType": "chart_flak",
+        "x": 520,
+        "y": 1160,
         "hp": 85,
         "range": 185,
         "damage": 1.25
@@ -318,7 +323,7 @@
         "id": "p1",
         "name": "Caccia 1",
         "planeClass": "fighter",
-        "dx": -390,
+        "dx": -700,
         "dy": -120,
         "angle": 0.05
       },
@@ -326,7 +331,7 @@
         "id": "p2",
         "name": "Caccia 2",
         "planeClass": "fighter",
-        "dx": -390,
+        "dx": -700,
         "dy": 120,
         "angle": -0.05
       }
@@ -336,7 +341,7 @@
         "id": "b1",
         "name": "Bombardiere 1",
         "planeClass": "bomber_port",
-        "dx": 440,
+        "dx": 900,
         "dy": -100,
         "angle": 3.14
       },
@@ -344,7 +349,7 @@
         "id": "b2",
         "name": "Bombardiere 2",
         "planeClass": "bomber_port",
-        "dx": 440,
+        "dx": 900,
         "dy": 100,
         "angle": 3.14
       },
@@ -352,7 +357,7 @@
         "id": "e1",
         "name": "Scorta",
         "planeClass": "fighter",
-        "dx": 300,
+        "dx": 720,
         "dy": 0,
         "angle": 3.14
       }

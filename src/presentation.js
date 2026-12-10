@@ -27,7 +27,7 @@ var TacticalPresentation = (() => {
     ctx.restore();
   }
   // Un unico campo di quote evita curve sovrapposte o ripetute come timbri.
-  function terrainElevation(x,y,ridges=[]) {
+  function terrainElevation(x,y,ridges=[],flatAreas=[]) {
     let z=.19+.12*Math.sin(x/260+y/710)+.09*Math.cos(y/310-x/520)
       +.045*Math.sin(x/110+y/180)*Math.cos(y/240-x/260);
     for(const [cx,cy,rx,ry,h] of [[150,230,340,270,.33],[430,1040,360,540,.36],[110,1740,280,340,.28],[790,820,320,260,.14]]){
@@ -37,11 +37,20 @@ var TacticalPresentation = (() => {
       const rx=ridge.baseR*1.35,ry=ridge.baseR*1.05;
       z+=.47*Math.exp(-((x-ridge.x)**2/rx**2+(y-ridge.y)**2/ry**2));
     }
+    for(const area of flatAreas){
+      if(Math.hypot(x-area.x,y-area.y)<=area.radius)return terrainElevation(area.x,area.y,ridges);
+    }
+    for(const area of flatAreas){
+      const distance=Math.hypot(x-area.x,y-area.y), transition=area.transition||120;
+      const t=Math.max(0,Math.min(1,(distance-area.radius)/transition)),blend=t*t*(3-2*t);
+      const elevation=terrainElevation(area.x,area.y,ridges);
+      z=elevation*(1-blend)+z*blend;
+    }
     return z;
   }
-  function contourSegments(width,height,ridges=[]) {
+  function contourSegments(width,height,ridges=[],flatAreas=[]) {
     const step=24, lines=[], rows=[];
-    for(let y=0;y<=height+step;y+=step){const row=[];for(let x=0;x<=width+step;x+=step)row.push({x,y,z:terrainElevation(x,y,ridges)});rows.push(row);}
+    for(let y=0;y<=height+step;y+=step){const row=[];for(let x=0;x<=width+step;x+=step)row.push({x,y,z:terrainElevation(x,y,ridges,flatAreas)});rows.push(row);}
     // Ogni cella viene divisa in triangoli per risolvere senza ambiguità i valichi.
     for(let level=.12;level<=1.08;level+=.06){
       for(let j=0;j<rows.length-1;j++)for(let i=0;i<rows[j].length-1;i++){
@@ -60,15 +69,43 @@ var TacticalPresentation = (() => {
     return lines;
   }
   let contourCacheKey='',contourCache=[];
+  function shoreX(y,layout){
+    const cx=layout.coastX||650;
+    let shore=cx+Math.sin(y*.006)*48+Math.cos(y*.015)*22;
+    if(layout.bay){
+      const b=layout.bay,dy=y-b.centerY;
+      shore-=b.depth*Math.exp(-((dy/b.halfWidth)**2));
+      for(const h of b.headlands||[])shore+=h.projection*Math.exp(-(((y-h.y)/h.width)**2));
+    }
+    return shore;
+  }
+  function harborGeometry(port,layout){
+    const coastline=shoreX(port.y,layout);
+    return {coastline,pierStartX:coastline-14,pierEndX:coastline+70,roadStartX:port.x-260};
+  }
+  function harborChart(ctx,port,layout){
+    if(!port||!layout?.bay)return;
+    const h=harborGeometry(port,layout),x=port.x,y=port.y;
+    ctx.save();ctx.strokeStyle='rgba(120,76,51,.65)';ctx.lineWidth=3;
+    ctx.beginPath();ctx.moveTo(h.roadStartX,y+105);ctx.bezierCurveTo(x-180,y+90,x-130,y+25,x-25,y+18);ctx.stroke();
+    ctx.lineWidth=1;ctx.strokeStyle='rgba(244,227,185,.65)';ctx.stroke();
+    ctx.strokeStyle='#4b4d3e';ctx.fillStyle='#777566';ctx.lineWidth=2;
+    // I moli attraversano la linea di costa e proseguono sull'acqua della rada.
+    for(const dy of [-34,0,34]){const coast=shoreX(y+dy,layout);ctx.beginPath();ctx.moveTo(coast-10,y+dy);ctx.lineTo(coast+72,y+dy);ctx.stroke();}
+    // Magazzini e viabilità restano sulla terraferma.
+    for(const [dx,dy] of [[-65,-42],[-42,-42],[-65,-22],[-42,-22],[-65,16],[-42,16]])ctx.fillRect(x+dx,y+dy,13,9);
+    ctx.restore();
+  }
   // Isoipse decorative; il contorno delle creste rimane la geometria di collisione.
   function coastalContours(ctx,width,height,layout,ridges=[]) {
     if (!layout || layout.type!=='coast_left') return;
     const coast=layout.coastX||650;
     ctx.save();ctx.beginPath();ctx.moveTo(0,0);
-    for(let y=0;y<=height;y+=60)ctx.lineTo(coast+Math.sin(y*.006)*48+Math.cos(y*.015)*22,y);
+    for(let y=0;y<=height;y+=20)ctx.lineTo(shoreX(y,layout),y);
     ctx.lineTo(0,height);ctx.closePath();ctx.clip();
-    const key=JSON.stringify([coast,height,ridges.map(r=>[r.x,r.y,r.baseR,r.landRidge])]);
-    if(key!==contourCacheKey){contourCache=contourSegments(coast+90,height,ridges);contourCacheKey=key;}
+    const flatAreas=layout.flatAreas||[];
+    const key=JSON.stringify([coast,height,layout.bay,ridges.map(r=>[r.x,r.y,r.baseR,r.landRidge]),flatAreas]);
+    if(key!==contourCacheKey){const extension=Math.max(0,...(layout.bay?.headlands||[]).map(h=>h.projection));contourCache=contourSegments(coast+extension+90,height,ridges,flatAreas);contourCacheKey=key;}
     ctx.strokeStyle='rgba(65,76,53,.33)';ctx.lineWidth=1.4;ctx.beginPath();
     for(const s of contourCache){ctx.moveTo(s.a[0],s.a[1]);ctx.lineTo(s.b[0],s.b[1]);}ctx.stroke();
     ctx.restore();
@@ -119,12 +156,19 @@ var TacticalPresentation = (() => {
     ctx.lineWidth=7;ctx.strokeStyle='rgba(38,42,37,.055)';ctx.beginPath();ctx.moveTo(width*.5,0);ctx.lineTo(width*.5,height);ctx.moveTo(0,height*.5);ctx.lineTo(width,height*.5);ctx.stroke();
     ctx.lineWidth=2;ctx.strokeStyle='rgba(245,231,196,.11)';ctx.beginPath();ctx.moveTo(width*.5+4,0);ctx.lineTo(width*.5+4,height);ctx.moveTo(0,height*.5+4);ctx.lineTo(width,height*.5+4);ctx.stroke();ctx.restore();
   }
-  function trainingChart(ctx,width,height) {
+  function trainingChart(ctx,width,height,gridRotation=0) {
     ctx.save();
     paperSurface(ctx,width,height);
     ctx.lineWidth=1;
-    for(let x=0;x<=width;x+=80){ctx.strokeStyle=x%320===0?'rgba(226,224,198,.24)':'rgba(224,225,209,.10)';ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,height);ctx.stroke();}
-    for(let y=0;y<=height;y+=80){ctx.strokeStyle=y%320===0?'rgba(226,224,198,.24)':'rgba(224,225,209,.10)';ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(width,y);ctx.stroke();}
+    if(gridRotation){
+      ctx.save();ctx.beginPath();ctx.rect(0,0,width,height);ctx.clip();ctx.translate(width/2,height/2);ctx.rotate(gridRotation*Math.PI/180);
+      const extent=Math.hypot(width,height);
+      for(let x=-extent;x<=extent;x+=80){ctx.strokeStyle=Math.round(x/80)%4===0?'rgba(226,224,198,.24)':'rgba(224,225,209,.10)';ctx.beginPath();ctx.moveTo(x,-extent);ctx.lineTo(x,extent);ctx.stroke();}
+      for(let y=-extent;y<=extent;y+=80){ctx.strokeStyle=Math.round(y/80)%4===0?'rgba(226,224,198,.24)':'rgba(224,225,209,.10)';ctx.beginPath();ctx.moveTo(-extent,y);ctx.lineTo(extent,y);ctx.stroke();}ctx.restore();
+    }else{
+      for(let x=0;x<=width;x+=80){ctx.strokeStyle=x%320===0?'rgba(226,224,198,.24)':'rgba(224,225,209,.10)';ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,height);ctx.stroke();}
+      for(let y=0;y<=height;y+=80){ctx.strokeStyle=y%320===0?'rgba(226,224,198,.24)':'rgba(224,225,209,.10)';ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(width,y);ctx.stroke();}
+    }
     // Rosa stampata sulla carta, lontana dall'area iniziale di volo.
     ctx.translate(260,height-260);ctx.rotate(-Math.PI/12);ctx.strokeStyle='rgba(233,222,184,.48)';ctx.lineWidth=2;
     for(const radius of [38,85,94]){ctx.beginPath();ctx.arc(0,0,radius,0,Math.PI*2);ctx.stroke();}
@@ -181,7 +225,7 @@ var TacticalPresentation = (() => {
   function groundSymbol(ctx,unit) {
     const friendly=unit.team==='player';
     ctx.save();ctx.translate(unit.x,unit.y);
-    const asset=unit.team==='player'?(unit.unitType==='flak'?'contraerea':(!unit.visualType?'base-aerea':null)):null;
+    const asset=unit.team==='player'&&!unit.visualType?(unit.unitType==='flak'?'contraerea':'base-aerea'):null;
     const picture=asset&&sprites[asset];
     if(picture&&picture.complete&&picture.naturalWidth){
       const size=unit.unitType==='flak'?[104,70]:[240,160];
@@ -189,11 +233,16 @@ var TacticalPresentation = (() => {
     }
     ctx.shadowColor='rgba(22,28,25,.45)';ctx.shadowBlur=6;ctx.shadowOffsetY=3;
     ctx.fillStyle=friendly?'#465e4d':'#65534a';ctx.strokeStyle='#e3d2a3';ctx.lineWidth=2;
-    if(unit.unitType==='flak'){
+    if(unit.unitType==='flak'&&unit.visualType!=='chart_flak'){
       // Batteria con terrapieno ottagonale, piattaforma e due canne riconoscibili.
       ctx.beginPath();for(let i=0;i<8;i++){const a=Math.PI/8+i*Math.PI/4;const x=Math.cos(a)*21,y=Math.sin(a)*21;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.closePath();ctx.fill();ctx.stroke();
       ctx.shadowBlur=0;ctx.fillStyle='#293932';ctx.fillRect(-10,-8,20,16);ctx.strokeRect(-10,-8,20,16);
       ctx.strokeStyle='#eee0b9';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-4,-2);ctx.lineTo(13,-19);ctx.moveTo(2,3);ctx.lineTo(19,-14);ctx.stroke();
+    }else if(unit.visualType==='chart_port'){
+      // Moli, edifici e strade sono disegnati insieme alla costa dalla carta nautica.
+      ctx.shadowBlur=0;
+    }else if(unit.visualType==='chart_flak'){
+      ctx.shadowBlur=0;ctx.strokeStyle='#544d3d';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,9,0,Math.PI*2);ctx.moveTo(-6,0);ctx.lineTo(6,0);ctx.moveTo(0,-6);ctx.lineTo(0,6);ctx.stroke();
     }else if(unit.visualType==='city'){
       ctx.shadowBlur=0;ctx.fillStyle='rgba(216,192,145,.24)';ctx.beginPath();ctx.arc(0,0,100,0,Math.PI*2);ctx.fill();
       for(let y=-72;y<=72;y+=24)for(let x=-100;x<=100;x+=30){
@@ -230,5 +279,5 @@ var TacticalPresentation = (() => {
     }
     ctx.restore();
   }
-  return {abilityDisplay,loadSprites,aircraftAsset,drawAircraftSprite,chartTexture,terrainElevation,contourSegments,coastalContours,landRidge,nightCity,trainingChart,chartDeskDetails,groundSymbol};
+  return {abilityDisplay,loadSprites,aircraftAsset,drawAircraftSprite,chartTexture,terrainElevation,contourSegments,shoreX,harborGeometry,harborChart,coastalContours,landRidge,nightCity,trainingChart,chartDeskDetails,groundSymbol};
 })();
