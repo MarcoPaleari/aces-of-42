@@ -12,3 +12,12 @@ test('laboratory scenarios cover all five reference situations',()=>{
 test('experimental missiles are not included in the initial campaign',()=>{
   assert.ok(campaign.every(m=>!m.missileSystem&&!m.missileLoadout));
 });
+test('port bombers are slower and have weaker, shorter-range defenses than fighters',()=>{
+  const aircraft=JSON.parse(readFileSync('content/aircraft.json','utf8'));
+  const port=campaign.find(m=>m.title.includes('porto tra i rilievi'));
+  const bomber=aircraft[port.enemyFleet.find(p=>p.id==='b1').planeClass];
+  assert.ok(bomber.enemyStats.maxSpeed < aircraft.fighter.maxSpeed*.7);
+  assert.ok(bomber.weapons.every(w=>(w.enemy?.range??w.range)<aircraft.fighter.weapons[0].range));
+  assert.ok(bomber.weapons.every(w=>(w.enemy?.airDamage??w.airDamage)<aircraft.fighter.weapons[0].airDamage));
+  assert.ok(bomber.weapons[1].halfAngle<Math.PI);
+});

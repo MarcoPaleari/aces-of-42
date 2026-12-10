@@ -44,7 +44,7 @@ function planEnemyTurnsTeam() {
           targetScore=Math.max(targetScore,sum/3);
         }
         score+=targetScore+TacticalAI.abilityScore(ability,enemy,{shot,threat});
-        if(enemy.planeClass==='bomber'&&['protect_ground','protect_targets'].includes(state.currentObjective?.type)){
+        if((enemy.planeClass==='bomber'||base.renderClass==='bomber')&&['protect_ground','protect_targets'].includes(state.currentObjective?.type)){
           const target=state.groundUnits.find(g=>g.alive&&g.team==='player'&&g.id===state.currentObjective.targetId);
           if(target){const d=dist(plan.endX,plan.endY,target.x,target.y),projected={...enemy,x:plan.endX,y:plan.endY,angle:plan.endAngle,weaponTargets:{...(enemy.weaponTargets||{})}};const predicted=opponents.map(p=>{const ps=getPlaneStats({...p,activeAbilityId:null}),d=(ps.minSpeed+ps.maxSpeed)*.5;return {...p,x:p.x+Math.cos(p.angle)*d,y:p.y+Math.sin(p.angle)*d};});score-=d*.12;if(Weapons.select(projected,weapons,predicted,[target],hasClearLineOfSight).some(hit=>hit.kind==='ground'))score+=140;}
         }

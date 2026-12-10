@@ -134,7 +134,11 @@
     "windStreams": [],
     "id": "capitolo1-allarme",
     "title": "2. Allarme sulla costa",
-    "terrainLayout": {"type":"coast_left","coastX":1020,"landName":"Costa britannica"},
+    "terrainLayout": {
+      "type": "coast_left",
+      "coastX": 1020,
+      "landName": "Costa britannica"
+    },
     "sectorTag": "CAPITOLO I • ESTATE 1940 • COSTA BRITANNICA",
     "story": "I bombardieri nemici puntano verso una base costiera. La scorta tenta di tenere occupati i caccia: fermare i bombardieri è la priorità.",
     "objective": {
@@ -229,12 +233,17 @@
     },
     "enemyAbilityLimits": {
       "fighter": [],
-      "bomber": []
+      "bomber": [],
+      "bomber_port": []
     },
     "windStreams": [],
     "id": "aurora-porto",
     "title": "3. Il porto tra i rilievi",
-    "terrainLayout": {"type":"coast_left","coastX":1020,"landName":"Costa britannica"},
+    "terrainLayout": {
+      "type": "coast_left",
+      "coastX": 1020,
+      "landName": "Costa britannica"
+    },
     "sectorTag": "CAPITOLO I • 1941 • COSTA BRITANNICA",
     "story": "Un deposito costiero è minacciato dai bombardieri. La contraerea è pronta, ma i rilievi possono offrire copertura a entrambe le formazioni.",
     "objective": {
@@ -323,7 +332,7 @@
       {
         "id": "b1",
         "name": "Bombardiere 1",
-        "planeClass": "bomber",
+        "planeClass": "bomber_port",
         "dx": 440,
         "dy": -100,
         "angle": 3.14
@@ -331,7 +340,7 @@
       {
         "id": "b2",
         "name": "Bombardiere 2",
-        "planeClass": "bomber",
+        "planeClass": "bomber_port",
         "dx": 440,
         "dy": 100,
         "angle": 3.14
@@ -361,7 +370,11 @@
     "windStreams": [],
     "id": "capitolo1-blitz",
     "title": "4. La notte del Blitz",
-    "terrainLayout": {"type":"coast_left","coastX":1020,"landName":"Inghilterra"},
+    "terrainLayout": {
+      "type": "coast_left",
+      "coastX": 1020,
+      "landName": "Inghilterra"
+    },
     "sectorTag": "CAPITOLO I • 1941 • LONDRA",
     "story": "Una formazione si avvicina alla città. Il comando segnala una seconda incursione e ha allertato altri caccia: resistete fino al loro arrivo.",
     "objective": {

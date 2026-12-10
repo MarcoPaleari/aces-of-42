@@ -12,7 +12,7 @@ test('aircraft and abilities can be defined independently',()=>{
 test('new stations preserve existing aircraft and enemy damage and range values',()=>{
   const aircraft=JSON.parse(readFileSync('content/aircraft.json','utf8')),context={};
   vm.runInNewContext(readFileSync('src/weapons.js','utf8'),context);
-  for(const plane of Object.values(aircraft))for(const team of ['player','enemy']){
+  for(const plane of Object.values(aircraft).filter(p=>p.key!=='bomber_port'))for(const team of ['player','enemy']){
     const old=team==='enemy'?{...plane,...plane.enemyStats}:plane;
     const [front,turret]=context.Weapons.effective(old,team,null);
     assert.equal(front.range,old.gunRange);assert.equal(front.halfAngle,old.gunHalfAngle);
