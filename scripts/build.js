@@ -33,13 +33,14 @@ const renderTypes=new Set(['fighter','bomber','scout','thunderbolt','jet']);
 const runtimeClasses={};
 for(const [id,plane] of Object.entries(aircraft)){
   if(plane.key!==id||!renderTypes.has(plane.renderClass)||!Array.isArray(plane.abilityIds))throw Error(`Definizione aereo non valida: ${id}`);
+  if(['enemyStats','enemyLabel','enemyTitle','enemyIntel','images'].some(key=>key in plane)||(plane.weapons||[]).some(w=>'enemy' in w))throw Error(`Definizione mista non ammessa: ${id}`);
   if(!Number.isFinite(plane.maxHp)||!Number.isFinite(plane.minSpeed)||!Number.isFinite(plane.maxSpeed)||plane.maxHp<=0||plane.minSpeed<=0||plane.maxSpeed<plane.minSpeed)throw Error(`Statistiche aereo non valide: ${id}`);
   if((plane.bombDamage!==undefined||plane.bombRadius!==undefined)&&(!(plane.bombDamage>0)||!(plane.bombRadius>0)||!Number.isFinite(plane.bombDamage)||!Number.isFinite(plane.bombRadius)))throw Error(`Bombe non valide: ${id}`);
   const abilities=plane.abilityIds.map(ref=>{const ability=abilityCatalog[ref];if(!ability||!ability.id||!Number.isFinite(ability.cooldown))throw Error(`Bonus inesistente o non valido: ${ref}`);return ability;});
   if(new Set(abilities.map(a=>a.id)).size!==abilities.length)throw Error(`Bonus duplicato: ${id}`);
   const {abilityIds,...stats}=plane;runtimeClasses[id]={...stats,abilities};
 }
-if(!runtimeClasses.fighter)throw Error('Manca il caccia predefinito');
+if(!runtimeClasses.spitfire)throw Error('Manca il caccia predefinito');
 const classStart=source.indexOf('    const PLANE_CLASSES = {');
 const classEnd=source.indexOf('\n    function getPlaneStats',classStart);
 if(classStart<0||classEnd<0)throw Error('Catalogo aerei originale non trovato');
@@ -75,6 +76,12 @@ const end=source.indexOf('\n    /**\n     * Generatore Procedurale',start);
 if(start<0||end<0)throw Error('Impossibile individuare la campagna originale');
 let html=source.slice(0,start)+'    const CAMPAIGN_MISSIONS = '+JSON.stringify(missions,null,2)+';\n'+source.slice(end);
 function replaceRequired(before,after){if(!html.includes(before))throw Error(`Punto di integrazione non trovato: ${before.slice(0,80)}`);html=html.replace(before,after);}
+html=html.replaceAll('PLANE_CLASSES.fighter','PLANE_CLASSES.spitfire');
+replaceRequired("      const stats = (plane.team === 'enemy' && base.enemyStats)\n        ? { ...base, ...base.enemyStats }\n        : { ...base };", '      const stats = { ...base };');
+replaceRequired("      const stats = (team === 'enemy' && baseCls.enemyStats) ? { ...baseCls, ...baseCls.enemyStats } : baseCls;", '      const stats = baseCls;');
+replaceRequired("      const classKeys = ['fighter', 'bomber', 'scout'];\n      const pickClass = () => classKeys[Math.floor(Math.random() * classKeys.length)];", "      const pickClass = team => { const keys = team === 'enemy' ? ['bf109','ju88','bf110'] : ['spitfire','b25','mosquito']; return keys[Math.floor(Math.random() * keys.length)]; };");
+html=html.replaceAll("planeClass: pickClass(), dx: -", "planeClass: pickClass('player'), dx: -").replaceAll("planeClass: pickClass(), dx: ", "planeClass: pickClass('enemy'), dx: ");
+html=html.replace("cls.enemyLabel || cls.label", "cls.label").replace("eCls.enemyTitle", "eCls.fullTitle").replace("eCls.enemyIntel", "eCls.intel");
 replaceRequired('      <p id="briefingStory"',`      <img id="chapterOneArt" hidden alt="Illustrazione: caccia sopra il Canale e bombardieri in lontananza" src="data:image/png;base64,${chapterArt}" style="display:block;width:100%;height:100px;object-fit:cover;border-radius:10px;margin-bottom:12px" />\n      <p id="briefingStory"`);
 replaceRequired("      const storyEl = document.getElementById('briefingStory');", "      const chapterArt = document.getElementById('chapterOneArt'); chapterArt.style.display = missionData.sectorTag?.startsWith('ATTO I •') ? 'block' : 'none';\n      const storyEl = document.getElementById('briefingStory');");
 replaceRequired("if (storyEl) storyEl.textContent = missionData.story || '';", "if (storyEl) storyEl.textContent = missionData.tutorial ? (missionData.story || '') : '';");
@@ -89,13 +96,13 @@ html=html.slice(0,hitStart)+`    function findTouchedHandleOrPlane(wx, wy) {
 const drawStart=html.indexOf('    function drawBiplane('), drawEnd=html.indexOf('    function drawPlanningOverlays()',drawStart);
 if(drawStart<0||drawEnd<0)throw Error('Disegno aereo non trovato');
 let aircraftDrawing=html.slice(drawStart,drawEnd);
-aircraftDrawing=aircraftDrawing.replace("      const isPlayer = plane.team === 'player';", "      const visualClass = cls.renderClass || plane.planeClass;\n      const isPlayer = plane.team === 'player';");
+aircraftDrawing=aircraftDrawing.replace("      const isPlayer = plane.team === 'player';", "      const visualClass = cls.renderClass || plane.planeClass;\n      const isPlayer = (cls.visualSide || plane.team) === 'player';");
 aircraftDrawing=aircraftDrawing.replaceAll('plane.planeClass ===', 'visualClass ===');
 aircraftDrawing=aircraftDrawing.replace(/\bctx\b/g,'drawCtx').replace('function drawBiplane(plane, x, y, angle, isGhost) {','function drawBiplane(plane, x, y, angle, isGhost, drawCtx = ctx) {').replace('if (isGhost) drawCtx.globalAlpha = 0.45;', 'if (isGhost && !plane.isBriefing) drawCtx.globalAlpha = 0.45;');
 html=html.slice(0,drawStart)+aircraftDrawing+html.slice(drawEnd);
 replaceRequired('      state.currentBiome = missionData.biome || \'ocean\';',"      state.abilityLimits = missionData.abilityLimits || null;\n      state.currentBiome = missionData.biome || 'ocean';");
 replaceRequired('      state.abilityLimits = missionData.abilityLimits || null;', '      state.abilityLimits = missionData.abilityLimits || null;\n      state.abilityPresentation = missionData.abilityPresentation || null;');
-replaceRequired('      state.abilityPresentation = missionData.abilityPresentation || null;', '      state.abilityPresentation = missionData.abilityPresentation || null;\n      state.enemyAbilityLimits = missionData.enemyAbilityLimits || (missionData.tutorial ? {fighter:[]} : null);');
+replaceRequired('      state.abilityPresentation = missionData.abilityPresentation || null;', '      state.abilityPresentation = missionData.abilityPresentation || null;\n      state.enemyAbilityLimits = missionData.enemyAbilityLimits || (missionData.tutorial ? {bf109:[]} : null);');
 replaceRequired('      showMissionBriefing(missionData);\n    }', '      TutorialCoach.startMission(missionData);\n      showMissionBriefing(missionData);\n    }');
 replaceRequired('      if (!state.radialMenuPlaneId || state.radialBubbles.length === 0) return false;',"      if (state.radialBubbles.length === 0) return false;\n      state.radialMenuPlaneId = state.selectedPlaneId;");
 replaceRequired("      if (!state.radialMenuPlaneId || state.phase !== 'planning') return;\n      const plane = state.planes.find(p => p.id === state.radialMenuPlaneId && p.alive);", "      if (state.phase !== 'planning') return;\n      const plane = state.planes.find(p => p.id === state.selectedPlaneId && p.alive && p.team === 'player');");
@@ -266,7 +273,7 @@ replaceRequired("ctx.strokeStyle = 'rgba(245, 215, 145, 0.16)';", "ctx.strokeSty
 replaceRequired('      // Cornice cartografica perimetrale', '      ctx.restore(); // fine ritaglio carta\n      // Cornice cartografica perimetrale');
 // Le sagome effettive rimangono leggibili anche quando la mappa è molto ridotta.
 replaceRequired('      drawCtx.translate(x, y);\n      drawCtx.rotate(angle);\n      if (isGhost && !plane.isBriefing) drawCtx.globalAlpha = 0.45;', '      drawCtx.translate(x, y);\n      drawCtx.rotate(angle);\n      if (!isGhost) { const iconScale = Math.max(1, 0.75 / state.camera.zoom); drawCtx.scale(iconScale, iconScale); }\n      if (isGhost && !plane.isBriefing) drawCtx.globalAlpha = 0.45;');
-replaceRequired('      // Livree storiche Alleati (verde oliva / metallo) vs Luftwaffe (grigio ardesia / muso giallo)', "      if (TacticalPresentation.drawConfiguredAircraft?.(drawCtx, cls.images, plane.team)) { drawCtx.restore(); return; }\n      if (TacticalPresentation.drawChartAircraft?.(drawCtx, visualClass, plane.team, state.propellerPhase)) { drawCtx.restore(); return; }\n      if (state.currentMissionData?.aircraftStyle !== 'chart' && state.currentMissionData?.visualTheme !== 'naval_chart' && TacticalPresentation.drawAircraftSprite(drawCtx, visualClass, plane.team, state.propellerPhase, activeAb, state.phase === 'simulating')) { drawCtx.restore(); return; }\n\n      // Livree storiche Alleati (verde oliva / metallo) vs Luftwaffe (grigio ardesia / muso giallo)");
+replaceRequired('      // Livree storiche Alleati (verde oliva / metallo) vs Luftwaffe (grigio ardesia / muso giallo)', "      if (TacticalPresentation.drawConfiguredAircraft?.(drawCtx, cls.image)) { drawCtx.restore(); return; }\n      if (TacticalPresentation.drawChartAircraft?.(drawCtx, visualClass, cls.visualSide || plane.team, state.propellerPhase)) { drawCtx.restore(); return; }\n      if (state.currentMissionData?.aircraftStyle !== 'chart' && state.currentMissionData?.visualTheme !== 'naval_chart' && TacticalPresentation.drawAircraftSprite(drawCtx, visualClass, cls.visualSide || plane.team, state.propellerPhase, activeAb, state.phase === 'simulating')) { drawCtx.restore(); return; }\n\n      // Livree storiche Alleati (verde oliva / metallo) vs Luftwaffe (grigio ardesia / muso giallo)");
 replaceRequired('        const barW = 46;\n        const barH = 5.5;\n        const bx = plane.x - barW * 0.5;\n        const by = plane.y - 36;', '        const markerScale = Math.max(1, 0.75 / state.camera.zoom);\n        const barW = 46 * markerScale;\n        const barH = 5.5 * markerScale;\n        const bx = plane.x - barW * 0.5;\n        const by = plane.y - 42 * markerScale;');
 replaceRequired("        ctx.font = '700 11px Inter, sans-serif';\n        ctx.textAlign = 'center';\n        ctx.fillStyle = plane.team", "        ctx.font = `700 ${11 * markerScale}px Inter, sans-serif`;\n        ctx.textAlign = 'center';\n        ctx.fillStyle = plane.team");
 replaceRequired("        ctx.strokeStyle = isSelected\n          ? (p.windBoost ? '#38bdf8' : '#fbbf24')", "        ctx.strokeStyle = isSelected\n          ? ((p.terrainHit !== null || p.boundaryHit !== null) ? '#ef4444' : (p.windBoost ? '#38bdf8' : '#fbbf24'))");

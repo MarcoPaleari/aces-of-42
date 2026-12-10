@@ -17,8 +17,8 @@ test('port bombers are slower and have weaker, shorter-range defenses than fight
   const aircraft=loadContent().aircraft;
   const port=campaign.find(m=>m.title.includes('porto tra i rilievi'));
   const bomber=aircraft[port.enemyFleet.find(p=>p.id==='b1').planeClass];
-  assert.ok(bomber.enemyStats.maxSpeed < aircraft.fighter.maxSpeed*.7);
-  assert.ok(bomber.weapons.every(w=>(w.enemy?.range??w.range)<aircraft.fighter.weapons[0].range));
-  assert.ok(bomber.weapons.every(w=>(w.enemy?.airDamage??w.airDamage)<aircraft.fighter.weapons[0].airDamage));
+  assert.ok(bomber.maxSpeed < aircraft.spitfire.maxSpeed*.7);
+  assert.ok(bomber.weapons.every(w=>w.range<aircraft.spitfire.weapons[0].range));
+  assert.ok(bomber.weapons.every(w=>w.airDamage<aircraft.spitfire.weapons[0].airDamage));
   assert.ok(bomber.weapons[1].halfAngle<Math.PI);
 });

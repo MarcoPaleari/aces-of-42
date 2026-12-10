@@ -4,7 +4,7 @@ Le presentazioni narrative dei capitoli sono definite in `content/capitoli.json`
 
 La campagna iniziale ha un file JSON per missione in `content/missions/`, con l'ordine definito in `content/missions/index.json`; i cinque scenari sperimentali sono separati in `content/scenari-prova.json` e compaiono nel selettore con il prefisso «Prova». Dopo aver modificato i dati, esegui `npm run build` per incorporarli in `gioco.html` e `index.html`, poi `npm test`. Non serve un server per giocare al file generato. Il formato non è ancora stabilizzato. Ogni missione dovrebbe avere un `id` stabile e unico: serve per conservare il miglior punteggio se si cambia l'ordine delle missioni.
 
-Ogni missione richiede `title`, `objective`, `playerFleet` ed `enemyFleet`. `sectorTag`, `story` e `tacticalTip` sono mostrati nel briefing. I velivoli hanno `id` unico, `name`, `planeClass`, `dx`, `dy` (relativi al centro della mappa 2560×1920) e `angle` in radianti. Le classi disponibili sono quelle del prototipo: `fighter`, `bomber`, `scout`, `thunderbolt`, `jet`.
+Ogni missione richiede `title`, `objective`, `playerFleet` ed `enemyFleet`. `sectorTag`, `story` e `tacticalTip` sono mostrati nel briefing. I velivoli hanno `id` unico, `name`, `planeClass`, `dx`, `dy` (relativi al centro della mappa 2560×1920) e `angle` in radianti. `planeClass` è l’ID di un modello in `content/aircraft/`, ad esempio `spitfire`, `bf109` o `ju88`. Ogni aereo è indipendente dalla squadra che lo usa.
 
 `objective.type` può essere `eliminate_all`, `assassinate_boss`, `destroy_ground`, `protect_ground` o `protect_targets`; gli ultimi quattro richiedono un `targetId` presente nella missione. Con `protect_targets`, `targetId` identifica una struttura alleata da proteggere e `requiredIds` elenca gli ID dei velivoli nemici obbligatori, comprese eventuali ondate future. La scorta non elencata non è obbligatoria. `objective.label` è il testo del briefing. `islands` definisce rilievi con `x`, `y`, `baseR`, `seed` e `name`; `windStreams` usa `x`, `y`, `radius`, `angle`, `strength` e `label`; `groundUnits` contiene ID, nome, squadra, tipo, coordinate, HP, gittata e danni. Consulta gli esempi nella campagna e il codice del prototipo per i dettagli.
 
@@ -24,7 +24,7 @@ Un array facoltativo `reinforcements` permette a una o più pattuglie alleate (`
 "reinforcements": [{
   "turn": 3, "team": "enemy", "edge": "east", "x": 2560, "y": 960,
   "message": "Radio: rinforzi nemici da est!",
-  "fleet": [{"id":"e3", "name":"Rinforzo", "planeClass":"fighter", "dx":0, "dy":0, "angle":3.14159}]
+  "fleet": [{"id":"e3", "name":"Rinforzo", "planeClass":"bf109", "dx":0, "dy":0, "angle":3.14159}]
 }]
 ```
 
@@ -57,9 +57,9 @@ Lo scenario «Prova E» è separato dalla campagna. `missileLoadout` associa a c
 - `lostTarget`: `self_destruct` o `straight` quando il bersaglio è distrutto. `unreachable` opzionale: `continue` (predefinito), `self_destruct` o `straight` quando la posizione attuale del bersaglio supera la distanza residua percorribile; questa è una stima che non prevede il movimento futuro. In modalità `straight` il missile prosegue senza agganciare un nuovo bersaglio fino a scadenza.
 - `enemyAutoFire: true` abilita i lanci dei nemici dotati di missili. La guida usa la posizione corrente del bersaglio, non la sua rotta pianificata. Un missile è eliminato se tocca una cresta o esce dalla mappa. Il settore tratteggiato mostra i limiti di lancio; la linea indica la posizione attuale del bersaglio e non promette una traiettoria o un colpo certo. Tocca MISSILI, seleziona un nemico valido e premi ESEGUI. La stessa scelta permette di annullare il lancio prima dell'esecuzione.
 
-Con `abilityLimits` si possono introdurre gradualmente le abilità del giocatore: ad esempio `{"fighter":["tight_turn"]}` mostra ai caccia solo la virata stretta. Una classe non indicata mantiene tutte le sue abilità; un array vuoto le disabilita. Le abilità dell'IA non vengono modificate.
+Con `abilityLimits` si possono introdurre gradualmente le abilità del giocatore: ad esempio `{"spitfire":["tight_turn"]}` mostra ai caccia solo la virata stretta. Una classe non indicata mantiene tutte le sue abilità; un array vuoto le disabilita. Le abilità dell'IA non vengono modificate.
 
-`enemyAbilityLimits` applica la stessa regola separatamente ai nemici, per esempio `{"fighter":["tight_turn"]}`. Se omesso, i nemici possono valutare tutti i bonus della propria classe; nella scuola di volo (`tutorial: true`) i bonus dei caccia nemici sono disattivati per impostazione predefinita. Imposta `enemyAbilityLimits` esplicitamente per un comportamento diverso. L'IA rispetta le ricariche anche a difficoltà Cadetto.
+`enemyAbilityLimits` applica la stessa regola separatamente ai nemici, per esempio `{"bf109":["tight_turn"]}`. Se omesso, i nemici possono valutare tutti i bonus della propria classe; nella scuola di volo (`tutorial: true`) i bonus dei caccia nemici sono disattivati per impostazione predefinita. Imposta `enemyAbilityLimits` esplicitamente per un comportamento diverso. L'IA rispetta le ricariche anche a difficoltà Cadetto.
 
 Con `abilityPresentation` è possibile modificare simbolo e testo mostrati in un singolo scenario, ad esempio `{"tight_turn":{"symbol":"↶","label":"Virata"}}`. Questi campi cambiano solo la presentazione; i parametri del bonus sono nel catalogo descritto sotto. `tutorial: true` attiva la guida iniziale e il diagramma nel briefing; non rende automaticamente una missione adatta all'addestramento.
 
@@ -92,7 +92,7 @@ Ogni voce dell'array `weapons` in `content/aircraft/` è una **postazione indipe
 
 Con `retarget: "when_invalid"` la postazione mantiene il bersaglio finché è valido e può cercarne un altro quando viene distrutto, esce dal settore o dalla gittata oppure è coperto. Con `"never"` rimane vincolata al primo bersaglio per la sortita, anche quando non può più colpirlo. `allowFocus: true` permette di concentrarsi sullo stesso bersaglio di un'altra postazione solo se anche quest'ultima lo consente; `false` lo impedisce. Queste regole valgono per ogni intervallo e non fanno corrispondere automaticamente le canne disegnate al numero di bersagli.
 
-I flag `abilityCone`, `abilityDamage`, `abilityNoFire` e `ambush` indicano rispettivamente se la postazione risente del modificatore di cono del bonus, del modificatore di danno, della manovra che impedisce il fuoco e del bonus imboscata aria-aria. `enemy` permette di sovrascrivere i parametri della singola postazione per la versione nemica dello stesso aereo. Per i velivoli esistenti sono state create postazioni esplicite con i valori precedenti, inclusa la torretta del bombardiere a 360°; i campi legacy restano disponibili per compatibilità ma, se esiste `weapons`, la configurazione delle postazioni determina il fuoco e gli archi mostrati.
+I flag `abilityCone`, `abilityDamage`, `abilityNoFire` e `ambush` indicano rispettivamente se la postazione risente del modificatore di cono del bonus, del modificatore di danno, della manovra che impedisce il fuoco e del bonus imboscata aria-aria. Ogni modello definisce le proprie postazioni senza variazioni automatiche legate alla squadra. Per i velivoli esistenti sono state create postazioni esplicite con i valori precedenti, incluse le rispettive torrette dei bombardieri; i campi legacy restano disponibili per compatibilità ma, se esiste `weapons`, la configurazione delle postazioni determina il fuoco e gli archi mostrati.
 
 In pianificazione gli archi alleati rappresentano la posizione prevista a fine rotta. Selezionando un velivolo si leggono le postazioni aggiuntive e le relative gittate; ispezionando un nemico si vedono quelle nella sua posizione attuale, senza rivelarne la rotta. I settori sono limitati dai rilievi e solo una postazione configurata esplicitamente a 360° produce un anello completo.
 
@@ -127,14 +127,13 @@ La build valida il riferimento e incorpora il file nell’HTML, che resta utiliz
 
 ### Immagini degli aerei e delle mappe
 
-In ciascun file di `content/aircraft/`, `images` può indicare un'immagine distinta per alleati e nemici:
+In ciascun file di `content/aircraft/`, `image` può indicare l’immagine di quel modello. Per esempio, nel file dello Spitfire:
 
 ```json
-"images": {
-  "player": {"src": "content/grafica/spitfire.png", "width": 80, "height": 65},
-  "enemy": {"src": "content/grafica/bf109.png", "width": 80, "height": 65, "rotation": 0}
-}
+"image": {"src": "content/grafica/spitfire.png", "width": 80, "height": 65, "rotation": 0}
 ```
+
+Il Bf 109 e gli altri velivoli hanno ciascuno il proprio file e possono avere immagini, armi, statistiche e abilità completamente indipendenti.
 
 Le dimensioni sono in unità di gioco e `rotation`, facoltativa, è in gradi. Le immagini sono centrate sul velivolo; a rotazione zero la prua deve puntare verso destra. Possono essere ad alta risoluzione e trasparenti: larghezza e altezza qui specificate regolano la dimensione nel gioco, non la risoluzione del file. La stessa immagine è usata nel briefing e durante la partita.
 

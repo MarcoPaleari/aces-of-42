@@ -2,13 +2,13 @@
   "biome": "ocean",
   "cumulativeStars": true,
   "abilityLimits": {
-    "fighter": [
+    "spitfire": [
       "tight_turn"
     ]
   },
   "enemyAbilityLimits": {
-    "fighter": [],
-    "bomber": []
+    "bf109": [],
+    "ju88": []
   },
   "windStreams": [],
   "id": "capitolo1-blitz",
@@ -271,7 +271,7 @@
     {
       "id": "p1",
       "name": "Caccia 1",
-      "planeClass": "fighter",
+      "planeClass": "spitfire",
       "dx": -390,
       "dy": -120,
       "angle": 0.05
@@ -279,7 +279,7 @@
     {
       "id": "p2",
       "name": "Caccia 2",
-      "planeClass": "fighter",
+      "planeClass": "spitfire",
       "dx": -390,
       "dy": 120,
       "angle": -0.05
@@ -289,7 +289,7 @@
     {
       "id": "b1",
       "name": "Bombardiere 1",
-      "planeClass": "bomber",
+      "planeClass": "ju88",
       "dx": 440,
       "dy": -100,
       "angle": 3.14
@@ -297,7 +297,7 @@
     {
       "id": "b2",
       "name": "Bombardiere 2",
-      "planeClass": "bomber",
+      "planeClass": "ju88",
       "dx": 440,
       "dy": 100,
       "angle": 3.14
@@ -305,7 +305,7 @@
     {
       "id": "e1",
       "name": "Scorta",
-      "planeClass": "fighter",
+      "planeClass": "bf109",
       "dx": 300,
       "dy": 0,
       "angle": 3.14
@@ -323,7 +323,7 @@
         {
           "id": "b3",
           "name": "Bombardiere 3",
-          "planeClass": "bomber",
+          "planeClass": "ju88",
           "dx": 0,
           "dy": -120,
           "angle": 3.141592653589793
@@ -331,7 +331,7 @@
         {
           "id": "b4",
           "name": "Bombardiere 4",
-          "planeClass": "bomber",
+          "planeClass": "ju88",
           "dx": 0,
           "dy": 120,
           "angle": 3.141592653589793
@@ -339,7 +339,7 @@
         {
           "id": "e2",
           "name": "Scorta 2",
-          "planeClass": "fighter",
+          "planeClass": "bf109",
           "dx": 0,
           "dy": 0,
           "angle": 3.141592653589793
@@ -357,7 +357,7 @@
         {
           "id": "p3",
           "name": "Rinforzo 1",
-          "planeClass": "fighter",
+          "planeClass": "spitfire",
           "dx": 0,
           "dy": -150,
           "angle": 0
@@ -365,7 +365,7 @@
         {
           "id": "p4",
           "name": "Rinforzo 2",
-          "planeClass": "fighter",
+          "planeClass": "spitfire",
           "dx": 0,
           "dy": 150,
           "angle": 0

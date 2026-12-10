@@ -12,7 +12,7 @@ var Weapons = (() => {
       if(stats.turretRange>0)list.push({id:'turret',position:{forward:0,right:0},angle:0,halfAngle:Math.PI,range:stats.turretRange,airDamage:stats.turretDamage,groundDamage:0,retarget:'when_invalid',allowFocus:true});
     }
     return list.map(item=>{
-      const w={...item,...(team==='enemy'?item.enemy||{}:{})};
+      const w={...item};
       w.halfAngle=Math.min(Math.PI,w.halfAngle*(w.abilityCone&&ability?.coneMult?ability.coneMult:1));
       w.disabled=!!(w.abilityNoFire&&ability?.noFire);
       const multiplier=w.abilityDamage&&ability?.dmgMult?ability.dmgMult:1;

@@ -50,8 +50,8 @@ test('a station can choose ground targets with separate damage and range',()=>{
   const s=shooter(),w=gun('front',{groundRange:30});assert.equal(W.select(s,[w],[],[target('ground',40,0)],clear).length,0);
   const shot=W.select(s,[w],[],[target('ground',20,0)],clear)[0];assert.equal(shot.kind,'ground');assert.equal(shot.damage,5);
 });
-test('enemy overrides and bonus effects preserve independent turret behavior',()=>{
-  const stats={weapons:[gun('front',{abilityCone:true,abilityDamage:true,abilityNoFire:true,enemy:{range:120,airDamage:12}}),gun('turret',{angle:0,halfAngle:Math.PI,abilityNoFire:false,abilityDamage:false})]};
+test('bonuses preserve independent turret behavior',()=>{
+  const stats={weapons:[gun('front',{abilityCone:true,abilityDamage:true,abilityNoFire:true,range:120,airDamage:12}),gun('turret',{angle:0,halfAngle:Math.PI,abilityNoFire:false,abilityDamage:false})]};
   const [front,turret]=W.effective(stats,'enemy',{coneMult:.5,dmgMult:1.5,noFire:true});
   assert.equal(front.range,120);assert.equal(front.airDamage,18);assert.equal(front.halfAngle,Math.PI/8);assert.equal(front.disabled,true);
   assert.equal(turret.airDamage,10);assert.equal(turret.disabled,false);assert.equal(turret.halfAngle,Math.PI);

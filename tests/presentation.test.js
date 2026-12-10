@@ -68,7 +68,7 @@ test('fallback bonus presentation contains no emoji',()=>{
 test('training mission introduces controls without active bonuses',()=>{
   const missions=loadContent().campaign;
   assert.equal(missions[0].tutorial,true);assert.equal(missions[0].playerFleet.length,1);
-  assert.deepEqual(missions[0].abilityLimits.fighter,[]);
+  assert.deepEqual(missions[0].abilityLimits.spitfire,[]);
 });
 test('chapter coastal objectives have land beneath them and narrative without production notes',()=>{
   const missions=loadContent().campaign;

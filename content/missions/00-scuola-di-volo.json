@@ -6,7 +6,7 @@
   "tutorial": true,
   "lesson": "flight",
   "abilityLimits": {
-    "fighter": []
+    "spitfire": []
   },
   "story": "Impara a dare un ordine di volo e osserva la risoluzione simultanea delle rotte.",
   "objective": {
@@ -21,7 +21,7 @@
     {
       "id": "p1",
       "name": "Allievo",
-      "planeClass": "fighter",
+      "planeClass": "spitfire",
       "dx": -350,
       "dy": 0,
       "angle": 0
@@ -31,7 +31,7 @@
     {
       "id": "e1",
       "name": "Bersaglio",
-      "planeClass": "fighter",
+      "planeClass": "bf109",
       "dx": 350,
       "dy": 0,
       "angle": 3.14

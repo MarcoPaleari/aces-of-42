@@ -2,13 +2,13 @@
   "biome": "ocean",
   "cumulativeStars": true,
   "abilityLimits": {
-    "fighter": [
+    "spitfire": [
       "tight_turn"
     ]
   },
   "enemyAbilityLimits": {
-    "fighter": [],
-    "bomber": []
+    "bf109": [],
+    "ju88": []
   },
   "windStreams": [],
   "id": "aurora-porto",
@@ -117,7 +117,7 @@
     {
       "id": "p1",
       "name": "Caccia 1",
-      "planeClass": "fighter",
+      "planeClass": "spitfire",
       "dx": -700,
       "dy": -120,
       "angle": 0.05
@@ -125,7 +125,7 @@
     {
       "id": "p2",
       "name": "Caccia 2",
-      "planeClass": "fighter",
+      "planeClass": "spitfire",
       "dx": -700,
       "dy": 120,
       "angle": -0.05
@@ -135,7 +135,7 @@
     {
       "id": "b1",
       "name": "Bombardiere 1",
-      "planeClass": "bomber",
+      "planeClass": "ju88",
       "dx": 900,
       "dy": -100,
       "angle": 3.14
@@ -143,7 +143,7 @@
     {
       "id": "b2",
       "name": "Bombardiere 2",
-      "planeClass": "bomber",
+      "planeClass": "ju88",
       "dx": 900,
       "dy": 100,
       "angle": 3.14
@@ -151,7 +151,7 @@
     {
       "id": "e1",
       "name": "Scorta",
-      "planeClass": "fighter",
+      "planeClass": "bf109",
       "dx": 720,
       "dy": 0,
       "angle": 3.14

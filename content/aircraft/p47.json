@@ -1,11 +1,8 @@
 {
-  "key": "thunderbolt",
+  "key": "p47",
   "label": "P-47",
-  "enemyLabel": "Fw 190",
   "fullTitle": "Cacciabombardiere P-47 Thunderbolt",
-  "enemyTitle": "Caccia Pesante Fw 190A",
   "roleHint": "Assalto Pesante • 8 Mitragliatrici",
-  "enemyIntel": "Il Fw 190 è pericoloso nel combattimento ravvicinato.",
   "briefingDesc": "Robusto cacciabombardiere USA ad alta resistenza; eccelle negli assalti pesanti e nelle picchiate. Doppio clic sull’aereo per scegliere il bonus indipendente.",
   "maxHp": 140,
   "minSpeed": 145,
@@ -17,15 +14,6 @@
   "groundDamageMult": 0.12,
   "turretRange": 0,
   "turretDamage": 0,
-  "enemyStats": {
-    "maxHp": 118,
-    "minSpeed": 155,
-    "maxSpeed": 295,
-    "maxTurnAngle": 1.4451326206513049,
-    "gunRange": 270,
-    "gunHalfAngle": 0.47123889803846897,
-    "damagePerHit": 2.85
-  },
   "renderClass": "thunderbolt",
   "abilityIds": [
     "thunderbolt.overdrive",
@@ -49,13 +37,9 @@
       "abilityCone": true,
       "abilityDamage": true,
       "abilityNoFire": true,
-      "ambush": true,
-      "enemy": {
-        "range": 270,
-        "halfAngle": 0.47123889803846897,
-        "airDamage": 2.85,
-        "groundDamage": 0.34199999999999997
-      }
+      "ambush": true
     }
-  ]
+  ],
+  "intel": "Assalto Pesante • 8 Mitragliatrici",
+  "visualSide": "player"
 }

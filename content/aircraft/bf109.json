@@ -1,0 +1,46 @@
+{
+  "key": "bf109",
+  "label": "Bf 109",
+  "fullTitle": "Caccia Bf 109G",
+  "roleHint": "Il Bf 109 è più veloce, ma vira più largo: sfrutta la manovrabilità dello Spitfire.",
+  "briefingDesc": "Il Bf 109 è più veloce, ma vira più largo: sfrutta la manovrabilità dello Spitfire.",
+  "maxHp": 90,
+  "minSpeed": 168,
+  "maxSpeed": 318,
+  "maxTurnAngle": 1.382300767579509,
+  "gunRange": 295,
+  "gunHalfAngle": 0.34557519189487723,
+  "damagePerHit": 2.45,
+  "groundDamageMult": 0.12,
+  "turretRange": 0,
+  "turretDamage": 0,
+  "renderClass": "fighter",
+  "abilityIds": [
+    "fighter.overdrive",
+    "fighter.tight_turn",
+    "fighter.immelmann",
+    "fighter.turbo"
+  ],
+  "weapons": [
+    {
+      "id": "front",
+      "position": {
+        "forward": 20,
+        "right": 0
+      },
+      "angle": 0,
+      "halfAngle": 0.34557519189487723,
+      "range": 295,
+      "airDamage": 2.45,
+      "groundDamage": 0.294,
+      "retarget": "when_invalid",
+      "allowFocus": true,
+      "abilityCone": true,
+      "abilityDamage": true,
+      "abilityNoFire": true,
+      "ambush": true
+    }
+  ],
+  "intel": "Il Bf 109 è più veloce, ma vira più largo: sfrutta la manovrabilità dello Spitfire.",
+  "visualSide": "enemy"
+}

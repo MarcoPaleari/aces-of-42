@@ -323,8 +323,8 @@ var TacticalPresentation = (() => {
     const image=spec&&sprites['structure:'+spec.src];
     if(image&&!image.complete&&typeof image.addEventListener==='function')image.addEventListener('load',callback,{once:true});
   }
-  function drawConfiguredAircraft(ctx,images,team){
-    const spec=images?.[team],image=configuredImage(spec);if(!image)return false;
+  function drawConfiguredAircraft(ctx,spec){
+    const image=configuredImage(spec);if(!image)return false;
     ctx.save();ctx.rotate((spec.rotation||0)*Math.PI/180);ctx.drawImage(image,-spec.width/2,-spec.height/2,spec.width,spec.height);ctx.restore();return true;
   }
   function drawMapImage(ctx,spec,width,height){

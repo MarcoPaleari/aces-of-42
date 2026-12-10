@@ -20,10 +20,7 @@ export function compileStructureImages(structures,missions){
 export function compileVisualImages(structures,missions,aircraft){
   const extra=[];
   for(const [name,plane] of Object.entries(aircraft)) {
-    if(plane.images!==undefined){
-      if(!plane.images||typeof plane.images!=='object'||Array.isArray(plane.images)||Object.keys(plane.images).some(k=>!['player','enemy'].includes(k)))throw Error(`Immagini aereo non valide: ${name}`);
-      for(const image of Object.values(plane.images)){if(!image||typeof image!=='object')throw Error(`Immagine aereo non valida: ${name}`);extra.push({image});}
-    }
+    if(plane.image!==undefined){if(!plane.image||typeof plane.image!=='object'||Array.isArray(plane.image))throw Error(`Immagine aereo non valida: ${name}`);extra.push({image:plane.image});}
   }
   for(const mission of missions){
     if(mission.mapImage!=null){

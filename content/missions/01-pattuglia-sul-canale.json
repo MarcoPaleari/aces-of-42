@@ -4,7 +4,7 @@
   "sectorTag": "ATTO I • ESTATE 1940 • CANALE",
   "biome": "ocean",
   "abilityLimits": {
-    "fighter": [
+    "spitfire": [
       "tight_turn"
     ]
   },
@@ -28,7 +28,7 @@
     {
       "id": "p1",
       "name": "Caccia 1",
-      "planeClass": "fighter",
+      "planeClass": "spitfire",
       "dx": -390,
       "dy": -120,
       "angle": 0.05
@@ -36,7 +36,7 @@
     {
       "id": "p2",
       "name": "Caccia 2",
-      "planeClass": "fighter",
+      "planeClass": "spitfire",
       "dx": -390,
       "dy": 120,
       "angle": -0.05
@@ -46,7 +46,7 @@
     {
       "id": "e1",
       "name": "Caccia nemico 1",
-      "planeClass": "fighter",
+      "planeClass": "bf109",
       "dx": 350,
       "dy": -120,
       "angle": 3.09
@@ -54,7 +54,7 @@
     {
       "id": "e2",
       "name": "Caccia nemico 2",
-      "planeClass": "fighter",
+      "planeClass": "bf109",
       "dx": 350,
       "dy": 120,
       "angle": 3.19
@@ -62,8 +62,8 @@
   ],
   "cumulativeStars": true,
   "enemyAbilityLimits": {
-    "fighter": [],
-    "bomber": []
+    "bf109": [],
+    "ju88": []
   },
   "stars": [
     {

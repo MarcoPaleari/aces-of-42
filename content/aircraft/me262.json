@@ -1,0 +1,45 @@
+{
+  "key": "me262",
+  "label": "Me 262",
+  "fullTitle": "Caccia a Reazione Me 262",
+  "roleHint": "Il Me 262 è molto veloce e armato di potenti cannoni, ma vira largo.",
+  "briefingDesc": "Il Me 262 è molto veloce e armato di potenti cannoni, ma vira largo.",
+  "maxHp": 98,
+  "minSpeed": 220,
+  "maxSpeed": 395,
+  "maxTurnAngle": 0.9424777960769379,
+  "gunRange": 330,
+  "gunHalfAngle": 0.3612831551628262,
+  "damagePerHit": 2.85,
+  "groundDamageMult": 0.12,
+  "turretRange": 0,
+  "turretDamage": 0,
+  "renderClass": "jet",
+  "abilityIds": [
+    "jet.turbo",
+    "jet.overdrive",
+    "jet.looping"
+  ],
+  "weapons": [
+    {
+      "id": "front",
+      "position": {
+        "forward": 0,
+        "right": 0
+      },
+      "angle": 0,
+      "halfAngle": 0.3612831551628262,
+      "range": 330,
+      "airDamage": 2.85,
+      "groundDamage": 0.34199999999999997,
+      "retarget": "when_invalid",
+      "allowFocus": true,
+      "abilityCone": true,
+      "abilityDamage": true,
+      "abilityNoFire": true,
+      "ambush": true
+    }
+  ],
+  "intel": "Il Me 262 è molto veloce e armato di potenti cannoni, ma vira largo.",
+  "visualSide": "enemy"
+}

@@ -1,0 +1,64 @@
+{
+  "key": "ju88",
+  "label": "Ju 88",
+  "fullTitle": "Bombardiere Ju 88",
+  "roleHint": "Bombardiere lento e resistente: il cannone frontale e la postazione posteriore hanno gittata limitata.",
+  "briefingDesc": "Bombardiere lento e resistente: il cannone frontale e la postazione posteriore hanno gittata limitata.",
+  "maxHp": 110,
+  "minSpeed": 100,
+  "maxSpeed": 180,
+  "maxTurnAngle": 1.0053096491487339,
+  "gunRange": 185,
+  "gunHalfAngle": 0.37699111843077515,
+  "damagePerHit": 1.15,
+  "groundDamageMult": 0.12,
+  "turretRange": 195,
+  "turretDamage": 1.45,
+  "renderClass": "bomber",
+  "abilityIds": [
+    "bomber.repair",
+    "bomber.evade"
+  ],
+  "weapons": [
+    {
+      "id": "front",
+      "position": {
+        "forward": 22,
+        "right": 0
+      },
+      "angle": 0,
+      "halfAngle": 0.37699111843077515,
+      "range": 185,
+      "airDamage": 1.15,
+      "groundDamage": 0.13799999999999998,
+      "retarget": "when_invalid",
+      "allowFocus": true,
+      "abilityCone": true,
+      "abilityDamage": true,
+      "abilityNoFire": true,
+      "ambush": true
+    },
+    {
+      "id": "turret",
+      "position": {
+        "forward": -18,
+        "right": 0
+      },
+      "angle": 3.141592653589793,
+      "halfAngle": 1.5707963267948966,
+      "range": 145,
+      "airDamage": 0.6,
+      "groundDamage": 0,
+      "retarget": "when_invalid",
+      "allowFocus": true,
+      "abilityCone": false,
+      "abilityDamage": false,
+      "abilityNoFire": false,
+      "ambush": false
+    }
+  ],
+  "bombDamage": 55,
+  "bombRadius": 45,
+  "intel": "Bombardiere lento e resistente: il cannone frontale e la postazione posteriore hanno gittata limitata.",
+  "visualSide": "enemy"
+}

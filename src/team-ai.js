@@ -79,7 +79,7 @@ function planEnemyTurnsTeam() {
         group.score+=Math.max(0,40-nearest*.06);
       }
       snapshot.enemies.forEach((plane,i)=>{
-        if(plane.planeClass!=='bomber')return;
+        if(getPlaneStats(plane).renderClass!=='bomber')return;
         const escorts=group.plans.filter((_,j)=>j!==i);
         if(escorts.length){const nearest=Math.min(...escorts.map(c=>dist(c.plan.endX,c.plan.endY,group.plans[i].plan.endX,group.plans[i].plan.endY)));group.score+=Math.max(0,30-nearest*.05);}
       });

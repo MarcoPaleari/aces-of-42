@@ -1,0 +1,45 @@
+{
+  "key": "bf110",
+  "label": "Bf 110",
+  "fullTitle": "Caccia Pesante Bf 110",
+  "roleHint": "Il Bf 110 è pesante e meno agile: evita il fuoco frontale.",
+  "briefingDesc": "Il Bf 110 è pesante e meno agile: evita il fuoco frontale.",
+  "maxHp": 105,
+  "minSpeed": 140,
+  "maxSpeed": 270,
+  "maxTurnAngle": 1.350884841043611,
+  "gunRange": 255,
+  "gunHalfAngle": 0.5654866776461628,
+  "damagePerHit": 2.2,
+  "groundDamageMult": 0.12,
+  "turretRange": 0,
+  "turretDamage": 0,
+  "renderClass": "scout",
+  "abilityIds": [
+    "scout.evade",
+    "scout.looping",
+    "scout.turbo"
+  ],
+  "weapons": [
+    {
+      "id": "front",
+      "position": {
+        "forward": 0,
+        "right": 0
+      },
+      "angle": 0,
+      "halfAngle": 0.5654866776461628,
+      "range": 255,
+      "airDamage": 2.2,
+      "groundDamage": 0.264,
+      "retarget": "when_invalid",
+      "allowFocus": true,
+      "abilityCone": true,
+      "abilityDamage": true,
+      "abilityNoFire": true,
+      "ambush": true
+    }
+  ],
+  "intel": "Il Bf 110 è pesante e meno agile: evita il fuoco frontale.",
+  "visualSide": "enemy"
+}

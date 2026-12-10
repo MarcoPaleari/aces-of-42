@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {loadContent} from '../scripts/content-loader.js';
 test('loads individual missions, aircraft and reusable structures',()=>{
  const {campaign,aircraft,structures}=loadContent();
- assert.equal(campaign.length,5);assert.ok(aircraft.fighter&&aircraft.bomber);
+ assert.equal(campaign.length,5);assert.ok(aircraft.spitfire&&aircraft.ju88);
  const blitz=campaign.find(m=>m.id==='capitolo1-blitz');
  assert.ok(blitz.terrainLayout.nightMap.river.length);
  const flak=blitz.groundUnits.filter(g=>g.unitType==='flak');

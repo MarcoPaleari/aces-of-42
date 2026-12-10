@@ -1,11 +1,8 @@
 {
-  "key": "fighter",
+  "key": "spitfire",
   "label": "Spitfire",
-  "enemyLabel": "Bf 109",
   "fullTitle": "Caccia Spitfire Mk.V",
-  "enemyTitle": "Caccia Bf 109G",
   "roleHint": "Intercettore agile • Virata stretta",
-  "enemyIntel": "Il Bf 109 è più veloce, ma vira più largo: sfrutta la manovrabilità dello Spitfire.",
   "briefingDesc": "Caccia intercettore britannico dalle ali ellittiche: eccelle nelle virate strette rispetto al Bf 109 tedesco. Doppio clic sull’aereo per aprire le azioni speciali (con pro e contro tattici).",
   "maxHp": 95,
   "minSpeed": 150,
@@ -17,15 +14,6 @@
   "groundDamageMult": 0.12,
   "turretRange": 0,
   "turretDamage": 0,
-  "enemyStats": {
-    "maxHp": 90,
-    "minSpeed": 168,
-    "maxSpeed": 318,
-    "maxTurnAngle": 1.382300767579509,
-    "gunRange": 295,
-    "gunHalfAngle": 0.34557519189487723,
-    "damagePerHit": 2.45
-  },
   "renderClass": "fighter",
   "abilityIds": [
     "fighter.overdrive",
@@ -50,13 +38,9 @@
       "abilityCone": true,
       "abilityDamage": true,
       "abilityNoFire": true,
-      "ambush": true,
-      "enemy": {
-        "range": 295,
-        "halfAngle": 0.34557519189487723,
-        "airDamage": 2.45,
-        "groundDamage": 0.294
-      }
+      "ambush": true
     }
-  ]
+  ],
+  "intel": "Intercettore agile • Virata stretta",
+  "visualSide": "player"
 }

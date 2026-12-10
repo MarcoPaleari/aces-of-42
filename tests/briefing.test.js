@@ -24,8 +24,8 @@ test('operational sheet renders allied and enemy sections without exposing hidde
 });
 test('bomber preview uses real enemy weapon sectors and range',()=>{
  const aircraft=loadContent().aircraft;
- for(const name of ['bomber']){
-  const plane=aircraft[name],stats={...plane,...plane.enemyStats};
+ for(const name of ['ju88']){
+  const plane=aircraft[name],stats=plane;
   const expected=c.Weapons.effective(stats,'enemy',null).filter(w=>w.airDamage>0);
   const shown=c.MissionBriefing.sectors(plane,'enemy');
   assert.equal(shown.length,expected.length);
@@ -36,8 +36,8 @@ test('bomber diagram calls the game aircraft renderer and draws each real sector
  const aircraft=loadContent().aircraft,arcs=[];
  const ctx={beginPath(){},moveTo(){},arc(...args){arcs.push(args)},closePath(){},fill(){},stroke(){}};
  const canvas={width:130,height:120,getContext:()=>ctx};let used=null;
- c.MissionBriefing.preview(canvas,aircraft.bomber,'bomber','enemy',(...args)=>{used=args},true);
- assert.equal(used[0].planeClass,'bomber');assert.equal(used[0].team,'enemy');assert.equal(used[5],ctx);
+ c.MissionBriefing.preview(canvas,aircraft.ju88,'ju88','enemy',(...args)=>{used=args},true);
+ assert.equal(used[0].planeClass,'ju88');assert.equal(used[0].team,'enemy');assert.equal(used[5],ctx);
  assert.equal(arcs.length,2);assert.ok(Math.abs((arcs[1][4]-arcs[1][3])-Math.PI)<1e-8);
 });
 
@@ -52,7 +52,7 @@ test('campaign objectives and enemy intelligence use player-facing language',()=
  const missions=loadContent().campaign;
  for(const m of missions) assert.doesNotMatch(m.objective.label,/entrambi|due avversari/i);
  const aircraft=loadContent().aircraft;
- for(const plane of Object.values(aircraft)) assert.doesNotMatch(plane.enemyIntel||'',/\b(?:px|km\/h|HP|dmg)\b/i);
+ for(const plane of Object.values(aircraft)) assert.doesNotMatch(plane.intel||'',/\b(?:px|km\/h|HP|dmg)\b/i);
  const runtime=readFileSync('src/mission-runtime.js','utf8');
  assert.doesNotMatch(runtime.slice(runtime.indexOf('function briefing('),runtime.indexOf('function markers(')),/★/);
 });

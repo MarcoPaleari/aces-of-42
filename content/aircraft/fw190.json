@@ -1,0 +1,45 @@
+{
+  "key": "fw190",
+  "label": "Fw 190",
+  "fullTitle": "Caccia Pesante Fw 190A",
+  "roleHint": "Il Fw 190 è pericoloso nel combattimento ravvicinato.",
+  "briefingDesc": "Il Fw 190 è pericoloso nel combattimento ravvicinato.",
+  "maxHp": 118,
+  "minSpeed": 155,
+  "maxSpeed": 295,
+  "maxTurnAngle": 1.4451326206513049,
+  "gunRange": 270,
+  "gunHalfAngle": 0.47123889803846897,
+  "damagePerHit": 2.85,
+  "groundDamageMult": 0.12,
+  "turretRange": 0,
+  "turretDamage": 0,
+  "renderClass": "thunderbolt",
+  "abilityIds": [
+    "thunderbolt.overdrive",
+    "thunderbolt.turbo",
+    "thunderbolt.immelmann"
+  ],
+  "weapons": [
+    {
+      "id": "front",
+      "position": {
+        "forward": 0,
+        "right": 0
+      },
+      "angle": 0,
+      "halfAngle": 0.47123889803846897,
+      "range": 270,
+      "airDamage": 2.85,
+      "groundDamage": 0.34199999999999997,
+      "retarget": "when_invalid",
+      "allowFocus": true,
+      "abilityCone": true,
+      "abilityDamage": true,
+      "abilityNoFire": true,
+      "ambush": true
+    }
+  ],
+  "intel": "Il Fw 190 è pericoloso nel combattimento ravvicinato.",
+  "visualSide": "enemy"
+}
