@@ -53,6 +53,7 @@ aircraftDrawing=aircraftDrawing.replaceAll('plane.planeClass ===', 'visualClass 
 html=html.slice(0,drawStart)+aircraftDrawing+html.slice(drawEnd);
 replaceRequired('      state.currentBiome = missionData.biome || \'ocean\';',"      state.abilityLimits = missionData.abilityLimits || null;\n      state.currentBiome = missionData.biome || 'ocean';");
 replaceRequired('      state.abilityLimits = missionData.abilityLimits || null;', '      state.abilityLimits = missionData.abilityLimits || null;\n      state.abilityPresentation = missionData.abilityPresentation || null;');
+replaceRequired('      state.abilityPresentation = missionData.abilityPresentation || null;', '      state.abilityPresentation = missionData.abilityPresentation || null;\n      state.enemyAbilityLimits = missionData.enemyAbilityLimits || (missionData.tutorial ? {fighter:[]} : null);');
 replaceRequired('      showMissionBriefing(missionData);\n    }', '      TutorialCoach.startMission(missionData);\n      showMissionBriefing(missionData);\n    }');
 replaceRequired('      if (!state.radialMenuPlaneId || state.radialBubbles.length === 0) return false;',"      if (state.radialBubbles.length === 0) return false;\n      state.radialMenuPlaneId = state.selectedPlaneId;");
 replaceRequired("      if (!state.radialMenuPlaneId || state.phase !== 'planning') return;\n      const plane = state.planes.find(p => p.id === state.radialMenuPlaneId && p.alive);", "      if (state.phase !== 'planning') return;\n      const plane = state.planes.find(p => p.id === state.selectedPlaneId && p.alive && p.team === 'player');");
@@ -99,8 +100,54 @@ replaceRequired('    // --- STATO GLOBALE DEL GIOCO ---', `    function computeF
 
     // --- STATO GLOBALE DEL GIOCO ---`);
 replaceRequired('      enemies.forEach(enemy => {\n        const cls = getPlaneStats(enemy);', '      const plannedCompanions = [];\n      enemies.forEach(enemy => {\n        const cls = getPlaneStats(enemy);');
+replaceRequired('        const cls = getPlaneStats(enemy);\n        enemy.activeAbilityId = null;', '        enemy.activeAbilityId = null;\n        const cls = getPlaneStats(enemy);');
+replaceRequired('        const speedMults = [0.78, 1.0];', '        const speedMults = [0, 0.5, 0.78, 1.0];');
+const optionsStart=html.indexOf('        const abilityOptions = [null];',html.indexOf('    function planEnemyTurns()'));
+const optionsEnd=html.indexOf('        for (const abId of abilityOptions)',optionsStart);
+if(optionsStart<0||optionsEnd<0)throw Error('Opzioni IA non trovate');
+html=html.slice(0,optionsStart)+`        const abilityOptions = TacticalAI.abilityOptions(cls.abilities || [], enemy.abilityCooldowns, state.enemyAbilityLimits, enemy.planeClass);
+
+`+html.slice(optionsEnd);
+replaceRequired('              const candAngle = enemy.angle + tStep * cls.maxTurnAngle;', "              const ability = (cls.abilities || []).find(a => a.id === abId) || null;\n              const candAngle = enemy.angle + tStep * cls.maxTurnAngle * (ability?.turnMult || 1);");
 replaceRequired('              let score = 0;\n\n              const margin = 240;', '              let score = TacticalAI.formationScore(plan, plannedCompanions, MAP_WIDTH, MAP_HEIGHT);\n\n              const margin = 240;');
 replaceRequired('              let score = TacticalAI.formationScore(plan, plannedCompanions, MAP_WIDTH, MAP_HEIGHT);', '              let score = TacticalAI.formationScore(plan, plannedCompanions, MAP_WIDTH, MAP_HEIGHT);\n              if (plan.boundaryHit !== null) score -= 1000000;');
+const scoreStart=html.indexOf('              if (abId) {',html.indexOf('    function planEnemyTurns()'));
+const scoreEnd=html.indexOf("              if (difficulty === 'cadetto') {",scoreStart);
+if(scoreStart<0||scoreEnd<0)throw Error('Valutazione IA non trovata');
+html=html.slice(0,scoreStart)+`              const candidateStats = getPlaneStats(enemy);
+              let bestTargetScore = -Infinity, shot = false, threat = false;
+              for (const player of players) {
+                // L'IA stima la posizione dal moto corrente, senza leggere la rotta scelta dal giocatore.
+                const playerStats = getPlaneStats({...player, activeAbilityId:null});
+                const px = player.x + Math.cos(player.angle) * (playerStats.minSpeed + playerStats.maxSpeed) * 0.5;
+                const py = player.y + Math.sin(player.angle) * (playerStats.minSpeed + playerStats.maxSpeed) * 0.5;
+                const distance = dist(plan.endX, plan.endY, px, py);
+                const aim = Math.abs(normalizeAngle(Math.atan2(py-plan.endY, px-plan.endX)-plan.endAngle));
+                const los = hasClearLineOfSight(plan.endX, plan.endY, px, py);
+                const hasShot = !ability?.noFire && los && distance < candidateStats.gunRange && aim < candidateStats.gunHalfAngle;
+                const threatened = los && distance < playerStats.gunRange * 1.1 && Math.abs(normalizeAngle(Math.atan2(plan.endY-py, plan.endX-px)-player.angle)) < playerStats.gunHalfAngle * 1.25;
+                let targetScore = -distance * 0.09;
+                if (hasShot) targetScore += 130 - aim * 90;
+                if (candidateStats.turretRange > 0 && distance < candidateStats.turretRange && los) targetScore += 65;
+                if (!los && enemy.hp < enemy.maxHp * 0.55) targetScore += 38;
+                bestTargetScore = Math.max(bestTargetScore,targetScore);
+                shot ||= hasShot;
+                threat ||= threatened;
+              }
+              score += bestTargetScore + TacticalAI.abilityScore(ability, enemy, {shot,threat});
+              if (threat) score -= difficulty === 'barone' ? 135 : 70;
+              // I bombardieri attaccano il bersaglio della missione, non solo i caccia.
+              if (enemy.planeClass === 'bomber' && state.currentObjective?.type === 'protect_ground') {
+                const target = state.groundUnits.find(g => g.alive && g.team === 'player' && g.id === state.currentObjective.targetId);
+                if (target) {
+                  const d = dist(plan.endX, plan.endY, target.x, target.y);
+                  const aim = Math.abs(normalizeAngle(Math.atan2(target.y-plan.endY,target.x-plan.endX)-plan.endAngle));
+                  score -= d * 0.12;
+                  if (!ability?.noFire && d < candidateStats.gunRange && aim < candidateStats.gunHalfAngle && hasClearLineOfSight(plan.endX,plan.endY,target.x,target.y)) score += 140;
+                }
+              }
+
+`+html.slice(scoreEnd);
 replaceRequired('          const pos = cubicBezier(p.plan.p0, p.plan.p1, p.plan.p2, p.plan.p3, t);', `          const hit = p.plan.boundaryHit;
           const pos = cubicBezier(p.plan.p0, p.plan.p1, p.plan.p2, p.plan.p3, hit !== null && t >= hit ? hit : t);
           if (hit !== null && t >= hit) {

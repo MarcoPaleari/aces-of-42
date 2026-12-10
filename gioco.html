@@ -377,6 +377,10 @@ var TacticalAI = (() => {
     let score=0;
     const edge=Math.min(plan.endX,plan.endY,width-plan.endX,height-plan.endY);
     if(edge<320)score-=Math.max(0,320-edge)*1.25;
+    if(edge<500){
+      const towardCenter=Math.cos(plan.endAngle)*(width/2-plan.endX)+Math.sin(plan.endAngle)*(height/2-plan.endY);
+      if(towardCenter<0)score-=(500-edge)*0.45;
+    }
     for(const ally of companions){
       if(!ally.alive||!ally.plan)continue;
       const gap=Math.hypot(plan.endX-ally.plan.endX,plan.endY-ally.plan.endY);
@@ -386,7 +390,20 @@ var TacticalAI = (() => {
     }
     return score;
   }
-  return {formationScore};
+  function abilityOptions(abilities,cooldowns,limits,planeClass){
+    const allowed=limits && Object.hasOwn(limits,planeClass) ? limits[planeClass] : null;
+    return [null,...abilities.filter(ab=>!(cooldowns[ab.id]>0)&&(!allowed||allowed.includes(ab.id))).map(ab=>ab.id)];
+  }
+  function abilityScore(ab,enemy,{shot,threat}){
+    if(!ab)return 0;
+    let score=-10;
+    if(ab.id==='repair')score+=Math.min(30,Math.max(0,enemy.maxHp-enemy.hp))*2.5;
+    if(ab.dmgTakenMult<1&&threat)score+=(1-ab.dmgTakenMult)*65;
+    if(ab.dmgMult>1&&shot)score+=(ab.dmgMult-1)*100;
+    if(ab.noFire&&shot)score-=95;
+    return score;
+  }
+  return {formationScore,abilityOptions,abilityScore};
 })();
 
 /* Valuta l'intera curva e prova vie di rientro senza bonus. */
@@ -1567,6 +1584,7 @@ var FlightBoundary = (() => {
     function initCartographicWorld(missionData) {
       state.abilityLimits = missionData.abilityLimits || null;
       state.abilityPresentation = missionData.abilityPresentation || null;
+      state.enemyAbilityLimits = missionData.enemyAbilityLimits || (missionData.tutorial ? {fighter:[]} : null);
       state.currentBiome = missionData.biome || 'ocean';
       state.terrainLayout = missionData.terrainLayout || null;
       state.currentObjective = missionData.objective || {
@@ -1782,29 +1800,22 @@ var FlightBoundary = (() => {
 
       const plannedCompanions = [];
       enemies.forEach(enemy => {
-        const cls = getPlaneStats(enemy);
         enemy.activeAbilityId = null;
+        const cls = getPlaneStats(enemy);
         let bestPlan = null;
         let bestScore = -Infinity;
         let bestAbilityId = null;
 
         const turnSteps = [-1, -0.68, -0.34, 0, 0.34, 0.68, 1];
-        const speedMults = [0.78, 1.0];
+        const speedMults = [0, 0.5, 0.78, 1.0];
 
-        const abilityOptions = [null];
-        if (difficulty !== 'cadetto' && cls.abilities && cls.abilities.length > 0) {
-          for (const ab of cls.abilities) {
-            if (!enemy.abilityCooldowns[ab.id]) {
-              abilityOptions.push(ab.id);
-              break;
-            }
-          }
-        }
+        const abilityOptions = TacticalAI.abilityOptions(cls.abilities || [], enemy.abilityCooldowns, state.enemyAbilityLimits, enemy.planeClass);
 
         for (const abId of abilityOptions) {
           for (const tStep of turnSteps) {
             for (const sMult of speedMults) {
-              const candAngle = enemy.angle + tStep * cls.maxTurnAngle;
+              const ability = (cls.abilities || []).find(a => a.id === abId) || null;
+              const candAngle = enemy.angle + tStep * cls.maxTurnAngle * (ability?.turnMult || 1);
               const candDist = cls.minSpeed + (cls.maxSpeed - cls.minSpeed) * sMult;
               const tx = enemy.x + Math.cos(candAngle) * candDist;
               const ty = enemy.y + Math.sin(candAngle) * candDist;
@@ -1825,46 +1836,36 @@ var FlightBoundary = (() => {
                 score -= dist(plan.endX, plan.endY, pz.x, pz.y) * 0.14;
               }
 
-              if (abId) {
-                if (abId === 'repair' && enemy.hp < enemy.maxHp * 0.6 && Math.abs(tStep) <= 0.34) {
-                  score += 55;
-                } else if (abId === 'evade' && enemy.hp < enemy.maxHp * 0.7) {
-                  score += 45;
-                } else if (abId === 'turbo') {
-                  score += 12;
-                } else {
-                  score -= 40;
-                }
-              }
-
+              const candidateStats = getPlaneStats(enemy);
+              let bestTargetScore = -Infinity, shot = false, threat = false;
               for (const player of players) {
-                const pCls = getPlaneStats(player);
-                const predPlayerX = player.x + Math.cos(player.angle) * 195;
-                const predPlayerY = player.y + Math.sin(player.angle) * 195;
-
-                const dToPlayer = dist(plan.endX, plan.endY, predPlayerX, predPlayerY);
-                const angleToPlayer = Math.atan2(predPlayerY - plan.endY, predPlayerX - plan.endX);
-                const aimError = Math.abs(normalizeAngle(angleToPlayer - plan.endAngle));
-
-                const clearLoS = hasClearLineOfSight(plan.endX, plan.endY, predPlayerX, predPlayerY);
-                if (dToPlayer < cls.gunRange && aimError < cls.gunHalfAngle && clearLoS) {
-                  score += 130 - (aimError * 90);
-                }
-
-                if (cls.turretRange > 0 && dToPlayer < cls.turretRange && clearLoS) {
-                  score += 65;
-                }
-
-                if (!clearLoS && enemy.hp < enemy.maxHp * 0.55) {
-                  score += 38;
-                }
-
-                score -= dToPlayer * 0.09;
-
-                const angleFromPlayer = Math.atan2(plan.endY - predPlayerY, plan.endX - predPlayerX);
-                const playerAimError = Math.abs(normalizeAngle(angleFromPlayer - player.angle));
-                if (dToPlayer < pCls.gunRange * 1.1 && playerAimError < pCls.gunHalfAngle * 1.25 && clearLoS) {
-                  score -= (difficulty === 'barone') ? 135 : 70;
+                // L'IA stima la posizione dal moto corrente, senza leggere la rotta scelta dal giocatore.
+                const playerStats = getPlaneStats({...player, activeAbilityId:null});
+                const px = player.x + Math.cos(player.angle) * (playerStats.minSpeed + playerStats.maxSpeed) * 0.5;
+                const py = player.y + Math.sin(player.angle) * (playerStats.minSpeed + playerStats.maxSpeed) * 0.5;
+                const distance = dist(plan.endX, plan.endY, px, py);
+                const aim = Math.abs(normalizeAngle(Math.atan2(py-plan.endY, px-plan.endX)-plan.endAngle));
+                const los = hasClearLineOfSight(plan.endX, plan.endY, px, py);
+                const hasShot = !ability?.noFire && los && distance < candidateStats.gunRange && aim < candidateStats.gunHalfAngle;
+                const threatened = los && distance < playerStats.gunRange * 1.1 && Math.abs(normalizeAngle(Math.atan2(plan.endY-py, plan.endX-px)-player.angle)) < playerStats.gunHalfAngle * 1.25;
+                let targetScore = -distance * 0.09;
+                if (hasShot) targetScore += 130 - aim * 90;
+                if (candidateStats.turretRange > 0 && distance < candidateStats.turretRange && los) targetScore += 65;
+                if (!los && enemy.hp < enemy.maxHp * 0.55) targetScore += 38;
+                bestTargetScore = Math.max(bestTargetScore,targetScore);
+                shot ||= hasShot;
+                threat ||= threatened;
+              }
+              score += bestTargetScore + TacticalAI.abilityScore(ability, enemy, {shot,threat});
+              if (threat) score -= difficulty === 'barone' ? 135 : 70;
+              // I bombardieri attaccano il bersaglio della missione, non solo i caccia.
+              if (enemy.planeClass === 'bomber' && state.currentObjective?.type === 'protect_ground') {
+                const target = state.groundUnits.find(g => g.alive && g.team === 'player' && g.id === state.currentObjective.targetId);
+                if (target) {
+                  const d = dist(plan.endX, plan.endY, target.x, target.y);
+                  const aim = Math.abs(normalizeAngle(Math.atan2(target.y-plan.endY,target.x-plan.endX)-plan.endAngle));
+                  score -= d * 0.12;
+                  if (!ability?.noFire && d < candidateStats.gunRange && aim < candidateStats.gunHalfAngle && hasClearLineOfSight(plan.endX,plan.endY,target.x,target.y)) score += 140;
                 }
               }
 
