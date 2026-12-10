@@ -63,7 +63,7 @@
       "type": "eliminate_all",
       "label": "Abbatti entrambi i caccia nemici"
     },
-    "tacticalTip": "Coordina i due caccia e cerca di portarti alle spalle degli avversari.",
+    "tacticalTip": "↶ Virata stretta: gira di più, rallenta. Tocca ↶ per attivarla.",
     "islands": [],
     "windStreams": [],
     "groundUnits": [],
@@ -175,7 +175,7 @@
         "label": "Nessun caccia alleato perduto"
       }
     ],
-    "tacticalTip": "La scorta non è un bersaglio obbligatorio. Scegli se impegnarla o concentrare entrambi i caccia sui bombardieri.",
+    "tacticalTip": "Ferma i bombardieri prima che raggiungano la base. La scorta non è obbligatoria.",
     "islands": [],
     "groundUnits": [
       {
@@ -236,13 +236,7 @@
       }
     ],
     "gridRotation": 15,
-    "aircraftStyle": "chart",
-    "lessons": [
-      {
-        "title": "Bombardieri: torrette e bombe",
-        "body": "I bombardieri hanno una torretta difensiva con un proprio settore di tiro. Quando sorvolano una struttura nemica sganciano automaticamente una bomba potente, al massimo una per turno. Il mitragliamento danneggia poco le strutture."
-      }
-    ]
+    "aircraftStyle": "chart"
   },
   {
     "biome": "ocean",
@@ -323,7 +317,7 @@
         "label": "Contraerea ancora operativa"
       }
     ],
-    "tacticalTip": "Le creste scure bloccano il fuoco e distruggono gli aerei che le toccano. La contraerea spara automaticamente ai nemici a portata.",
+    "tacticalTip": "Le creste bloccano tiro e volo. La contraerea spara automaticamente.",
     "islands": [
       {
         "x": 850,
@@ -412,13 +406,7 @@
         "angle": 3.14
       }
     ],
-    "aircraftStyle": "chart",
-    "lessons": [
-      {
-        "title": "Rilievi e contraerea",
-        "body": "Le creste evidenziate bloccano i colpi e distruggono gli aerei che le toccano. La contraerea apre automaticamente il fuoco sui nemici a portata: può aiutarti a difendere il porto."
-      }
-    ]
+    "aircraftStyle": "chart"
   },
   {
     "biome": "ocean",
@@ -467,7 +455,7 @@
         "label": "Al massimo un caccia alleato perduto"
       }
     ],
-    "tacticalTip": "La seconda ondata arriva al turno 5 da est; i rinforzi alleati arrivano al turno 6 da ovest. Le scorte non sono bersagli obbligatori.",
+    "tacticalTip": "Altre formazioni sono in arrivo: controlla il radar.",
     "islands": [],
     "groundUnits": [
       {
@@ -602,12 +590,6 @@
       }
     ],
     "gridRotation": 15,
-    "aircraftStyle": "chart",
-    "lessons": [
-      {
-        "title": "Ondate e rinforzi",
-        "body": "Alcune formazioni arrivano all’inizio di un turno successivo. Il briefing e il radar mostrano turno e direzione; pianifica la difesa tenendo conto dei rinforzi annunciati."
-      }
-    ]
+    "aircraftStyle": "chart"
   }
 ]

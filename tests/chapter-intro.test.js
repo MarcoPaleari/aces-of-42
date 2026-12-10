@@ -8,20 +8,18 @@ function setup(){
  const c={document:{getElementById:id=>nodes[id]},CHAPTERS:[{id:'one',firstMission:'m1',missions:['m1','m2'],title:'Cieli',period:'1940',story:'Testo'}]};vm.runInNewContext(source,c);c.ChapterIntro.connect();return {c,nodes};
 }
 test('first mission opens introduction before technical briefing',()=>{const {c,nodes}=setup();c.ChapterIntro.start({id:'m1'});assert.equal(nodes.chapterIntro.hidden,false);assert.equal(nodes.chapterTitle.textContent,'Cieli');nodes.chapterContinue.click();assert.equal(nodes.chapterIntro.hidden,true);assert.equal(nodes.briefingModal.hidden,false)});
+test('restarting the first mission does not replay the chapter automatically',()=>{const {c,nodes}=setup();c.ChapterIntro.start({id:'m1'});nodes.chapterContinue.click();c.ChapterIntro.start({id:'m1'});assert.equal(nodes.chapterIntro.hidden,true);assert.equal(nodes.briefingModal.hidden,false)});
 test('later missions have a replay link but do not interrupt briefing',()=>{const {c,nodes}=setup();nodes.chapterIntro.hidden=true;c.ChapterIntro.start({id:'m2'});assert.equal(nodes.chapterIntro.hidden,true);assert.equal(nodes.chapterReplay.hidden,false);nodes.chapterReplay.click();assert.equal(nodes.chapterIntro.hidden,false)});
 test('unrelated missions have no chapter introduction or replay',()=>{const {c,nodes}=setup();nodes.chapterIntro.hidden=true;c.ChapterIntro.start({id:'test'});assert.equal(nodes.chapterIntro.hidden,true);assert.equal(nodes.chapterReplay.hidden,true)});
-test('mission narrative and turn lesson precede the operational sheet',()=>{
+test('mission narrative and instructions do not open additional windows',()=>{
  const {c,nodes}=setup();c.ChapterIntro.start({id:'m2',title:'Pattuglia',story:'Un ordine urgente.',lesson:'turn'});
- assert.equal(nodes.missionIntro.hidden,false);assert.equal(nodes.missionIntroStory.textContent,'Un ordine urgente.');
- nodes.missionIntroContinue.click();assert.equal(nodes.lessonIntro.hidden,false);assert.equal(nodes.briefingModal.hidden,true);
- nodes.lessonContinue.click();assert.equal(nodes.briefingModal.hidden,false);
+ assert.equal(nodes.missionIntro.hidden,true);assert.equal(nodes.lessonIntro.hidden,true);assert.equal(nodes.briefingModal.hidden,false);
 });
-test('first chapter narrative continues to mission narrative before the lesson',()=>{
+test('first chapter narrative continues straight to the operational sheet',()=>{
  const {c,nodes}=setup();c.ChapterIntro.start({id:'m1',title:'Canale',story:'Intercettazione.',lesson:'turn'});
- assert.equal(nodes.chapterIntro.hidden,false);nodes.chapterContinue.click();assert.equal(nodes.missionIntro.hidden,false);
- nodes.missionIntroContinue.click();assert.equal(nodes.lessonIntro.hidden,false);nodes.lessonContinue.click();assert.equal(nodes.briefingModal.hidden,false);
+ assert.equal(nodes.chapterIntro.hidden,false);nodes.chapterContinue.click();assert.equal(nodes.missionIntro.hidden,true);assert.equal(nodes.lessonIntro.hidden,true);assert.equal(nodes.briefingModal.hidden,false);
 });
-test('multiple configured lessons are shown in sequence before the briefing',()=>{
+test('multiple configured lessons do not interrupt the briefing',()=>{
  const {c,nodes}=setup();c.ChapterIntro.start({id:'m2',title:'Costa',story:'Attacco.',lessons:[{title:'Torretta',body:'Attenzione.'},{title:'Bombe',body:'Sotto il velivolo.'}]});
- nodes.missionIntroContinue.click();assert.equal(nodes.lessonTitle.textContent,'Torretta');nodes.lessonContinue.click();assert.equal(nodes.lessonTitle.textContent,'Bombe');nodes.lessonContinue.click();assert.equal(nodes.briefingModal.hidden,false);
+ assert.equal(nodes.missionIntro.hidden,true);assert.equal(nodes.lessonIntro.hidden,true);assert.equal(nodes.briefingModal.hidden,false);
 });

@@ -1,6 +1,6 @@
 # Missioni
 
-Le presentazioni narrative dei capitoli sono definite in `content/capitoli.json`: `firstMission` è l'ID che apre automaticamente la presentazione, `missions` elenca le missioni associate, mentre `title`, `period` e `story` contengono il testo. Dalle schede operative delle missioni associate si può rileggere l'introduzione. ID inesistenti o assegnati a più capitoli vengono rifiutati dalla build.
+Le presentazioni narrative dei capitoli sono definite in `content/capitoli.json`: `firstMission` è l'ID che apre automaticamente la presentazione una volta per sessione, `missions` elenca le missioni associate, mentre `title`, `period` e `story` contengono il testo. Dalle schede operative delle missioni associate si può rileggere l'introduzione. ID inesistenti o assegnati a più capitoli vengono rifiutati dalla build.
 
 La campagna iniziale è un array JSON in `content/aurora.json`; i cinque scenari sperimentali sono separati in `content/scenari-prova.json` e compaiono nel selettore con il prefisso «Prova». Dopo aver modificato i dati, esegui `npm run build` per incorporarli in `gioco.html` e `index.html`, poi `npm test`. Non serve un server per giocare al file generato. Il formato non è ancora stabilizzato. Ogni missione dovrebbe avere un `id` stabile e unico: serve per conservare il miglior punteggio se si cambia l'ordine delle missioni.
 
@@ -12,9 +12,7 @@ La cresta scura di ogni rilievo usa lo stesso poligono sia per bloccare il fuoco
 
 La missione del porto usa `visualTheme: "naval_chart"` e `gridRotation: 15` per una prova cartografica. `terrainLayout.bay` definisce un'insenatura e i suoi promontori; la costa e il ritaglio delle curve di livello usano la stessa geometria. Le `flatAreas` sono zone pianeggianti decorative, con `x`, `y`, `radius` e ampiezza della `transition`. Una struttura con `visualType: "chart_port"` disegna i moli dalla costa verso la rada, insieme agli accessi terrestri. Questi elementi non modificano le regole del combattimento.
 
-Le missioni del capitolo mostrano la propria `story` prima della scheda operativa; `lesson: "turn"` aggiunge una schermata separata sulla virata. La scheda raggruppa i velivoli alleati e i nemici avvistati all'inizio: `enemyNumbersHidden: true` nasconde il numero dei nemici e `enemyTypesHidden: true` nasconde anche il tipo. I rinforzi non vengono sommati alla formazione iniziale. `aircraftStyle: "chart"` usa le sagome cartografiche, mentre `visualType: "chart_airfield"` e `"chart_flak"` usano simboli coerenti con la carta.
-
-L'array facoltativo `lessons` contiene schermate didattiche ordinate, ognuna con `title` e `body`, mostrate dopo il racconto e prima della scheda operativa. La prima apparizione dei bombardieri spiega torrette e bombe; le missioni successive introducono rilievi, contraerea e rinforzi.
+Le missioni mostrano racconto, obiettivo e suggerimento nella stessa scheda operativa; `lesson: "turn"` mostra lì anche il diagramma della virata. La scheda raggruppa i velivoli alleati e i nemici avvistati all'inizio usando lo stesso disegno del gioco. Per i bombardieri visualizza i settori ricavati dalle postazioni effettive. `enemyNumbersHidden: true` nasconde il numero dei nemici e `enemyTypesHidden: true` nasconde anche il tipo. I rinforzi non vengono sommati alla formazione iniziale. `aircraftStyle: "chart"` usa le sagome cartografiche, mentre `visualType: "chart_airfield"` e `"chart_flak"` usano simboli coerenti con la carta.
 
 La verifica della build intercetta dati essenziali mancanti, ID duplicati, tipi di obiettivo sconosciuti e bersagli inesistenti. Non garantisce il bilanciamento né verifica tutte le proprietà possibili: prova ogni missione nel gioco.
 
