@@ -491,6 +491,58 @@ var FlightBoundary = (() => {
   return {inside,choose,contact};
 })();
 
+/* Intersezioni tra la rotta di Bézier e i poligoni di cresta usati per la copertura. */
+var TerrainCollision = (() => {
+  const EPS=1e-8;
+  function roots(a,b,c,d){
+    const f=t=>((a*t+b)*t+c)*t+d, cuts=[0,1], A=3*a,B=2*b,C=c;
+    if(Math.abs(A)<EPS){if(Math.abs(B)>EPS)cuts.push(-C/B);}
+    else {const disc=B*B-4*A*C;if(disc>=0){cuts.push((-B-Math.sqrt(disc))/(2*A),(-B+Math.sqrt(disc))/(2*A));}}
+    const points=cuts.filter(t=>t>=0&&t<=1).sort((x,y)=>x-y), result=[];
+    for(let i=0;i<points.length;i++){
+      const start=points[i],v=f(start);
+      if(Math.abs(v)<EPS)result.push(start);
+      if(i+1===points.length||v*f(points[i+1])>=0)continue;
+      let lo=start,hi=points[i+1];
+      for(let j=0;j<45;j++){const mid=(lo+hi)/2;if(f(mid)*v>0)lo=mid;else hi=mid;}
+      result.push((lo+hi)/2);
+    }
+    return result;
+  }
+  function contact(plan,islands){
+    const p=[plan.p0,plan.p1,plan.p2,plan.p3];
+    const coef=axis=>[-p[0][axis]+3*p[1][axis]-3*p[2][axis]+p[3][axis],3*p[0][axis]-6*p[1][axis]+3*p[2][axis],3*(p[1][axis]-p[0][axis]),p[0][axis]];
+    const x=coef('x'),y=coef('y'),at=(co,t)=>((co[0]*t+co[1])*t+co[2])*t+co[3];
+    let first=null;
+    for(const island of islands||[]){
+      const poly=island.peakPoly;if(!poly||poly.length<3)continue;
+      let inside=false;
+      for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+        const a=poly[i],b=poly[j];
+        if((a.y>p[0].y)!==(b.y>p[0].y)&&p[0].x<(b.x-a.x)*(p[0].y-a.y)/(b.y-a.y)+a.x)inside=!inside;
+      }
+      if(inside)return {t:0,island};
+      for(let i=0;i<poly.length;i++){
+        const q=poly[i],r=poly[(i+1)%poly.length],dx=r.x-q.x,dy=r.y-q.y,len=dx*dx+dy*dy;
+        if(len<EPS)continue;
+        const cross=x.map((v,k)=>(v-(k===3?q.x:0))*dy-(y[k]-(k===3?q.y:0))*dx);
+        let ts=roots(...cross);
+        // Per una curva interamente sulla retta del lato, cerca l'ingresso nel segmento.
+        if(cross.every(v=>Math.abs(v)<EPS)){
+          const along=x.map((v,k)=>((v-(k===3?q.x:0))*dx+(y[k]-(k===3?q.y:0))*dy)/len);
+          ts=[0,...roots(...along),...roots(along[0],along[1],along[2],along[3]-1)];
+        }
+        for(const t of ts){
+          const projection=((at(x,t)-q.x)*dx+(at(y,t)-q.y)*dy)/len;
+          if(projection>=-EPS&&projection<=1+EPS&&(!first||t<first.t))first={t,island};
+        }
+      }
+    }
+    return first;
+  }
+  return {contact};
+})();
+
   </script>
   <script>
     // --- AUDIO PROCEDURALE ---
@@ -1149,6 +1201,7 @@ var FlightBoundary = (() => {
     function computeFlightPlan(plane, rawTargetX, rawTargetY) {
       const requested = computeRawFlightPlan(plane, rawTargetX, rawTargetY);
       requested.boundaryHit = FlightBoundary.contact(requested, MAP_WIDTH, MAP_HEIGHT);
+      requested.terrainHit = TerrainCollision.contact(requested, state.islands);
       return requested;
     }
 
@@ -1321,7 +1374,7 @@ var FlightBoundary = (() => {
       "targetId": "base",
       "label": "Proteggi il deposito ed elimina la formazione nemica"
     },
-    "tacticalTip": "Nuovo: i rilievi bloccano il fuoco. Una rotta dietro la montagna può proteggere l'aereo; la batteria a terra spara automaticamente ai nemici a portata.",
+    "tacticalTip": "Nuovo: le creste scure bloccano il fuoco e distruggono gli aerei che le toccano. Volaci attorno per ripararti; una rotta rossa segnala un impatto. La contraerea spara automaticamente.",
     "islands": [
       {
         "x": 1200,
@@ -1419,7 +1472,7 @@ var FlightBoundary = (() => {
       "targetId": "target",
       "label": "Distruggi il deposito nemico"
     },
-    "tacticalTip": "Nuovo: la corrente sposta la destinazione prevista. Osserva il mirino dopo aver tracciato la rotta; il bombardiere è efficace contro le strutture.",
+    "tacticalTip": "Nuovo: la corrente sposta la destinazione prevista. Controlla la rotta e aggira le creste scure: l'impatto distrugge l'aereo. Il bombardiere è efficace contro le strutture.",
     "islands": [
       {
         "x": 1250,
@@ -1847,7 +1900,7 @@ var FlightBoundary = (() => {
               enemy.activeAbilityId = abId;
               const plan = computeFlightPlan(enemy, tx, ty);
               let score = TacticalAI.formationScore(plan, plannedCompanions, MAP_WIDTH, MAP_HEIGHT);
-              if (plan.boundaryHit !== null) score -= 1000000;
+              if (plan.boundaryHit !== null || plan.terrainHit !== null) score -= 1000000;
 
               const margin = 240;
               if (plan.endX < margin || plan.endX > MAP_WIDTH - margin || plan.endY < margin || plan.endY > MAP_HEIGHT - margin) {
@@ -1975,12 +2028,14 @@ var FlightBoundary = (() => {
 
         state.planes.forEach(p => {
           if (!p.alive || !p.plan) return;
-          const hit = p.plan.boundaryHit;
+          const terrainT = p.plan.terrainHit?.t ?? null;
+          const hit = p.plan.boundaryHit === null ? terrainT : (terrainT === null ? p.plan.boundaryHit : Math.min(p.plan.boundaryHit, terrainT));
           const pos = cubicBezier(p.plan.p0, p.plan.p1, p.plan.p2, p.plan.p3, hit !== null && t >= hit ? hit : t);
           if (hit !== null && t >= hit) {
             p.x = pos.x; p.y = pos.y; p.hp = 0; p.alive = false;
             triggerExplosion(p.x, p.y);
-            spawnFloatingText(p.x, p.y - 24, p.name + ' · FUORI MAPPA', '#f87171');
+            const label = terrainT !== null && terrainT <= hit ? ' · IMPATTO SUL RILIEVO' : ' · FUORI MAPPA';
+            spawnFloatingText(p.x, p.y - 24, p.name + label, '#f87171');
             return;
           }
           const ang = cubicBezierTangent(p.plan.p0, p.plan.p1, p.plan.p2, p.plan.p3, t);
@@ -3469,7 +3524,7 @@ var FlightBoundary = (() => {
         // Curva di Bézier della rotta alleata
         ctx.save();
         ctx.strokeStyle = isSelected
-          ? (p.windBoost ? '#38bdf8' : '#fbbf24')
+          ? ((p.terrainHit !== null || p.boundaryHit !== null) ? '#ef4444' : (p.windBoost ? '#38bdf8' : '#fbbf24'))
           : 'rgba(52, 211, 153, 0.65)';
         ctx.lineWidth = isSelected ? 3.5 : 2.2;
         ctx.beginPath();
@@ -3497,9 +3552,10 @@ var FlightBoundary = (() => {
         // Silhouette ghost di arrivo
         drawBiplane(player, p.endX, p.endY, p.endAngle, true);
 
-        if (isSelected && p.boundaryHit !== null) {
+        if (isSelected && (p.boundaryHit !== null || p.terrainHit !== null)) {
           ctx.save(); ctx.font = '700 12px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff1be';
-          ctx.fillText('PERICOLO: IMPATTO COL BORDO', player.x, player.y + 55); ctx.restore();
+          const danger = p.terrainHit !== null && (p.boundaryHit === null || p.terrainHit.t < p.boundaryHit) ? 'RILIEVO' : 'BORDO';
+          ctx.fillText('PERICOLO: IMPATTO · ' + danger, player.x, player.y + 55); ctx.restore();
         }
         // Badge tattici sulla silhouette (Copertura orografica o Imboscata)
         const inCoverAtEnd = state.islands.length > 0 && aliveEnemies.length > 0 &&

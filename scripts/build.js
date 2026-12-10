@@ -10,6 +10,7 @@ const presentation=await readFile('src/presentation.js','utf8');
 const tutorial=await readFile('src/tutorial.js','utf8');
 const tactics=await readFile('src/tactics.js','utf8');
 const boundary=await readFile('src/boundary.js','utf8');
+const terrain=await readFile('src/terrain.js','utf8');
 const renderTypes=new Set(['fighter','bomber','scout','thunderbolt','jet']);
 const runtimeClasses={};
 for(const [id,plane] of Object.entries(aircraft)){
@@ -80,7 +81,7 @@ replaceRequired('        ctx.fillText(ab.icon, bx, by + 2 / zoom);', '        ct
 replaceRequired('        ctx.fillText(isCooling ? `${cd}t` : ab.shortLabel, bx, by + 15);', '        ctx.fillText(isCooling ? `${cd}t` : display.label, bx, by + 15 / zoom);');
 replaceRequired("      if (state.pointer.mode === 'drag-handle' && state.phase === 'planning') {\n        const sel = getSelectedPlane();", "      if (state.pointer.mode === 'drag-handle' && state.phase === 'planning') {\n        if (dist(e.clientX, e.clientY, state.pointer.startX, state.pointer.startY) < 8 && !state.pointer.dragSnapshotTaken) return;\n        const sel = getSelectedPlane();");
 replaceRequired("    window.addEventListener('resize', resizeCanvas);", "    window.addEventListener('resize', () => { resizeCanvas(); if (state.planes.length) centerCameraOnAction(); });");
-replaceRequired('  <script>\n    // --- AUDIO PROCEDURALE ---',`  <script>\n${planning}\n${presentation}\n${tutorial}\n${tactics}\n${boundary}\n  </script>\n  <script>\n    // --- AUDIO PROCEDURALE ---`);
+replaceRequired('  <script>\n    // --- AUDIO PROCEDURALE ---',`  <script>\n${planning}\n${presentation}\n${tutorial}\n${tactics}\n${boundary}\n${terrain}\n  </script>\n  <script>\n    // --- AUDIO PROCEDURALE ---`);
 replaceRequired('    function computeFlightPlan(plane, rawTargetX, rawTargetY) {', '    function computeRawFlightPlan(plane, rawTargetX, rawTargetY) {');
 // Non comprimere la rotta contro il bordo: il contatto è un incidente.
 for (const expression of [
@@ -95,6 +96,7 @@ for (const expression of [
 replaceRequired('    // --- STATO GLOBALE DEL GIOCO ---', `    function computeFlightPlan(plane, rawTargetX, rawTargetY) {
       const requested = computeRawFlightPlan(plane, rawTargetX, rawTargetY);
       requested.boundaryHit = FlightBoundary.contact(requested, MAP_WIDTH, MAP_HEIGHT);
+      requested.terrainHit = TerrainCollision.contact(requested, state.islands);
       return requested;
     }
 
@@ -110,7 +112,7 @@ html=html.slice(0,optionsStart)+`        const abilityOptions = TacticalAI.abili
 `+html.slice(optionsEnd);
 replaceRequired('              const candAngle = enemy.angle + tStep * cls.maxTurnAngle;', "              const ability = (cls.abilities || []).find(a => a.id === abId) || null;\n              const candAngle = enemy.angle + tStep * cls.maxTurnAngle * (ability?.turnMult || 1);");
 replaceRequired('              let score = 0;\n\n              const margin = 240;', '              let score = TacticalAI.formationScore(plan, plannedCompanions, MAP_WIDTH, MAP_HEIGHT);\n\n              const margin = 240;');
-replaceRequired('              let score = TacticalAI.formationScore(plan, plannedCompanions, MAP_WIDTH, MAP_HEIGHT);', '              let score = TacticalAI.formationScore(plan, plannedCompanions, MAP_WIDTH, MAP_HEIGHT);\n              if (plan.boundaryHit !== null) score -= 1000000;');
+replaceRequired('              let score = TacticalAI.formationScore(plan, plannedCompanions, MAP_WIDTH, MAP_HEIGHT);', '              let score = TacticalAI.formationScore(plan, plannedCompanions, MAP_WIDTH, MAP_HEIGHT);\n              if (plan.boundaryHit !== null || plan.terrainHit !== null) score -= 1000000;');
 const scoreStart=html.indexOf('              if (abId) {',html.indexOf('    function planEnemyTurns()'));
 const scoreEnd=html.indexOf("              if (difficulty === 'cadetto') {",scoreStart);
 if(scoreStart<0||scoreEnd<0)throw Error('Valutazione IA non trovata');
@@ -148,12 +150,14 @@ html=html.slice(0,scoreStart)+`              const candidateStats = getPlaneStat
               }
 
 `+html.slice(scoreEnd);
-replaceRequired('          const pos = cubicBezier(p.plan.p0, p.plan.p1, p.plan.p2, p.plan.p3, t);', `          const hit = p.plan.boundaryHit;
+replaceRequired('          const pos = cubicBezier(p.plan.p0, p.plan.p1, p.plan.p2, p.plan.p3, t);', `          const terrainT = p.plan.terrainHit?.t ?? null;
+          const hit = p.plan.boundaryHit === null ? terrainT : (terrainT === null ? p.plan.boundaryHit : Math.min(p.plan.boundaryHit, terrainT));
           const pos = cubicBezier(p.plan.p0, p.plan.p1, p.plan.p2, p.plan.p3, hit !== null && t >= hit ? hit : t);
           if (hit !== null && t >= hit) {
             p.x = pos.x; p.y = pos.y; p.hp = 0; p.alive = false;
             triggerExplosion(p.x, p.y);
-            spawnFloatingText(p.x, p.y - 24, p.name + ' · FUORI MAPPA', '#f87171');
+            const label = terrainT !== null && terrainT <= hit ? ' · IMPATTO SUL RILIEVO' : ' · FUORI MAPPA';
+            spawnFloatingText(p.x, p.y - 24, p.name + label, '#f87171');
             return;
           }`);
 replaceRequired('        enemy.plan = bestPlan;\n      });', '        enemy.plan = bestPlan;\n        plannedCompanions.push(enemy);\n      });');
@@ -166,9 +170,11 @@ replaceRequired("ctx.strokeStyle = 'rgba(245, 215, 145, 0.16)';", "ctx.strokeSty
 replaceRequired('      ctx.translate(x, y);\n      ctx.rotate(angle);\n      if (isGhost) ctx.globalAlpha = 0.45;', '      ctx.translate(x, y);\n      ctx.rotate(angle);\n      if (!isGhost) { const iconScale = Math.max(1, 0.75 / state.camera.zoom); ctx.scale(iconScale, iconScale); }\n      if (isGhost) ctx.globalAlpha = 0.45;');
 replaceRequired('        const barW = 46;\n        const barH = 5.5;\n        const bx = plane.x - barW * 0.5;\n        const by = plane.y - 36;', '        const markerScale = Math.max(1, 0.75 / state.camera.zoom);\n        const barW = 46 * markerScale;\n        const barH = 5.5 * markerScale;\n        const bx = plane.x - barW * 0.5;\n        const by = plane.y - 42 * markerScale;');
 replaceRequired("        ctx.font = '700 11px Inter, sans-serif';\n        ctx.textAlign = 'center';\n        ctx.fillStyle = plane.team", "        ctx.font = `700 ${11 * markerScale}px Inter, sans-serif`;\n        ctx.textAlign = 'center';\n        ctx.fillStyle = plane.team");
-replaceRequired('        // Badge tattici sulla silhouette (Copertura orografica o Imboscata)', `        if (isSelected && p.boundaryHit !== null) {
+replaceRequired("        ctx.strokeStyle = isSelected\n          ? (p.windBoost ? '#38bdf8' : '#fbbf24')", "        ctx.strokeStyle = isSelected\n          ? ((p.terrainHit !== null || p.boundaryHit !== null) ? '#ef4444' : (p.windBoost ? '#38bdf8' : '#fbbf24'))");
+replaceRequired('        // Badge tattici sulla silhouette (Copertura orografica o Imboscata)', `        if (isSelected && (p.boundaryHit !== null || p.terrainHit !== null)) {
           ctx.save(); ctx.font = '700 12px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff1be';
-          ctx.fillText('PERICOLO: IMPATTO COL BORDO', player.x, player.y + 55); ctx.restore();
+          const danger = p.terrainHit !== null && (p.boundaryHit === null || p.terrainHit.t < p.boundaryHit) ? 'RILIEVO' : 'BORDO';
+          ctx.fillText('PERICOLO: IMPATTO · ' + danger, player.x, player.y + 55); ctx.restore();
         }
         // Badge tattici sulla silhouette (Copertura orografica o Imboscata)`);
 const groundStart=html.indexOf('        ctx.translate(g.x, g.y);',html.indexOf('    function drawGroundUnits()'));
