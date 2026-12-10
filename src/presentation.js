@@ -24,9 +24,34 @@ var TacticalPresentation = (() => {
         paper.fillStyle=i%3===0?'rgba(246,231,193,.09)':'rgba(46,45,33,.055)';
         paper.fillRect(x,y,i%7===0?2:1,1);
       }
+      // Fibre e leggere variazioni tonali, impresse una sola volta nella trama.
+      for(let i=0;i<420;i++){
+        const x=(i*127+Math.floor(i/11)*19)%256,y=(i*67+Math.floor(i/7)*31)%256;
+        paper.strokeStyle=i%2?'rgba(246,227,184,.16)':'rgba(65,49,32,.10)';paper.lineWidth=i%5===0?1.5:.7;
+        paper.beginPath();paper.moveTo(x,y);paper.lineTo(x+2+(i%7),y+(i%3)-1);paper.stroke();
+      }
       paperPattern=ctx.createPattern(tile,'repeat');
     }
-    ctx.save();ctx.fillStyle=paperPattern;ctx.fillRect(0,0,width,height);
+    ctx.save();
+    ctx.fillStyle='rgba(222,198,150,.13)';ctx.fillRect(0,0,width,height);
+    ctx.fillStyle=paperPattern;ctx.fillRect(0,0,width,height);
+    // Patina dei bordi: carta calda e irregolare che sfuma verso la carta stampata.
+    for(const [x0,y0,x1,y1,x,y,w,h] of [
+      [0,0,145,0,0,0,145,height],[width,0,width-145,0,width-145,0,145,height],
+      [0,0,0,145,0,0,width,145],[0,height,0,height-145,0,height-145,width,145]
+    ]){
+      const shade=ctx.createLinearGradient(x0,y0,x1,y1);
+      shade.addColorStop(0,'rgba(97,64,35,.48)');shade.addColorStop(.24,'rgba(168,127,75,.25)');shade.addColorStop(1,'rgba(192,163,112,0)');
+      ctx.fillStyle=shade;ctx.fillRect(x,y,w,h);
+    }
+    ctx.strokeStyle='rgba(239,217,170,.20)';ctx.lineWidth=4;ctx.strokeRect(35,35,width-70,height-70);
+    // Piccole abrasioni sparse lungo il bordo, sempre uguali fra un fotogramma e l'altro.
+    for(let i=0;i<260;i++){
+      const side=i%4,along=((i*193)%997)/997,depth=8+(i*37)%95;
+      const x=side<2?along*width:(side===2?depth:width-depth);
+      const y=side>=2?along*height:(side===0?depth:height-depth);
+      ctx.fillStyle=i%2?'rgba(82,58,37,.12)':'rgba(246,225,182,.15)';ctx.fillRect(x,y,3+i%9,1+i%3);
+    }
     // Pieghe sottili: ombra e luce adiacenti, senza nascondere la griglia.
     ctx.lineWidth=7;ctx.strokeStyle='rgba(38,42,37,.055)';ctx.beginPath();ctx.moveTo(width*.5,0);ctx.lineTo(width*.5,height);ctx.moveTo(0,height*.5);ctx.lineTo(width,height*.5);ctx.stroke();
     ctx.lineWidth=2;ctx.strokeStyle='rgba(245,231,196,.11)';ctx.beginPath();ctx.moveTo(width*.5+4,0);ctx.lineTo(width*.5+4,height);ctx.moveTo(0,height*.5+4);ctx.lineTo(width,height*.5+4);ctx.stroke();ctx.restore();
