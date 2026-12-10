@@ -4,9 +4,20 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 const source=readFileSync('src/chapter-intro.js','utf8');
 function setup(){
- const nodes={};for(const id of ['chapterIntro','chapterTitle','chapterPeriod','chapterStory','chapterContinue','chapterReplay','briefingModal','briefingStory'])nodes[id]={hidden:false,textContent:'',classList:{add(){},remove(){}},addEventListener(_,fn){this.click=fn}};
+ const nodes={};for(const id of ['chapterIntro','chapterTitle','chapterPeriod','chapterStory','chapterContinue','chapterReplay','briefingModal','briefingStory','missionContext','missionIntro','missionIntroTitle','missionIntroStory','missionIntroContinue','lessonIntro','lessonContinue','lessonDiagram','turnDiagram'])nodes[id]={hidden:true,textContent:'',classList:{add(){},remove(){}},appendChild(){},addEventListener(_,fn){this.click=fn}};
  const c={document:{getElementById:id=>nodes[id]},CHAPTERS:[{id:'one',firstMission:'m1',missions:['m1','m2'],title:'Cieli',period:'1940',story:'Testo'}]};vm.runInNewContext(source,c);c.ChapterIntro.connect();return {c,nodes};
 }
 test('first mission opens introduction before technical briefing',()=>{const {c,nodes}=setup();c.ChapterIntro.start({id:'m1'});assert.equal(nodes.chapterIntro.hidden,false);assert.equal(nodes.chapterTitle.textContent,'Cieli');nodes.chapterContinue.click();assert.equal(nodes.chapterIntro.hidden,true);assert.equal(nodes.briefingModal.hidden,false)});
 test('later missions have a replay link but do not interrupt briefing',()=>{const {c,nodes}=setup();nodes.chapterIntro.hidden=true;c.ChapterIntro.start({id:'m2'});assert.equal(nodes.chapterIntro.hidden,true);assert.equal(nodes.chapterReplay.hidden,false);nodes.chapterReplay.click();assert.equal(nodes.chapterIntro.hidden,false)});
 test('unrelated missions have no chapter introduction or replay',()=>{const {c,nodes}=setup();nodes.chapterIntro.hidden=true;c.ChapterIntro.start({id:'test'});assert.equal(nodes.chapterIntro.hidden,true);assert.equal(nodes.chapterReplay.hidden,true)});
+test('mission narrative and turn lesson precede the operational sheet',()=>{
+ const {c,nodes}=setup();c.ChapterIntro.start({id:'m2',title:'Pattuglia',story:'Un ordine urgente.',lesson:'turn'});
+ assert.equal(nodes.missionIntro.hidden,false);assert.equal(nodes.missionIntroStory.textContent,'Un ordine urgente.');
+ nodes.missionIntroContinue.click();assert.equal(nodes.lessonIntro.hidden,false);assert.equal(nodes.briefingModal.hidden,true);
+ nodes.lessonContinue.click();assert.equal(nodes.briefingModal.hidden,false);
+});
+test('first chapter narrative continues to mission narrative before the lesson',()=>{
+ const {c,nodes}=setup();c.ChapterIntro.start({id:'m1',title:'Canale',story:'Intercettazione.',lesson:'turn'});
+ assert.equal(nodes.chapterIntro.hidden,false);nodes.chapterContinue.click();assert.equal(nodes.missionIntro.hidden,false);
+ nodes.missionIntroContinue.click();assert.equal(nodes.lessonIntro.hidden,false);nodes.lessonContinue.click();assert.equal(nodes.briefingModal.hidden,false);
+});

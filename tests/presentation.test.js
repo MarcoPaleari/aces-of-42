@@ -53,6 +53,13 @@ test('harbor headlands remain on land and offer cover from flank approaches',()=
   assert.equal(engine.terrain.contact(line(1500,1920),hills)?.island.name,'Alture Sud');
   assert.equal(engine.terrain.contact(line(1900,960),hills),null);
 });
+test('ridge collision outline follows a contour of the same elevation field',()=>{
+  const m=JSON.parse(readFileSync('content/aurora.json','utf8')).find(m=>m.title.includes('porto tra i rilievi'));
+  const source=readFileSync('aces_of_42_cieli_d_europa (2).html','utf8');
+  const start=source.indexOf('    function getIslandPeakPolygon('),end=source.indexOf('    function segmentsIntersect(',start);
+  const c={};vm.runInNewContext(source.slice(start,end)+';this.poly=getIslandPeakPolygon;',c);
+  for(const ridge of m.islands)for(const p of c.poly(ridge))assert.ok(Math.abs(context.TacticalPresentation.terrainElevation(p.x,p.y,m.islands,m.terrainLayout.flatAreas)-.72)<.015);
+});
 test('fallback bonus presentation contains no emoji',()=>{
   const result=context.TacticalPresentation.abilityDisplay({id:'tight_turn',shortLabel:'Virata'},null);
   assert.equal(result.symbol,'↶');assert.equal(result.label,'Virata');
@@ -76,6 +83,14 @@ test('Blitz takes place above a distinct night city',()=>{
   assert.equal(mission.visualTheme,'night');
   assert.equal(mission.terrainLayout.type,'inland_plain');
   assert.equal(mission.groundUnits.find(g=>g.id===mission.objective.targetId).visualType,'city');
+});
+test('campaign maps use a consistent angled chart and place the coastal airfield on flat ground',()=>{
+  const missions=JSON.parse(readFileSync('content/aurora.json','utf8'));
+  assert.ok(missions.every(m=>m.gridRotation===15));
+  const mission=missions.find(m=>m.id==='capitolo1-allarme');
+  const base=mission.groundUnits.find(g=>g.id===mission.objective.targetId);
+  assert.equal(base.visualType,'chart_airfield');
+  assert.ok(mission.terrainLayout.flatAreas.some(a=>a.x===base.x&&a.y===base.y&&a.radius>=100));
 });
 test('fighter sprite selection distinguishes sides and leaves other classes available for fallback',()=>{
   assert.equal(context.TacticalPresentation.aircraftAsset('fighter','player'),'caccia-britannico');

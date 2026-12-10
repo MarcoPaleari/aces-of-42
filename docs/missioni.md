@@ -12,6 +12,8 @@ La cresta scura di ogni rilievo usa lo stesso poligono sia per bloccare il fuoco
 
 La missione del porto usa `visualTheme: "naval_chart"` e `gridRotation: 15` per una prova cartografica. `terrainLayout.bay` definisce un'insenatura e i suoi promontori; la costa e il ritaglio delle curve di livello usano la stessa geometria. Le `flatAreas` sono zone pianeggianti decorative, con `x`, `y`, `radius` e ampiezza della `transition`. Una struttura con `visualType: "chart_port"` disegna i moli dalla costa verso la rada, insieme agli accessi terrestri. Questi elementi non modificano le regole del combattimento.
 
+Le missioni del capitolo mostrano la propria `story` prima della scheda operativa; `lesson: "turn"` aggiunge una schermata separata sulla virata. La scheda raggruppa i velivoli alleati e i nemici avvistati all'inizio: `enemyNumbersHidden: true` nasconde il numero dei nemici e `enemyTypesHidden: true` nasconde anche il tipo. I rinforzi non vengono sommati alla formazione iniziale. `aircraftStyle: "chart"` usa le sagome cartografiche, mentre `visualType: "chart_airfield"` e `"chart_flak"` usano simboli coerenti con la carta.
+
 La verifica della build intercetta dati essenziali mancanti, ID duplicati, tipi di obiettivo sconosciuti e bersagli inesistenti. Non garantisce il bilanciamento né verifica tutte le proprietà possibili: prova ogni missione nel gioco.
 
 ## Rinforzi

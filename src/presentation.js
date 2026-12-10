@@ -17,6 +17,7 @@ var TacticalPresentation = (() => {
     const config=overrides?.[ability.id] || {};
     return {symbol:config.symbol || symbols[ability.id] || '✦',label:config.label || ability.shortLabel};
   }
+  function chartLabel(ctx,text,x,y,angle=0){ctx.save();ctx.translate(x,y);ctx.rotate(angle*Math.PI/180);ctx.fillText(text,0,0);ctx.restore();}
   function chartTexture(ctx,width,height) {
     ctx.save();
     ctx.strokeStyle='rgba(28,48,47,0.12)';ctx.lineWidth=1;
@@ -26,17 +27,38 @@ var TacticalPresentation = (() => {
     for(let x=160;x<width;x+=320)for(let y=160;y<height;y+=320){ctx.beginPath();ctx.moveTo(x-9,y);ctx.lineTo(x+9,y);ctx.moveTo(x,y-9);ctx.lineTo(x,y+9);ctx.stroke();}
     ctx.restore();
   }
+  const ridgePolygons=new Map();
+  function ridgeRadiusRatio(x,y,ridge){
+    const dx=x-ridge.x,dy=y-ridge.y;if(Math.hypot(dx,dy)<1e-8)return 0;
+    const key=[ridge.x,ridge.y,ridge.baseR,ridge.seed,ridge.peakScale].join(':');
+    if(!ridgePolygons.has(key)){
+      const points=[];for(let i=0;i<14;i++){const a=i/14*Math.PI*2,w=1+.16*Math.sin(a*3+ridge.seed)+.09*Math.cos(a*5-ridge.seed*1.7),r=ridge.baseR*(ridge.peakScale||.52)*w;points.push({x:Math.cos(a)*r,y:Math.sin(a)*r*.84});}ridgePolygons.set(key,points);
+    }
+    const poly=ridgePolygons.get(key);
+    for(let i=0;i<poly.length;i++){
+      const p=poly[i],q=poly[(i+1)%poly.length],ex=q.x-p.x,ey=q.y-p.y,den=dx*ey-dy*ex;
+      if(Math.abs(den)<1e-9)continue;
+      const t=(p.x*ey-p.y*ex)/den,u=(p.x*dy-p.y*dx)/den;
+      if(t>0&&u>=-1e-8&&u<=1+1e-8)return 1/t;
+    }
+    return Infinity;
+  }
   // Un unico campo di quote evita curve sovrapposte o ripetute come timbri.
   function terrainElevation(x,y,ridges=[],flatAreas=[]) {
     let z=.19+.12*Math.sin(x/260+y/710)+.09*Math.cos(y/310-x/520)
       +.045*Math.sin(x/110+y/180)*Math.cos(y/240-x/260);
+    let ridgeProtected=false;
     for(const [cx,cy,rx,ry,h] of [[150,230,340,270,.33],[430,1040,360,540,.36],[110,1740,280,340,.28],[790,820,320,260,.14]]){
       z+=h*Math.exp(-((x-cx)**2/rx**2+(y-cy)**2/ry**2));
     }
     for(const ridge of ridges.filter(r=>r.landRidge)){
-      const rx=ridge.baseR*1.35,ry=ridge.baseR*1.05;
-      z+=.47*Math.exp(-((x-ridge.x)**2/rx**2+(y-ridge.y)**2/ry**2));
+      if(Math.hypot(x-ridge.x,y-ridge.y)>ridge.baseR*1.5)continue;
+      const r=ridgeRadiusRatio(x,y,ridge);
+      if(r<=1.02)ridgeProtected=true;
+      if(r<=1)z=.72+.22*(1-r);
+      else if(r<2){const t=r-1,blend=t*t*(3-2*t);z=.72*(1-blend)+z*blend;}
     }
+    if(ridgeProtected)return z;
     for(const area of flatAreas){
       if(Math.hypot(x-area.x,y-area.y)<=area.radius)return terrainElevation(area.x,area.y,ridges);
     }
@@ -93,7 +115,7 @@ var TacticalPresentation = (() => {
     // I moli attraversano la linea di costa e proseguono sull'acqua della rada.
     for(const dy of [-34,0,34]){const coast=shoreX(y+dy,layout);ctx.beginPath();ctx.moveTo(coast-10,y+dy);ctx.lineTo(coast+72,y+dy);ctx.stroke();}
     // Magazzini e viabilità restano sulla terraferma.
-    for(const [dx,dy] of [[-65,-42],[-42,-42],[-65,-22],[-42,-22],[-65,16],[-42,16]])ctx.fillRect(x+dx,y+dy,13,9);
+    for(const [dx,dy] of [[-22,-42],[0,-42],[-22,-22],[0,-22],[-22,16],[0,16]])ctx.fillRect(x+dx,y+dy,13,9);
     ctx.restore();
   }
   // Isoipse decorative; il contorno delle creste rimane la geometria di collisione.
@@ -104,18 +126,18 @@ var TacticalPresentation = (() => {
     for(let y=0;y<=height;y+=20)ctx.lineTo(shoreX(y,layout),y);
     ctx.lineTo(0,height);ctx.closePath();ctx.clip();
     const flatAreas=layout.flatAreas||[];
-    const key=JSON.stringify([coast,height,layout.bay,ridges.map(r=>[r.x,r.y,r.baseR,r.landRidge]),flatAreas]);
+    const key=JSON.stringify([coast,height,layout.bay,ridges.map(r=>[r.x,r.y,r.baseR,r.seed,r.peakScale,r.landRidge]),flatAreas]);
     if(key!==contourCacheKey){const extension=Math.max(0,...(layout.bay?.headlands||[]).map(h=>h.projection));contourCache=contourSegments(coast+extension+90,height,ridges,flatAreas);contourCacheKey=key;}
     ctx.strokeStyle='rgba(65,76,53,.33)';ctx.lineWidth=1.4;ctx.beginPath();
     for(const s of contourCache){ctx.moveTo(s.a[0],s.a[1]);ctx.lineTo(s.b[0],s.b[1]);}ctx.stroke();
     ctx.restore();
   }
-  function landRidge(ctx,ridge) {
+  function landRidge(ctx,ridge,gridRotation=0) {
     const poly=ridge.peakPoly||[];
     if(poly.length){
       ctx.save();ctx.beginPath();poly.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();
-      ctx.fillStyle='#827b60';ctx.fill();ctx.strokeStyle='#e3c18b';ctx.lineWidth=2;ctx.stroke();
-      ctx.font='700 11px Inter,sans-serif';ctx.textAlign='center';ctx.fillStyle='#f6ead3';ctx.fillText('▲ RILIEVO',ridge.x,ridge.y+4);ctx.restore();
+      ctx.fillStyle='rgba(102,96,70,.36)';ctx.fill();ctx.strokeStyle='rgba(81,76,58,.65)';ctx.lineWidth=2;ctx.stroke();
+      ctx.font='700 14px Inter,sans-serif';ctx.textAlign='center';ctx.fillStyle='#f6ead3';chartLabel(ctx,'▲ RILIEVO',ridge.x,ridge.y+4,gridRotation);ctx.restore();
     }
   }
   function nightCity(ctx,width,height) {
@@ -140,7 +162,7 @@ var TacticalPresentation = (() => {
     ctx.restore();
   }
   let paperPattern;
-  function paperSurface(ctx,width,height) {
+  function paperSurface(ctx,width,height,gridRotation=0) {
     if (!paperPattern) {
       const tile=document.createElement('canvas');tile.width=256;tile.height=256;
       const paper=tile.getContext('2d');
@@ -153,12 +175,14 @@ var TacticalPresentation = (() => {
     }
     ctx.save();ctx.fillStyle=paperPattern;ctx.fillRect(0,0,width,height);
     // Pieghe sottili: ombra e luce adiacenti, senza nascondere la griglia.
-    ctx.lineWidth=7;ctx.strokeStyle='rgba(38,42,37,.055)';ctx.beginPath();ctx.moveTo(width*.5,0);ctx.lineTo(width*.5,height);ctx.moveTo(0,height*.5);ctx.lineTo(width,height*.5);ctx.stroke();
-    ctx.lineWidth=2;ctx.strokeStyle='rgba(245,231,196,.11)';ctx.beginPath();ctx.moveTo(width*.5+4,0);ctx.lineTo(width*.5+4,height);ctx.moveTo(0,height*.5+4);ctx.lineTo(width,height*.5+4);ctx.stroke();ctx.restore();
+    ctx.beginPath();ctx.rect(0,0,width,height);ctx.clip();ctx.translate(width*.5,height*.5);ctx.rotate(gridRotation*Math.PI/180);
+    const extent=Math.hypot(width,height);
+    ctx.lineWidth=7;ctx.strokeStyle='rgba(38,42,37,.055)';ctx.beginPath();ctx.moveTo(0,-extent);ctx.lineTo(0,extent);ctx.moveTo(-extent,0);ctx.lineTo(extent,0);ctx.stroke();
+    ctx.lineWidth=2;ctx.strokeStyle='rgba(245,231,196,.11)';ctx.beginPath();ctx.moveTo(4,-extent);ctx.lineTo(4,extent);ctx.moveTo(-extent,4);ctx.lineTo(extent,4);ctx.stroke();ctx.restore();
   }
   function trainingChart(ctx,width,height,gridRotation=0) {
     ctx.save();
-    paperSurface(ctx,width,height);
+    paperSurface(ctx,width,height,gridRotation);
     ctx.lineWidth=1;
     if(gridRotation){
       ctx.save();ctx.beginPath();ctx.rect(0,0,width,height);ctx.clip();ctx.translate(width/2,height/2);ctx.rotate(gridRotation*Math.PI/180);
@@ -241,6 +265,10 @@ var TacticalPresentation = (() => {
     }else if(unit.visualType==='chart_port'){
       // Moli, edifici e strade sono disegnati insieme alla costa dalla carta nautica.
       ctx.shadowBlur=0;
+    }else if(unit.visualType==='chart_airfield'){
+      ctx.shadowBlur=0;ctx.strokeStyle='#514c3c';ctx.fillStyle='#777466';ctx.lineWidth=1.5;
+      ctx.save();ctx.rotate(-.16);ctx.fillRect(-42,-5,84,10);ctx.strokeRect(-42,-5,84,10);ctx.setLineDash([6,6]);ctx.strokeStyle='#e3d6b7';ctx.beginPath();ctx.moveTo(-37,0);ctx.lineTo(37,0);ctx.stroke();ctx.setLineDash([]);ctx.restore();
+      ctx.fillStyle='#68695b';for(const [x,y] of [[-30,15],[-13,16],[5,16],[22,15]])ctx.fillRect(x,y,12,8);
     }else if(unit.visualType==='chart_flak'){
       ctx.shadowBlur=0;ctx.strokeStyle='#544d3d';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,9,0,Math.PI*2);ctx.moveTo(-6,0);ctx.lineTo(6,0);ctx.moveTo(0,-6);ctx.lineTo(0,6);ctx.stroke();
     }else if(unit.visualType==='city'){
@@ -279,5 +307,5 @@ var TacticalPresentation = (() => {
     }
     ctx.restore();
   }
-  return {abilityDisplay,loadSprites,aircraftAsset,drawAircraftSprite,chartTexture,terrainElevation,contourSegments,shoreX,harborGeometry,harborChart,coastalContours,landRidge,nightCity,trainingChart,chartDeskDetails,groundSymbol};
+  return {abilityDisplay,chartLabel,loadSprites,aircraftAsset,drawAircraftSprite,chartTexture,terrainElevation,contourSegments,shoreX,harborGeometry,harborChart,coastalContours,landRidge,nightCity,trainingChart,chartDeskDetails,groundSymbol};
 })();
