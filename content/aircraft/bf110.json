@@ -41,5 +41,22 @@
     }
   ],
   "intel": "Il Bf 110 è pesante e meno agile: evita il fuoco frontale.",
-  "visualSide": "enemy"
+  "visualSide": "enemy",
+  "image": {
+    "src": "content/grafica/aerei/bf110.svg",
+    "width": 90,
+    "height": 90
+  },
+  "propellers": [
+    {
+      "x": 17,
+      "y": -17,
+      "radius": 6
+    },
+    {
+      "x": 17,
+      "y": 17,
+      "radius": 6
+    }
+  ]
 }

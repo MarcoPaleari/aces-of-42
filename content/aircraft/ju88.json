@@ -60,5 +60,22 @@
   "bombDamage": 55,
   "bombRadius": 45,
   "intel": "Bombardiere lento e resistente: il cannone frontale e la postazione posteriore hanno gittata limitata.",
-  "visualSide": "enemy"
+  "visualSide": "enemy",
+  "image": {
+    "src": "content/grafica/aerei/ju88.svg",
+    "width": 90,
+    "height": 90
+  },
+  "propellers": [
+    {
+      "x": 17,
+      "y": -17,
+      "radius": 6
+    },
+    {
+      "x": 17,
+      "y": 17,
+      "radius": 6
+    }
+  ]
 }

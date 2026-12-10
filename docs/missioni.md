@@ -100,7 +100,7 @@ In pianificazione gli archi alleati rappresentano la posizione prevista a fine r
 
 Le missioni sono definite in `content/missions/`; le caratteristiche dei velivoli sono condivise in `content/aircraft/`. Per le mappe costiere, `terrainLayout` definisce costa, eventuale baia, promontori e zone pianeggianti; `islands` contiene i rilievi e `groundUnits` posizioni e tipi delle strutture. Per il Blitz, `terrainLayout.nightMap` contiene i punti di fiume e strade e i centri e raggi dei quartieri. Le coordinate usano la carta di 2560 × 1920 unità.
 
-Il motore in `src/presentation.js` interpreta questi dati; se un elemento non ha un'immagine configurata, usa i disegni programmati già esistenti. Alcuni dettagli decorativi, come ponti e fasci di ricerca del Blitz, sono ancora definiti nel codice per le mappe prive di immagine. Dopo una modifica, eseguire `npm test` per rigenerare e verificare `gioco.html` e `index.html`.
+Il motore in `src/presentation.js` interpreta questi dati; per strutture e mappe senza immagine usa i disegni programmati già esistenti. Ogni aereo deve avere un proprio asset grafico esterno. Alcuni dettagli decorativi, come ponti e fasci di ricerca del Blitz, sono ancora definiti nel codice per le mappe prive di immagine. Dopo una modifica, eseguire `npm test` per rigenerare e verificare `gioco.html` e `index.html`.
 
 ### Vocabolario delle strutture
 
@@ -127,7 +127,7 @@ La build valida il riferimento e incorpora il file nell’HTML, che resta utiliz
 
 ### Immagini degli aerei e delle mappe
 
-In ciascun file di `content/aircraft/`, `image` può indicare l’immagine di quel modello. Per esempio, nel file dello Spitfire:
+In ciascun file di `content/aircraft/`, `image` indica l’immagine di quel modello. Per esempio, nel file dello Spitfire:
 
 ```json
 "image": {"src": "content/grafica/spitfire.png", "width": 80, "height": 65, "rotation": 0}
@@ -145,4 +145,4 @@ Per una mappa disegnata, nel file della missione aggiungi:
 
 L'immagine copre l'intera area della mappa; preparala con le stesse proporzioni della mappa, 4:3. `showGrid` è facoltativo e vale `true` per impostazione predefinita; con `false` nasconde la griglia e la rosa generate dal motore. Un'immagine di mappa sostituisce il disegno geografico procedurale, mentre strutture, rilievi interattivi, rotte e indicatori sono livelli separati. La geometria di costa e rilievi configurata nella missione continua a determinare le regole: occorre allinearla alla carta illustrata.
 
-Per tutti questi elementi la build valida e incorpora immagini PNG, JPEG, WebP o SVG da `content/`, mantenendo possibile aprire `gioco.html` offline. Le immagini mancanti sono segnalate durante la build; se una non viene caricata durante il gioco, si usa la grafica procedurale.
+Per tutti questi elementi la build valida e incorpora immagini PNG, JPEG, WebP o SVG da `content/`, mantenendo possibile aprire `gioco.html` offline. Le immagini mancanti sono segnalate durante la build. Se una struttura o mappa non viene caricata, si usa la grafica procedurale; per un aereo viene mostrato un semplice indicatore. Gli SVG provvisori dei velivoli sono in `content/grafica/aerei/` e possono essere sostituiti con PNG o altri asset senza cambiare il motore.

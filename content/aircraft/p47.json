@@ -41,5 +41,17 @@
     }
   ],
   "intel": "Assalto Pesante • 8 Mitragliatrici",
-  "visualSide": "player"
+  "visualSide": "player",
+  "image": {
+    "src": "content/grafica/aerei/p47.svg",
+    "width": 90,
+    "height": 90
+  },
+  "propellers": [
+    {
+      "x": 30,
+      "y": 0,
+      "radius": 7
+    }
+  ]
 }

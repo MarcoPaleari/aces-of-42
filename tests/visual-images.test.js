@@ -27,7 +27,7 @@ test('map image covers world and aircraft image uses its configured team artwork
 
 test('generated game selects configured aircraft and map images before fallbacks',()=>{
  const html=readFileSync('gioco.html','utf8');
- assert.match(html,/drawConfiguredAircraft\?\.\(drawCtx, cls\.image\)/);
+ assert.match(html,/drawConfiguredAircraft\(drawCtx,cls\.image\)/);
  assert.match(html,/drawMapImage\(ctx, state\.currentMissionData\?\.mapImage/);
  assert.match(html,/if \(!customMap\)/);
 });

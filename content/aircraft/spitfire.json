@@ -42,5 +42,17 @@
     }
   ],
   "intel": "Intercettore agile • Virata stretta",
-  "visualSide": "player"
+  "visualSide": "player",
+  "image": {
+    "src": "content/grafica/aerei/spitfire.svg",
+    "width": 90,
+    "height": 90
+  },
+  "propellers": [
+    {
+      "x": 30,
+      "y": 0,
+      "radius": 7
+    }
+  ]
 }

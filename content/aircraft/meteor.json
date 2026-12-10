@@ -41,5 +41,11 @@
     }
   ],
   "intel": "Velocità a getto • Raggio lungo",
-  "visualSide": "player"
+  "visualSide": "player",
+  "image": {
+    "src": "content/grafica/aerei/meteor.svg",
+    "width": 90,
+    "height": 90
+  },
+  "propellers": []
 }

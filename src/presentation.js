@@ -3,52 +3,9 @@ var TacticalPresentation = (() => {
   const symbols={tight_turn:'↶',overdrive:'FU',immelmann:'IM',turbo:'VE',repair:'RP',evade:'DF',looping:'LP'};
   const sprites={};
   function loadSprites(data){for(const [id,url] of Object.entries(data)){const image=new Image();image.src=url;sprites[id]=image;}}
-  function aircraftAsset(renderClass,team){return renderClass==='fighter'?(team==='player'?'caccia-britannico':'caccia-tedesco'):null;}
-  function drawAircraftSprite(ctx,renderClass,team,phase,activeAbility,simulating){
-    const asset=aircraftAsset(renderClass,team),image=asset&&sprites[asset];
-    if(!image||!image.complete||!image.naturalWidth)return false;
-    ctx.save();
-    if(simulating&&activeAbility&&['evade','looping'].includes(activeAbility.id))ctx.scale(1,.75+.25*Math.abs(Math.cos(phase*.1)));
-    ctx.rotate(Math.PI/2);ctx.drawImage(image,-42,-28,84,56);ctx.restore();
-    ctx.save();ctx.strokeStyle='rgba(232,222,193,.8)';ctx.lineWidth=1.5;ctx.beginPath();const prop=4+5*Math.abs(Math.sin(phase));ctx.moveTo(26,-prop);ctx.lineTo(26,prop);ctx.stroke();ctx.restore();
-    return true;
-  }
   function abilityDisplay(ability, overrides) {
     const config=overrides?.[ability.id] || {};
     return {symbol:config.symbol || symbols[ability.id] || '✦',label:config.label || ability.shortLabel};
-  }
-  // Sagome cartografiche comuni a battaglia e briefing, orientate verso destra.
-  function drawChartAircraft(ctx,type,team,phase=0){
-    if(type!=='fighter'&&type!=='bomber')return false;
-    const allied=team==='player',base=allied?'#687c58':'#677782',dark=allied?'#3e503a':'#414e58',line='#202b2b';
-    ctx.save();ctx.lineJoin='round';ctx.lineCap='round';ctx.lineWidth=1.5;ctx.strokeStyle=line;
-    if(type==='fighter'){
-      // Ali ellittiche dello Spitfire; ali rastremate per il Bf 109.
-      ctx.fillStyle=base;ctx.beginPath();
-      if(allied){ctx.moveTo(7,-5);ctx.bezierCurveTo(8,-16,3,-29,-3,-30);ctx.bezierCurveTo(-9,-29,-11,-16,-11,-5);ctx.lineTo(-11,5);ctx.bezierCurveTo(-11,16,-9,29,-3,30);ctx.bezierCurveTo(3,29,8,16,7,5);}
-      else{ctx.moveTo(8,-5);ctx.lineTo(1,-29);ctx.lineTo(-7,-27);ctx.lineTo(-12,-5);ctx.lineTo(-12,5);ctx.lineTo(-7,27);ctx.lineTo(1,29);ctx.lineTo(8,5);}
-      ctx.closePath();ctx.fill();ctx.stroke();
-      ctx.fillStyle=dark;ctx.beginPath();ctx.moveTo(-20,-3);ctx.lineTo(-26,-13);ctx.lineTo(-31,-12);ctx.lineTo(-29,0);ctx.lineTo(-31,12);ctx.lineTo(-26,13);ctx.lineTo(-20,3);ctx.closePath();ctx.fill();ctx.stroke();
-      ctx.fillStyle=base;ctx.beginPath();ctx.moveTo(-29,0);ctx.bezierCurveTo(-27,-3,-17,-4,4,-4);ctx.bezierCurveTo(19,-4,25,-3,28,0);ctx.bezierCurveTo(25,3,19,4,4,4);ctx.bezierCurveTo(-17,4,-27,3,-29,0);ctx.closePath();ctx.fill();ctx.stroke();
-      ctx.fillStyle=allied?'#aabdc1':'#c3d0c8';ctx.beginPath();ctx.ellipse(2,0,6,3,0,0,Math.PI*2);ctx.fill();ctx.stroke();
-      ctx.strokeStyle=allied?'#324432':'#34414a';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(-4,-9);ctx.lineTo(-4,-24);ctx.moveTo(-4,9);ctx.lineTo(-4,24);ctx.moveTo(-17,-2);ctx.lineTo(-17,2);ctx.stroke();
-      for(const y of [-18,18]){
-        if(allied){ctx.fillStyle='#ded9be';ctx.beginPath();ctx.arc(-3,y,4.1,0,Math.PI*2);ctx.fill();ctx.fillStyle='#345986';ctx.beginPath();ctx.arc(-3,y,3,0,Math.PI*2);ctx.fill();ctx.fillStyle='#bd5147';ctx.beginPath();ctx.arc(-3,y,1.35,0,Math.PI*2);ctx.fill();}
-        else{ctx.strokeStyle='#e2ddc7';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-4,y-4);ctx.lineTo(-4,y+4);ctx.moveTo(-8,y);ctx.lineTo(0,y);ctx.stroke();}
-      }
-      ctx.fillStyle=allied?'#d1c48f':'#e0bb58';ctx.beginPath();ctx.moveTo(25,-3);ctx.lineTo(31,0);ctx.lineTo(25,3);ctx.closePath();ctx.fill();
-      ctx.strokeStyle='rgba(232,223,191,.9)';ctx.lineWidth=1.5;ctx.beginPath();const prop=5+3*Math.abs(Math.sin(phase));ctx.moveTo(30,-prop);ctx.lineTo(30,prop);ctx.stroke();
-    }else{
-      // Bimotore: ali rastremate, gondole separate e abitacolo vetrato.
-      ctx.fillStyle=base;ctx.beginPath();ctx.moveTo(11,-5);ctx.lineTo(2,-38);ctx.lineTo(-7,-39);ctx.lineTo(-15,-6);ctx.lineTo(-15,6);ctx.lineTo(-7,39);ctx.lineTo(2,38);ctx.lineTo(11,5);ctx.closePath();ctx.fill();ctx.stroke();
-      ctx.fillStyle=dark;ctx.beginPath();ctx.moveTo(-24,-3);ctx.lineTo(-30,-17);ctx.lineTo(-35,-15);ctx.lineTo(-32,0);ctx.lineTo(-35,15);ctx.lineTo(-30,17);ctx.lineTo(-24,3);ctx.closePath();ctx.fill();ctx.stroke();
-      for(const y of [-17,17]){ctx.fillStyle=dark;ctx.beginPath();ctx.roundRect(-6,y-4,22,8,3);ctx.fill();ctx.stroke();ctx.strokeStyle='#e6debf';ctx.beginPath();ctx.moveTo(17,y-6);ctx.lineTo(17,y+6);ctx.stroke();ctx.strokeStyle=line;}
-      ctx.fillStyle=base;ctx.beginPath();ctx.moveTo(-33,0);ctx.bezierCurveTo(-28,-4,-12,-6,16,-5);ctx.lineTo(29,-3);ctx.lineTo(35,0);ctx.lineTo(29,3);ctx.lineTo(16,5);ctx.bezierCurveTo(-12,6,-28,4,-33,0);ctx.closePath();ctx.fill();ctx.stroke();
-      ctx.fillStyle='#a8bdc2';ctx.beginPath();ctx.ellipse(23,0,8,3.8,0,0,Math.PI*2);ctx.fill();ctx.stroke();
-      ctx.fillStyle=dark;ctx.beginPath();ctx.arc(-7,0,3.2,0,Math.PI*2);ctx.fill();ctx.stroke();
-      for(const y of [-27,27]){ctx.strokeStyle='#e7e1cf';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-4,y-4);ctx.lineTo(-4,y+4);ctx.moveTo(-8,y);ctx.lineTo(0,y);ctx.stroke();}
-    }
-    ctx.restore();return true;
   }
   function chartLabel(ctx,text,x,y,angle=0){ctx.save();ctx.translate(x,y);ctx.rotate(angle*Math.PI/180);ctx.fillText(text,0,0);ctx.restore();}
   function chartTexture(ctx,width,height) {
@@ -434,5 +391,5 @@ var TacticalPresentation = (() => {
     }
     ctx.restore();
   }
-  return {abilityDisplay,chartLabel,loadSprites,aircraftAsset,drawAircraftSprite,drawChartAircraft,chartTexture,terrainElevation,contourSegments,shoreX,harborGeometry,harborChart,coastalContours,landRidge,nightLayout,nightCity,nightCloud,trainingChart,chartDeskDetails,groundSymbol,drawConfiguredAircraft,drawMapImage,onImageReady};
+  return {abilityDisplay,chartLabel,loadSprites,chartTexture,terrainElevation,contourSegments,shoreX,harborGeometry,harborChart,coastalContours,landRidge,nightLayout,nightCity,nightCloud,trainingChart,chartDeskDetails,groundSymbol,drawConfiguredAircraft,drawMapImage,onImageReady};
 })();

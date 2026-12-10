@@ -41,5 +41,17 @@
     }
   ],
   "intel": "Il Fw 190 è pericoloso nel combattimento ravvicinato.",
-  "visualSide": "enemy"
+  "visualSide": "enemy",
+  "image": {
+    "src": "content/grafica/aerei/fw190.svg",
+    "width": 90,
+    "height": 90
+  },
+  "propellers": [
+    {
+      "x": 30,
+      "y": 0,
+      "radius": 7
+    }
+  ]
 }

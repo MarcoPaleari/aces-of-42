@@ -15,7 +15,7 @@ const music=await readFile('src/campaign-music.js','utf8');
 const planning=await readFile('src/planning.js','utf8');
 const presentation=await readFile('src/presentation.js','utf8');
 const briefing=await readFile('src/briefing.js','utf8');
-const spriteNames=['caccia-britannico','caccia-tedesco','base-aerea','contraerea'];
+const spriteNames=['base-aerea','contraerea'];
 const sprites={...Object.fromEntries(await Promise.all(spriteNames.map(async name=>[name,'data:image/png;base64,'+(await readFile(`content/grafica/${name}.png`)).toString('base64')]))),...compileVisualImages(structures,missions,aircraft)};
 const tutorial=await readFile('src/tutorial.js','utf8');
 const tactics=await readFile('src/tactics.js','utf8');
@@ -33,6 +33,8 @@ const renderTypes=new Set(['fighter','bomber','scout','thunderbolt','jet']);
 const runtimeClasses={};
 for(const [id,plane] of Object.entries(aircraft)){
   if(plane.key!==id||!renderTypes.has(plane.renderClass)||!Array.isArray(plane.abilityIds))throw Error(`Definizione aereo non valida: ${id}`);
+  if(!plane.image)throw Error(`Manca l'immagine del velivolo: ${id}`);
+  if(plane.propellers!==undefined&&(!Array.isArray(plane.propellers)||plane.propellers.some(p=>!Number.isFinite(p.x)||!Number.isFinite(p.y)||!Number.isFinite(p.radius)||p.radius<=0)))throw Error(`Eliche non valide: ${id}`);
   if(['enemyStats','enemyLabel','enemyTitle','enemyIntel','images'].some(key=>key in plane)||(plane.weapons||[]).some(w=>'enemy' in w))throw Error(`Definizione mista non ammessa: ${id}`);
   if(!Number.isFinite(plane.maxHp)||!Number.isFinite(plane.minSpeed)||!Number.isFinite(plane.maxSpeed)||plane.maxHp<=0||plane.minSpeed<=0||plane.maxSpeed<plane.minSpeed)throw Error(`Statistiche aereo non valide: ${id}`);
   if((plane.bombDamage!==undefined||plane.bombRadius!==undefined)&&(!(plane.bombDamage>0)||!(plane.bombRadius>0)||!Number.isFinite(plane.bombDamage)||!Number.isFinite(plane.bombRadius)))throw Error(`Bombe non valide: ${id}`);
@@ -95,10 +97,41 @@ html=html.slice(0,hitStart)+`    function findTouchedHandleOrPlane(wx, wy) {
 `+html.slice(hitEnd);
 const drawStart=html.indexOf('    function drawBiplane('), drawEnd=html.indexOf('    function drawPlanningOverlays()',drawStart);
 if(drawStart<0||drawEnd<0)throw Error('Disegno aereo non trovato');
-let aircraftDrawing=html.slice(drawStart,drawEnd);
-aircraftDrawing=aircraftDrawing.replace("      const isPlayer = plane.team === 'player';", "      const visualClass = cls.renderClass || plane.planeClass;\n      const isPlayer = (cls.visualSide || plane.team) === 'player';");
-aircraftDrawing=aircraftDrawing.replaceAll('plane.planeClass ===', 'visualClass ===');
-aircraftDrawing=aircraftDrawing.replace(/\bctx\b/g,'drawCtx').replace('function drawBiplane(plane, x, y, angle, isGhost) {','function drawBiplane(plane, x, y, angle, isGhost, drawCtx = ctx) {').replace('if (isGhost) drawCtx.globalAlpha = 0.45;', 'if (isGhost && !plane.isBriefing) drawCtx.globalAlpha = 0.45;');
+const aircraftDrawing=`    function drawBiplane(plane, x, y, angle, isGhost, drawCtx = ctx) {
+      const cls = PLANE_CLASSES[plane.planeClass] || PLANE_CLASSES.spitfire;
+      const selected = plane.id === state.selectedPlaneId && !isGhost;
+      const inspected = plane.id === state.inspectedEnemyId && !isGhost;
+      const activeAb = getActiveAbilityObj(plane);
+      if (!isGhost) {
+        drawCtx.save(); drawCtx.translate(x + 14, y + 18); drawCtx.rotate(angle);
+        drawCtx.scale(.86,.86); drawCtx.fillStyle='rgba(15,23,42,.24)';
+        drawCtx.beginPath(); drawCtx.ellipse(0,0,22,26,0,0,Math.PI*2); drawCtx.fill(); drawCtx.restore();
+      }
+      drawCtx.save(); drawCtx.translate(x,y); drawCtx.rotate(angle);
+      if (!isGhost) { const iconScale=Math.max(1,.75/state.camera.zoom); drawCtx.scale(iconScale,iconScale); }
+      if (isGhost && !plane.isBriefing) drawCtx.globalAlpha=.45;
+      if (selected || inspected) {
+        drawCtx.strokeStyle=selected?'rgba(251,191,36,.9)':'rgba(251,113,133,.9)'; drawCtx.lineWidth=2.6;
+        drawCtx.beginPath(); drawCtx.arc(0,0,33,0,Math.PI*2); drawCtx.stroke();
+      }
+      if (activeAb && activeAb.dmgTakenMult) {
+        drawCtx.strokeStyle='rgba(196,181,253,.85)';drawCtx.lineWidth=2.5;drawCtx.setLineDash([6,4]);
+        drawCtx.beginPath();drawCtx.arc(0,0,35,0,Math.PI*2);drawCtx.stroke();drawCtx.setLineDash([]);
+      }
+      if (activeAb && ['evade','looping'].includes(activeAb.id) && state.phase==='simulating') drawCtx.scale(1,.75+.25*Math.abs(Math.cos(state.propellerPhase*.1)));
+      if (!TacticalPresentation.drawConfiguredAircraft(drawCtx,cls.image)) {
+        drawCtx.strokeStyle='#eee1b6';drawCtx.lineWidth=2;drawCtx.beginPath();drawCtx.arc(0,0,9,0,Math.PI*2);drawCtx.stroke();
+      } else if (!plane.isBriefing && state.phase==='simulating') {
+        drawCtx.strokeStyle='rgba(232,223,191,.9)';drawCtx.lineWidth=1.5;
+        for (const prop of cls.propellers || []) {
+          const span=prop.radius*(.3+.7*Math.abs(Math.sin(state.propellerPhase)));
+          drawCtx.beginPath();drawCtx.moveTo(prop.x,prop.y-span);drawCtx.lineTo(prop.x,prop.y+span);drawCtx.stroke();
+        }
+      }
+      drawCtx.restore();
+    }
+
+`;
 html=html.slice(0,drawStart)+aircraftDrawing+html.slice(drawEnd);
 replaceRequired('      state.currentBiome = missionData.biome || \'ocean\';',"      state.abilityLimits = missionData.abilityLimits || null;\n      state.currentBiome = missionData.biome || 'ocean';");
 replaceRequired('      state.abilityLimits = missionData.abilityLimits || null;', '      state.abilityLimits = missionData.abilityLimits || null;\n      state.abilityPresentation = missionData.abilityPresentation || null;');
@@ -272,8 +305,6 @@ replaceRequired('      drawGroundUnits();\n\n      // Cornice cartografica perim
 replaceRequired("ctx.strokeStyle = 'rgba(245, 215, 145, 0.16)';", "ctx.strokeStyle = 'rgba(222, 209, 171, 0.07)';");
 replaceRequired('      // Cornice cartografica perimetrale', '      ctx.restore(); // fine ritaglio carta\n      // Cornice cartografica perimetrale');
 // Le sagome effettive rimangono leggibili anche quando la mappa è molto ridotta.
-replaceRequired('      drawCtx.translate(x, y);\n      drawCtx.rotate(angle);\n      if (isGhost && !plane.isBriefing) drawCtx.globalAlpha = 0.45;', '      drawCtx.translate(x, y);\n      drawCtx.rotate(angle);\n      if (!isGhost) { const iconScale = Math.max(1, 0.75 / state.camera.zoom); drawCtx.scale(iconScale, iconScale); }\n      if (isGhost && !plane.isBriefing) drawCtx.globalAlpha = 0.45;');
-replaceRequired('      // Livree storiche Alleati (verde oliva / metallo) vs Luftwaffe (grigio ardesia / muso giallo)', "      if (TacticalPresentation.drawConfiguredAircraft?.(drawCtx, cls.image)) { drawCtx.restore(); return; }\n      if (TacticalPresentation.drawChartAircraft?.(drawCtx, visualClass, cls.visualSide || plane.team, state.propellerPhase)) { drawCtx.restore(); return; }\n      if (state.currentMissionData?.aircraftStyle !== 'chart' && state.currentMissionData?.visualTheme !== 'naval_chart' && TacticalPresentation.drawAircraftSprite(drawCtx, visualClass, cls.visualSide || plane.team, state.propellerPhase, activeAb, state.phase === 'simulating')) { drawCtx.restore(); return; }\n\n      // Livree storiche Alleati (verde oliva / metallo) vs Luftwaffe (grigio ardesia / muso giallo)");
 replaceRequired('        const barW = 46;\n        const barH = 5.5;\n        const bx = plane.x - barW * 0.5;\n        const by = plane.y - 36;', '        const markerScale = Math.max(1, 0.75 / state.camera.zoom);\n        const barW = 46 * markerScale;\n        const barH = 5.5 * markerScale;\n        const bx = plane.x - barW * 0.5;\n        const by = plane.y - 42 * markerScale;');
 replaceRequired("        ctx.font = '700 11px Inter, sans-serif';\n        ctx.textAlign = 'center';\n        ctx.fillStyle = plane.team", "        ctx.font = `700 ${11 * markerScale}px Inter, sans-serif`;\n        ctx.textAlign = 'center';\n        ctx.fillStyle = plane.team");
 replaceRequired("        ctx.strokeStyle = isSelected\n          ? (p.windBoost ? '#38bdf8' : '#fbbf24')", "        ctx.strokeStyle = isSelected\n          ? ((p.terrainHit !== null || p.boundaryHit !== null) ? '#ef4444' : (p.windBoost ? '#38bdf8' : '#fbbf24'))");

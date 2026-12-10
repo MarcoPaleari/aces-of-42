@@ -42,5 +42,17 @@
     }
   ],
   "intel": "Il Bf 109 è più veloce, ma vira più largo: sfrutta la manovrabilità dello Spitfire.",
-  "visualSide": "enemy"
+  "visualSide": "enemy",
+  "image": {
+    "src": "content/grafica/aerei/bf109.svg",
+    "width": 90,
+    "height": 90
+  },
+  "propellers": [
+    {
+      "x": 30,
+      "y": 0,
+      "radius": 7
+    }
+  ]
 }

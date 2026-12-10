@@ -60,5 +60,22 @@
   "bombDamage": 55,
   "bombRadius": 45,
   "intel": "Bombardamento sotto il velivolo • Torretta difensiva",
-  "visualSide": "player"
+  "visualSide": "player",
+  "image": {
+    "src": "content/grafica/aerei/b25.svg",
+    "width": 90,
+    "height": 90
+  },
+  "propellers": [
+    {
+      "x": 17,
+      "y": -17,
+      "radius": 6
+    },
+    {
+      "x": 17,
+      "y": 17,
+      "radius": 6
+    }
+  ]
 }

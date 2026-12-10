@@ -41,5 +41,11 @@
     }
   ],
   "intel": "Il Me 262 è molto veloce e armato di potenti cannoni, ma vira largo.",
-  "visualSide": "enemy"
+  "visualSide": "enemy",
+  "image": {
+    "src": "content/grafica/aerei/me262.svg",
+    "width": 90,
+    "height": 90
+  },
+  "propellers": []
 }

@@ -93,12 +93,6 @@ test('campaign maps use a consistent angled chart and place the coastal airfield
   assert.equal(base.visualType,'chart_airfield');
   assert.ok(mission.terrainLayout.flatAreas.some(a=>a.x===base.x&&a.y===base.y&&a.radius>=100));
 });
-test('fighter sprite selection distinguishes sides and leaves other classes available for fallback',()=>{
-  assert.equal(context.TacticalPresentation.aircraftAsset('fighter','player'),'caccia-britannico');
-  assert.equal(context.TacticalPresentation.aircraftAsset('fighter','enemy'),'caccia-tedesco');
-  assert.equal(context.TacticalPresentation.aircraftAsset('bomber','enemy'),null);
-});
-
 test('night river and roads form a continuous chart over the entire map',()=>{
  const m=loadContent().campaign.find(m=>m.id==='capitolo1-blitz');
  const layout=context.TacticalPresentation.nightLayout(2560,1920,m.terrainLayout.nightMap);
@@ -124,14 +118,6 @@ test('coastal airfield is on flat land near the shoreline and has room for a run
  assert.ok(distance>=130&&distance<=280);
  assert.ok(m.terrainLayout.flatAreas.some(a=>a.x===base.x&&a.y===base.y&&a.radius>=160));
 });
-test('chart aircraft use detailed, distinct fighter and bomber drawings',()=>{
- const commands=[];const ctx=new Proxy({}, {get(t,k){return (...args)=>commands.push([k,...args]);},set(){return true;}});
- assert.equal(context.TacticalPresentation.drawChartAircraft(ctx,'fighter','player',0),true);
- const fighter=commands.map(c=>c[0]).join(',');commands.length=0;
- assert.equal(context.TacticalPresentation.drawChartAircraft(ctx,'bomber','enemy',0),true);
- assert.notEqual(commands.map(c=>c[0]).join(','),fighter);assert.ok(commands.length>35);
-});
-
 test('Blitz geography is authored in mission configuration',()=>{
  const m=loadContent().campaign.find(m=>m.id==='capitolo1-blitz');
  assert.ok(m.terrainLayout.nightMap.river.length>=5);

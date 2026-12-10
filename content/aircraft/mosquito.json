@@ -41,5 +41,22 @@
     }
   ],
   "intel": "Bimotore snello • Cono ampio • Looping",
-  "visualSide": "player"
+  "visualSide": "player",
+  "image": {
+    "src": "content/grafica/aerei/mosquito.svg",
+    "width": 90,
+    "height": 90
+  },
+  "propellers": [
+    {
+      "x": 17,
+      "y": -17,
+      "radius": 6
+    },
+    {
+      "x": 17,
+      "y": 17,
+      "radius": 6
+    }
+  ]
 }
