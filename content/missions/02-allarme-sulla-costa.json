@@ -1,0 +1,111 @@
+{
+  "biome": "ocean",
+  "cumulativeStars": true,
+  "abilityLimits": {
+    "fighter": [
+      "tight_turn"
+    ]
+  },
+  "enemyAbilityLimits": {
+    "fighter": [],
+    "bomber": []
+  },
+  "windStreams": [],
+  "id": "capitolo1-allarme",
+  "title": "2. Allarme sulla costa",
+  "terrainLayout": {
+    "type": "coast_left",
+    "coastX": 1020,
+    "landName": "Costa britannica",
+    "flatAreas": [
+      {
+        "x": 790,
+        "y": 960,
+        "radius": 175,
+        "transition": 160
+      }
+    ]
+  },
+  "sectorTag": "ATTO I • ESTATE 1940 • COSTA BRITANNICA",
+  "story": "I bombardieri nemici puntano verso una base costiera. La scorta tenta di tenere occupati i caccia: fermare i bombardieri è la priorità.",
+  "objective": {
+    "type": "protect_targets",
+    "targetId": "base",
+    "requiredIds": [
+      "b1",
+      "b2"
+    ],
+    "label": "Proteggi la base e abbatti i bombardieri"
+  },
+  "stars": [
+    {
+      "type": "structure_health",
+      "targetId": "base",
+      "minPercent": 70,
+      "label": "Base almeno al 70%"
+    },
+    {
+      "type": "max_losses",
+      "max": 0,
+      "label": "Nessun caccia alleato perduto"
+    }
+  ],
+  "tacticalTip": "Ferma i bombardieri prima che raggiungano la base. La scorta non è obbligatoria.",
+  "islands": [],
+  "groundUnits": [
+    {
+      "id": "base",
+      "name": "Base costiera",
+      "team": "player",
+      "x": 790,
+      "y": 960,
+      "structure": "airfield"
+    }
+  ],
+  "playerFleet": [
+    {
+      "id": "p1",
+      "name": "Caccia 1",
+      "planeClass": "fighter",
+      "dx": -390,
+      "dy": -120,
+      "angle": 0.05
+    },
+    {
+      "id": "p2",
+      "name": "Caccia 2",
+      "planeClass": "fighter",
+      "dx": -390,
+      "dy": 120,
+      "angle": -0.05
+    }
+  ],
+  "enemyFleet": [
+    {
+      "id": "b1",
+      "name": "Bombardiere 1",
+      "planeClass": "bomber",
+      "dx": 440,
+      "dy": -100,
+      "angle": 3.14
+    },
+    {
+      "id": "b2",
+      "name": "Bombardiere 2",
+      "planeClass": "bomber",
+      "dx": 440,
+      "dy": 100,
+      "angle": 3.14
+    },
+    {
+      "id": "e1",
+      "name": "Scorta",
+      "planeClass": "fighter",
+      "dx": 300,
+      "dy": 0,
+      "angle": 3.14
+    }
+  ],
+  "gridRotation": 15,
+  "aircraftStyle": "chart"
+}

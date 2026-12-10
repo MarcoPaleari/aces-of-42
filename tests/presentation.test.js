@@ -1,3 +1,4 @@
+import {loadContent} from '../scripts/content-loader.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -19,7 +20,7 @@ test('contours follow one shared elevation field rather than overlapping decorat
   }
 });
 test('port mission places harbor at the coast and hills on land',()=>{
-  const mission=JSON.parse(readFileSync('content/aurora.json','utf8')).find(m=>m.title.includes('porto tra i rilievi'));
+  const mission=loadContent().campaign.find(m=>m.title.includes('porto tra i rilievi'));
   const port=mission.groundUnits.find(g=>g.id===mission.objective.targetId);
   assert.equal(port.visualType,'chart_port');
   const {shoreX,harborGeometry}=context.TacticalPresentation;
@@ -30,7 +31,7 @@ test('port mission places harbor at the coast and hills on land',()=>{
   assert.ok(mission.islands.every(hill=>hill.landRidge && hill.x<shoreX(hill.y,mission.terrainLayout)));
 });
 test('port has flat ground, a tilted chart grid and room to maneuver',()=>{
-  const m=JSON.parse(readFileSync('content/aurora.json','utf8')).find(m=>m.title.includes('porto tra i rilievi'));
+  const m=loadContent().campaign.find(m=>m.title.includes('porto tra i rilievi'));
   assert.equal(m.visualTheme,'naval_chart');assert.equal(m.gridRotation,15);
   const base=m.groundUnits.find(g=>g.id===m.objective.targetId);
   const area=m.terrainLayout.flatAreas.find(a=>a.x===base.x&&a.y===base.y);
@@ -42,7 +43,7 @@ test('port has flat ground, a tilted chart grid and room to maneuver',()=>{
   assert.ok(Math.min(...m.enemyFleet.map(e=>e.dx))-Math.max(...m.playerFleet.map(p=>p.dx))>=1200);
 });
 test('harbor headlands remain on land and offer cover from flank approaches',()=>{
-  const m=JSON.parse(readFileSync('content/aurora.json','utf8')).find(m=>m.title.includes('porto tra i rilievi'));
+  const m=loadContent().campaign.find(m=>m.title.includes('porto tra i rilievi'));
   const source=readFileSync('aces_of_42_cieli_d_europa (2).html','utf8');
   const start=source.indexOf('    function getIslandPeakPolygon('),end=source.indexOf('    function segmentsIntersect(',start);
   const engine={};vm.runInNewContext(source.slice(start,end)+readFileSync('src/terrain.js','utf8')+';this.poly=getIslandPeakPolygon;this.terrain=TerrainCollision;',engine);
@@ -54,7 +55,7 @@ test('harbor headlands remain on land and offer cover from flank approaches',()=
   assert.equal(engine.terrain.contact(line(1900,960),hills),null);
 });
 test('ridge collision outline follows a contour of the same elevation field',()=>{
-  const m=JSON.parse(readFileSync('content/aurora.json','utf8')).find(m=>m.title.includes('porto tra i rilievi'));
+  const m=loadContent().campaign.find(m=>m.title.includes('porto tra i rilievi'));
   const source=readFileSync('aces_of_42_cieli_d_europa (2).html','utf8');
   const start=source.indexOf('    function getIslandPeakPolygon('),end=source.indexOf('    function segmentsIntersect(',start);
   const c={};vm.runInNewContext(source.slice(start,end)+';this.poly=getIslandPeakPolygon;',c);
@@ -65,12 +66,12 @@ test('fallback bonus presentation contains no emoji',()=>{
   assert.equal(result.symbol,'↶');assert.equal(result.label,'Virata');
 });
 test('training mission introduces controls without active bonuses',()=>{
-  const missions=JSON.parse(readFileSync('content/aurora.json','utf8'));
+  const missions=loadContent().campaign;
   assert.equal(missions[0].tutorial,true);assert.equal(missions[0].playerFleet.length,1);
   assert.deepEqual(missions[0].abilityLimits.fighter,[]);
 });
 test('chapter coastal objectives have land beneath them and narrative without production notes',()=>{
-  const missions=JSON.parse(readFileSync('content/aurora.json','utf8'));
+  const missions=loadContent().campaign;
   for(const mission of missions.slice(1)) assert.doesNotMatch(mission.story,/episodio immaginario|ispirato/i);
   for(const mission of missions.filter(m=>m.objective.type==='protect_targets')){
     if(mission.id==='capitolo1-blitz') continue;
@@ -79,13 +80,13 @@ test('chapter coastal objectives have land beneath them and narrative without pr
   }
 });
 test('Blitz takes place above a distinct night city',()=>{
-  const mission=JSON.parse(readFileSync('content/aurora.json','utf8')).find(m=>m.id==='capitolo1-blitz');
+  const mission=loadContent().campaign.find(m=>m.id==='capitolo1-blitz');
   assert.equal(mission.visualTheme,'night');
   assert.equal(mission.terrainLayout.type,'inland_plain');
   assert.equal(mission.groundUnits.find(g=>g.id===mission.objective.targetId).visualType,'city');
 });
 test('campaign maps use a consistent angled chart and place the coastal airfield on flat ground',()=>{
-  const missions=JSON.parse(readFileSync('content/aurora.json','utf8'));
+  const missions=loadContent().campaign;
   assert.ok(missions.every(m=>m.gridRotation===15));
   const mission=missions.find(m=>m.id==='capitolo1-allarme');
   const base=mission.groundUnits.find(g=>g.id===mission.objective.targetId);
@@ -99,7 +100,7 @@ test('fighter sprite selection distinguishes sides and leaves other classes avai
 });
 
 test('night river and roads form a continuous chart over the entire map',()=>{
- const m=JSON.parse(readFileSync('content/aurora.json','utf8')).find(m=>m.id==='capitolo1-blitz');
+ const m=loadContent().campaign.find(m=>m.id==='capitolo1-blitz');
  const layout=context.TacticalPresentation.nightLayout(2560,1920,m.terrainLayout.nightMap);
  assert.ok(layout.river[0].x<0);assert.ok(layout.river.at(-1).x>2560);
  assert.ok(layout.roads.some(r=>r[0].x<0&&r.at(-1).x>2560));
@@ -109,7 +110,7 @@ test('night river and roads form a continuous chart over the entire map',()=>{
 test('night chart and city target draw with the canvas API',()=>{
  const calls=[];const gradient={addColorStop(){}};
  const ctx=new Proxy({}, {get(target,key){if(key==='createLinearGradient')return ()=>gradient;return (...args)=>calls.push([key,...args]);},set(){return true;}});
- const m=JSON.parse(readFileSync('content/aurora.json','utf8')).find(m=>m.id==='capitolo1-blitz');
+ const m=loadContent().campaign.find(m=>m.id==='capitolo1-blitz');
  context.TacticalPresentation.nightCity(ctx,2560,1920,m.terrainLayout.nightMap);
  context.TacticalPresentation.groundSymbol(ctx,{x:590,y:960,team:'player',unitType:'base',visualType:'city'});
  assert.ok(calls.some(c=>c[0]==='lineTo'&&c[1]>2560));
@@ -117,7 +118,7 @@ test('night chart and city target draw with the canvas API',()=>{
 });
 
 test('coastal airfield is on flat land near the shoreline and has room for a runway',()=>{
- const m=JSON.parse(readFileSync('content/aurora.json','utf8')).find(m=>m.id==='capitolo1-allarme');
+ const m=loadContent().campaign.find(m=>m.id==='capitolo1-allarme');
  const base=m.groundUnits.find(g=>g.id===m.objective.targetId);
  const distance=context.TacticalPresentation.shoreX(base.y,m.terrainLayout)-base.x;
  assert.ok(distance>=130&&distance<=280);
@@ -132,8 +133,16 @@ test('chart aircraft use detailed, distinct fighter and bomber drawings',()=>{
 });
 
 test('Blitz geography is authored in mission configuration',()=>{
- const m=JSON.parse(readFileSync('content/aurora.json','utf8')).find(m=>m.id==='capitolo1-blitz');
+ const m=loadContent().campaign.find(m=>m.id==='capitolo1-blitz');
  assert.ok(m.terrainLayout.nightMap.river.length>=5);
  const layout=context.TacticalPresentation.nightLayout(2560,1920,m.terrainLayout.nightMap);
  assert.equal(layout.river[1].x,m.terrainLayout.nightMap.river[1][0]);
+});
+
+test('night map draws its grid above the dark background and aligns its compass',()=>{
+ const build=readFileSync('scripts/build.js','utf8');
+ assert.match(build,/nightCity\(ctx, MAP_WIDTH, MAP_HEIGHT, state\.terrainLayout\?\.nightMap\);\\n      TacticalPresentation\.trainingChart/);
+ const src=readFileSync('src/presentation.js','utf8');
+ assert.match(src,/ctx\.rotate\(gridRotation\*Math\.PI\/180\);ctx\.strokeStyle/);
+ assert.match(build,/TacticalPresentation\.nightCloud/);
 });

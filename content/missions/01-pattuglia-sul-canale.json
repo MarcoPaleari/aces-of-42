@@ -1,0 +1,82 @@
+{
+  "id": "aurora-canale",
+  "title": "1. Pattuglia sul Canale",
+  "sectorTag": "ATTO I • ESTATE 1940 • CANALE",
+  "biome": "ocean",
+  "abilityLimits": {
+    "fighter": [
+      "tight_turn"
+    ]
+  },
+  "lesson": "turn",
+  "abilityPresentation": {
+    "tight_turn": {
+      "symbol": "↶",
+      "label": "Virata"
+    }
+  },
+  "story": "Estate 1940. Due caccia intercettano una formazione nemica sul Canale, mentre la battaglia per la difesa dell'Inghilterra infuria.",
+  "objective": {
+    "type": "eliminate_all",
+    "label": "Abbatti i caccia nemici"
+  },
+  "tacticalTip": "Seleziona un caccia e imposta la rotta: il comando ↶ è accanto alla destinazione.",
+  "islands": [],
+  "windStreams": [],
+  "groundUnits": [],
+  "playerFleet": [
+    {
+      "id": "p1",
+      "name": "Caccia 1",
+      "planeClass": "fighter",
+      "dx": -390,
+      "dy": -120,
+      "angle": 0.05
+    },
+    {
+      "id": "p2",
+      "name": "Caccia 2",
+      "planeClass": "fighter",
+      "dx": -390,
+      "dy": 120,
+      "angle": -0.05
+    }
+  ],
+  "enemyFleet": [
+    {
+      "id": "e1",
+      "name": "Caccia nemico 1",
+      "planeClass": "fighter",
+      "dx": 350,
+      "dy": -120,
+      "angle": 3.09
+    },
+    {
+      "id": "e2",
+      "name": "Caccia nemico 2",
+      "planeClass": "fighter",
+      "dx": 350,
+      "dy": 120,
+      "angle": 3.19
+    }
+  ],
+  "cumulativeStars": true,
+  "enemyAbilityLimits": {
+    "fighter": [],
+    "bomber": []
+  },
+  "stars": [
+    {
+      "type": "max_losses",
+      "max": 0,
+      "label": "Nessun caccia alleato perduto"
+    },
+    {
+      "type": "max_turn",
+      "max": 6,
+      "label": "Concludi entro il turno 6"
+    }
+  ],
+  "gridRotation": 15,
+  "aircraftStyle": "chart"
+}

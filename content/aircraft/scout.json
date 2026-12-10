@@ -1,0 +1,61 @@
+{
+  "key": "scout",
+  "label": "Mosquito",
+  "enemyLabel": "Bf 110",
+  "fullTitle": "Caccia-Ricognitore Mosquito",
+  "enemyTitle": "Caccia Pesante Bf 110",
+  "roleHint": "Bimotore snello • Cono ampio • Looping",
+  "enemyIntel": "Il Bf 110 è pesante e meno agile: evita il fuoco frontale.",
+  "briefingDesc": "Caccia-ricognitore britannico leggero e affusolato in legno: cono frontale ampio, Barrel Roll e Giro della Morte completo (Looping). Doppio clic per il menu bonus.",
+  "maxHp": 85,
+  "minSpeed": 155,
+  "maxSpeed": 295,
+  "maxTurnAngle": 1.82212373908208,
+  "gunRange": 235,
+  "gunHalfAngle": 0.7539822368615503,
+  "damagePerHit": 2.15,
+  "groundDamageMult": 0.12,
+  "turretRange": 0,
+  "turretDamage": 0,
+  "enemyStats": {
+    "maxHp": 105,
+    "minSpeed": 140,
+    "maxSpeed": 270,
+    "maxTurnAngle": 1.350884841043611,
+    "gunRange": 255,
+    "gunHalfAngle": 0.5654866776461628,
+    "damagePerHit": 2.2
+  },
+  "renderClass": "scout",
+  "abilityIds": [
+    "scout.evade",
+    "scout.looping",
+    "scout.turbo"
+  ],
+  "weapons": [
+    {
+      "id": "front",
+      "position": {
+        "forward": 0,
+        "right": 0
+      },
+      "angle": 0,
+      "halfAngle": 0.7539822368615503,
+      "range": 235,
+      "airDamage": 2.15,
+      "groundDamage": 0.258,
+      "retarget": "when_invalid",
+      "allowFocus": true,
+      "abilityCone": true,
+      "abilityDamage": true,
+      "abilityNoFire": true,
+      "ambush": true,
+      "enemy": {
+        "range": 255,
+        "halfAngle": 0.5654866776461628,
+        "airDamage": 2.2,
+        "groundDamage": 0.264
+      }
+    }
+  ]
+}

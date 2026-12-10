@@ -2,13 +2,13 @@ import {readFile,writeFile} from 'node:fs/promises';
 import {integrateWeapons} from './weapons-integration.js';
 import {integrateChapters} from './chapter-integration.js';
 import {runInNewContext} from 'node:vm';
+import {loadContent} from './content-loader.js';
 
 let source=(await readFile("aces_of_42_cieli_d_europa (2).html",'utf8')).replace(/\r\n/g,'\n');
-const campaign=JSON.parse(await readFile('content/aurora.json','utf8'));
+const {campaign,aircraft}=loadContent();
 const chapterArt=(await readFile('content/capitolo1-illustrazione.png')).toString('base64');
 const trials=JSON.parse(await readFile('content/scenari-prova.json','utf8')).map(m=>({...m,isTestScenario:true}));
 const missions=[...campaign,...trials];
-const aircraft=JSON.parse(await readFile('content/aircraft.json','utf8'));
 const abilityCatalog=JSON.parse(await readFile('content/abilities.json','utf8'));
 const music=await readFile('src/campaign-music.js','utf8');
 const planning=await readFile('src/planning.js','utf8');
@@ -243,11 +243,11 @@ replaceRequired("ctx.strokeStyle = c % 2 === 0 ? 'rgba(255, 250, 235, 0.16)' : '
 replaceRequired("ctx.strokeStyle = r % 2 === 0 ? 'rgba(255, 250, 235, 0.16)' : 'rgba(255, 250, 235, 0.08)';", "ctx.strokeStyle = 'transparent';");
 replaceRequired('      // Rosa dei venti centrale in ottone\n      ctx.save();', "      // La rosa dei venti viene disegnata sulla carta.\n      if (false) {\n      ctx.save();");
 replaceRequired('      drawTerrainLayout();', "      }\n      drawTerrainLayout();\n      TacticalPresentation.coastalContours(ctx, MAP_WIDTH, MAP_HEIGHT, state.terrainLayout, state.islands);\n      TacticalPresentation.trainingChart(ctx, MAP_WIDTH, MAP_HEIGHT, state.currentMissionData?.gridRotation || 0);");
-replaceRequired('      TacticalPresentation.trainingChart(ctx, MAP_WIDTH, MAP_HEIGHT, state.currentMissionData?.gridRotation || 0);', "      TacticalPresentation.trainingChart(ctx, MAP_WIDTH, MAP_HEIGHT, state.currentMissionData?.gridRotation || 0);\n      if (state.currentMissionData?.visualTheme === 'night') TacticalPresentation.nightCity(ctx, MAP_WIDTH, MAP_HEIGHT, state.terrainLayout?.nightMap);");
+replaceRequired('      TacticalPresentation.trainingChart(ctx, MAP_WIDTH, MAP_HEIGHT, state.currentMissionData?.gridRotation || 0);', "      if (state.currentMissionData?.visualTheme === 'night') TacticalPresentation.nightCity(ctx, MAP_WIDTH, MAP_HEIGHT, state.terrainLayout?.nightMap);\n      TacticalPresentation.trainingChart(ctx, MAP_WIDTH, MAP_HEIGHT, state.currentMissionData?.gridRotation || 0);");
 replaceRequired('for (let y = 0; y <= MAP_HEIGHT; y += 60) {\n          const wave = Math.sin(y * 0.006) * 48 + Math.cos(y * 0.015) * 22;\n          ctx.lineTo(cx + wave, y);', 'for (let y = 0; y <= MAP_HEIGHT; y += 20) {\n          ctx.lineTo(TacticalPresentation.shoreX(y, layout), y);');
 replaceRequired('      state.islands.forEach(drawCartographicIsland);', "      TacticalPresentation.harborChart(ctx, state.groundUnits.find(g => g.visualType === 'chart_port' && g.alive), state.terrainLayout);\n      state.islands.forEach(drawCartographicIsland);");
 replaceRequired('ctx.fillText(`🗺️ ${layout.landName.toUpperCase()}`, 55, 68);', 'ctx.fillText(layout.landName.toUpperCase(), 55, 68);');
-replaceRequired('      state.clouds.forEach(c => {\n        ctx.fillStyle', "      state.clouds.forEach(c => {\n        if (state.currentMissionData?.visualTheme === 'night') return;\n        ctx.fillStyle");
+replaceRequired('      state.clouds.forEach(c => {\n        ctx.fillStyle', "      state.clouds.forEach(c => {\n        if (state.currentMissionData?.visualTheme === 'night') { TacticalPresentation.nightCloud(ctx, c, MAP_WIDTH, MAP_HEIGHT); return; }\n        ctx.fillStyle");
 replaceRequired('      state.islands.forEach(drawCartographicIsland);', '      state.islands.forEach(island => island.landRidge ? TacticalPresentation.landRidge(ctx, island, state.currentMissionData?.gridRotation || 0) : drawCartographicIsland(island));');
 replaceRequired('ctx.fillText(layout.landName.toUpperCase(), 55, 72);', "TacticalPresentation.chartLabel(ctx, layout.landName.toUpperCase(), 55, 72, state.currentMissionData?.gridRotation || 0);");
 replaceRequired('ctx.fillText(island.name.toUpperCase(), island.x, island.y + island.baseR + 22);', "TacticalPresentation.chartLabel(ctx, island.name.toUpperCase(), island.x, island.y + island.baseR + 22, state.currentMissionData?.gridRotation || 0);");
@@ -272,9 +272,9 @@ const groundStart=html.indexOf('        ctx.translate(g.x, g.y);',html.indexOf('
 const groundEnd=html.indexOf('        const barW = 42;',groundStart);
 if(groundStart<0||groundEnd<0)throw Error('Grafica delle strutture non trovata');
 html=html.slice(0,groundStart)+`        TacticalPresentation.groundSymbol(ctx, g);\n        ctx.translate(g.x, g.y);\n`+html.slice(groundEnd);
-replaceRequired('        ctx.fillRect(-barW * 0.5, -24, barW, 5);', "        const groundLabelY = g.unitType === 'flak' ? -24 : (g.visualType === 'harbor' ? -145 : (g.visualType === 'chart_airfield' ? -78 : -62));\n        ctx.fillRect(-barW * 0.5, groundLabelY, barW, 5);");
+replaceRequired('        ctx.fillRect(-barW * 0.5, -24, barW, 5);', "        const groundLabelY = g.unitType === 'flak' ? -24 : (g.visualType === 'harbor' ? -145 : (g.visualType === 'chart_airfield' ? -78 : (g.visualType === 'city' ? -140 : -62)));\n        ctx.fillRect(-barW * 0.5, groundLabelY, barW, 5);");
 replaceRequired('        ctx.fillRect(-barW * 0.5, -24, barW * hpRatio, 5);', '        ctx.fillRect(-barW * 0.5, groundLabelY, barW * hpRatio, 5);');
-replaceRequired('        ctx.fillText(g.name, 0, 26);', "        TacticalPresentation.chartLabel(ctx, g.name, 0, g.unitType === 'flak' ? 32 : (g.visualType === 'harbor' ? 145 : (g.visualType === 'chart_airfield' ? 90 : 62)), state.currentMissionData?.gridRotation || 0);");
+replaceRequired('        ctx.fillText(g.name, 0, 26);', "        TacticalPresentation.chartLabel(ctx, g.name, 0, g.unitType === 'flak' ? 32 : (g.visualType === 'harbor' ? 145 : (g.visualType === 'chart_airfield' ? 90 : (g.visualType === 'city' ? 140 : 62))), state.currentMissionData?.gridRotation || 0);");
 replaceRequired("        ctx.font = '700 10px Inter, sans-serif';\n        ctx.textAlign = 'center';\n        ctx.fillStyle = isAlly", "        ctx.font = '700 14px Inter, sans-serif';\n        ctx.textAlign = 'center';\n        ctx.fillStyle = isAlly");
 // I badge delle abilità usano colori e sigle da plancia, non emoji.
 replaceRequired("          : (isActive ? 'rgba(217, 119, 6, 0.96)' : 'rgba(15, 23, 42, 0.94)');", "          : (isActive ? 'rgba(151, 117, 61, 0.98)' : 'rgba(42, 52, 45, 0.97)');");

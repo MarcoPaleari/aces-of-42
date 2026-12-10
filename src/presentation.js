@@ -222,6 +222,14 @@ var TacticalPresentation = (() => {
     }
     ctx.restore();
   }
+  function nightCloud(ctx,cloud,width,height){
+    // Veli notturni irregolari, trasparenti e mobili; non alterano tiro o visibilità.
+    const r=cloud.radius;ctx.save();ctx.beginPath();ctx.rect(0,0,width,height);ctx.clip();ctx.translate(cloud.x,cloud.y);ctx.rotate(-.16);
+    ctx.fillStyle='rgba(200,215,214,.085)';ctx.beginPath();ctx.moveTo(-r*.95,0);
+    ctx.bezierCurveTo(-r*.85,-r*.25,-r*.58,-r*.22,-r*.42,-r*.18);ctx.bezierCurveTo(-r*.2,-r*.42,r*.04,-r*.3,r*.16,-r*.22);
+    ctx.bezierCurveTo(r*.38,-r*.34,r*.64,-r*.2,r*.75,-r*.09);ctx.bezierCurveTo(r*.98,-r*.04,r,0,r*.85,r*.1);
+    ctx.bezierCurveTo(r*.47,r*.22,-r*.35,r*.2,-r*.95,0);ctx.closePath();ctx.fill();ctx.restore();
+  }
   let paperPattern;
   function paperSurface(ctx,width,height,gridRotation=0) {
     if (!paperPattern) {
@@ -255,7 +263,7 @@ var TacticalPresentation = (() => {
       for(let y=0;y<=height;y+=80){ctx.strokeStyle=y%320===0?'rgba(226,224,198,.24)':'rgba(224,225,209,.10)';ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(width,y);ctx.stroke();}
     }
     // Rosa stampata sulla carta, lontana dall'area iniziale di volo.
-    ctx.translate(260,height-260);ctx.rotate(-Math.PI/12);ctx.strokeStyle='rgba(233,222,184,.48)';ctx.lineWidth=2;
+    ctx.translate(260,height-260);ctx.rotate(gridRotation*Math.PI/180);ctx.strokeStyle='rgba(233,222,184,.48)';ctx.lineWidth=2;
     for(const radius of [38,85,94]){ctx.beginPath();ctx.arc(0,0,radius,0,Math.PI*2);ctx.stroke();}
     for(let i=0;i<32;i++){const a=i*Math.PI/16,inner=i%4===0?78:88;ctx.beginPath();ctx.moveTo(Math.sin(a)*inner,-Math.cos(a)*inner);ctx.lineTo(Math.sin(a)*94,-Math.cos(a)*94);ctx.stroke();}
     for(let i=0;i<8;i++){
@@ -339,16 +347,39 @@ var TacticalPresentation = (() => {
         ctx.fillStyle='#515c4e';ctx.fillRect(x+3,y+3,w,hg);ctx.fillStyle='#c4b99b';ctx.fillRect(x,y,w,hg);ctx.strokeStyle='#555d51';ctx.lineWidth=1;ctx.strokeRect(x,y,w,hg);ctx.beginPath();ctx.moveTo(x+2,y+hg/2);ctx.lineTo(x+w-2,y+hg/2);ctx.stroke();
       }
     }else if(unit.visualType==='chart_flak'){
-      // Postazione riconoscibile anche in piccolo: terrapieno, piattaforma e due canne.
-      ctx.shadowBlur=0;ctx.fillStyle='#869078';ctx.strokeStyle='#4e584c';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,13,0,Math.PI*2);ctx.fill();ctx.stroke();
-      ctx.fillStyle='#596357';ctx.fillRect(-6,-6,12,12);ctx.strokeRect(-6,-6,12,12);
-      ctx.strokeStyle='#e3d8b8';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-2,-2);ctx.lineTo(9,-13);ctx.moveTo(2,2);ctx.lineTo(13,-9);ctx.stroke();
+      // Piazzola ottagonale con terrapieno, basamento e due canne.
+      ctx.shadowBlur=0;ctx.fillStyle='#777d66';ctx.strokeStyle='#d2c49f';ctx.lineWidth=1.6;
+      ctx.beginPath();for(let i=0;i<8;i++){const a=Math.PI/8+i*Math.PI/4,x=Math.cos(a)*20,y=Math.sin(a)*20;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.strokeStyle='#485447';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,15,0,Math.PI*2);ctx.stroke();
+      ctx.fillStyle='#424f43';ctx.beginPath();ctx.arc(0,0,8,0,Math.PI*2);ctx.fill();ctx.stroke();
+      ctx.strokeStyle='#e2d4b0';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-2,-3);ctx.lineTo(13,-18);ctx.moveTo(2,2);ctx.lineTo(17,-13);ctx.stroke();
+      ctx.fillStyle='#d4c7a6';for(const [x,y] of [[-12,-6],[-10,9],[7,10]])ctx.fillRect(x,y,3,3);
     }else if(unit.visualType==='city'){
-      // Centro urbano bersaglio: un settore marcato sulla carta, non un'icona sovradimensionata.
-      ctx.shadowBlur=0;ctx.strokeStyle='rgba(233,209,152,.8)';ctx.lineWidth=1.5;
-      ctx.setLineDash([6,5]);ctx.beginPath();ctx.arc(0,0,45,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
-      ctx.fillStyle='#b9ac8c';ctx.strokeStyle='#e3d2a3';ctx.lineWidth=1;
-      for(const [x,y,w,h] of [[-25,-18,20,11],[4,-23,14,15],[-28,8,12,16],[-6,5,28,12],[23,-4,9,20]]){ctx.fillRect(x,y,w,h);ctx.strokeRect(x,y,w,h);}
+      // Centro londinese a scala di carta: isolati, strade, stazione e cupola.
+      ctx.shadowBlur=0;ctx.save();ctx.rotate(-.08);
+      ctx.fillStyle='rgba(173,171,150,.16)';ctx.strokeStyle='rgba(217,207,174,.34)';ctx.lineWidth=1;
+      ctx.beginPath();ctx.moveTo(-150,-70);ctx.lineTo(-92,-125);ctx.lineTo(52,-130);ctx.lineTo(150,-66);ctx.lineTo(143,85);ctx.lineTo(55,125);ctx.lineTo(-100,112);ctx.lineTo(-155,45);ctx.closePath();ctx.fill();ctx.stroke();
+      // Strade principali articolate e attraversamenti del centro.
+      ctx.strokeStyle='rgba(216,204,169,.42)';ctx.lineWidth=5;
+      for(const path of [[[-150,-25],[-70,-30],[0,-5],[80,12],[150,0]],[[-95,-115],[-70,-35],[-50,35],[-20,115]],[[45,-120],[35,-40],[55,35],[85,105]]]){
+        ctx.beginPath();path.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();
+      }
+      ctx.strokeStyle='rgba(210,201,174,.28)';ctx.lineWidth=1.5;
+      for(const y of [-92,-58,30,65,95]){ctx.beginPath();ctx.moveTo(-120,y);ctx.lineTo(110,y+8);ctx.stroke();}
+      for(const x of [-120,-92,-27,4,95,122]){ctx.beginPath();ctx.moveTo(x,-92);ctx.lineTo(x+8,90);ctx.stroke();}
+      // Isolati variati, con tetti e ombre visibili anche in zoom ridotto.
+      for(let row=0;row<7;row++)for(let col=0;col<9;col++){
+        const x=-126+col*28+(row%2)*4,y=-95+row*28+(col%3)*2;
+        if(Math.hypot(x/1.35,y)>105||Math.hypot(x,y)<34||Math.abs(x+55)<11||Math.abs(x-55)<11||Math.abs(y)<12)continue;
+        const w=12+(col*7+row*3)%10,h=10+(col*3+row*5)%9;
+        ctx.fillStyle='rgba(27,38,38,.50)';ctx.fillRect(x+3,y+3,w,h);ctx.fillStyle=(row+col)%3===0?'#aaa58e':'#8c9185';ctx.fillRect(x,y,w,h);
+        ctx.strokeStyle='rgba(224,215,187,.38)';ctx.lineWidth=.8;ctx.strokeRect(x,y,w,h);
+      }
+      // Edifici pubblici nel settore protetto: la vita è ancorata al centro.
+      ctx.fillStyle='#b9b29a';ctx.strokeStyle='#e2d7b8';ctx.lineWidth=1.3;
+      ctx.fillRect(-21,-14,42,28);ctx.strokeRect(-21,-14,42,28);ctx.fillStyle='#d2c8a9';ctx.beginPath();ctx.arc(0,0,11,0,Math.PI*2);ctx.fill();ctx.stroke();
+      ctx.fillStyle='#c1baa1';ctx.fillRect(-82,41,38,22);ctx.strokeRect(-82,41,38,22);ctx.fillRect(74,-74,24,34);ctx.strokeRect(74,-74,24,34);
+      ctx.strokeStyle='rgba(233,209,152,.72)';ctx.lineWidth=1.5;ctx.setLineDash([6,5]);ctx.beginPath();ctx.arc(0,0,45,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.restore();
     }else if(unit.visualType==='harbor'){
       // Porto terrestre a ovest della linea di costa, con moli che si protendono in mare.
       ctx.shadowBlur=0;ctx.fillStyle='#7b896e';ctx.strokeStyle='#59624f';ctx.lineWidth=2;
@@ -379,5 +410,5 @@ var TacticalPresentation = (() => {
     }
     ctx.restore();
   }
-  return {abilityDisplay,chartLabel,loadSprites,aircraftAsset,drawAircraftSprite,drawChartAircraft,chartTexture,terrainElevation,contourSegments,shoreX,harborGeometry,harborChart,coastalContours,landRidge,nightLayout,nightCity,trainingChart,chartDeskDetails,groundSymbol};
+  return {abilityDisplay,chartLabel,loadSprites,aircraftAsset,drawAircraftSprite,drawChartAircraft,chartTexture,terrainElevation,contourSegments,shoreX,harborGeometry,harborChart,coastalContours,landRidge,nightLayout,nightCity,nightCloud,trainingChart,chartDeskDetails,groundSymbol};
 })();

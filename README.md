@@ -1,6 +1,6 @@
 # Aces of '42 — Cieli d'Europa
 
-Gioco tattico a turni ispirato a SteamBirds. Questa versione usa il motore e la grafica del prototipo originale, senza modificarne il file. Le missioni della campagna si trovano in `content/aurora.json`.
+Gioco tattico a turni ispirato a SteamBirds. Questa versione usa il motore e la grafica del prototipo originale, senza modificarne il file. Le missioni della campagna si trovano in `content/missions/`.
 
 ## Giocare
 
@@ -18,7 +18,7 @@ La previsione è approssimata: valuta posizioni e opportunità di tiro, ma non s
 
 ## Modificare le missioni
 
-Modifica `content/aurora.json` per le missioni, `content/aircraft.json` per i velivoli e `content/abilities.json` per i bonus. I cinque scenari sperimentali, incluso quello con missili, sono in `content/scenari-prova.json` e nel selettore hanno il prefisso «Prova»; non fanno parte del primo capitolo della campagna. Esegui `npm run build` con Node.js 20 o successivo. Lo script valida i riferimenti e genera `gioco.html` e `index.html`; usa il file originale come riferimento del motore e non lo modifica. Dopo ogni modifica esegui `npm test`. Il formato è descritto in [docs/missioni.md](docs/missioni.md).
+Modifica `content/missions/` per le missioni, `content/aircraft/` per i velivoli, `content/structures/` per il vocabolario delle strutture e `content/abilities.json` per i bonus. I cinque scenari sperimentali, incluso quello con missili, sono in `content/scenari-prova.json` e nel selettore hanno il prefisso «Prova»; non fanno parte del primo capitolo della campagna. Esegui `npm run build` con Node.js 20 o successivo. Lo script valida i riferimenti e genera `gioco.html` e `index.html`; usa il file originale come riferimento del motore e non lo modifica. Dopo ogni modifica esegui `npm test`. Il formato è descritto in [docs/missioni.md](docs/missioni.md).
 
 Per ospitare il gioco online pubblica `index.html` su un hosting statico. `npm run serve` è facoltativo e serve soltanto per provarlo in locale; per giocare aprendo `gioco.html` non occorre.
 

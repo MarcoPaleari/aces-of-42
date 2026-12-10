@@ -1,0 +1,7 @@
+{
+  "unitType": "flak",
+  "visualType": "chart_flak",
+  "hp": 85,
+  "range": 185,
+  "damage": 1.25
+}

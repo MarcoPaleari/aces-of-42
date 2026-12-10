@@ -22,3 +22,10 @@ test('map artwork is clipped before its frame is drawn',async()=>{
  assert.match(map,/ctx\.rect\(0, 0, MAP_WIDTH, MAP_HEIGHT\);\s*ctx\.clip\(\)/);
  assert.ok(map.indexOf('ctx.restore(); // fine ritaglio carta')<map.indexOf('// Cornice cartografica perimetrale'));
 });
+
+test('built game connects enemy planning to the coordinated team planner',async()=>{
+ const html=await readFile('gioco.html','utf8');
+ assert.match(html,/function planEnemyTurns\(\) \{ planEnemyTurnsTeam\(\); \}/);
+ assert.match(html,/TacticalAI\.searchTeam\(/);
+ assert.match(html,/TacticalAI\.formationScore\(option\.plan,companions/);
+});

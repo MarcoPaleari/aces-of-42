@@ -1,0 +1,42 @@
+{
+  "id": "aurora-addestramento",
+  "title": "0. Scuola di volo",
+  "sectorTag": "ATTO 0 • ADDESTRAMENTO",
+  "biome": "ocean",
+  "tutorial": true,
+  "lesson": "flight",
+  "abilityLimits": {
+    "fighter": []
+  },
+  "story": "Impara a dare un ordine di volo e osserva la risoluzione simultanea delle rotte.",
+  "objective": {
+    "type": "eliminate_all",
+    "label": "Intercetta l'aereo di addestramento"
+  },
+  "tacticalTip": "Segui le indicazioni sulla mappa. Puoi provare le rotte senza limiti di tempo.",
+  "islands": [],
+  "windStreams": [],
+  "groundUnits": [],
+  "playerFleet": [
+    {
+      "id": "p1",
+      "name": "Allievo",
+      "planeClass": "fighter",
+      "dx": -350,
+      "dy": 0,
+      "angle": 0
+    }
+  ],
+  "enemyFleet": [
+    {
+      "id": "e1",
+      "name": "Bersaglio",
+      "planeClass": "fighter",
+      "dx": 350,
+      "dy": 0,
+      "angle": 3.14
+    }
+  ],
+  "gridRotation": 15,
+  "aircraftStyle": "chart"
+}

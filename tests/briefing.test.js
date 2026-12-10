@@ -1,3 +1,4 @@
+import {loadContent} from '../scripts/content-loader.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -22,7 +23,7 @@ test('operational sheet renders allied and enemy sections without exposing hidde
   assert.equal(container.children[1].children[1].children[1].children[1].textContent,'');
 });
 test('bomber preview uses real enemy weapon sectors and range',()=>{
- const aircraft=JSON.parse(readFileSync('content/aircraft.json','utf8'));
+ const aircraft=loadContent().aircraft;
  for(const name of ['bomber']){
   const plane=aircraft[name],stats={...plane,...plane.enemyStats};
   const expected=c.Weapons.effective(stats,'enemy',null).filter(w=>w.airDamage>0);
@@ -32,7 +33,7 @@ test('bomber preview uses real enemy weapon sectors and range',()=>{
  }
 });
 test('bomber diagram calls the game aircraft renderer and draws each real sector',()=>{
- const aircraft=JSON.parse(readFileSync('content/aircraft.json','utf8')),arcs=[];
+ const aircraft=loadContent().aircraft,arcs=[];
  const ctx={beginPath(){},moveTo(){},arc(...args){arcs.push(args)},closePath(){},fill(){},stroke(){}};
  const canvas={width:130,height:120,getContext:()=>ctx};let used=null;
  c.MissionBriefing.preview(canvas,aircraft.bomber,'bomber','enemy',(...args)=>{used=args},true);
@@ -48,9 +49,9 @@ test('briefing diagrams explain activation and terrain without exposing unit cou
 });
 
 test('campaign objectives and enemy intelligence use player-facing language',()=>{
- const missions=JSON.parse(readFileSync('content/aurora.json','utf8'));
+ const missions=loadContent().campaign;
  for(const m of missions) assert.doesNotMatch(m.objective.label,/entrambi|due avversari/i);
- const aircraft=JSON.parse(readFileSync('content/aircraft.json','utf8'));
+ const aircraft=loadContent().aircraft;
  for(const plane of Object.values(aircraft)) assert.doesNotMatch(plane.enemyIntel||'',/\b(?:px|km\/h|HP|dmg)\b/i);
  const runtime=readFileSync('src/mission-runtime.js','utf8');
  assert.doesNotMatch(runtime.slice(runtime.indexOf('function briefing('),runtime.indexOf('function markers(')),/★/);

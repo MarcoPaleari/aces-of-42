@@ -1,3 +1,4 @@
+import {loadContent} from '../scripts/content-loader.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -12,7 +13,7 @@ function setup(){
 test('a bomber damages a ground target underneath only once per turn',()=>{const {c,state,target}=setup();c.Bombs.step();c.Bombs.step();assert.equal(target.hp,45);state.turn++;c.Bombs.step();assert.equal(target.hp,0);assert.equal(target.alive,false);});
 test('bombs do not affect friendly, distant or airborne units',()=>{const {c,state,target}=setup();target.team='enemy';state.planes.push({id:'fighter',team:'player',alive:true,x:0,y:0,hp:100,weaponStats:{}});c.Bombs.step();assert.equal(target.hp,100);assert.equal(state.planes[1].hp,100);target.team='player';target.x=80;c.Bombs.step();assert.equal(target.hp,100);});
 test('only bombers have powerful bombs and forward guns are weak against structures',()=>{
- const aircraft=JSON.parse(readFileSync('content/aircraft.json','utf8'));
+ const aircraft=loadContent().aircraft;
  for(const p of Object.values(aircraft)){
   const front=p.weapons.find(w=>w.id==='front');
   assert.ok(front.groundDamage<front.airDamage*.2);

@@ -1,7 +1,8 @@
+import {loadContent} from '../scripts/content-loader.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-const campaign=JSON.parse(readFileSync('content/aurora.json','utf8'));
+const campaign=loadContent().campaign;
 const trials=JSON.parse(readFileSync('content/scenari-prova.json','utf8'));
 test('laboratory scenarios cover all five reference situations',()=>{
   assert.equal(trials.length,5);
@@ -13,7 +14,7 @@ test('experimental missiles are not included in the initial campaign',()=>{
   assert.ok(campaign.every(m=>!m.missileSystem&&!m.missileLoadout));
 });
 test('port bombers are slower and have weaker, shorter-range defenses than fighters',()=>{
-  const aircraft=JSON.parse(readFileSync('content/aircraft.json','utf8'));
+  const aircraft=loadContent().aircraft;
   const port=campaign.find(m=>m.title.includes('porto tra i rilievi'));
   const bomber=aircraft[port.enemyFleet.find(p=>p.id==='b1').planeClass];
   assert.ok(bomber.enemyStats.maxSpeed < aircraft.fighter.maxSpeed*.7);

@@ -1,0 +1,378 @@
+{
+  "biome": "ocean",
+  "cumulativeStars": true,
+  "abilityLimits": {
+    "fighter": [
+      "tight_turn"
+    ]
+  },
+  "enemyAbilityLimits": {
+    "fighter": [],
+    "bomber": []
+  },
+  "windStreams": [],
+  "id": "capitolo1-blitz",
+  "title": "4. La notte del Blitz",
+  "enemyNumbersHidden": true,
+  "visualTheme": "night",
+  "terrainLayout": {
+    "type": "inland_plain",
+    "landName": "Londra",
+    "nightMap": {
+      "river": [
+        [
+          -120,
+          1190
+        ],
+        [
+          250,
+          1115
+        ],
+        [
+          520,
+          1080
+        ],
+        [
+          850,
+          1120
+        ],
+        [
+          1130,
+          1020
+        ],
+        [
+          1470,
+          1050
+        ],
+        [
+          1790,
+          930
+        ],
+        [
+          2110,
+          980
+        ],
+        [
+          2680,
+          880
+        ]
+      ],
+      "roads": [
+        [
+          [
+            -120,
+            890
+          ],
+          [
+            220,
+            870
+          ],
+          [
+            590,
+            960
+          ],
+          [
+            1040,
+            850
+          ],
+          [
+            1500,
+            800
+          ],
+          [
+            2050,
+            730
+          ],
+          [
+            2700,
+            770
+          ]
+        ],
+        [
+          [
+            -100,
+            1370
+          ],
+          [
+            250,
+            1270
+          ],
+          [
+            600,
+            1260
+          ],
+          [
+            1000,
+            1300
+          ],
+          [
+            1470,
+            1170
+          ],
+          [
+            2050,
+            1260
+          ],
+          [
+            2690,
+            1160
+          ]
+        ],
+        [
+          [
+            260,
+            -100
+          ],
+          [
+            330,
+            400
+          ],
+          [
+            590,
+            960
+          ],
+          [
+            770,
+            1410
+          ],
+          [
+            860,
+            2020
+          ]
+        ],
+        [
+          [
+            1080,
+            -100
+          ],
+          [
+            1000,
+            450
+          ],
+          [
+            980,
+            850
+          ],
+          [
+            1130,
+            1340
+          ],
+          [
+            1190,
+            2020
+          ]
+        ]
+      ],
+      "districts": [
+        [
+          590,
+          960,
+          270,
+          185
+        ],
+        [
+          335,
+          790,
+          210,
+          135
+        ],
+        [
+          850,
+          825,
+          230,
+          150
+        ],
+        [
+          715,
+          1320,
+          245,
+          130
+        ],
+        [
+          1230,
+          865,
+          165,
+          110
+        ],
+        [
+          1470,
+          1210,
+          170,
+          115
+        ]
+      ]
+    }
+  },
+  "sectorTag": "ATTO I • 1941 • LONDRA",
+  "story": "Una formazione si avvicina alla città. Il comando segnala una seconda incursione e ha allertato altri caccia: resistete fino al loro arrivo.",
+  "objective": {
+    "type": "protect_targets",
+    "targetId": "citta",
+    "requiredIds": [
+      "b1",
+      "b2",
+      "b3",
+      "b4"
+    ],
+    "label": "Proteggi la città e abbatti i bombardieri di entrambe le ondate"
+  },
+  "stars": [
+    {
+      "type": "structure_health",
+      "targetId": "citta",
+      "minPercent": 60,
+      "label": "Città almeno al 60%"
+    },
+    {
+      "type": "max_losses",
+      "max": 1,
+      "label": "Al massimo un caccia alleato perduto"
+    }
+  ],
+  "tacticalTip": "Altre formazioni sono in arrivo: controlla il radar.",
+  "islands": [],
+  "groundUnits": [
+    {
+      "id": "citta",
+      "name": "Città",
+      "team": "player",
+      "x": 590,
+      "y": 960,
+      "structure": "city"
+    },
+    {
+      "id": "flak",
+      "name": "Contraerea",
+      "team": "player",
+      "x": 740,
+      "y": 1050,
+      "structure": "flak"
+    },
+    {
+      "id": "flak-nord",
+      "name": "Contraerea nord",
+      "team": "player",
+      "x": 440,
+      "y": 740,
+      "structure": "flak",
+      "damage": 0.8
+    },
+    {
+      "id": "flak-sud",
+      "name": "Contraerea sud",
+      "team": "player",
+      "x": 890,
+      "y": 1270,
+      "structure": "flak",
+      "damage": 0.8
+    }
+  ],
+  "playerFleet": [
+    {
+      "id": "p1",
+      "name": "Caccia 1",
+      "planeClass": "fighter",
+      "dx": -390,
+      "dy": -120,
+      "angle": 0.05
+    },
+    {
+      "id": "p2",
+      "name": "Caccia 2",
+      "planeClass": "fighter",
+      "dx": -390,
+      "dy": 120,
+      "angle": -0.05
+    }
+  ],
+  "enemyFleet": [
+    {
+      "id": "b1",
+      "name": "Bombardiere 1",
+      "planeClass": "bomber",
+      "dx": 440,
+      "dy": -100,
+      "angle": 3.14
+    },
+    {
+      "id": "b2",
+      "name": "Bombardiere 2",
+      "planeClass": "bomber",
+      "dx": 440,
+      "dy": 100,
+      "angle": 3.14
+    },
+    {
+      "id": "e1",
+      "name": "Scorta",
+      "planeClass": "fighter",
+      "dx": 300,
+      "dy": 0,
+      "angle": 3.14
+    }
+  ],
+  "reinforcements": [
+    {
+      "turn": 5,
+      "team": "enemy",
+      "edge": "east",
+      "x": 2560,
+      "y": 960,
+      "message": "Radio: seconda ondata nemica da est!",
+      "fleet": [
+        {
+          "id": "b3",
+          "name": "Bombardiere 3",
+          "planeClass": "bomber",
+          "dx": 0,
+          "dy": -120,
+          "angle": 3.141592653589793
+        },
+        {
+          "id": "b4",
+          "name": "Bombardiere 4",
+          "planeClass": "bomber",
+          "dx": 0,
+          "dy": 120,
+          "angle": 3.141592653589793
+        },
+        {
+          "id": "e2",
+          "name": "Scorta 2",
+          "planeClass": "fighter",
+          "dx": 0,
+          "dy": 0,
+          "angle": 3.141592653589793
+        }
+      ]
+    },
+    {
+      "turn": 6,
+      "team": "player",
+      "edge": "west",
+      "x": 0,
+      "y": 960,
+      "message": "Radio: rinforzi alleati da ovest!",
+      "fleet": [
+        {
+          "id": "p3",
+          "name": "Rinforzo 1",
+          "planeClass": "fighter",
+          "dx": 0,
+          "dy": -150,
+          "angle": 0
+        },
+        {
+          "id": "p4",
+          "name": "Rinforzo 2",
+          "planeClass": "fighter",
+          "dx": 0,
+          "dy": 150,
+          "angle": 0
+        }
+      ]
+    }
+  ],
+  "gridRotation": 15,
+  "aircraftStyle": "chart"
+}

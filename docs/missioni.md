@@ -2,7 +2,7 @@
 
 Le presentazioni narrative dei capitoli sono definite in `content/capitoli.json`: `firstMission` è l'ID che apre automaticamente la presentazione una volta per sessione, `missions` elenca le missioni associate, mentre `title`, `period` e `story` contengono il testo. Dalle schede operative delle missioni associate si può rileggere l'introduzione. ID inesistenti o assegnati a più capitoli vengono rifiutati dalla build.
 
-La campagna iniziale è un array JSON in `content/aurora.json`; i cinque scenari sperimentali sono separati in `content/scenari-prova.json` e compaiono nel selettore con il prefisso «Prova». Dopo aver modificato i dati, esegui `npm run build` per incorporarli in `gioco.html` e `index.html`, poi `npm test`. Non serve un server per giocare al file generato. Il formato non è ancora stabilizzato. Ogni missione dovrebbe avere un `id` stabile e unico: serve per conservare il miglior punteggio se si cambia l'ordine delle missioni.
+La campagna iniziale ha un file JSON per missione in `content/missions/`, con l'ordine definito in `content/missions/index.json`; i cinque scenari sperimentali sono separati in `content/scenari-prova.json` e compaiono nel selettore con il prefisso «Prova». Dopo aver modificato i dati, esegui `npm run build` per incorporarli in `gioco.html` e `index.html`, poi `npm test`. Non serve un server per giocare al file generato. Il formato non è ancora stabilizzato. Ogni missione dovrebbe avere un `id` stabile e unico: serve per conservare il miglior punteggio se si cambia l'ordine delle missioni.
 
 Ogni missione richiede `title`, `objective`, `playerFleet` ed `enemyFleet`. `sectorTag`, `story` e `tacticalTip` sono mostrati nel briefing. I velivoli hanno `id` unico, `name`, `planeClass`, `dx`, `dy` (relativi al centro della mappa 2560×1920) e `angle` in radianti. Le classi disponibili sono quelle del prototipo: `fighter`, `bomber`, `scout`, `thunderbolt`, `jet`.
 
@@ -65,7 +65,7 @@ Con `abilityPresentation` è possibile modificare simbolo e testo mostrati in un
 
 ## Cataloghi degli aerei e dei bonus
 
-`content/aircraft.json` contiene le caratteristiche dei velivoli e `content/abilities.json` contiene i bonus, separati dalle missioni. Per aggiungere un velivolo, copia una definizione, assegna una chiave e un `key` uguali, aggiorna le statistiche e imposta `renderClass` su una delle sagome disponibili (`fighter`, `bomber`, `scout`, `thunderbolt`, `jet`). Collega i bonus tramite `abilityIds`. Per aggiungere o modificare un bonus, aggiorna il catalogo e i riferimenti dell'aereo; per rimuoverlo elimina prima i riferimenti dalle definizioni e dalle missioni.
+`content/aircraft/` contiene le caratteristiche dei velivoli e `content/abilities.json` contiene i bonus, separati dalle missioni. Per aggiungere un velivolo, copia una definizione, assegna un nome file e un `key` uguali, aggiorna le statistiche e imposta `renderClass` su una delle sagome disponibili (`fighter`, `bomber`, `scout`, `thunderbolt`, `jet`). Collega i bonus tramite `abilityIds`. Per aggiungere o modificare un bonus, aggiorna il catalogo e i riferimenti dell'aereo; per rimuoverlo elimina prima i riferimenti dalle definizioni e dalle missioni.
 
 I bonus possono combinare gli effetti e i parametri già interpretati dal motore (ad esempio moltiplicatori e ricarica). Manovre con logiche nuove richiedono codice; non esiste ancora un editor visuale. `renderClass` riusa una sagoma esistente: importare grafiche personalizzate non è ancora supportato.
 
@@ -73,7 +73,7 @@ I bombardieri con `bombDamage` e `bombRadius` sganciano automaticamente una bomb
 
 ## Armi e postazioni
 
-Ogni voce dell'array `weapons` in `content/aircraft.json` è una **postazione indipendente**: può rappresentare anche un gruppo di mitragliatrici che spara insieme e ingaggia comunque un solo bersaglio per intervallo di fuoco. Una seconda voce rappresenta una seconda postazione, capace di colpire contemporaneamente un altro bersaglio. Le definizioni precedenti prive di `weapons` continuano a usare l'arma frontale e, se presente, la torretta legacy.
+Ogni voce dell'array `weapons` in `content/aircraft/` è una **postazione indipendente**: può rappresentare anche un gruppo di mitragliatrici che spara insieme e ingaggia comunque un solo bersaglio per intervallo di fuoco. Una seconda voce rappresenta una seconda postazione, capace di colpire contemporaneamente un altro bersaglio. Le definizioni precedenti prive di `weapons` continuano a usare l'arma frontale e, se presente, la torretta legacy.
 
 ```json
 {
@@ -98,6 +98,12 @@ In pianificazione gli archi alleati rappresentano la posizione prevista a fine r
 
 ## Carta e obiettivi
 
-Le missioni sono definite in `content/aurora.json`; le caratteristiche dei velivoli sono condivise in `content/aircraft.json`. Per le mappe costiere, `terrainLayout` definisce costa, eventuale baia, promontori e zone pianeggianti; `islands` contiene i rilievi e `groundUnits` posizioni e tipi delle strutture. Per il Blitz, `terrainLayout.nightMap` contiene i punti di fiume e strade e i centri e raggi dei quartieri. Le coordinate usano la carta di 2560 × 1920 unità.
+Le missioni sono definite in `content/missions/`; le caratteristiche dei velivoli sono condivise in `content/aircraft/`. Per le mappe costiere, `terrainLayout` definisce costa, eventuale baia, promontori e zone pianeggianti; `islands` contiene i rilievi e `groundUnits` posizioni e tipi delle strutture. Per il Blitz, `terrainLayout.nightMap` contiene i punti di fiume e strade e i centri e raggi dei quartieri. Le coordinate usano la carta di 2560 × 1920 unità.
 
 Il motore in `src/presentation.js` interpreta questi dati e disegna i simboli: pista, porto, contraerea e sagome non sono file grafici di mappa indipendenti. Alcuni dettagli decorativi, come ponti e fasci di ricerca del Blitz, sono ancora definiti nel codice. Dopo una modifica, eseguire `npm test` per rigenerare e verificare `gioco.html` e `index.html`.
+
+### Vocabolario delle strutture
+
+Ogni struttura riutilizzabile ha un file in `content/structures/`: `airfield`, `port`, `city` e `flak`. Le missioni le collocano in `groundUnits` con `structure`, `id`, `name`, `team`, `x` e `y`. Il caricatore unisce i valori del modello alla singola istanza; eventuali campi nella missione, come `damage`, prevalgono sul modello. Le strutture continuano a usare i disegni di `src/presentation.js`: per aggiungere una nuova forma grafica occorre implementarla nel motore.
+
+Le coordinate delle mappe sono nella missione stessa: costa, baia, aree piane e `nightMap` in `terrainLayout`; rilievi in `islands`; strutture in `groundUnits`. I ponti e i fasci di ricerca notturni restano decorazioni definite nel codice. Gli ID delle missioni già esistenti rimangono invariati per conservare i punteggi salvati, anche dove contengono un vecchio nome interno.

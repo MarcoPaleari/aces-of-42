@@ -1,0 +1,61 @@
+{
+  "key": "jet",
+  "label": "Meteor",
+  "enemyLabel": "Me 262",
+  "fullTitle": "Caccia a Reazione Gloster Meteor",
+  "enemyTitle": "Caccia a Reazione Me 262",
+  "roleHint": "Velocità a getto • Raggio lungo",
+  "enemyIntel": "Il Me 262 è molto veloce e armato di potenti cannoni, ma vira largo.",
+  "briefingDesc": "Caccia a reazione britannico con turbine alari e cannoni Hispano a lungo raggio. Doppio clic sull’aereo per scegliere le azioni speciali.",
+  "maxHp": 108,
+  "minSpeed": 200,
+  "maxSpeed": 365,
+  "maxTurnAngle": 1.1309733552923256,
+  "gunRange": 315,
+  "gunHalfAngle": 0.4084070449666731,
+  "damagePerHit": 2.65,
+  "groundDamageMult": 0.12,
+  "turretRange": 0,
+  "turretDamage": 0,
+  "enemyStats": {
+    "maxHp": 98,
+    "minSpeed": 220,
+    "maxSpeed": 395,
+    "maxTurnAngle": 0.9424777960769379,
+    "gunRange": 330,
+    "gunHalfAngle": 0.3612831551628262,
+    "damagePerHit": 2.85
+  },
+  "renderClass": "jet",
+  "abilityIds": [
+    "jet.turbo",
+    "jet.overdrive",
+    "jet.looping"
+  ],
+  "weapons": [
+    {
+      "id": "front",
+      "position": {
+        "forward": 0,
+        "right": 0
+      },
+      "angle": 0,
+      "halfAngle": 0.4084070449666731,
+      "range": 315,
+      "airDamage": 2.65,
+      "groundDamage": 0.318,
+      "retarget": "when_invalid",
+      "allowFocus": true,
+      "abilityCone": true,
+      "abilityDamage": true,
+      "abilityNoFire": true,
+      "ambush": true,
+      "enemy": {
+        "range": 330,
+        "halfAngle": 0.3612831551628262,
+        "airDamage": 2.85,
+        "groundDamage": 0.34199999999999997
+      }
+    }
+  ]
+}
