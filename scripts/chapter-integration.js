@@ -12,7 +12,7 @@ export async function integrateChapters(html,missions){
     <div class="chapter-card"><p id="chapterPeriod" class="chapter-period"></p><h1 id="chapterTitle"></h1><div class="chapter-rule" aria-hidden="true">◆</div><p id="chapterStory" class="chapter-story"></p><button id="chapterContinue" class="brass-btn">CONTINUA →</button></div>
   </section>
   <!-- Modale Briefing Pre-Missione -->`);
-  replace('      <button id="launchMissionBtn"', '      <button id="chapterReplay" type="button" hidden>Rileggi introduzione del capitolo</button>\n      <button id="launchMissionBtn"');
+  replace('      <button id="launchMissionBtn"', '      <button id="chapterReplay" type="button" hidden>Rivedi introduzione dell’Atto</button>\n      <button id="launchMissionBtn"');
   replace('      TutorialCoach.startMission(missionData);\n      showMissionBriefing(missionData);', '      TutorialCoach.startMission(missionData);\n      showMissionBriefing(missionData);\n      ChapterIntro.start(missionData);');
   const code=await readFile('src/chapter-intro.js','utf8');
   replace('</body>',`<script>var CHAPTERS=${JSON.stringify(chapters)};\n${code}\nChapterIntro.connect();</script>\n</body>`);

@@ -2,7 +2,7 @@
   {
     "id": "aurora-addestramento",
     "title": "0. Scuola di volo",
-    "sectorTag": "CAPITOLO 0 • ADDESTRAMENTO",
+    "sectorTag": "ATTO 0 • ADDESTRAMENTO",
     "biome": "ocean",
     "tutorial": true,
     "lesson": "flight",
@@ -44,7 +44,7 @@
   {
     "id": "aurora-canale",
     "title": "1. Pattuglia sul Canale",
-    "sectorTag": "CAPITOLO I • ESTATE 1940 • CANALE",
+    "sectorTag": "ATTO I • ESTATE 1940 • CANALE",
     "biome": "ocean",
     "abilityLimits": {
       "fighter": [
@@ -61,9 +61,9 @@
     "story": "Estate 1940. Due caccia intercettano una formazione nemica sul Canale, mentre la battaglia per la difesa dell'Inghilterra infuria.",
     "objective": {
       "type": "eliminate_all",
-      "label": "Abbatti entrambi i caccia nemici"
+      "label": "Abbatti i caccia nemici"
     },
-    "tacticalTip": "↶ Virata stretta: gira di più, rallenta. Tocca ↶ per attivarla.",
+    "tacticalTip": "Seleziona un caccia e imposta la rotta: il comando ↶ è accanto alla destinazione.",
     "islands": [],
     "windStreams": [],
     "groundUnits": [],
@@ -151,7 +151,7 @@
         }
       ]
     },
-    "sectorTag": "CAPITOLO I • ESTATE 1940 • COSTA BRITANNICA",
+    "sectorTag": "ATTO I • ESTATE 1940 • COSTA BRITANNICA",
     "story": "I bombardieri nemici puntano verso una base costiera. La scorta tenta di tenere occupati i caccia: fermare i bombardieri è la priorità.",
     "objective": {
       "type": "protect_targets",
@@ -160,7 +160,7 @@
         "b1",
         "b2"
       ],
-      "label": "Proteggi la base e abbatti entrambi i bombardieri"
+      "label": "Proteggi la base e abbatti i bombardieri"
     },
     "stars": [
       {
@@ -292,7 +292,7 @@
         }
       ]
     },
-    "sectorTag": "CAPITOLO I • 1941 • COSTA BRITANNICA",
+    "sectorTag": "ATTO I • 1941 • COSTA BRITANNICA",
     "story": "Un deposito costiero è minacciato dai bombardieri. La contraerea è pronta, ma i rilievi possono offrire copertura a entrambe le formazioni.",
     "objective": {
       "type": "protect_targets",
@@ -301,7 +301,7 @@
         "b1",
         "b2"
       ],
-      "label": "Proteggi il deposito e abbatti entrambi i bombardieri"
+      "label": "Proteggi il deposito e abbatti i bombardieri"
     },
     "stars": [
       {
@@ -429,7 +429,7 @@
       "type": "inland_plain",
       "landName": "Londra"
     },
-    "sectorTag": "CAPITOLO I • 1941 • LONDRA",
+    "sectorTag": "ATTO I • 1941 • LONDRA",
     "story": "Una formazione si avvicina alla città. Il comando segnala una seconda incursione e ha allertato altri caccia: resistete fino al loro arrivo.",
     "objective": {
       "type": "protect_targets",

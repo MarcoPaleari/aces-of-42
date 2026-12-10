@@ -4,8 +4,7 @@ var MissionRuntime = (() => {
   const desc=c=>c.label||({max_losses:`Perdite massime: ${c.max}`,max_turn:`Entro il turno ${c.max}`,structure_health:`Struttura almeno al ${c.minPercent}%`}[c.type]||c.type);
   function briefing(m){
     const lines=(m.reinforcements||[]).map(w=>`${w.team==='player'?'Alleati':'Nemici'}: turno ${w.turn}, da ${direction(w)}`);
-    const stars=['★ Completa l’obiettivo',...(m.stars||[]).map(c=>'★ '+desc(c))];
-    const extra=[...lines,...stars];if(extra.length)document.getElementById('briefingObjective').textContent+='\n\n'+extra.join('\n');
+    const extra=lines;if(extra.length)document.getElementById('briefingObjective').textContent+='\n\n'+extra.join('\n');
   }
   function markers(){
     if(state.phase!=='planning')return;

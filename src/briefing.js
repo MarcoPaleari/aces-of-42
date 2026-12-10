@@ -5,7 +5,7 @@ var MissionBriefing=(()=>{
       const counts=new Map();for(const p of fleet||[])counts.set(p.planeClass,(counts.get(p.planeClass)||0)+1);
       return [...counts].map(([type,count])=>({type,count:hidden?null:count}));
     }
-    return {allies:group(m.playerFleet,false),enemies:m.enemyTypesHidden?[{type:null,count:null}]:group(m.enemyFleet,!!m.enemyNumbersHidden)};
+    return {allies:group(m.playerFleet,false),enemies:m.enemyTypesHidden?[{type:null,count:null}]:group(m.enemyFleet,true)};
   }
   function sectors(cls,team){
     if(!cls)return [];
@@ -29,6 +29,8 @@ var MissionBriefing=(()=>{
   function render(m,catalog,container,header,drawPlane){
     header.textContent='FORZE IN CAMPO';container.replaceChildren();
     const data=summarize(m);
+    if(m.tutorial){header.hidden=true;return;}
+    header.hidden=false;
     for(const [side,label,list] of [['player','ALLEATI',data.allies],['enemy','NEMICI AVVISTATI',data.enemies]]){
       const section=document.createElement('section');section.className='briefing-force '+side;
       const title=document.createElement('h3');title.textContent=label;section.appendChild(title);
@@ -40,12 +42,46 @@ var MissionBriefing=(()=>{
         else if(!entry.type)icon.textContent='?';row.appendChild(icon);
         const details=document.createElement('div');const name=document.createElement('strong');
         name.textContent=!entry.type?'Tipo non identificato':side==='player'?(cls?.fullTitle||entry.type):(m.tutorial?'Bersaglio di addestramento':cls?.enemyTitle||cls?.enemyLabel||entry.type);
-        details.appendChild(name);const quantity=document.createElement('span');quantity.className='briefing-quantity';quantity.textContent=entry.count===null?' · numero sconosciuto':` · ${entry.count} ${entry.count===1?'velivolo':'velivoli'}`;details.appendChild(quantity);
+        details.appendChild(name);const quantity=document.createElement('span');quantity.className='briefing-quantity';quantity.textContent=entry.count===null?'':` · ${entry.count} ${entry.count===1?'velivolo':'velivoli'}`;details.appendChild(quantity);
         const info=document.createElement('p');info.textContent=!entry.type?'Nessun dato disponibile.':renderClass==='bomber'?'Rosso: arma frontale · Oro: torretta. Bombe sulla verticale.':side==='player'?'Caccia intercettore':m.tutorial?'Esercizio di intercettazione':'Caccia nemico';details.appendChild(info);
         row.appendChild(details);section.appendChild(row);
       }
       container.appendChild(section);
     }
+    const kind=m.lesson==='turn'?'turn':m.id==='aurora-porto'?'terrain':null;
+    if(kind&&drawPlane)renderGuide(kind,container,drawPlane);
   }
-  return {summarize,sectors,preview,render};
+  function guideText(kind){
+    return kind==='turn'?'Seleziona il caccia, trascina la freccia di arrivo e tocca ↶ accanto alla destinazione. La virata si stringe e il caccia rallenta.':
+      'Le creste bloccano i colpi: attraversarle distrugge il velivolo. La contraerea spara automaticamente ai nemici a portata.';
+  }
+  function renderGuide(kind,container,drawPlane){
+    const section=document.createElement('section');section.className='briefing-guide';
+    const title=document.createElement('h3');title.textContent=kind==='turn'?'VIRATA STRETTA':'RILIEVI E CONTRAEREA';section.appendChild(title);
+    const canvas=document.createElement('canvas');canvas.width=600;canvas.height=190;canvas.className='briefing-guide-canvas';canvas.setAttribute('role','img');canvas.setAttribute('aria-label',kind==='turn'?'Confronto schematico: virata normale e virata stretta':'Schema: un rilievo ferma il tiro e la contraerea spara ai nemici');section.appendChild(canvas);
+    const ctx=canvas.getContext('2d');
+    if(ctx){
+      ctx.fillStyle='#849785';ctx.fillRect(0,0,600,190);ctx.strokeStyle='rgba(36,56,48,.15)';ctx.lineWidth=1;
+      for(let x=0;x<600;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,190);ctx.stroke();}
+      for(let y=0;y<190;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(600,y);ctx.stroke();}
+      const plane=(team,x,y,angle)=>drawPlane({id:'guide',team,planeClass:'fighter',activeAbilityId:null,isBriefing:true},x,y,angle,true,ctx);
+      ctx.font='bold 15px sans-serif';ctx.fillStyle='#fff4d8';ctx.textAlign='center';
+      if(kind==='turn'){
+        ctx.fillText('NORMALE',150,25);ctx.fillText('VIRATA STRETTA ↶',450,25);
+        ctx.lineWidth=4;ctx.strokeStyle='#e9cf89';ctx.beginPath();ctx.moveTo(65,150);ctx.bezierCurveTo(200,150,240,125,240,55);ctx.stroke();
+        ctx.strokeStyle='#f6d278';ctx.beginPath();ctx.moveTo(365,150);ctx.bezierCurveTo(425,150,445,120,445,55);ctx.stroke();
+        plane('player',65,150,0);plane('player',365,150,0);
+        ctx.fillStyle='#fff4d8';ctx.font='13px sans-serif';ctx.fillText('più ampia',150,180);ctx.fillText('più stretta · meno velocità',450,180);
+      }else{
+        ctx.fillStyle='#716c50';ctx.beginPath();ctx.moveTo(250,35);ctx.lineTo(305,16);ctx.lineTo(350,52);ctx.lineTo(338,145);ctx.lineTo(285,165);ctx.lineTo(245,125);ctx.closePath();ctx.fill();ctx.strokeStyle='#ded1a5';ctx.lineWidth=2;ctx.stroke();
+        ctx.setLineDash([8,6]);ctx.strokeStyle='#ffd38a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(110,75);ctx.lineTo(250,75);ctx.stroke();ctx.setLineDash([]);
+        ctx.strokeStyle='#e67f72';ctx.beginPath();ctx.moveTo(445,145);ctx.lineTo(520,65);ctx.stroke();
+        ctx.fillStyle='#fff4d8';ctx.font='bold 14px sans-serif';ctx.fillText('TIRO BLOCCATO',175,50);ctx.fillText('CRESTA',300,100);ctx.fillText('FUOCO AUTO',460,180);
+        plane('player',90,75,0);plane('enemy',520,65,Math.PI);
+        if(typeof TacticalPresentation!=='undefined')TacticalPresentation.groundSymbol(ctx,{x:445,y:145,unitType:'flak',team:'player'});
+      }
+    }
+    const copy=document.createElement('p');copy.textContent=guideText(kind);section.appendChild(copy);container.appendChild(section);
+  }
+  return {summarize,sectors,preview,render,guideText};
 })();
