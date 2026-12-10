@@ -10,6 +10,12 @@ Il bordo della mappa è pericoloso: pianifica per tempo la virata. Una rotta che
 
 Inizia dalla **Scuola di volo** e segui le indicazioni sulla mappa. Tocca un aereo per selezionarlo e pianifica la rotta trascinando il mirino. I bonus disponibili compaiono accanto alla destinazione della rotta; toccali per attivarli o disattivarli. Premi **Esegui** per risolvere simultaneamente le mosse. Il pulsante `?` apre la guida e le opzioni della colonna sonora. I due brani MP3 in `assets/music/` partono dopo la prima interazione; puoi scegliere un brano, alternarli o disattivarli. Per l'apertura locale conserva la cartella `assets` accanto a `gioco.html`. I crediti sono in [assets/music/README.md](assets/music/README.md).
 
+## IA nemica
+
+L’IA confronta combinazioni di rotte della squadriglia e proietta alcuni turni senza leggere le rotte impostate dal giocatore. I parametri `horizon` (turni, predefinito 2), `beamWidth`, `maxNodes`, `choicesPerPlane` e `combinations` sono in `src/team-ai.js`: dopo una modifica eseguire `npm run build`. Il limite `maxNodes` riguarda i nodi di ricerca, non le singole rotte generate; tempi e combinazioni crescono aumentando i parametri e il numero di aerei.
+
+La previsione è approssimata: valuta posizioni e opportunità di tiro, ma non simula danni, missili, rinforzi o tutti gli eventi lungo le traiettorie. Le tre ipotesi di virata del giocatore servono a valutare il turno corrente della proiezione; nei turni successivi si usa una posizione stimata in volo rettilineo.
+
 ## Modificare le missioni
 
 Modifica `content/aurora.json` per le missioni, `content/aircraft.json` per i velivoli e `content/abilities.json` per i bonus. I cinque scenari sperimentali, incluso quello con missili, sono in `content/scenari-prova.json` e nel selettore hanno il prefisso «Prova»; non fanno parte del primo capitolo della campagna. Esegui `npm run build` con Node.js 20 o successivo. Lo script valida i riferimenti e genera `gioco.html` e `index.html`; usa il file originale come riferimento del motore e non lo modifica. Dopo ogni modifica esegui `npm test`. Il formato è descritto in [docs/missioni.md](docs/missioni.md).

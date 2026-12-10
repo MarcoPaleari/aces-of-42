@@ -30,5 +30,25 @@ var TacticalAI = (() => {
     if(ab.noFire&&shot)score-=95;
     return score;
   }
-  return {formationScore,abilityOptions,abilityScore};
+  // Il budget conta i nodi accettati dalla ricerca, non il costo del generatore.
+  function searchTeam({initial,horizon=2,beamWidth=3,maxNodes=90,expand}){
+    horizon=Math.max(1,Math.floor(horizon)); beamWidth=Math.max(1,Math.floor(beamWidth)); maxNodes=Math.max(1,Math.floor(maxNodes));
+    let beam=[{state:initial,score:0,plans:null}], nodes=0, completed=beam;
+    for(let depth=0;depth<horizon&&nodes<maxNodes;depth++){
+      const next=[];
+      for(const entry of beam){
+        const options=expand(entry.state,depth,Math.max(0,maxNodes-nodes));
+        for(const option of options){
+          if(nodes>=maxNodes)break;
+          nodes++;
+          next.push({state:option.state,score:entry.score+option.score*Math.pow(.8,depth),plans:entry.plans||option.plans});
+        }
+        if(nodes>=maxNodes)break;
+      }
+      if(!next.length)break;
+      next.sort((a,b)=>b.score-a.score); beam=next.slice(0,beamWidth); completed=beam;
+    }
+    return {plans:completed[0].plans||[],score:completed[0].score,nodes};
+  }
+  return {formationScore,abilityOptions,abilityScore,searchTeam};
 })();

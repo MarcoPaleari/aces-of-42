@@ -11,6 +11,7 @@ const planning=await readFile('src/planning.js','utf8');
 const presentation=await readFile('src/presentation.js','utf8');
 const tutorial=await readFile('src/tutorial.js','utf8');
 const tactics=await readFile('src/tactics.js','utf8');
+const teamAI=await readFile('src/team-ai.js','utf8');
 const boundary=await readFile('src/boundary.js','utf8');
 const terrain=await readFile('src/terrain.js','utf8');
 const reinforcements=await readFile('src/reinforcements.js','utf8');
@@ -203,6 +204,8 @@ html=html.slice(0,scoreStart)+`              const candidateStats = getPlaneStat
               }
 
 `+html.slice(scoreEnd);
+replaceRequired('    function planEnemyTurns() {', '    function planEnemyTurnsLegacy() {');
+replaceRequired('    // --- RISOLUZIONE SIMULTANEA DEL TURNO ---', `${teamAI}\n    function planEnemyTurns() { planEnemyTurnsTeam(); }\n    // --- RISOLUZIONE SIMULTANEA DEL TURNO ---`);
 replaceRequired('          const pos = cubicBezier(p.plan.p0, p.plan.p1, p.plan.p2, p.plan.p3, t);', `          const terrainT = p.plan.terrainHit?.t ?? null;
           const hit = p.plan.boundaryHit === null ? terrainT : (terrainT === null ? p.plan.boundaryHit : Math.min(p.plan.boundaryHit, terrainT));
           const pos = cubicBezier(p.plan.p0, p.plan.p1, p.plan.p2, p.plan.p3, hit !== null && t >= hit ? hit : t);
