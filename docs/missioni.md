@@ -14,6 +14,8 @@ La missione del porto usa `visualTheme: "naval_chart"` e `gridRotation: 15` per 
 
 Le missioni del capitolo mostrano la propria `story` prima della scheda operativa; `lesson: "turn"` aggiunge una schermata separata sulla virata. La scheda raggruppa i velivoli alleati e i nemici avvistati all'inizio: `enemyNumbersHidden: true` nasconde il numero dei nemici e `enemyTypesHidden: true` nasconde anche il tipo. I rinforzi non vengono sommati alla formazione iniziale. `aircraftStyle: "chart"` usa le sagome cartografiche, mentre `visualType: "chart_airfield"` e `"chart_flak"` usano simboli coerenti con la carta.
 
+L'array facoltativo `lessons` contiene schermate didattiche ordinate, ognuna con `title` e `body`, mostrate dopo il racconto e prima della scheda operativa. La prima apparizione dei bombardieri spiega torrette e bombe; le missioni successive introducono rilievi, contraerea e rinforzi.
+
 La verifica della build intercetta dati essenziali mancanti, ID duplicati, tipi di obiettivo sconosciuti e bersagli inesistenti. Non garantisce il bilanciamento né verifica tutte le proprietà possibili: prova ogni missione nel gioco.
 
 ## Rinforzi
@@ -68,6 +70,8 @@ Con `abilityPresentation` è possibile modificare simbolo e testo mostrati in un
 `content/aircraft.json` contiene le caratteristiche dei velivoli e `content/abilities.json` contiene i bonus, separati dalle missioni. Per aggiungere un velivolo, copia una definizione, assegna una chiave e un `key` uguali, aggiorna le statistiche e imposta `renderClass` su una delle sagome disponibili (`fighter`, `bomber`, `scout`, `thunderbolt`, `jet`). Collega i bonus tramite `abilityIds`. Per aggiungere o modificare un bonus, aggiorna il catalogo e i riferimenti dell'aereo; per rimuoverlo elimina prima i riferimenti dalle definizioni e dalle missioni.
 
 I bonus possono combinare gli effetti e i parametri già interpretati dal motore (ad esempio moltiplicatori e ricarica). Manovre con logiche nuove richiedono codice; non esiste ancora un editor visuale. `renderClass` riusa una sagoma esistente: importare grafiche personalizzate non è ancora supportato.
+
+I bombardieri con `bombDamage` e `bombRadius` sganciano automaticamente una bomba quando sorvolano una struttura nemica entro il raggio configurato: al massimo una bomba per aereo e turno. La bomba colpisce una struttura, non gli aerei né gli alleati; i parametri sono valori arcade da bilanciare. Selezionando un bombardiere alleato, i cerchi sui bersagli mostrano l'area da sorvolare. Le armi frontali mantengono un danno separato e ridotto contro le strutture.
 
 ## Armi e postazioni
 

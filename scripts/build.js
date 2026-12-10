@@ -25,6 +25,7 @@ const reinforcements=await readFile('src/reinforcements.js','utf8');
 const reinforcementRules=runInNewContext(reinforcements+'\nReinforcements');
 const rules=await readFile('src/mission-rules.js','utf8');
 const missionRuntime=await readFile('src/mission-runtime.js','utf8');
+const bombs=await readFile('src/bombs.js','utf8');
 const missiles=await readFile('src/missiles.js','utf8');
 const missileRuntime=await readFile('src/missile-runtime.js','utf8');
 const renderTypes=new Set(['fighter','bomber','scout','thunderbolt','jet']);
@@ -32,6 +33,7 @@ const runtimeClasses={};
 for(const [id,plane] of Object.entries(aircraft)){
   if(plane.key!==id||!renderTypes.has(plane.renderClass)||!Array.isArray(plane.abilityIds))throw Error(`Definizione aereo non valida: ${id}`);
   if(!Number.isFinite(plane.maxHp)||!Number.isFinite(plane.minSpeed)||!Number.isFinite(plane.maxSpeed)||plane.maxHp<=0||plane.minSpeed<=0||plane.maxSpeed<plane.minSpeed)throw Error(`Statistiche aereo non valide: ${id}`);
+  if((plane.bombDamage!==undefined||plane.bombRadius!==undefined)&&(!(plane.bombDamage>0)||!(plane.bombRadius>0)||!Number.isFinite(plane.bombDamage)||!Number.isFinite(plane.bombRadius)))throw Error(`Bombe non valide: ${id}`);
   const abilities=plane.abilityIds.map(ref=>{const ability=abilityCatalog[ref];if(!ability||!ability.id||!Number.isFinite(ability.cooldown))throw Error(`Bonus inesistente o non valido: ${ref}`);return ability;});
   if(new Set(abilities.map(a=>a.id)).size!==abilities.length)throw Error(`Bonus duplicato: ${id}`);
   const {abilityIds,...stats}=plane;runtimeClasses[id]={...stats,abilities};
@@ -117,15 +119,15 @@ replaceRequired('        ctx.fillText(ab.icon, bx, by + 2 / zoom);', '        ct
 replaceRequired('        ctx.fillText(isCooling ? `${cd}t` : ab.shortLabel, bx, by + 15);', '        ctx.fillText(isCooling ? `${cd}t` : display.label, bx, by + 15 / zoom);');
 replaceRequired("      if (state.pointer.mode === 'drag-handle' && state.phase === 'planning') {\n        const sel = getSelectedPlane();", "      if (state.pointer.mode === 'drag-handle' && state.phase === 'planning') {\n        if (dist(e.clientX, e.clientY, state.pointer.startX, state.pointer.startY) < 8 && !state.pointer.dragSnapshotTaken) return;\n        const sel = getSelectedPlane();");
 replaceRequired("    window.addEventListener('resize', resizeCanvas);", "    window.addEventListener('resize', () => { resizeCanvas(); if (state.planes.length) centerCameraOnAction(); });");
-replaceRequired('  <script>\n    // --- AUDIO PROCEDURALE ---',`  <script>\n${planning}\n${presentation}\n${briefing}\nTacticalPresentation.loadSprites(${JSON.stringify(sprites)});\n${tutorial}\n${tactics}\n${boundary}\n${terrain}\n${reinforcements}\n${rules}\n${missionRuntime}\n${missiles}\n${missileRuntime}\n  </script>\n  <script>\n    // --- AUDIO PROCEDURALE ---`);
+replaceRequired('  <script>\n    // --- AUDIO PROCEDURALE ---',`  <script>\n${planning}\n${presentation}\n${briefing}\nTacticalPresentation.loadSprites(${JSON.stringify(sprites)});\n${tutorial}\n${tactics}\n${boundary}\n${terrain}\n${reinforcements}\n${rules}\n${missionRuntime}\n${bombs}\n${missiles}\n${missileRuntime}\n  </script>\n  <script>\n    // --- AUDIO PROCEDURALE ---`);
 replaceRequired('      initCartographicWorld(missionData);', '      initCartographicWorld(missionData);\n      state.pendingReinforcements = (missionData.reinforcements || []).map(w => ({...w, fleet:w.fleet.map(p=>({...p}))}));');
 replaceRequired('      initCartographicWorld(missionData);', '      initCartographicWorld(missionData);\n      MissionRuntime.init(missionData);\n      MissileRuntime.init(missionData);');
 replaceRequired('      plane.plan = computeFlightPlan(plane, tx, ty);\n      return plane;', '      plane.plan = computeFlightPlan(plane, tx, ty);\n      MissileRuntime.equip(plane);\n      return plane;');
 replaceRequired("      document.getElementById('briefingTacticalTip').textContent = missionData.tacticalTip || '';", "      document.getElementById('briefingTacticalTip').textContent = missionData.tacticalTip || '';\n      MissionRuntime.briefing(missionData);");
 replaceRequired('        const worldPos = screenToWorld(e.clientX, e.clientY);', "        const worldPos = screenToWorld(e.clientX, e.clientY);\n        if (MissileRuntime.selectAt(worldPos.x, worldPos.y)) { state.pointer.mode = 'missile-pick'; return; }");
 replaceRequired('      state.tracers = [];\n\n      state.planes.forEach(p => {', '      state.tracers = [];\n      MissileRuntime.launch();\n\n      state.planes.forEach(p => {');
-replaceRequired('        if (s % 3 === 0) {\n          resolveCombatStep();', '        MissileRuntime.step(TURN_DURATION / SUBSTEPS);\n        if (s % 3 === 0) {\n          resolveCombatStep();');
-replaceRequired('      drawCartographicMap();\n      drawPlanningOverlays();', '      drawCartographicMap();\n      MissionRuntime.markers();\n      drawPlanningOverlays();\n      MissileRuntime.draw();');
+replaceRequired('        if (s % 3 === 0) {\n          resolveCombatStep();', '        MissileRuntime.step(TURN_DURATION / SUBSTEPS);\n        Bombs.step();\n        if (s % 3 === 0) {\n          resolveCombatStep();');
+replaceRequired('      drawCartographicMap();\n      drawPlanningOverlays();', '      drawCartographicMap();\n      MissionRuntime.markers();\n      drawPlanningOverlays();\n      MissileRuntime.draw();\n      Bombs.draw();');
 replaceRequired('      const topLeft = screenToWorld(0, 0);', '      MissionRuntime.radar(x, y, w, h);\n      const topLeft = screenToWorld(0, 0);');
 replaceRequired('      const inspectedEnemy = state.planes.find(p => p.id === state.inspectedEnemyId && p.alive);', '      MissileRuntime.update();\n      const inspectedEnemy = state.planes.find(p => p.id === state.inspectedEnemyId && p.alive);');
 replaceRequired('    function finishTurnSimulation() {', `    function deployReinforcements() {

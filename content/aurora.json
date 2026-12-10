@@ -236,7 +236,13 @@
       }
     ],
     "gridRotation": 15,
-    "aircraftStyle": "chart"
+    "aircraftStyle": "chart",
+    "lessons": [
+      {
+        "title": "Bombardieri: torrette e bombe",
+        "body": "I bombardieri hanno una torretta difensiva con un proprio settore di tiro. Quando sorvolano una struttura nemica sganciano automaticamente una bomba potente, al massimo una per turno. Il mitragliamento danneggia poco le strutture."
+      }
+    ]
   },
   {
     "biome": "ocean",
@@ -406,7 +412,13 @@
         "angle": 3.14
       }
     ],
-    "aircraftStyle": "chart"
+    "aircraftStyle": "chart",
+    "lessons": [
+      {
+        "title": "Rilievi e contraerea",
+        "body": "Le creste evidenziate bloccano i colpi e distruggono gli aerei che le toccano. La contraerea apre automaticamente il fuoco sui nemici a portata: può aiutarti a difendere il porto."
+      }
+    ]
   },
   {
     "biome": "ocean",
@@ -590,6 +602,12 @@
       }
     ],
     "gridRotation": 15,
-    "aircraftStyle": "chart"
+    "aircraftStyle": "chart",
+    "lessons": [
+      {
+        "title": "Ondate e rinforzi",
+        "body": "Alcune formazioni arrivano all’inizio di un turno successivo. Il briefing e il radar mostrano turno e direzione; pianifica la difesa tenendo conto dei rinforzi annunciati."
+      }
+    ]
   }
 ]

@@ -230,7 +230,7 @@
     <div class="chapter-card"><p id="chapterPeriod" class="chapter-period"></p><h1 id="chapterTitle"></h1><div class="chapter-rule" aria-hidden="true">◆</div><p id="chapterStory" class="chapter-story"></p><button id="chapterContinue" class="brass-btn">CONTINUA →</button></div>
   </section>
   <section id="missionIntro" hidden role="dialog" aria-modal="true" aria-labelledby="missionIntroTitle"><div class="chapter-card"><p class="chapter-period">RAPPORTO DI MISSIONE</p><h1 id="missionIntroTitle"></h1><p id="missionIntroStory" class="chapter-story"></p><button id="missionIntroContinue" class="brass-btn">CONTINUA →</button></div></section>
-  <section id="lessonIntro" hidden role="dialog" aria-modal="true" aria-labelledby="lessonTitle"><div class="chapter-card"><p class="chapter-period">ADDESTRAMENTO</p><h1 id="lessonTitle">Virata stretta</h1><p class="chapter-story">Stringe la traiettoria, ma riduce la velocità. Tocca la freccia curva accanto alla destinazione per attivarla; toccala di nuovo per annullarla.</p><div id="lessonDiagram"></div><button id="lessonContinue" class="brass-btn">SCHEDA OPERATIVA →</button></div></section>
+  <section id="lessonIntro" hidden role="dialog" aria-modal="true" aria-labelledby="lessonTitle"><div class="chapter-card"><p class="chapter-period">ADDESTRAMENTO</p><h1 id="lessonTitle"></h1><p id="lessonStory" class="chapter-story"></p><div id="lessonDiagram"></div><button id="lessonContinue" class="brass-btn">CONTINUA →</button></div></section>
   <!-- Modale Briefing Pre-Missione -->
   <div id="briefingModal" class="fixed inset-0 z-40 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
     <div class="brass-panel rounded-3xl max-w-xl w-full p-5 sm:p-6 text-amber-50 relative max-h-[90dvh] overflow-y-auto">
@@ -1007,6 +1007,34 @@ var MissionRuntime = (() => {
   return {init,briefing,markers,radar,finish,connect,best};
 })();
 
+/* Bombardamento automatico: un rilascio per velivolo e turno, solo sul bersaglio sorvolato. */
+var Bombs=(()=>{
+  function step(){
+    for(const plane of state.planes){
+      if(!plane.alive||plane.bombLastTurn===state.turn)continue;
+      const {bombDamage,bombRadius}=getPlaneStats(plane);
+      if(!(bombDamage>0&&bombRadius>0))continue;
+      const target=state.groundUnits.filter(g=>g.alive&&g.team!==plane.team&&Math.hypot(g.x-plane.x,g.y-plane.y)<=bombRadius)
+        .sort((a,b)=>Math.hypot(a.x-plane.x,a.y-plane.y)-Math.hypot(b.x-plane.x,b.y-plane.y))[0];
+      if(!target)continue;
+      plane.bombLastTurn=state.turn;target.hp=Math.max(0,target.hp-bombDamage);
+      triggerExplosion(target.x,target.y);spawnFloatingText(target.x,target.y-26,`BOMBA · -${bombDamage}`,'#ffb866');
+      if(target.hp===0){target.alive=false;spawnFloatingText(target.x,target.y-46,`${target.name} DISTRUTTO!`,'#fb923c');}
+    }
+  }
+  function draw(){
+    if(state.phase!=='planning')return;
+    const plane=getSelectedPlane();if(!plane||plane.team!=='player'||!plane.alive)return;
+    const {bombRadius}=getPlaneStats(plane);if(!(bombRadius>0))return;
+    ctx.save();ctx.strokeStyle='#ffcb7a';ctx.lineWidth=2/state.camera.zoom;ctx.setLineDash([6/state.camera.zoom,4/state.camera.zoom]);
+    for(const target of state.groundUnits.filter(g=>g.alive&&g.team!==plane.team)){
+      ctx.beginPath();ctx.arc(target.x,target.y,bombRadius,0,Math.PI*2);ctx.stroke();
+    }
+    ctx.restore();
+  }
+  return {step,draw};
+})();
+
 /* Guida proporzionata, limitata da virata, tempo e distanza. */
 var Missiles = (() => {
   const normalize=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -1335,7 +1363,7 @@ var WeaponVisuals = (() => {
     "gunRange": 270,
     "gunHalfAngle": 0.47123889803846897,
     "damagePerHit": 2.35,
-    "groundDamageMult": 0.65,
+    "groundDamageMult": 0.12,
     "turretRange": 0,
     "turretDamage": 0,
     "enemyStats": {
@@ -1359,7 +1387,7 @@ var WeaponVisuals = (() => {
         "halfAngle": 0.47123889803846897,
         "range": 270,
         "airDamage": 2.35,
-        "groundDamage": 1.5275,
+        "groundDamage": 0.282,
         "retarget": "when_invalid",
         "allowFocus": true,
         "abilityCone": true,
@@ -1370,7 +1398,7 @@ var WeaponVisuals = (() => {
           "range": 295,
           "halfAngle": 0.34557519189487723,
           "airDamage": 2.45,
-          "groundDamage": 1.5925000000000002
+          "groundDamage": 0.294
         }
       }
     ],
@@ -1423,9 +1451,9 @@ var WeaponVisuals = (() => {
     "enemyLabel": "Ju 88",
     "fullTitle": "Bombardiere B-25 Mitchell",
     "enemyTitle": "Bombardiere Ju 88",
-    "roleHint": "Attacco al Suolo ×2.5 • Torretta 360°",
+    "roleHint": "Bombardamento sotto il velivolo • Torretta difensiva",
     "enemyIntel": "Junkers Ju 88: Più rapido del B-25 ma meno corazzato (140 HP). Dispone di torretta difensiva a 360° (195px): colpiscilo da lontano o in Imboscata!",
-    "briefingDesc": "Bombardiere medio americano con doppia deriva, molto corazzato e devastante contro bersagli a terra (×2.5). Le azioni speciali disponibili sono accanto alla freccia di arrivo.",
+    "briefingDesc": "Bombardiere medio: colpisce automaticamente gli obiettivi a terra quando li sorvola. Le armi frontali sono poco efficaci contro le strutture.",
     "maxHp": 165,
     "minSpeed": 110,
     "maxSpeed": 210,
@@ -1433,7 +1461,7 @@ var WeaponVisuals = (() => {
     "gunRange": 235,
     "gunHalfAngle": 0.37699111843077515,
     "damagePerHit": 1.95,
-    "groundDamageMult": 2.5,
+    "groundDamageMult": 0.12,
     "turretRange": 195,
     "turretDamage": 1.45,
     "enemyStats": {
@@ -1457,7 +1485,7 @@ var WeaponVisuals = (() => {
         "halfAngle": 0.37699111843077515,
         "range": 235,
         "airDamage": 1.95,
-        "groundDamage": 4.875,
+        "groundDamage": 0.23399999999999999,
         "retarget": "when_invalid",
         "allowFocus": true,
         "abilityCone": true,
@@ -1468,7 +1496,7 @@ var WeaponVisuals = (() => {
           "range": 245,
           "halfAngle": 0.37699111843077515,
           "airDamage": 1.85,
-          "groundDamage": 4.625
+          "groundDamage": 0.222
         }
       },
       {
@@ -1490,6 +1518,8 @@ var WeaponVisuals = (() => {
         "ambush": false
       }
     ],
+    "bombDamage": 55,
+    "bombRadius": 45,
     "abilities": [
       {
         "id": "repair",
@@ -1529,7 +1559,7 @@ var WeaponVisuals = (() => {
     "gunRange": 235,
     "gunHalfAngle": 0.7539822368615503,
     "damagePerHit": 2.15,
-    "groundDamageMult": 1.25,
+    "groundDamageMult": 0.12,
     "turretRange": 0,
     "turretDamage": 0,
     "enemyStats": {
@@ -1553,7 +1583,7 @@ var WeaponVisuals = (() => {
         "halfAngle": 0.7539822368615503,
         "range": 235,
         "airDamage": 2.15,
-        "groundDamage": 2.6875,
+        "groundDamage": 0.258,
         "retarget": "when_invalid",
         "allowFocus": true,
         "abilityCone": true,
@@ -1564,7 +1594,7 @@ var WeaponVisuals = (() => {
           "range": 255,
           "halfAngle": 0.5654866776461628,
           "airDamage": 2.2,
-          "groundDamage": 2.75
+          "groundDamage": 0.264
         }
       }
     ],
@@ -1617,7 +1647,7 @@ var WeaponVisuals = (() => {
     "gunRange": 280,
     "gunHalfAngle": 0.5026548245743669,
     "damagePerHit": 2.75,
-    "groundDamageMult": 1.65,
+    "groundDamageMult": 0.12,
     "turretRange": 0,
     "turretDamage": 0,
     "enemyStats": {
@@ -1641,7 +1671,7 @@ var WeaponVisuals = (() => {
         "halfAngle": 0.5026548245743669,
         "range": 280,
         "airDamage": 2.75,
-        "groundDamage": 4.5375,
+        "groundDamage": 0.32999999999999996,
         "retarget": "when_invalid",
         "allowFocus": true,
         "abilityCone": true,
@@ -1652,7 +1682,7 @@ var WeaponVisuals = (() => {
           "range": 270,
           "halfAngle": 0.47123889803846897,
           "airDamage": 2.85,
-          "groundDamage": 4.7025
+          "groundDamage": 0.34199999999999997
         }
       }
     ],
@@ -1705,7 +1735,7 @@ var WeaponVisuals = (() => {
     "gunRange": 315,
     "gunHalfAngle": 0.4084070449666731,
     "damagePerHit": 2.65,
-    "groundDamageMult": 1,
+    "groundDamageMult": 0.12,
     "turretRange": 0,
     "turretDamage": 0,
     "enemyStats": {
@@ -1729,7 +1759,7 @@ var WeaponVisuals = (() => {
         "halfAngle": 0.4084070449666731,
         "range": 315,
         "airDamage": 2.65,
-        "groundDamage": 2.65,
+        "groundDamage": 0.318,
         "retarget": "when_invalid",
         "allowFocus": true,
         "abilityCone": true,
@@ -1740,7 +1770,7 @@ var WeaponVisuals = (() => {
           "range": 330,
           "halfAngle": 0.3612831551628262,
           "airDamage": 2.85,
-          "groundDamage": 2.85
+          "groundDamage": 0.34199999999999997
         }
       }
     ],
@@ -1783,9 +1813,9 @@ var WeaponVisuals = (() => {
     "enemyLabel": "Ju 88",
     "fullTitle": "Bombardiere B-25 Mitchell",
     "enemyTitle": "Bombardiere Ju 88",
-    "roleHint": "Attacco al Suolo ×2.5 • Torretta 360°",
+    "roleHint": "Bombardamento sotto il velivolo • Torretta difensiva",
     "enemyIntel": "Bombardiere lento e resistente: il cannone frontale e la postazione posteriore hanno gittata limitata.",
-    "briefingDesc": "Bombardiere medio americano con doppia deriva, molto corazzato e devastante contro bersagli a terra (×2.5). Le azioni speciali disponibili sono accanto alla freccia di arrivo.",
+    "briefingDesc": "Bombardiere medio: colpisce automaticamente gli obiettivi a terra quando li sorvola. Le armi frontali sono poco efficaci contro le strutture.",
     "maxHp": 165,
     "minSpeed": 110,
     "maxSpeed": 210,
@@ -1793,7 +1823,7 @@ var WeaponVisuals = (() => {
     "gunRange": 235,
     "gunHalfAngle": 0.37699111843077515,
     "damagePerHit": 1.95,
-    "groundDamageMult": 2.5,
+    "groundDamageMult": 0.12,
     "turretRange": 195,
     "turretDamage": 1.45,
     "enemyStats": {
@@ -1817,7 +1847,7 @@ var WeaponVisuals = (() => {
         "halfAngle": 0.37699111843077515,
         "range": 235,
         "airDamage": 1.95,
-        "groundDamage": 4.875,
+        "groundDamage": 0.23399999999999999,
         "retarget": "when_invalid",
         "allowFocus": true,
         "abilityCone": true,
@@ -1828,7 +1858,7 @@ var WeaponVisuals = (() => {
           "range": 185,
           "halfAngle": 0.37699111843077515,
           "airDamage": 1.15,
-          "groundDamage": 4.625
+          "groundDamage": 0.13799999999999998
         }
       },
       {
@@ -1854,6 +1884,8 @@ var WeaponVisuals = (() => {
         }
       }
     ],
+    "bombDamage": 55,
+    "bombRadius": 45,
     "abilities": [
       {
         "id": "repair",
@@ -2422,7 +2454,13 @@ var WeaponVisuals = (() => {
       }
     ],
     "gridRotation": 15,
-    "aircraftStyle": "chart"
+    "aircraftStyle": "chart",
+    "lessons": [
+      {
+        "title": "Bombardieri: torrette e bombe",
+        "body": "I bombardieri hanno una torretta difensiva con un proprio settore di tiro. Quando sorvolano una struttura nemica sganciano automaticamente una bomba potente, al massimo una per turno. Il mitragliamento danneggia poco le strutture."
+      }
+    ]
   },
   {
     "biome": "ocean",
@@ -2592,7 +2630,13 @@ var WeaponVisuals = (() => {
         "angle": 3.14
       }
     ],
-    "aircraftStyle": "chart"
+    "aircraftStyle": "chart",
+    "lessons": [
+      {
+        "title": "Rilievi e contraerea",
+        "body": "Le creste evidenziate bloccano i colpi e distruggono gli aerei che le toccano. La contraerea apre automaticamente il fuoco sui nemici a portata: può aiutarti a difendere il porto."
+      }
+    ]
   },
   {
     "biome": "ocean",
@@ -2776,7 +2820,13 @@ var WeaponVisuals = (() => {
       }
     ],
     "gridRotation": 15,
-    "aircraftStyle": "chart"
+    "aircraftStyle": "chart",
+    "lessons": [
+      {
+        "title": "Ondate e rinforzi",
+        "body": "Alcune formazioni arrivano all’inizio di un turno successivo. Il briefing e il radar mostrano turno e direzione; pianifica la difesa tenendo conto dei rinforzi annunciati."
+      }
+    ]
   },
   {
     "id": "test-duello",
@@ -3521,9 +3571,9 @@ var WeaponVisuals = (() => {
               }
               score+=bestTargetScore+TacticalAI.abilityScore(ability,enemy,{shot,threat});
               if(threat)score-=difficulty==='barone'?135:70;
-              if(enemy.planeClass==='bomber'&&['protect_ground','protect_targets'].includes(state.currentObjective?.type)){
+              if((enemy.planeClass==='bomber'||candidateStats.renderClass==='bomber')&&['protect_ground','protect_targets'].includes(state.currentObjective?.type)){
                 const target=state.groundUnits.find(g=>g.alive&&g.team==='player'&&g.id===state.currentObjective.targetId);
-                if(target){score-=dist(plan.endX,plan.endY,target.x,target.y)*.12;if(Weapons.select({...projected,weaponTargets:{...(enemy.weaponTargets||{})}},weapons,predictedPlayers,[target],hasClearLineOfSight).some(a=>a.kind==='ground'))score+=140;}
+                if(target){const distance=dist(plan.endX,plan.endY,target.x,target.y);if(candidateStats.bombRadius>0){let closest=Infinity;for(let i=0;i<=12;i++){const p=cubicBezier(plan.p0,plan.p1,plan.p2,plan.p3,i/12);closest=Math.min(closest,dist(p.x,p.y,target.x,target.y));}score-=distance*.6;if(closest<=candidateStats.bombRadius)score+=350;}else{score-=distance*.12;if(Weapons.select({...projected,weaponTargets:{...(enemy.weaponTargets||{})}},weapons,predictedPlayers,[target],hasClearLineOfSight).some(a=>a.kind==='ground'))score+=140;}}
               }
 
               if (difficulty === 'cadetto') {
@@ -3595,7 +3645,10 @@ function planEnemyTurnsTeam() {
         score+=targetScore+TacticalAI.abilityScore(ability,enemy,{shot,threat});
         if((enemy.planeClass==='bomber'||base.renderClass==='bomber')&&['protect_ground','protect_targets'].includes(state.currentObjective?.type)){
           const target=state.groundUnits.find(g=>g.alive&&g.team==='player'&&g.id===state.currentObjective.targetId);
-          if(target){const d=dist(plan.endX,plan.endY,target.x,target.y),projected={...enemy,x:plan.endX,y:plan.endY,angle:plan.endAngle,weaponTargets:{...(enemy.weaponTargets||{})}};const predicted=opponents.map(p=>{const ps=getPlaneStats({...p,activeAbilityId:null}),d=(ps.minSpeed+ps.maxSpeed)*.5;return {...p,x:p.x+Math.cos(p.angle)*d,y:p.y+Math.sin(p.angle)*d};});score-=d*.12;if(Weapons.select(projected,weapons,predicted,[target],hasClearLineOfSight).some(hit=>hit.kind==='ground'))score+=140;}
+          if(target){const d=dist(plan.endX,plan.endY,target.x,target.y),projected={...enemy,x:plan.endX,y:plan.endY,angle:plan.endAngle,weaponTargets:{...(enemy.weaponTargets||{})}};const predicted=opponents.map(p=>{const ps=getPlaneStats({...p,activeAbilityId:null}),d=(ps.minSpeed+ps.maxSpeed)*.5;return {...p,x:p.x+Math.cos(p.angle)*d,y:p.y+Math.sin(p.angle)*d};});
+            if(base.bombRadius>0){let closest=Infinity;for(let i=0;i<=12;i++){const p=cubicBezier(plan.p0,plan.p1,plan.p2,plan.p3,i/12);closest=Math.min(closest,dist(p.x,p.y,target.x,target.y));}score-=d*.6;if(closest<=base.bombRadius)score+=350;}
+            else {score-=d*.12;if(Weapons.select(projected,weapons,predicted,[target],hasClearLineOfSight).some(hit=>hit.kind==='ground'))score+=140;}
+          }
         }
         if(state.portZones.length&&enemy.planeClass==='scout')score-=dist(plan.endX,plan.endY,state.portZones[0].x,state.portZones[0].y)*.14;
         if(difficulty==='cadetto')score+=(Math.random()-.5)*95; else if(difficulty==='asso')score+=(Math.random()-.5)*24;
@@ -3747,6 +3800,7 @@ function planEnemyTurnsTeam() {
         });
 
         MissileRuntime.step(TURN_DURATION / SUBSTEPS);
+        Bombs.step();
         if (s % 3 === 0) {
           resolveCombatStep();
         }
@@ -5177,6 +5231,7 @@ function planEnemyTurnsTeam() {
       MissionRuntime.markers();
       drawPlanningOverlays();
       MissileRuntime.draw();
+      Bombs.draw();
 
       state.tracers.forEach(tr => {
         ctx.save();
@@ -5561,7 +5616,7 @@ MissileRuntime.connect();
 <script>var CHAPTERS=[{"id":"battaglia-inghilterra","firstMission":"aurora-canale","missions":["aurora-canale","capitolo1-allarme","aurora-porto","capitolo1-blitz"],"title":"I cieli d'Inghilterra","period":"CAPITOLO I · 1940–1941 · EUROPA OCCIDENTALE","story":"L'estate del 1940 porta la guerra nei cieli sopra il Canale. Mentre la Battaglia d'Inghilterra infuria, le squadriglie britanniche intercettano incursioni dirette verso la costa e le città."}];
 /* Presentazione narrativa e scheda operativa restano due momenti distinti. */
 var ChapterIntro=(()=>{
-  let current=null,mission=null,replaying=false;
+  let current=null,mission=null,replaying=false,lessons=[];
   const el=id=>document.getElementById(id);
   function open(){
     if(!current)return;
@@ -5583,9 +5638,11 @@ var ChapterIntro=(()=>{
   }
   function nextLesson(){
     el('missionIntro').hidden=true;
-    if(current&&mission?.lesson==='turn'){
-      el('lessonIntro').hidden=false;const diagram=el('turnDiagram');if(diagram){diagram.hidden=false;el('lessonDiagram').appendChild(diagram);}return;
+    if(lessons.length){
+      const lesson=lessons.shift();el('lessonTitle').textContent=lesson.title;el('lessonStory').textContent=lesson.body;
+      el('lessonIntro').hidden=false;const diagram=el('turnDiagram');if(diagram){diagram.hidden=lesson.diagram!=='turn';el('lessonDiagram').appendChild(diagram);}return;
     }
+    el('lessonIntro').hidden=true;
     showBriefing();
   }
   function start(mission){
@@ -5596,8 +5653,8 @@ var ChapterIntro=(()=>{
     if(current&&current.firstMission===mission.id)open();
     else if(current&&mission.story){el('briefingModal').hidden=true;el('briefingModal').classList.add('hidden');nextMission();}
   }
-  function ChapterIntroMission(value){mission=value;replaying=false;el('missionIntro').hidden=true;el('lessonIntro').hidden=true;}
-  function connect(){el('chapterContinue').addEventListener('click',close);el('chapterReplay').addEventListener('click',()=>{replaying=true;open();});el('missionIntroContinue').addEventListener('click',nextLesson);el('lessonContinue').addEventListener('click',()=>{el('lessonIntro').hidden=true;showBriefing();});}
+  function ChapterIntroMission(value){mission=value;replaying=false;el('missionIntro').hidden=true;el('lessonIntro').hidden=true;lessons=current?(value.lessons||((value.lesson==='turn')?[{title:'Virata stretta',body:'Stringe la traiettoria, ma riduce la velocità. Tocca la freccia curva accanto alla destinazione per attivarla; toccala di nuovo per annullarla.',diagram:'turn'}]:[])).slice():[];}
+  function connect(){el('chapterContinue').addEventListener('click',close);el('chapterReplay').addEventListener('click',()=>{replaying=true;open();});el('missionIntroContinue').addEventListener('click',nextLesson);el('lessonContinue').addEventListener('click',nextLesson);}
   return {start,connect};
 })();
 

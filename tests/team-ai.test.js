@@ -21,6 +21,17 @@ test('la ricerca proietta copie senza spostare gli aerei reali',()=>{
 test('la valutazione tattica consulta le stesse postazioni del combattimento',()=>{
  const c=setup(),original=c.Weapons.select;let calls=0;c.Weapons.select=(...args)=>{calls++;return original(...args);};c.planEnemyTurnsTeam();assert.ok(calls>0);
 });
+test('a bomber plots a route over a protected ground objective',()=>{
+ const c=setup(),b=c.state.planes.find(p=>p.id==='e1');b.planeClass='bomber';b.x=500;b.y=800;b.angle=0;
+ c.state.planes.find(p=>p.id==='e2').alive=false;c.state.currentObjective={type:'protect_targets',targetId:'base'};
+ c.state.groundUnits=[{id:'base',team:'player',alive:true,x:680,y:800}];c.state.enemyAbilityLimits={bomber:[]};
+ const stats={minSpeed:100,maxSpeed:200,maxTurnAngle:1,gunRange:100,gunHalfAngle:.4,damagePerHit:1,groundDamageMult:.12,turretRange:0,abilities:[],renderClass:'bomber',bombRadius:45,bombDamage:55};
+ c.getPlaneStats=p=>p.id==='e1'?stats:{...stats,renderClass:'fighter',bombRadius:0};
+ c.computeFlightPlan=(p,x,y)=>({p0:{x:p.x,y:p.y},p1:{x:p.x+(x-p.x)/3,y:p.y+(y-p.y)/3},p2:{x:p.x+2*(x-p.x)/3,y:p.y+2*(y-p.y)/3},p3:{x,y},endX:x,endY:y,endAngle:Math.atan2(y-p.y,x-p.x),boundaryHit:null,terrainHit:null});
+ c.cubicBezier=(a,b,c,d,t)=>({x:(1-t)**3*a.x+3*(1-t)**2*t*b.x+3*(1-t)*t*t*c.x+t**3*d.x,y:(1-t)**3*a.y+3*(1-t)**2*t*b.y+3*(1-t)*t*t*c.y+t**3*d.y});
+ c.planEnemyTurnsTeam();let closest=Infinity;for(let i=0;i<=24;i++){const p=c.cubicBezier(b.plan.p0,b.plan.p1,b.plan.p2,b.plan.p3,i/24);closest=Math.min(closest,Math.hypot(p.x-680,p.y-800));}
+ assert.ok(closest<=stats.bombRadius);
+});
 test('la valutazione conserva i vincoli del bersaglio già agganciato',()=>{
  const c=setup(),enemy=c.state.planes.find(p=>p.id==='e1');enemy.weaponTargets={front:'p'};
  const original=c.Weapons.select;let observed=false;

@@ -73,9 +73,9 @@ export async function integrateWeapons(html,classes){
               }
               score+=bestTargetScore+TacticalAI.abilityScore(ability,enemy,{shot,threat});
               if(threat)score-=difficulty==='barone'?135:70;
-              if(enemy.planeClass==='bomber'&&['protect_ground','protect_targets'].includes(state.currentObjective?.type)){
+              if((enemy.planeClass==='bomber'||candidateStats.renderClass==='bomber')&&['protect_ground','protect_targets'].includes(state.currentObjective?.type)){
                 const target=state.groundUnits.find(g=>g.alive&&g.team==='player'&&g.id===state.currentObjective.targetId);
-                if(target){score-=dist(plan.endX,plan.endY,target.x,target.y)*.12;if(Weapons.select({...projected,weaponTargets:{...(enemy.weaponTargets||{})}},weapons,predictedPlayers,[target],hasClearLineOfSight).some(a=>a.kind==='ground'))score+=140;}
+                if(target){const distance=dist(plan.endX,plan.endY,target.x,target.y);if(candidateStats.bombRadius>0){let closest=Infinity;for(let i=0;i<=12;i++){const p=cubicBezier(plan.p0,plan.p1,plan.p2,plan.p3,i/12);closest=Math.min(closest,dist(p.x,p.y,target.x,target.y));}score-=distance*.6;if(closest<=candidateStats.bombRadius)score+=350;}else{score-=distance*.12;if(Weapons.select({...projected,weaponTargets:{...(enemy.weaponTargets||{})}},weapons,predictedPlayers,[target],hasClearLineOfSight).some(a=>a.kind==='ground'))score+=140;}}
               }
 
 `+html.slice(to);

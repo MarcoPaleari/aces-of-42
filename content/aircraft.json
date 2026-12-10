@@ -15,7 +15,7 @@
     "gunRange": 270,
     "gunHalfAngle": 0.47123889803846897,
     "damagePerHit": 2.35,
-    "groundDamageMult": 0.65,
+    "groundDamageMult": 0.12,
     "turretRange": 0,
     "turretDamage": 0,
     "enemyStats": {
@@ -45,7 +45,7 @@
         "halfAngle": 0.47123889803846897,
         "range": 270,
         "airDamage": 2.35,
-        "groundDamage": 1.5275,
+        "groundDamage": 0.282,
         "retarget": "when_invalid",
         "allowFocus": true,
         "abilityCone": true,
@@ -56,7 +56,7 @@
           "range": 295,
           "halfAngle": 0.34557519189487723,
           "airDamage": 2.45,
-          "groundDamage": 1.5925000000000002
+          "groundDamage": 0.294
         }
       }
     ]
@@ -67,9 +67,9 @@
     "enemyLabel": "Ju 88",
     "fullTitle": "Bombardiere B-25 Mitchell",
     "enemyTitle": "Bombardiere Ju 88",
-    "roleHint": "Attacco al Suolo ×2.5 • Torretta 360°",
+    "roleHint": "Bombardamento sotto il velivolo • Torretta difensiva",
     "enemyIntel": "Junkers Ju 88: Più rapido del B-25 ma meno corazzato (140 HP). Dispone di torretta difensiva a 360° (195px): colpiscilo da lontano o in Imboscata!",
-    "briefingDesc": "Bombardiere medio americano con doppia deriva, molto corazzato e devastante contro bersagli a terra (×2.5). Doppio clic sull’aereo per scegliere le azioni speciali indipendenti.",
+    "briefingDesc": "Bombardiere medio: colpisce automaticamente gli obiettivi a terra quando li sorvola. Le armi frontali sono poco efficaci contro le strutture.",
     "maxHp": 165,
     "minSpeed": 110,
     "maxSpeed": 210,
@@ -77,7 +77,7 @@
     "gunRange": 235,
     "gunHalfAngle": 0.37699111843077515,
     "damagePerHit": 1.95,
-    "groundDamageMult": 2.5,
+    "groundDamageMult": 0.12,
     "turretRange": 195,
     "turretDamage": 1.45,
     "enemyStats": {
@@ -105,7 +105,7 @@
         "halfAngle": 0.37699111843077515,
         "range": 235,
         "airDamage": 1.95,
-        "groundDamage": 4.875,
+        "groundDamage": 0.23399999999999999,
         "retarget": "when_invalid",
         "allowFocus": true,
         "abilityCone": true,
@@ -116,7 +116,7 @@
           "range": 245,
           "halfAngle": 0.37699111843077515,
           "airDamage": 1.85,
-          "groundDamage": 4.625
+          "groundDamage": 0.222
         }
       },
       {
@@ -137,7 +137,9 @@
         "abilityNoFire": false,
         "ambush": false
       }
-    ]
+    ],
+    "bombDamage": 55,
+    "bombRadius": 45
   },
   "scout": {
     "key": "scout",
@@ -155,7 +157,7 @@
     "gunRange": 235,
     "gunHalfAngle": 0.7539822368615503,
     "damagePerHit": 2.15,
-    "groundDamageMult": 1.25,
+    "groundDamageMult": 0.12,
     "turretRange": 0,
     "turretDamage": 0,
     "enemyStats": {
@@ -184,7 +186,7 @@
         "halfAngle": 0.7539822368615503,
         "range": 235,
         "airDamage": 2.15,
-        "groundDamage": 2.6875,
+        "groundDamage": 0.258,
         "retarget": "when_invalid",
         "allowFocus": true,
         "abilityCone": true,
@@ -195,7 +197,7 @@
           "range": 255,
           "halfAngle": 0.5654866776461628,
           "airDamage": 2.2,
-          "groundDamage": 2.75
+          "groundDamage": 0.264
         }
       }
     ]
@@ -216,7 +218,7 @@
     "gunRange": 280,
     "gunHalfAngle": 0.5026548245743669,
     "damagePerHit": 2.75,
-    "groundDamageMult": 1.65,
+    "groundDamageMult": 0.12,
     "turretRange": 0,
     "turretDamage": 0,
     "enemyStats": {
@@ -245,7 +247,7 @@
         "halfAngle": 0.5026548245743669,
         "range": 280,
         "airDamage": 2.75,
-        "groundDamage": 4.5375,
+        "groundDamage": 0.32999999999999996,
         "retarget": "when_invalid",
         "allowFocus": true,
         "abilityCone": true,
@@ -256,7 +258,7 @@
           "range": 270,
           "halfAngle": 0.47123889803846897,
           "airDamage": 2.85,
-          "groundDamage": 4.7025
+          "groundDamage": 0.34199999999999997
         }
       }
     ]
@@ -277,7 +279,7 @@
     "gunRange": 315,
     "gunHalfAngle": 0.4084070449666731,
     "damagePerHit": 2.65,
-    "groundDamageMult": 1,
+    "groundDamageMult": 0.12,
     "turretRange": 0,
     "turretDamage": 0,
     "enemyStats": {
@@ -306,7 +308,7 @@
         "halfAngle": 0.4084070449666731,
         "range": 315,
         "airDamage": 2.65,
-        "groundDamage": 2.65,
+        "groundDamage": 0.318,
         "retarget": "when_invalid",
         "allowFocus": true,
         "abilityCone": true,
@@ -317,7 +319,7 @@
           "range": 330,
           "halfAngle": 0.3612831551628262,
           "airDamage": 2.85,
-          "groundDamage": 2.85
+          "groundDamage": 0.34199999999999997
         }
       }
     ]
@@ -328,9 +330,9 @@
     "enemyLabel": "Ju 88",
     "fullTitle": "Bombardiere B-25 Mitchell",
     "enemyTitle": "Bombardiere Ju 88",
-    "roleHint": "Attacco al Suolo ×2.5 • Torretta 360°",
+    "roleHint": "Bombardamento sotto il velivolo • Torretta difensiva",
     "enemyIntel": "Bombardiere lento e resistente: il cannone frontale e la postazione posteriore hanno gittata limitata.",
-    "briefingDesc": "Bombardiere medio americano con doppia deriva, molto corazzato e devastante contro bersagli a terra (×2.5). Doppio clic sull’aereo per scegliere le azioni speciali indipendenti.",
+    "briefingDesc": "Bombardiere medio: colpisce automaticamente gli obiettivi a terra quando li sorvola. Le armi frontali sono poco efficaci contro le strutture.",
     "maxHp": 165,
     "minSpeed": 110,
     "maxSpeed": 210,
@@ -338,7 +340,7 @@
     "gunRange": 235,
     "gunHalfAngle": 0.37699111843077515,
     "damagePerHit": 1.95,
-    "groundDamageMult": 2.5,
+    "groundDamageMult": 0.12,
     "turretRange": 195,
     "turretDamage": 1.45,
     "enemyStats": {
@@ -366,7 +368,7 @@
         "halfAngle": 0.37699111843077515,
         "range": 235,
         "airDamage": 1.95,
-        "groundDamage": 4.875,
+        "groundDamage": 0.23399999999999999,
         "retarget": "when_invalid",
         "allowFocus": true,
         "abilityCone": true,
@@ -377,7 +379,7 @@
           "range": 185,
           "halfAngle": 0.37699111843077515,
           "airDamage": 1.15,
-          "groundDamage": 4.625
+          "groundDamage": 0.13799999999999998
         }
       },
       {
@@ -402,6 +404,8 @@
           "airDamage": 0.6
         }
       }
-    ]
+    ],
+    "bombDamage": 55,
+    "bombRadius": 45
   }
 }
