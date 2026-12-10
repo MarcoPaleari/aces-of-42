@@ -1,32 +1,27 @@
-/* Two original, short procedural themes. Audio starts only after user input. */
+/* MP3 locali: l'audio parte solo dopo un gesto dell'utente, anche su iOS. */
 (() => {
-  const control = document.getElementById('musicControl');
-  const volume = document.getElementById('musicVolume');
-  const themes = [
-    [0,4,7,12,11,7,4,2,0,4,7,9,7,4,2,-1],
-    [0,3,7,10,7,3,2,0,-2,2,5,9,7,5,3,2]
-  ];
-  let context, timer, note=0, track=0;
-  function tone(semitone,level,duration){
-    const now=context.currentTime, osc=context.createOscillator(), gain=context.createGain();
-    osc.type='triangle';osc.frequency.value=220*Math.pow(2,semitone/12);
-    const amplitude=Math.max(0.0001,Number(volume.value)/100*level);
-    gain.gain.setValueAtTime(0.0001,now);gain.gain.exponentialRampToValueAtTime(amplitude,now+0.05);gain.gain.exponentialRampToValueAtTime(0.0001,now+duration);
-    osc.connect(gain);gain.connect(context.destination);osc.start(now);osc.stop(now+duration+0.02);
+  const control=document.getElementById('musicControl'), volume=document.getElementById('musicVolume');
+  const tracks=['assets/music/heroic-age.mp3','assets/music/evil-march.mp3'];
+  const audio=new Audio(); audio.preload='none';
+  let track=-1, started=false;
+  const read=(key,fallback)=>{try{return localStorage.getItem(key)??fallback;}catch{return fallback;}};
+  const save=(key,value)=>{try{localStorage.setItem(key,value);}catch{}};
+  const initial=read('aces.music','shuffle');
+  control.value=['off','0','1','shuffle'].includes(initial)?initial:'shuffle';
+  volume.value=read('aces.musicVolume','35');
+  function setVolume(){audio.volume=Math.max(0,Math.min(1,Number(volume.value)/100));}
+  function play(next=false){
+    if(control.value==='off'){audio.pause();return;}
+    let chosen=control.value==='shuffle'?(track<0?Math.floor(Math.random()*tracks.length):(next?(track+1)%tracks.length:track)):Number(control.value);
+    if(chosen!==track){track=chosen;audio.src=tracks[track];}
+    setVolume();
+    const promise=audio.play();if(promise?.catch)promise.catch(()=>{});
   }
-  function play(){
-    if(!context||context.state!=='running')return;
-    const melody=themes[track];tone(melody[note%melody.length],0.07,0.42);
-    if(note%4===0)tone(melody[note%melody.length]-12,0.035,0.8);
-    note++;if(note%melody.length===0&&control.value==='shuffle')track=1-track;
-  }
-  control.addEventListener('change',()=>{
-    clearInterval(timer);timer=null;
-    if(control.value==='off')return;
-    const Audio=window.AudioContext||window.webkitAudioContext;
-    if(!Audio){control.value='off';return;}
-    if(!context)context=new Audio();
-    context.resume();track=control.value==='shuffle'?Math.floor(Math.random()*themes.length):Number(control.value);note=0;
-    timer=setInterval(play,450);
-  });
+  control.addEventListener('change',()=>{save('aces.music',control.value);started=true;play();});
+  volume.addEventListener('input',()=>{setVolume();save('aces.musicVolume',volume.value);});
+  audio.addEventListener('ended',()=>{if(control.value==='shuffle')play(true);else if(control.value!=='off'){audio.currentTime=0;play();}});
+  document.addEventListener('pointerdown',event=>{
+    if(started||event.target.closest('#musicControl, #musicVolume'))return;
+    started=true;play();
+  },{once:false});
 })();

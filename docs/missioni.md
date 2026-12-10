@@ -10,6 +10,20 @@ La cresta scura di ogni rilievo usa lo stesso poligono sia per bloccare il fuoco
 
 La verifica della build intercetta dati essenziali mancanti, ID duplicati, tipi di obiettivo sconosciuti e bersagli inesistenti. Non garantisce il bilanciamento né verifica tutte le proprietà possibili: prova ogni missione nel gioco.
 
+## Rinforzi
+
+Un array facoltativo `reinforcements` permette a una o più pattuglie alleate (`player`) o nemiche (`enemy`) di arrivare all'inizio di un turno successivo. `x` e `y` sono coordinate assolute sulla mappa; `dx` e `dy` sono scostamenti rispetto al punto d'ingresso. Gli ID devono essere unici nell'intera missione, i velivoli devono comparire all'interno della mappa e fuori dai rilievi. Esempio:
+
+```json
+"reinforcements": [{
+  "turn": 3, "team": "enemy", "x": 2200, "y": 960,
+  "message": "Radio: rinforzi nemici da est!",
+  "fleet": [{"id":"e3", "name":"Rinforzo", "planeClass":"fighter", "dx":0, "dy":0, "angle":3.14159}]
+}]
+```
+
+L'arrivo compare dopo il turno precedente, con messaggio e mappa centrata sul punto d'ingresso. Le ondate sono inserite una sola volta e ripristinate al riavvio della missione. Negli obiettivi di eliminazione le ondate nemiche in attesa impediscono una vittoria anticipata; la perdita di tutti gli aerei alleati causa comunque la sconfitta. La vittoria per distruzione dell'obiettivo a terra può terminare la missione prima di un'ondata futura.
+
 Con `abilityLimits` si possono introdurre gradualmente le abilità del giocatore: ad esempio `{"fighter":["tight_turn"]}` mostra ai caccia solo la virata stretta. Una classe non indicata mantiene tutte le sue abilità; un array vuoto le disabilita. Le abilità dell'IA non vengono modificate.
 
 `enemyAbilityLimits` applica la stessa regola separatamente ai nemici, per esempio `{"fighter":["tight_turn"]}`. Se omesso, i nemici possono valutare tutti i bonus della propria classe; nella scuola di volo (`tutorial: true`) i bonus dei caccia nemici sono disattivati per impostazione predefinita. Imposta `enemyAbilityLimits` esplicitamente per un comportamento diverso. L'IA rispetta le ricariche anche a difficoltà Cadetto.

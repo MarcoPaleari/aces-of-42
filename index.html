@@ -213,7 +213,7 @@
         <li><strong class="text-violet-300">4. Caccia-Ricognitore Snello (Mosquito vs Bf 110):</strong> Il Mosquito è un bimotore leggero e affusolato in legno con cono ampio e <span class="text-violet-300 font-semibold">🌀 Barrel Roll</span> (-75% danni).</li>
         <li><strong class="text-sky-300">5. Nebbia di Guerra & Zone Radio:</strong> A difficoltà <em>Veterano</em> e <em>Asso</em> le rotte future del nemico sono segrete (visibili solo in <em>Recluta</em>). Nelle missioni costiere proteggi anche le zone radio dei porti!</li>
       </ul>
-      <div class="mt-4 border-t border-amber-800/60 pt-3"><label for="musicControl" class="text-xs font-bold text-amber-200">Colonna sonora</label><select id="musicControl" class="ml-2 bg-stone-900 text-amber-100 rounded-lg p-2 text-xs"><option value="off">Disattivata</option><option value="0">Rotta all'alba</option><option value="1">Cieli lontani</option><option value="shuffle">Shuffle</option></select><label for="musicVolume" class="text-xs ml-2">Volume</label><input id="musicVolume" aria-label="Volume musica" type="range" min="0" max="100" value="35" class="w-20 align-middle"></div><button id="startPlayingBtn" class="brass-btn w-full mt-5 py-3 rounded-2xl font-steampunk font-bold uppercase tracking-wider text-sm">Torna ai Comandi</button>
+      <div class="mt-4 border-t border-amber-800/60 pt-3"><label for="musicControl" class="text-xs font-bold text-amber-200">Colonna sonora</label><select id="musicControl" class="ml-2 bg-stone-900 text-amber-100 rounded-lg p-2 text-xs"><option value="shuffle">Alterna i brani</option><option value="0">Heroic Age</option><option value="1">Evil March</option><option value="off">Disattivata</option></select><label for="musicVolume" class="text-xs ml-2">Volume</label><input id="musicVolume" aria-label="Volume musica" type="range" min="0" max="100" value="35" class="w-20 align-middle"><p class="text-xs mt-2">Musiche: Kevin MacLeod · <a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p></div><button id="startPlayingBtn" class="brass-btn w-full mt-5 py-3 rounded-2xl font-steampunk font-bold uppercase tracking-wider text-sm">Torna ai Comandi</button>
     </div>
   </div>
 
@@ -554,6 +554,15 @@ var TerrainCollision = (() => {
     return first;
   }
   return {contact};
+})();
+
+/* Eventi di ingresso: il turno indica l'inizio della fase di pianificazione. */
+var Reinforcements = (() => {
+  function takeDue(waves,turn){
+    return {due:waves.filter(w=>w.turn<=turn),pending:waves.filter(w=>w.turn>turn)};
+  }
+  function hasEnemyWave(waves){return waves.some(w=>w.team==='enemy'&&w.fleet?.length!==0);}
+  return {takeDue,hasEnemyWave};
 })();
 
   </script>
@@ -1330,7 +1339,7 @@ var TerrainCollision = (() => {
       "type": "eliminate_all",
       "label": "Intercetta la pattuglia nemica"
     },
-    "tacticalTip": "Nuovo: la freccia curva accanto alla destinazione stringe la virata ma riduce la velocità. Tocca Virata per attivarla; toccala di nuovo per annullarla.",
+    "tacticalTip": "Nuovo: la freccia curva stringe la virata ma riduce la velocità. La ricognizione segnala rinforzi nemici in arrivo al terzo turno: ascolta la radio e controlla la mappa.",
     "islands": [],
     "windStreams": [],
     "groundUnits": [],
@@ -1368,6 +1377,25 @@ var TerrainCollision = (() => {
         "dx": 350,
         "dy": 120,
         "angle": 3.19
+      }
+    ],
+    "reinforcements": [
+      {
+        "turn": 3,
+        "team": "enemy",
+        "x": 2200,
+        "y": 960,
+        "message": "Radio: rinforzi nemici in arrivo da est!",
+        "fleet": [
+          {
+            "id": "e3",
+            "name": "Rinforzo",
+            "planeClass": "fighter",
+            "dx": 0,
+            "dy": 0,
+            "angle": 3.141592653589793
+          }
+        ]
       }
     ]
   },
@@ -1746,6 +1774,7 @@ var TerrainCollision = (() => {
       state.screenShake = 0;
 
       initCartographicWorld(missionData);
+      state.pendingReinforcements = (missionData.reinforcements || []).map(w => ({...w, fleet:w.fleet.map(p=>({...p}))}));
 
       state.clouds = [];
       for (let i = 0; i < (state.currentMissionKey === '0' ? 5 : 16); i++) {
@@ -2307,12 +2336,29 @@ var TerrainCollision = (() => {
       state.floatingTexts.push({ x, y, text, color, life: 1.5, maxLife: 1.5 });
     }
 
+    function deployReinforcements() {
+      const {due,pending}=Reinforcements.takeDue(state.pendingReinforcements || [],state.turn);
+      state.pendingReinforcements=pending;
+      for (const wave of due) {
+        for(const p of wave.fleet) {
+          if(wave.team==='enemy')state.seenEnemyClasses.add(p.planeClass);
+          state.planes.push(createPlane(p.id,p.name || p.id,wave.team,p.planeClass,wave.x+p.dx,wave.y+p.dy,p.angle,!!p.isBoss));
+        }
+      }
+      if(due.length){
+        const wave=due[due.length-1];
+        state.camera.x=wave.x;state.camera.y=wave.y;
+        showToast(due.map(w=>w.message || (w.team==='player'?'Rinforzi alleati in arrivo!':'Rinforzi nemici in arrivo!')).join(' · '));
+      }
+      return due.length>0;
+    }
+
     function finishTurnSimulation() {
       const playersAlive = state.planes.filter(p => p.alive && p.team === 'player');
       const enemiesAlive = state.planes.filter(p => p.alive && p.team === 'enemy');
 
       const bossEliminated = state.currentObjective.type === 'assassinate_boss' &&
-        !enemiesAlive.some(e => e.id === state.currentObjective.targetId);
+        !enemiesAlive.some(e => e.id === state.currentObjective.targetId) && !(state.pendingReinforcements || []).some(w => w.team === 'enemy' && w.fleet.some(p => p.id === state.currentObjective.targetId));
 
       const enemyGroundDestroyed = state.currentObjective.type === 'destroy_ground' &&
         !state.groundUnits.some(g => g.alive && g.id === state.currentObjective.targetId);
@@ -2327,7 +2373,7 @@ var TerrainCollision = (() => {
         return;
       }
 
-      if (playersAlive.length === 0 || (enemiesAlive.length === 0 && state.currentObjective.type !== 'destroy_ground') || bossEliminated || enemyGroundDestroyed) {
+      if (playersAlive.length === 0 || (enemiesAlive.length === 0 && state.currentObjective.type !== 'destroy_ground' && !Reinforcements.hasEnemyWave(state.pendingReinforcements || [])) || bossEliminated || enemyGroundDestroyed) {
         state.phase = 'gameover';
         const isWin = playersAlive.length > 0 && (enemiesAlive.length === 0 || bossEliminated || enemyGroundDestroyed);
         showGameOverModal(isWin, playersAlive.length);
@@ -2336,6 +2382,7 @@ var TerrainCollision = (() => {
       }
 
       state.turn++;
+      const arrivals = deployReinforcements();
       state.phase = 'planning';
       state.undoStack = [];
 
@@ -2357,7 +2404,7 @@ var TerrainCollision = (() => {
 
       planEnemyTurns();
       updateHUD();
-      showToast(`Turno ${state.turn}: seleziona un aereo e usa i bonus accanto alla destinazione`);
+      if (!arrivals) showToast(`Turno ${state.turn}: pianifica le rotte`);
     }
 
     // --- GESTIONE TELECAMERA & COORDINATE ---
@@ -4039,37 +4086,32 @@ var TerrainCollision = (() => {
     };
   </script>
 <script>
-/* Two original, short procedural themes. Audio starts only after user input. */
+/* MP3 locali: l'audio parte solo dopo un gesto dell'utente, anche su iOS. */
 (() => {
-  const control = document.getElementById('musicControl');
-  const volume = document.getElementById('musicVolume');
-  const themes = [
-    [0,4,7,12,11,7,4,2,0,4,7,9,7,4,2,-1],
-    [0,3,7,10,7,3,2,0,-2,2,5,9,7,5,3,2]
-  ];
-  let context, timer, note=0, track=0;
-  function tone(semitone,level,duration){
-    const now=context.currentTime, osc=context.createOscillator(), gain=context.createGain();
-    osc.type='triangle';osc.frequency.value=220*Math.pow(2,semitone/12);
-    const amplitude=Math.max(0.0001,Number(volume.value)/100*level);
-    gain.gain.setValueAtTime(0.0001,now);gain.gain.exponentialRampToValueAtTime(amplitude,now+0.05);gain.gain.exponentialRampToValueAtTime(0.0001,now+duration);
-    osc.connect(gain);gain.connect(context.destination);osc.start(now);osc.stop(now+duration+0.02);
+  const control=document.getElementById('musicControl'), volume=document.getElementById('musicVolume');
+  const tracks=['assets/music/heroic-age.mp3','assets/music/evil-march.mp3'];
+  const audio=new Audio(); audio.preload='none';
+  let track=-1, started=false;
+  const read=(key,fallback)=>{try{return localStorage.getItem(key)??fallback;}catch{return fallback;}};
+  const save=(key,value)=>{try{localStorage.setItem(key,value);}catch{}};
+  const initial=read('aces.music','shuffle');
+  control.value=['off','0','1','shuffle'].includes(initial)?initial:'shuffle';
+  volume.value=read('aces.musicVolume','35');
+  function setVolume(){audio.volume=Math.max(0,Math.min(1,Number(volume.value)/100));}
+  function play(next=false){
+    if(control.value==='off'){audio.pause();return;}
+    let chosen=control.value==='shuffle'?(track<0?Math.floor(Math.random()*tracks.length):(next?(track+1)%tracks.length:track)):Number(control.value);
+    if(chosen!==track){track=chosen;audio.src=tracks[track];}
+    setVolume();
+    const promise=audio.play();if(promise?.catch)promise.catch(()=>{});
   }
-  function play(){
-    if(!context||context.state!=='running')return;
-    const melody=themes[track];tone(melody[note%melody.length],0.07,0.42);
-    if(note%4===0)tone(melody[note%melody.length]-12,0.035,0.8);
-    note++;if(note%melody.length===0&&control.value==='shuffle')track=1-track;
-  }
-  control.addEventListener('change',()=>{
-    clearInterval(timer);timer=null;
-    if(control.value==='off')return;
-    const Audio=window.AudioContext||window.webkitAudioContext;
-    if(!Audio){control.value='off';return;}
-    if(!context)context=new Audio();
-    context.resume();track=control.value==='shuffle'?Math.floor(Math.random()*themes.length):Number(control.value);note=0;
-    timer=setInterval(play,450);
-  });
+  control.addEventListener('change',()=>{save('aces.music',control.value);started=true;play();});
+  volume.addEventListener('input',()=>{setVolume();save('aces.musicVolume',volume.value);});
+  audio.addEventListener('ended',()=>{if(control.value==='shuffle')play(true);else if(control.value!=='off'){audio.currentTime=0;play();}});
+  document.addEventListener('pointerdown',event=>{
+    if(started||event.target.closest('#musicControl, #musicVolume'))return;
+    started=true;play();
+  },{once:false});
 })();
 
 TutorialCoach.connect(document.getElementById('gameCanvas'), document.getElementById('executeTurnBtn'));

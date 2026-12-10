@@ -11,6 +11,7 @@ const tutorial=await readFile('src/tutorial.js','utf8');
 const tactics=await readFile('src/tactics.js','utf8');
 const boundary=await readFile('src/boundary.js','utf8');
 const terrain=await readFile('src/terrain.js','utf8');
+const reinforcements=await readFile('src/reinforcements.js','utf8');
 const renderTypes=new Set(['fighter','bomber','scout','thunderbolt','jet']);
 const runtimeClasses={};
 for(const [id,plane] of Object.entries(aircraft)){
@@ -30,6 +31,13 @@ const ids=new Set();
 for(const m of missions){
   if(!m.title||!m.objective?.label||!Array.isArray(m.playerFleet)||!m.playerFleet.length||!Array.isArray(m.enemyFleet)||!m.enemyFleet.length)throw Error(`Missione incompleta: ${m.title}`);
   ids.clear();for(const unit of [...m.playerFleet,...m.enemyFleet,...(m.groundUnits||[])]){if(!unit.id||ids.has(unit.id))throw Error(`ID duplicato nella missione ${m.title}: ${unit.id}`);ids.add(unit.id);if(unit.planeClass&&!runtimeClasses[unit.planeClass])throw Error(`Aereo sconosciuto: ${unit.planeClass}`);}
+  for(const wave of m.reinforcements||[]){
+    if(!Number.isInteger(wave.turn)||wave.turn<2||!['player','enemy'].includes(wave.team)||!Number.isFinite(wave.x)||!Number.isFinite(wave.y)||!Array.isArray(wave.fleet)||!wave.fleet.length)throw Error(`Rinforzi non validi: ${m.title}`);
+    for(const unit of wave.fleet){
+      if(!unit.id||ids.has(unit.id)||!runtimeClasses[unit.planeClass]||!Number.isFinite(unit.dx)||!Number.isFinite(unit.dy)||!Number.isFinite(unit.angle)||wave.x+unit.dx<=0||wave.x+unit.dx>=2560||wave.y+unit.dy<=0||wave.y+unit.dy>=1920)throw Error(`Aereo rinforzo non valido: ${unit.id||m.title}`);
+      ids.add(unit.id);
+    }
+  }
   if(!['eliminate_all','protect_ground','destroy_ground','assassinate_boss'].includes(m.objective.type))throw Error(`Obiettivo sconosciuto: ${m.objective.type}`);
   if(m.objective.type!=='eliminate_all'&&!ids.has(m.objective.targetId))throw Error(`Bersaglio inesistente: ${m.objective.targetId}`);
 }
@@ -81,7 +89,29 @@ replaceRequired('        ctx.fillText(ab.icon, bx, by + 2 / zoom);', '        ct
 replaceRequired('        ctx.fillText(isCooling ? `${cd}t` : ab.shortLabel, bx, by + 15);', '        ctx.fillText(isCooling ? `${cd}t` : display.label, bx, by + 15 / zoom);');
 replaceRequired("      if (state.pointer.mode === 'drag-handle' && state.phase === 'planning') {\n        const sel = getSelectedPlane();", "      if (state.pointer.mode === 'drag-handle' && state.phase === 'planning') {\n        if (dist(e.clientX, e.clientY, state.pointer.startX, state.pointer.startY) < 8 && !state.pointer.dragSnapshotTaken) return;\n        const sel = getSelectedPlane();");
 replaceRequired("    window.addEventListener('resize', resizeCanvas);", "    window.addEventListener('resize', () => { resizeCanvas(); if (state.planes.length) centerCameraOnAction(); });");
-replaceRequired('  <script>\n    // --- AUDIO PROCEDURALE ---',`  <script>\n${planning}\n${presentation}\n${tutorial}\n${tactics}\n${boundary}\n${terrain}\n  </script>\n  <script>\n    // --- AUDIO PROCEDURALE ---`);
+replaceRequired('  <script>\n    // --- AUDIO PROCEDURALE ---',`  <script>\n${planning}\n${presentation}\n${tutorial}\n${tactics}\n${boundary}\n${terrain}\n${reinforcements}\n  </script>\n  <script>\n    // --- AUDIO PROCEDURALE ---`);
+replaceRequired('      initCartographicWorld(missionData);', '      initCartographicWorld(missionData);\n      state.pendingReinforcements = (missionData.reinforcements || []).map(w => ({...w, fleet:w.fleet.map(p=>({...p}))}));');
+replaceRequired('    function finishTurnSimulation() {', `    function deployReinforcements() {
+      const {due,pending}=Reinforcements.takeDue(state.pendingReinforcements || [],state.turn);
+      state.pendingReinforcements=pending;
+      for (const wave of due) {
+        for(const p of wave.fleet) {
+          if(wave.team==='enemy')state.seenEnemyClasses.add(p.planeClass);
+          state.planes.push(createPlane(p.id,p.name || p.id,wave.team,p.planeClass,wave.x+p.dx,wave.y+p.dy,p.angle,!!p.isBoss));
+        }
+      }
+      if(due.length){
+        const wave=due[due.length-1];
+        state.camera.x=wave.x;state.camera.y=wave.y;
+        showToast(due.map(w=>w.message || (w.team==='player'?'Rinforzi alleati in arrivo!':'Rinforzi nemici in arrivo!')).join(' · '));
+      }
+      return due.length>0;
+    }
+
+    function finishTurnSimulation() {`);
+replaceRequired('      state.turn++;\n      state.phase = \'planning\';', "      state.turn++;\n      const arrivals = deployReinforcements();\n      state.phase = 'planning';");
+replaceRequired("        !enemiesAlive.some(e => e.id === state.currentObjective.targetId);", "        !enemiesAlive.some(e => e.id === state.currentObjective.targetId) && !(state.pendingReinforcements || []).some(w => w.team === 'enemy' && w.fleet.some(p => p.id === state.currentObjective.targetId));");
+replaceRequired('      showToast(`Turno ${state.turn}: doppio tap su un aereo per il menu bonus`);', "      if (!arrivals) showToast(`Turno ${state.turn}: pianifica le rotte`);");
 replaceRequired('    function computeFlightPlan(plane, rawTargetX, rawTargetY) {', '    function computeRawFlightPlan(plane, rawTargetX, rawTargetY) {');
 // Non comprimere la rotta contro il bordo: il contatto è un incidente.
 for (const expression of [
@@ -207,7 +237,7 @@ for (const [id,file,alt] of [
 }
 const oldEndCondition='if (playersAlive.length === 0 || enemiesAlive.length === 0 || bossEliminated || enemyGroundDestroyed)';
 if(!html.includes(oldEndCondition))throw Error('Condizione di vittoria originale non trovata');
-html=html.replace(oldEndCondition,"if (playersAlive.length === 0 || (enemiesAlive.length === 0 && state.currentObjective.type !== 'destroy_ground') || bossEliminated || enemyGroundDestroyed)");
+html=html.replace(oldEndCondition,"if (playersAlive.length === 0 || (enemiesAlive.length === 0 && state.currentObjective.type !== 'destroy_ground' && !Reinforcements.hasEnemyWave(state.pendingReinforcements || [])) || bossEliminated || enemyGroundDestroyed)");
 html=html.replace('Campagna 20 Livelli','Campagna').replace('le 20 missioni della campagna','le missioni della campagna').replace('tutte le 20 missioni della campagna europea (1940-1945)','tutte le missioni della campagna');
 html=html.replace("<strong class=\"text-amber-300\">1. Ordine Libero & Menu Radiale sull'Aereo:</strong> Tocca un tuo aereo per selezionarlo, poi fai <strong>doppio tap / doppio clic</strong> (o tieni premuto) sull'aereo per aprire i <strong>pallini delle azioni speciali</strong> direttamente sul velivolo!",'<strong class="text-amber-300">1. Selezione e azioni speciali:</strong> Tocca un aereo per selezionarlo; trascina la freccia di arrivo per impostare la rotta e tocca i bonus accanto alla destinazione.');
 html=html.replaceAll('Doppio clic sull’aereo per aprire le azioni speciali (con pro e contro tattici).','Seleziona un aereo e usa i bonus accanto alla freccia di arrivo.');
@@ -229,7 +259,7 @@ html=html.replace('</style>',`@media (max-width: 600px) {
     #tutorialCoach[hidden], [data-lesson][hidden] { display:none !important; }
     #tutorialCoach button { border:0; color:#e4d1a5; background:transparent; font-size:20px; line-height:1; cursor:pointer; }
   </style>`);
-html=html.replace('<button id="startPlayingBtn"',`<div class="mt-4 border-t border-amber-800/60 pt-3"><label for="musicControl" class="text-xs font-bold text-amber-200">Colonna sonora</label><select id="musicControl" class="ml-2 bg-stone-900 text-amber-100 rounded-lg p-2 text-xs"><option value="off">Disattivata</option><option value="0">Rotta all'alba</option><option value="1">Cieli lontani</option><option value="shuffle">Shuffle</option></select><label for="musicVolume" class="text-xs ml-2">Volume</label><input id="musicVolume" aria-label="Volume musica" type="range" min="0" max="100" value="35" class="w-20 align-middle"></div><button id="startPlayingBtn"`);
+html=html.replace('<button id="startPlayingBtn"',`<div class="mt-4 border-t border-amber-800/60 pt-3"><label for="musicControl" class="text-xs font-bold text-amber-200">Colonna sonora</label><select id="musicControl" class="ml-2 bg-stone-900 text-amber-100 rounded-lg p-2 text-xs"><option value="shuffle">Alterna i brani</option><option value="0">Heroic Age</option><option value="1">Evil March</option><option value="off">Disattivata</option></select><label for="musicVolume" class="text-xs ml-2">Volume</label><input id="musicVolume" aria-label="Volume musica" type="range" min="0" max="100" value="35" class="w-20 align-middle"><p class="text-xs mt-2">Musiche: Kevin MacLeod · <a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p></div><button id="startPlayingBtn"`);
 html=html.replace('</body>',`<script>\n${music}\nTutorialCoach.connect(document.getElementById('gameCanvas'), document.getElementById('executeTurnBtn'));\n</script>\n</body>`);
 await writeFile('gioco.html',html,'utf8');
 await writeFile('index.html',html,'utf8');

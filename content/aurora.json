@@ -21,10 +21,11 @@
     "abilityPresentation": {"tight_turn":{"symbol":"↶","label":"Virata"}},
     "story": "Estate 1940. La squadriglia Aurora decolla per intercettare una pattuglia sopra il Canale. Questo scenario è un episodio di fantasia ambientato nel contesto della Battaglia d'Inghilterra.",
     "objective": {"type":"eliminate_all","label":"Intercetta la pattuglia nemica"},
-    "tacticalTip":"Nuovo: la freccia curva accanto alla destinazione stringe la virata ma riduce la velocità. Tocca Virata per attivarla; toccala di nuovo per annullarla.",
+    "tacticalTip":"Nuovo: la freccia curva stringe la virata ma riduce la velocità. La ricognizione segnala rinforzi nemici in arrivo al terzo turno: ascolta la radio e controlla la mappa.",
     "islands": [], "windStreams": [], "groundUnits": [],
     "playerFleet":[{"id":"p1","name":"Aurora 1","planeClass":"fighter","dx":-350,"dy":-120,"angle":0.05},{"id":"p2","name":"Aurora 2","planeClass":"fighter","dx":-350,"dy":120,"angle":-0.05}],
-    "enemyFleet":[{"id":"e1","name":"Pattuglia 1","planeClass":"fighter","dx":350,"dy":-120,"angle":3.09},{"id":"e2","name":"Pattuglia 2","planeClass":"fighter","dx":350,"dy":120,"angle":3.19}]
+    "enemyFleet":[{"id":"e1","name":"Pattuglia 1","planeClass":"fighter","dx":350,"dy":-120,"angle":3.09},{"id":"e2","name":"Pattuglia 2","planeClass":"fighter","dx":350,"dy":120,"angle":3.19}],
+    "reinforcements":[{"turn":3,"team":"enemy","x":2200,"y":960,"message":"Radio: rinforzi nemici in arrivo da est!","fleet":[{"id":"e3","name":"Rinforzo","planeClass":"fighter","dx":0,"dy":0,"angle":3.141592653589793}]}]
   },
   {
     "title": "2. Il porto tra i rilievi",
