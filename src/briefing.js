@@ -14,6 +14,7 @@ var MissionBriefing=(()=>{
   }
   function preview(canvas,cls,type,team,drawPlane,showSectors){
     const ctx=canvas.getContext('2d');if(!ctx)return;
+    if(typeof TacticalPresentation!=='undefined')TacticalPresentation.onImageReady?.(cls?.images?.[team],()=>preview(canvas,cls,type,team,drawPlane,showSectors));
     const center={x:canvas.width/2,y:canvas.height/2},orientation=-Math.PI/2;
     if(showSectors){
       const arms=sectors(cls,team),max=Math.max(1,...arms.map(w=>w.range)),scale=48/max;

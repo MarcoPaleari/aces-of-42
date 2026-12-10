@@ -100,7 +100,7 @@ In pianificazione gli archi alleati rappresentano la posizione prevista a fine r
 
 Le missioni sono definite in `content/missions/`; le caratteristiche dei velivoli sono condivise in `content/aircraft/`. Per le mappe costiere, `terrainLayout` definisce costa, eventuale baia, promontori e zone pianeggianti; `islands` contiene i rilievi e `groundUnits` posizioni e tipi delle strutture. Per il Blitz, `terrainLayout.nightMap` contiene i punti di fiume e strade e i centri e raggi dei quartieri. Le coordinate usano la carta di 2560 × 1920 unità.
 
-Il motore in `src/presentation.js` interpreta questi dati e disegna i simboli: pista, porto, contraerea e sagome non sono file grafici di mappa indipendenti. Alcuni dettagli decorativi, come ponti e fasci di ricerca del Blitz, sono ancora definiti nel codice. Dopo una modifica, eseguire `npm test` per rigenerare e verificare `gioco.html` e `index.html`.
+Il motore in `src/presentation.js` interpreta questi dati; se un elemento non ha un'immagine configurata, usa i disegni programmati già esistenti. Alcuni dettagli decorativi, come ponti e fasci di ricerca del Blitz, sono ancora definiti nel codice per le mappe prive di immagine. Dopo una modifica, eseguire `npm test` per rigenerare e verificare `gioco.html` e `index.html`.
 
 ### Vocabolario delle strutture
 
@@ -124,3 +124,26 @@ Ogni struttura ha il proprio file in `content/structures/`. Per usare un’immag
 `src` indica un file dentro `content/` (PNG, JPEG, WebP o SVG); larghezza e altezza sono in unità della mappa e la rotazione facoltativa è in gradi, in senso orario. L’immagine è centrata sulle coordinate della struttura. Usa preferibilmente un’immagine con sfondo trasparente. Il campo può essere specificato anche nella singola unità della missione, per sostituire l’immagine del modello in quella missione.
 
 La build valida il riferimento e incorpora il file nell’HTML, che resta utilizzabile offline. Se il caricamento dell’immagine fallisce, il gioco usa il disegno programmato disponibile per quel tipo. L’immagine è puramente grafica: non modifica portata, danni, bersagli o dimensioni delle aree di gioco. Per un porto illustrato, l’immagine sostituisce anche le banchine disegnate dal motore, quindi deve comprendere tutti i dettagli desiderati.
+
+### Immagini degli aerei e delle mappe
+
+In ciascun file di `content/aircraft/`, `images` può indicare un'immagine distinta per alleati e nemici:
+
+```json
+"images": {
+  "player": {"src": "content/grafica/spitfire.png", "width": 80, "height": 65},
+  "enemy": {"src": "content/grafica/bf109.png", "width": 80, "height": 65, "rotation": 0}
+}
+```
+
+Le dimensioni sono in unità di gioco e `rotation`, facoltativa, è in gradi. Le immagini sono centrate sul velivolo; a rotazione zero la prua deve puntare verso destra. Possono essere ad alta risoluzione e trasparenti: larghezza e altezza qui specificate regolano la dimensione nel gioco, non la risoluzione del file. La stessa immagine è usata nel briefing e durante la partita.
+
+Per una mappa disegnata, nel file della missione aggiungi:
+
+```json
+"mapImage": {"src": "content/grafica/carta-londra.png", "showGrid": true}
+```
+
+L'immagine copre l'intera area della mappa; preparala con le stesse proporzioni della mappa, 4:3. `showGrid` è facoltativo e vale `true` per impostazione predefinita; con `false` nasconde la griglia e la rosa generate dal motore. Un'immagine di mappa sostituisce il disegno geografico procedurale, mentre strutture, rilievi interattivi, rotte e indicatori sono livelli separati. La geometria di costa e rilievi configurata nella missione continua a determinare le regole: occorre allinearla alla carta illustrata.
+
+Per tutti questi elementi la build valida e incorpora immagini PNG, JPEG, WebP o SVG da `content/`, mantenendo possibile aprire `gioco.html` offline. Le immagini mancanti sono segnalate durante la build; se una non viene caricata durante il gioco, si usa la grafica procedurale.

@@ -315,9 +315,24 @@ var TacticalPresentation = (() => {
     ctx.restore();
     }
   }
-  function structureImage(unit){
-    const image=unit.image&&sprites['structure:'+unit.image.src];
+  function configuredImage(spec){
+    const image=spec&&sprites['structure:'+spec.src];
     return image&&image.complete&&image.naturalWidth?image:null;
+  }
+  function onImageReady(spec,callback){
+    const image=spec&&sprites['structure:'+spec.src];
+    if(image&&!image.complete&&typeof image.addEventListener==='function')image.addEventListener('load',callback,{once:true});
+  }
+  function drawConfiguredAircraft(ctx,images,team){
+    const spec=images?.[team],image=configuredImage(spec);if(!image)return false;
+    ctx.save();ctx.rotate((spec.rotation||0)*Math.PI/180);ctx.drawImage(image,-spec.width/2,-spec.height/2,spec.width,spec.height);ctx.restore();return true;
+  }
+  function drawMapImage(ctx,spec,width,height){
+    const image=configuredImage(spec);if(!image)return false;
+    ctx.drawImage(image,0,0,width,height);return true;
+  }
+  function structureImage(unit){
+    return configuredImage(unit.image);
   }
   function groundSymbol(ctx,unit) {
     const friendly=unit.team==='player';
@@ -419,5 +434,5 @@ var TacticalPresentation = (() => {
     }
     ctx.restore();
   }
-  return {abilityDisplay,chartLabel,loadSprites,aircraftAsset,drawAircraftSprite,drawChartAircraft,chartTexture,terrainElevation,contourSegments,shoreX,harborGeometry,harborChart,coastalContours,landRidge,nightLayout,nightCity,nightCloud,trainingChart,chartDeskDetails,groundSymbol};
+  return {abilityDisplay,chartLabel,loadSprites,aircraftAsset,drawAircraftSprite,drawChartAircraft,chartTexture,terrainElevation,contourSegments,shoreX,harborGeometry,harborChart,coastalContours,landRidge,nightLayout,nightCity,nightCloud,trainingChart,chartDeskDetails,groundSymbol,drawConfiguredAircraft,drawMapImage,onImageReady};
 })();

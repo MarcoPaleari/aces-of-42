@@ -3,7 +3,7 @@ import {integrateWeapons} from './weapons-integration.js';
 import {integrateChapters} from './chapter-integration.js';
 import {runInNewContext} from 'node:vm';
 import {loadContent} from './content-loader.js';
-import {compileStructureImages} from './structure-images.js';
+import {compileVisualImages} from './visual-assets.js';
 
 let source=(await readFile("aces_of_42_cieli_d_europa (2).html",'utf8')).replace(/\r\n/g,'\n');
 const {campaign,aircraft,structures}=loadContent();
@@ -16,7 +16,7 @@ const planning=await readFile('src/planning.js','utf8');
 const presentation=await readFile('src/presentation.js','utf8');
 const briefing=await readFile('src/briefing.js','utf8');
 const spriteNames=['caccia-britannico','caccia-tedesco','base-aerea','contraerea'];
-const sprites={...Object.fromEntries(await Promise.all(spriteNames.map(async name=>[name,'data:image/png;base64,'+(await readFile(`content/grafica/${name}.png`)).toString('base64')]))),...compileStructureImages(structures,missions)};
+const sprites={...Object.fromEntries(await Promise.all(spriteNames.map(async name=>[name,'data:image/png;base64,'+(await readFile(`content/grafica/${name}.png`)).toString('base64')]))),...compileVisualImages(structures,missions,aircraft)};
 const tutorial=await readFile('src/tutorial.js','utf8');
 const tactics=await readFile('src/tactics.js','utf8');
 const teamAI=await readFile('src/team-ai.js','utf8');
@@ -245,6 +245,13 @@ replaceRequired("ctx.strokeStyle = r % 2 === 0 ? 'rgba(255, 250, 235, 0.16)' : '
 replaceRequired('      // Rosa dei venti centrale in ottone\n      ctx.save();', "      // La rosa dei venti viene disegnata sulla carta.\n      if (false) {\n      ctx.save();");
 replaceRequired('      drawTerrainLayout();', "      }\n      drawTerrainLayout();\n      TacticalPresentation.coastalContours(ctx, MAP_WIDTH, MAP_HEIGHT, state.terrainLayout, state.islands);\n      TacticalPresentation.trainingChart(ctx, MAP_WIDTH, MAP_HEIGHT, state.currentMissionData?.gridRotation || 0);");
 replaceRequired('      TacticalPresentation.trainingChart(ctx, MAP_WIDTH, MAP_HEIGHT, state.currentMissionData?.gridRotation || 0);', "      if (state.currentMissionData?.visualTheme === 'night') TacticalPresentation.nightCity(ctx, MAP_WIDTH, MAP_HEIGHT, state.terrainLayout?.nightMap);\n      TacticalPresentation.trainingChart(ctx, MAP_WIDTH, MAP_HEIGHT, state.currentMissionData?.gridRotation || 0);");
+replaceRequired('      drawTerrainLayout();\n      TacticalPresentation.coastalContours(ctx, MAP_WIDTH, MAP_HEIGHT, state.terrainLayout, state.islands);\n      if (state.currentMissionData?.visualTheme === \'night\') TacticalPresentation.nightCity(ctx, MAP_WIDTH, MAP_HEIGHT, state.terrainLayout?.nightMap);\n      TacticalPresentation.trainingChart(ctx, MAP_WIDTH, MAP_HEIGHT, state.currentMissionData?.gridRotation || 0);', `      const customMap = TacticalPresentation.drawMapImage(ctx, state.currentMissionData?.mapImage, MAP_WIDTH, MAP_HEIGHT);
+      if (!customMap) {
+        drawTerrainLayout();
+        TacticalPresentation.coastalContours(ctx, MAP_WIDTH, MAP_HEIGHT, state.terrainLayout, state.islands);
+        if (state.currentMissionData?.visualTheme === 'night') TacticalPresentation.nightCity(ctx, MAP_WIDTH, MAP_HEIGHT, state.terrainLayout?.nightMap);
+      }
+      if (!customMap || state.currentMissionData?.mapImage?.showGrid !== false) TacticalPresentation.trainingChart(ctx, MAP_WIDTH, MAP_HEIGHT, state.currentMissionData?.gridRotation || 0);`);
 replaceRequired('for (let y = 0; y <= MAP_HEIGHT; y += 60) {\n          const wave = Math.sin(y * 0.006) * 48 + Math.cos(y * 0.015) * 22;\n          ctx.lineTo(cx + wave, y);', 'for (let y = 0; y <= MAP_HEIGHT; y += 20) {\n          ctx.lineTo(TacticalPresentation.shoreX(y, layout), y);');
 replaceRequired('      state.islands.forEach(drawCartographicIsland);', "      TacticalPresentation.harborChart(ctx, state.groundUnits.find(g => g.visualType === 'chart_port' && g.alive), state.terrainLayout);\n      state.islands.forEach(drawCartographicIsland);");
 replaceRequired('ctx.fillText(`🗺️ ${layout.landName.toUpperCase()}`, 55, 68);', 'ctx.fillText(layout.landName.toUpperCase(), 55, 68);');
@@ -254,12 +261,12 @@ replaceRequired('ctx.fillText(layout.landName.toUpperCase(), 55, 72);', "Tactica
 replaceRequired('ctx.fillText(island.name.toUpperCase(), island.x, island.y + island.baseR + 22);', "TacticalPresentation.chartLabel(ctx, island.name.toUpperCase(), island.x, island.y + island.baseR + 22, state.currentMissionData?.gridRotation || 0);");
 replaceRequired('      for (let i = 0; i < 16; i++) {\n        state.clouds.push({', "      for (let i = 0; i < 5; i++) {\n        state.clouds.push({");
 replaceRequired("alpha: state.currentBiome === 'desert' ? 0.05 : 0.10", "alpha: state.currentBiome === 'desert' ? 0.035 : 0.045");
-replaceRequired('      drawGroundUnits();\n\n      // Cornice cartografica perimetrale', "      TacticalPresentation.chartDeskDetails(ctx, MAP_WIDTH, MAP_HEIGHT, state.currentMissionKey);\n      drawGroundUnits();\n\n      // Cornice cartografica perimetrale");
+replaceRequired('      drawGroundUnits();\n\n      // Cornice cartografica perimetrale', "      if (!customMap) TacticalPresentation.chartDeskDetails(ctx, MAP_WIDTH, MAP_HEIGHT, state.currentMissionKey);\n      drawGroundUnits();\n\n      // Cornice cartografica perimetrale");
 replaceRequired("ctx.strokeStyle = 'rgba(245, 215, 145, 0.16)';", "ctx.strokeStyle = 'rgba(222, 209, 171, 0.07)';");
 replaceRequired('      // Cornice cartografica perimetrale', '      ctx.restore(); // fine ritaglio carta\n      // Cornice cartografica perimetrale');
 // Le sagome effettive rimangono leggibili anche quando la mappa è molto ridotta.
 replaceRequired('      drawCtx.translate(x, y);\n      drawCtx.rotate(angle);\n      if (isGhost && !plane.isBriefing) drawCtx.globalAlpha = 0.45;', '      drawCtx.translate(x, y);\n      drawCtx.rotate(angle);\n      if (!isGhost) { const iconScale = Math.max(1, 0.75 / state.camera.zoom); drawCtx.scale(iconScale, iconScale); }\n      if (isGhost && !plane.isBriefing) drawCtx.globalAlpha = 0.45;');
-replaceRequired('      // Livree storiche Alleati (verde oliva / metallo) vs Luftwaffe (grigio ardesia / muso giallo)', "      if (TacticalPresentation.drawChartAircraft?.(drawCtx, visualClass, plane.team, state.propellerPhase)) { drawCtx.restore(); return; }\n      if (state.currentMissionData?.aircraftStyle !== 'chart' && state.currentMissionData?.visualTheme !== 'naval_chart' && TacticalPresentation.drawAircraftSprite(drawCtx, visualClass, plane.team, state.propellerPhase, activeAb, state.phase === 'simulating')) { drawCtx.restore(); return; }\n\n      // Livree storiche Alleati (verde oliva / metallo) vs Luftwaffe (grigio ardesia / muso giallo)");
+replaceRequired('      // Livree storiche Alleati (verde oliva / metallo) vs Luftwaffe (grigio ardesia / muso giallo)', "      if (TacticalPresentation.drawConfiguredAircraft?.(drawCtx, cls.images, plane.team)) { drawCtx.restore(); return; }\n      if (TacticalPresentation.drawChartAircraft?.(drawCtx, visualClass, plane.team, state.propellerPhase)) { drawCtx.restore(); return; }\n      if (state.currentMissionData?.aircraftStyle !== 'chart' && state.currentMissionData?.visualTheme !== 'naval_chart' && TacticalPresentation.drawAircraftSprite(drawCtx, visualClass, plane.team, state.propellerPhase, activeAb, state.phase === 'simulating')) { drawCtx.restore(); return; }\n\n      // Livree storiche Alleati (verde oliva / metallo) vs Luftwaffe (grigio ardesia / muso giallo)");
 replaceRequired('        const barW = 46;\n        const barH = 5.5;\n        const bx = plane.x - barW * 0.5;\n        const by = plane.y - 36;', '        const markerScale = Math.max(1, 0.75 / state.camera.zoom);\n        const barW = 46 * markerScale;\n        const barH = 5.5 * markerScale;\n        const bx = plane.x - barW * 0.5;\n        const by = plane.y - 42 * markerScale;');
 replaceRequired("        ctx.font = '700 11px Inter, sans-serif';\n        ctx.textAlign = 'center';\n        ctx.fillStyle = plane.team", "        ctx.font = `700 ${11 * markerScale}px Inter, sans-serif`;\n        ctx.textAlign = 'center';\n        ctx.fillStyle = plane.team");
 replaceRequired("        ctx.strokeStyle = isSelected\n          ? (p.windBoost ? '#38bdf8' : '#fbbf24')", "        ctx.strokeStyle = isSelected\n          ? ((p.terrainHit !== null || p.boundaryHit !== null) ? '#ef4444' : (p.windBoost ? '#38bdf8' : '#fbbf24'))");

@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
-import {compileStructureImages} from '../scripts/structure-images.js';
+import {compileStructureImages} from '../scripts/visual-assets.js';
 
 test('images from templates and mission overrides are embedded for offline play',()=>{
  const result=compileStructureImages({port:{image:{src:'content/grafica/base-aerea.png',width:180,height:90}}},[{groundUnits:[{image:{src:'content/grafica/contraerea.png',width:30,height:30}}]}]);

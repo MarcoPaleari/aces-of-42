@@ -34,4 +34,4 @@ Le istruzioni di lavoro per Codex e altri agenti sono in [AGENTS.md](AGENTS.md).
 
 La campagna contiene un addestramento e quattro missioni del primo capitolo, episodi di fantasia ispirati alla Battaglia d'Inghilterra e al Blitz. Il bilanciamento richiede prove di gioco; i capitoli successivi restano da realizzare. La carta, le strutture e i bonus hanno ricevuto una prima revisione grafica; velivoli e altre risorse restano da affinare. Verifiche e limiti sono descritti in [docs/test.md](docs/test.md).
 
-Le strutture possono riferirsi a immagini configurabili, incorporate nella build per l’uso offline: vedi [Immagini delle strutture](docs/missioni.md#immagini-delle-strutture).
+Strutture, aerei e mappe possono usare immagini configurabili, incorporate nella build per l’uso offline: vedi [Immagini delle strutture](docs/missioni.md#immagini-delle-strutture) e [Immagini degli aerei e delle mappe](docs/missioni.md#immagini-degli-aerei-e-delle-mappe).

@@ -15,3 +15,22 @@ export function compileStructureImages(structures,missions){
   }
   return images;
 }
+
+// Tutti gli elementi condividono validazione e incorporamento offline.
+export function compileVisualImages(structures,missions,aircraft){
+  const extra=[];
+  for(const [name,plane] of Object.entries(aircraft)) {
+    if(plane.images!==undefined){
+      if(!plane.images||typeof plane.images!=='object'||Array.isArray(plane.images)||Object.keys(plane.images).some(k=>!['player','enemy'].includes(k)))throw Error(`Immagini aereo non valide: ${name}`);
+      for(const image of Object.values(plane.images)){if(!image||typeof image!=='object')throw Error(`Immagine aereo non valida: ${name}`);extra.push({image});}
+    }
+  }
+  for(const mission of missions){
+    if(mission.mapImage!=null){
+      const image=mission.mapImage;
+      if(typeof image!=='object'||Array.isArray(image)||(image.showGrid!==undefined&&typeof image.showGrid!=='boolean'))throw Error(`Immagine mappa non valida: ${mission.title}`);
+      extra.push({image:{src:image.src,width:1,height:1}});
+    }
+  }
+  return compileStructureImages(structures,[...missions,{groundUnits:extra}]);
+}
