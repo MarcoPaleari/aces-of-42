@@ -14,6 +14,19 @@ var TacticalPresentation = (() => {
     for(let x=160;x<width;x+=320)for(let y=160;y<height;y+=320){ctx.beginPath();ctx.moveTo(x-9,y);ctx.lineTo(x+9,y);ctx.moveTo(x,y-9);ctx.lineTo(x,y+9);ctx.stroke();}
     ctx.restore();
   }
+  function trainingChart(ctx,width,height) {
+    ctx.save();
+    ctx.lineWidth=1;
+    for(let x=0;x<=width;x+=80){ctx.strokeStyle=x%320===0?'rgba(226,224,198,.24)':'rgba(224,225,209,.10)';ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,height);ctx.stroke();}
+    for(let y=0;y<=height;y+=80){ctx.strokeStyle=y%320===0?'rgba(226,224,198,.24)':'rgba(224,225,209,.10)';ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(width,y);ctx.stroke();}
+    // Rosa stampata sulla carta, lontana dall'area iniziale di volo.
+    ctx.translate(260,height-260);ctx.strokeStyle='rgba(233,222,184,.48)';ctx.fillStyle='rgba(233,222,184,.42)';ctx.lineWidth=2;
+    ctx.beginPath();ctx.arc(0,0,85,0,Math.PI*2);ctx.stroke();
+    for(let i=0;i<8;i++){const a=i*Math.PI/4;ctx.beginPath();ctx.moveTo(Math.sin(a)*34,-Math.cos(a)*34);ctx.lineTo(Math.sin(a)*(i%2?70:96),-Math.cos(a)*(i%2?70:96));ctx.stroke();}
+    ctx.beginPath();ctx.moveTo(0,-62);ctx.lineTo(-9,0);ctx.lineTo(0,62);ctx.lineTo(9,0);ctx.closePath();ctx.fill();
+    ctx.font='700 22px Georgia, serif';ctx.textAlign='center';ctx.fillText('N',0,-110);
+    ctx.restore();
+  }
   // Prova visiva: un dettaglio diverso sulle prime due mappe.
   function chartDeskDetails(ctx,width,height,mission) {
     if (mission === '0') {
@@ -57,5 +70,5 @@ var TacticalPresentation = (() => {
     }
     ctx.restore();
   }
-  return {abilityDisplay,chartTexture,chartDeskDetails,groundSymbol};
+  return {abilityDisplay,chartTexture,trainingChart,chartDeskDetails,groundSymbol};
 })();

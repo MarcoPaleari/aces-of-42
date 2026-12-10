@@ -162,8 +162,14 @@ replaceRequired('          const pos = cubicBezier(p.plan.p0, p.plan.p1, p.plan.
           }`);
 replaceRequired('        enemy.plan = bestPlan;\n      });', '        enemy.plan = bestPlan;\n        plannedCompanions.push(enemy);\n      });');
 // La carta conserva le coordinate e i livelli di terreno del prototipo.
-replaceRequired("        seaGrad.addColorStop(0, '#6c9cb3');\n        seaGrad.addColorStop(0.6, '#4f7f96');\n        seaGrad.addColorStop(1, '#386175');", "        seaGrad.addColorStop(0, '#8a9b91');\n        seaGrad.addColorStop(0.6, '#758980');\n        seaGrad.addColorStop(1, '#5d7169');");
-replaceRequired("      // Griglia di navigazione con coordinate (A-H, 1-6)","      TacticalPresentation.chartTexture(ctx, MAP_WIDTH, MAP_HEIGHT);\n\n      // Griglia di navigazione con coordinate (A-H, 1-6)");
+replaceRequired("        seaGrad.addColorStop(0, '#6c9cb3');\n        seaGrad.addColorStop(0.6, '#4f7f96');\n        seaGrad.addColorStop(1, '#386175');", "        seaGrad.addColorStop(0, state.currentMissionKey === '0' ? '#85a5a3' : '#8a9b91');\n        seaGrad.addColorStop(0.6, state.currentMissionKey === '0' ? '#668d92' : '#758980');\n        seaGrad.addColorStop(1, state.currentMissionKey === '0' ? '#456c76' : '#5d7169');");
+replaceRequired("      // Griglia di navigazione con coordinate (A-H, 1-6)","      if (state.currentMissionKey === '0') TacticalPresentation.trainingChart(ctx, MAP_WIDTH, MAP_HEIGHT);\n      else TacticalPresentation.chartTexture(ctx, MAP_WIDTH, MAP_HEIGHT);\n\n      // Griglia di navigazione con coordinate (A-H, 1-6)");
+replaceRequired("ctx.strokeStyle = c % 2 === 0 ? 'rgba(255, 250, 235, 0.16)' : 'rgba(255, 250, 235, 0.08)';", "ctx.strokeStyle = state.currentMissionKey === '0' ? 'transparent' : (c % 2 === 0 ? 'rgba(255, 250, 235, 0.16)' : 'rgba(255, 250, 235, 0.08)');");
+replaceRequired("ctx.strokeStyle = r % 2 === 0 ? 'rgba(255, 250, 235, 0.16)' : 'rgba(255, 250, 235, 0.08)';", "ctx.strokeStyle = state.currentMissionKey === '0' ? 'transparent' : (r % 2 === 0 ? 'rgba(255, 250, 235, 0.16)' : 'rgba(255, 250, 235, 0.08)');");
+replaceRequired('      // Rosa dei venti centrale in ottone\n      ctx.save();', "      // Rosa dei venti centrale in ottone\n      if (state.currentMissionKey !== '0') {\n      ctx.save();");
+replaceRequired('      drawTerrainLayout();', "      }\n      drawTerrainLayout();");
+replaceRequired('      for (let i = 0; i < 16; i++) {\n        state.clouds.push({', "      for (let i = 0; i < (state.currentMissionKey === '0' ? 5 : 16); i++) {\n        state.clouds.push({");
+replaceRequired("alpha: state.currentBiome === 'desert' ? 0.05 : 0.10", "alpha: state.currentMissionKey === '0' ? 0.045 : (state.currentBiome === 'desert' ? 0.05 : 0.10)");
 replaceRequired('      drawGroundUnits();\n\n      // Cornice cartografica perimetrale', "      TacticalPresentation.chartDeskDetails(ctx, MAP_WIDTH, MAP_HEIGHT, state.currentMissionKey);\n      drawGroundUnits();\n\n      // Cornice cartografica perimetrale");
 replaceRequired("ctx.strokeStyle = 'rgba(245, 215, 145, 0.16)';", "ctx.strokeStyle = 'rgba(222, 209, 171, 0.07)';");
 // Le sagome effettive rimangono leggibili anche quando la mappa è molto ridotta.
