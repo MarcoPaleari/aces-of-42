@@ -461,7 +461,7 @@ var TacticalPresentation = (() => {
     return {coastline,pierStartX:coastline-14,pierEndX:coastline+70,roadStartX:port.x-260};
   }
   function harborChart(ctx,port,layout){
-    if(!port||!layout?.bay)return;
+    if(!port||!layout?.bay||structureImage(port))return;
     const h=harborGeometry(port,layout),x=port.x,y=port.y;
     ctx.save();ctx.lineJoin='round';
     // Strada e piazzale collegano i magazzini alla rete di terra.
@@ -637,9 +637,18 @@ var TacticalPresentation = (() => {
     ctx.restore();
     }
   }
+  function structureImage(unit){
+    const image=unit.image&&sprites['structure:'+unit.image.src];
+    return image&&image.complete&&image.naturalWidth?image:null;
+  }
   function groundSymbol(ctx,unit) {
     const friendly=unit.team==='player';
     ctx.save();ctx.translate(unit.x,unit.y);
+    const configuredImage=structureImage(unit);
+    if(configuredImage){
+      const spec=unit.image;ctx.rotate((spec.rotation||0)*Math.PI/180);
+      ctx.drawImage(configuredImage,-spec.width/2,-spec.height/2,spec.width,spec.height);ctx.restore();return;
+    }
     const asset=unit.team==='player'&&!unit.visualType?(unit.unitType==='flak'?'contraerea':'base-aerea'):null;
     const picture=asset&&sprites[asset];
     if(picture&&picture.complete&&picture.naturalWidth){

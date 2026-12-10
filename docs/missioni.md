@@ -104,6 +104,23 @@ Il motore in `src/presentation.js` interpreta questi dati e disegna i simboli: p
 
 ### Vocabolario delle strutture
 
-Ogni struttura riutilizzabile ha un file in `content/structures/`: `airfield`, `port`, `city` e `flak`. Le missioni le collocano in `groundUnits` con `structure`, `id`, `name`, `team`, `x` e `y`. Il caricatore unisce i valori del modello alla singola istanza; eventuali campi nella missione, come `damage`, prevalgono sul modello. Le strutture continuano a usare i disegni di `src/presentation.js`: per aggiungere una nuova forma grafica occorre implementarla nel motore.
+Ogni struttura riutilizzabile ha un file in `content/structures/`: `airfield`, `port`, `city` e `flak`. Le missioni le collocano in `groundUnits` con `structure`, `id`, `name`, `team`, `x` e `y`. Il caricatore unisce i valori del modello alla singola istanza; eventuali campi nella missione, come `damage`, prevalgono sul modello. Le strutture possono usare un’immagine oppure i disegni di `src/presentation.js`.
 
 Le coordinate delle mappe sono nella missione stessa: costa, baia, aree piane e `nightMap` in `terrainLayout`; rilievi in `islands`; strutture in `groundUnits`. I ponti e i fasci di ricerca notturni restano decorazioni definite nel codice. Gli ID delle missioni già esistenti rimangono invariati per conservare i punteggi salvati, anche dove contengono un vecchio nome interno.
+
+### Immagini delle strutture
+
+Ogni struttura ha il proprio file in `content/structures/`. Per usare un’immagine, aggiungi alla sua definizione un oggetto come questo:
+
+```json
+"image": {
+  "src": "content/grafica/mio-porto.png",
+  "width": 260,
+  "height": 180,
+  "rotation": 0
+}
+```
+
+`src` indica un file dentro `content/` (PNG, JPEG, WebP o SVG); larghezza e altezza sono in unità della mappa e la rotazione facoltativa è in gradi, in senso orario. L’immagine è centrata sulle coordinate della struttura. Usa preferibilmente un’immagine con sfondo trasparente. Il campo può essere specificato anche nella singola unità della missione, per sostituire l’immagine del modello in quella missione.
+
+La build valida il riferimento e incorpora il file nell’HTML, che resta utilizzabile offline. Se il caricamento dell’immagine fallisce, il gioco usa il disegno programmato disponibile per quel tipo. L’immagine è puramente grafica: non modifica portata, danni, bersagli o dimensioni delle aree di gioco. Per un porto illustrato, l’immagine sostituisce anche le banchine disegnate dal motore, quindi deve comprendere tutti i dettagli desiderati.
