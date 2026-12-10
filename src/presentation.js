@@ -20,11 +20,17 @@ var TacticalPresentation = (() => {
     for(let x=0;x<=width;x+=80){ctx.strokeStyle=x%320===0?'rgba(226,224,198,.24)':'rgba(224,225,209,.10)';ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,height);ctx.stroke();}
     for(let y=0;y<=height;y+=80){ctx.strokeStyle=y%320===0?'rgba(226,224,198,.24)':'rgba(224,225,209,.10)';ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(width,y);ctx.stroke();}
     // Rosa stampata sulla carta, lontana dall'area iniziale di volo.
-    ctx.translate(260,height-260);ctx.strokeStyle='rgba(233,222,184,.48)';ctx.fillStyle='rgba(233,222,184,.42)';ctx.lineWidth=2;
-    ctx.beginPath();ctx.arc(0,0,85,0,Math.PI*2);ctx.stroke();
-    for(let i=0;i<8;i++){const a=i*Math.PI/4;ctx.beginPath();ctx.moveTo(Math.sin(a)*34,-Math.cos(a)*34);ctx.lineTo(Math.sin(a)*(i%2?70:96),-Math.cos(a)*(i%2?70:96));ctx.stroke();}
-    ctx.beginPath();ctx.moveTo(0,-62);ctx.lineTo(-9,0);ctx.lineTo(0,62);ctx.lineTo(9,0);ctx.closePath();ctx.fill();
-    ctx.font='700 22px Georgia, serif';ctx.textAlign='center';ctx.fillText('N',0,-110);
+    ctx.translate(260,height-260);ctx.rotate(-Math.PI/12);ctx.strokeStyle='rgba(233,222,184,.48)';ctx.lineWidth=2;
+    for(const radius of [38,85,94]){ctx.beginPath();ctx.arc(0,0,radius,0,Math.PI*2);ctx.stroke();}
+    for(let i=0;i<32;i++){const a=i*Math.PI/16,inner=i%4===0?78:88;ctx.beginPath();ctx.moveTo(Math.sin(a)*inner,-Math.cos(a)*inner);ctx.lineTo(Math.sin(a)*94,-Math.cos(a)*94);ctx.stroke();}
+    for(let i=0;i<8;i++){
+      const a=i*Math.PI/4,len=i%2===0?76:56;ctx.save();ctx.rotate(a);
+      ctx.fillStyle=i%2===0?'rgba(234,221,184,.45)':'rgba(234,221,184,.27)';
+      ctx.beginPath();ctx.moveTo(0,-len);ctx.lineTo(-8,0);ctx.lineTo(0,8);ctx.closePath();ctx.fill();
+      ctx.fillStyle='rgba(49,72,72,.38)';ctx.beginPath();ctx.moveTo(0,-len);ctx.lineTo(8,0);ctx.lineTo(0,8);ctx.closePath();ctx.fill();ctx.restore();
+    }
+    ctx.fillStyle='rgba(233,222,184,.65)';ctx.font='700 18px Georgia, serif';ctx.textAlign='center';
+    for(const [label,x,y] of [['N',0,-108],['E',108,6],['S',0,119],['O',-108,6]])ctx.fillText(label,x,y);
     ctx.restore();
   }
   // Prova visiva: un dettaglio diverso sulle prime due mappe.
