@@ -1,6 +1,6 @@
 # Aces of '42 — Cieli d'Europa
 
-Gioco tattico a turni ispirato a SteamBirds. Questa versione usa il motore e la grafica del prototipo originale, senza modificarne il file. Le missioni della Squadriglia Aurora sono nuove e si trovano in `content/aurora.json`.
+Gioco tattico a turni ispirato a SteamBirds. Questa versione usa il motore e la grafica del prototipo originale, senza modificarne il file. Le missioni della campagna si trovano in `content/aurora.json`.
 
 ## Giocare
 
@@ -32,4 +32,4 @@ Le istruzioni di lavoro per Codex e altri agenti sono in [AGENTS.md](AGENTS.md).
 
 ## Stato
 
-La campagna contiene un addestramento e tre missioni iniziali di fantasia; non è una campagna storica completa. Le meccaniche sono quelle del prototipo originale, con una correzione alla vittoria nelle missioni che richiedono la distruzione di un bersaglio a terra. La carta, le strutture e i bonus hanno ricevuto una prima revisione grafica; velivoli e altre risorse restano da affinare. Verifiche e limiti sono descritti in [docs/test.md](docs/test.md).
+La campagna contiene un addestramento e quattro missioni del primo capitolo, episodi di fantasia ispirati alla Battaglia d'Inghilterra e al Blitz. Il bilanciamento richiede prove di gioco; i capitoli successivi restano da realizzare. La carta, le strutture e i bonus hanno ricevuto una prima revisione grafica; velivoli e altre risorse restano da affinare. Verifiche e limiti sono descritti in [docs/test.md](docs/test.md).

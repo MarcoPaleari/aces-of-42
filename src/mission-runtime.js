@@ -68,7 +68,7 @@ var MissionRuntime = (() => {
     const outcome=MissionRules.outcome(state);
     if(outcome==='defeat'){state.phase='gameover';showGameOverModal(false,state.planes.filter(p=>p.team==='player'&&p.alive).length);controls(false);updateHUD();return;}
     if(outcome==='victory'){
-      state.victoryLocked=true;state.victoryStars=MissionRules.stars(state,state.currentMissionData?.stars||[]);saveBest();result(true);return;
+      state.victoryLocked=true;state.victoryStars=MissionRules.stars(state,state.currentMissionData?.stars||[],state.currentMissionData?.cumulativeStars===true);saveBest();result(true);return;
     }
     advance();
   }

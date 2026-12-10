@@ -14,10 +14,10 @@
     "name": "Virata Stretta",
     "shortLabel": "Virata",
     "icon": "↪️",
-    "desc": "+38% sterzata ma velocità -25%",
+    "desc": "+38% sterzata ma velocità -35%",
     "cooldown": 1,
     "turnMult": 1.38,
-    "speedMult": 0.75
+    "speedMult": 0.65
   },
   "fighter.immelmann": {
     "id": "immelmann",

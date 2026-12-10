@@ -9,3 +9,4 @@ test('unarrived required aircraft cannot be counted as destroyed',()=>{let s=bas
 test('destroyed structure causes defeat',()=>{let s=base();s.groundUnits[0].alive=false;assert.equal(R.outcome(s),'defeat');});
 test('pending allied reinforcements prevent premature defeat',()=>{let s=base();s.planes[0].alive=false;s.currentObjective.requiredIds.push('b2');s.pendingReinforcements=[{team:'player',fleet:[{id:'p2'}]}];assert.equal(R.outcome(s),null);});
 test('stars award success plus configured requirements',()=>{let s=base();assert.equal(R.stars(s,[{type:'structure_health',targetId:'base',minPercent:70},{type:'max_losses',max:0}]),3);assert.equal(R.stars(s,[{type:'max_turn',max:2},{type:'structure_health',targetId:'base',minPercent:90}]),1);});
+test('cumulative star conditions require the previous condition',()=>{let s=base();assert.equal(R.stars(s,[{type:'max_turn',max:2},{type:'max_losses',max:0}],true),1);});

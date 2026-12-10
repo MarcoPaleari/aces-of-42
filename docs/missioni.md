@@ -28,6 +28,8 @@ L'arrivo compare prima della pianificazione del turno indicato, con messaggio e 
 
 Il successo vale sempre una stella. L'array facoltativo `stars` contiene al massimo due condizioni aggiuntive, ciascuna con `label` mostrata nel briefing:
 
+Con `cumulativeStars: true` la terza stella richiede anche la condizione della seconda. Se omesso, le condizioni rimangono indipendenti, per compatibilità con gli scenari precedenti.
+
 ```json
 "stars": [
   {"type":"structure_health", "targetId":"base", "minPercent":70, "label":"Base almeno al 70%"},

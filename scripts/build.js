@@ -4,6 +4,7 @@ import {runInNewContext} from 'node:vm';
 
 let source=(await readFile("aces_of_42_cieli_d_europa (2).html",'utf8')).replace(/\r\n/g,'\n');
 const campaign=JSON.parse(await readFile('content/aurora.json','utf8'));
+const chapterArt=(await readFile('content/capitolo1-illustrazione.png')).toString('base64');
 const trials=JSON.parse(await readFile('content/scenari-prova.json','utf8')).map(m=>({...m,isTestScenario:true}));
 const missions=[...campaign,...trials];
 const aircraft=JSON.parse(await readFile('content/aircraft.json','utf8'));
@@ -67,6 +68,8 @@ const end=source.indexOf('\n    /**\n     * Generatore Procedurale',start);
 if(start<0||end<0)throw Error('Impossibile individuare la campagna originale');
 let html=source.slice(0,start)+'    const CAMPAIGN_MISSIONS = '+JSON.stringify(missions,null,2)+';\n'+source.slice(end);
 function replaceRequired(before,after){if(!html.includes(before))throw Error(`Punto di integrazione non trovato: ${before.slice(0,80)}`);html=html.replace(before,after);}
+replaceRequired('      <p id="briefingStory"',`      <img id="chapterOneArt" hidden alt="Illustrazione: caccia sopra il Canale e bombardieri in lontananza" src="data:image/png;base64,${chapterArt}" style="display:block;width:100%;height:100px;object-fit:cover;border-radius:10px;margin-bottom:12px" />\n      <p id="briefingStory"`);
+replaceRequired("      const storyEl = document.getElementById('briefingStory');", "      const chapterArt = document.getElementById('chapterOneArt'); chapterArt.style.display = missionData.sectorTag?.startsWith('CAPITOLO I •') ? 'block' : 'none';\n      const storyEl = document.getElementById('briefingStory');");
 const hitStart=html.indexOf('    function findTouchedHandleOrPlane(wx, wy) {');
 const hitEnd=html.indexOf('    function checkRadarClick(sx, sy) {',hitStart);
 if(hitStart<0||hitEnd<0)throw Error('Controlli di selezione non trovati');
