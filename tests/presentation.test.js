@@ -38,7 +38,19 @@ test('chapter coastal objectives have land beneath them and narrative without pr
   const missions=JSON.parse(readFileSync('content/aurora.json','utf8'));
   for(const mission of missions.slice(1)) assert.doesNotMatch(mission.story,/episodio immaginario|ispirato/i);
   for(const mission of missions.filter(m=>m.objective.type==='protect_targets')){
+    if(mission.id==='capitolo1-blitz') continue;
     assert.equal(mission.terrainLayout.type,'coast_left');
     for(const g of mission.groundUnits) assert.ok(g.x < mission.terrainLayout.coastX-70, `${mission.title}: ${g.name}`);
   }
+});
+test('Blitz takes place above a distinct night city',()=>{
+  const mission=JSON.parse(readFileSync('content/aurora.json','utf8')).find(m=>m.id==='capitolo1-blitz');
+  assert.equal(mission.visualTheme,'night');
+  assert.equal(mission.terrainLayout.type,'inland_plain');
+  assert.equal(mission.groundUnits.find(g=>g.id===mission.objective.targetId).visualType,'city');
+});
+test('fighter sprite selection distinguishes sides and leaves other classes available for fallback',()=>{
+  assert.equal(context.TacticalPresentation.aircraftAsset('fighter','player'),'caccia-britannico');
+  assert.equal(context.TacticalPresentation.aircraftAsset('fighter','enemy'),'caccia-tedesco');
+  assert.equal(context.TacticalPresentation.aircraftAsset('bomber','enemy'),null);
 });

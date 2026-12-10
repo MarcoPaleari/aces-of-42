@@ -1,6 +1,18 @@
 /* Presentazione della carta: nessuna regola di combattimento dipende da questi disegni. */
 var TacticalPresentation = (() => {
   const symbols={tight_turn:'↶',overdrive:'FU',immelmann:'IM',turbo:'VE',repair:'RP',evade:'DF',looping:'LP'};
+  const sprites={};
+  function loadSprites(data){for(const [id,url] of Object.entries(data)){const image=new Image();image.src=url;sprites[id]=image;}}
+  function aircraftAsset(renderClass,team){return renderClass==='fighter'?(team==='player'?'caccia-britannico':'caccia-tedesco'):null;}
+  function drawAircraftSprite(ctx,renderClass,team,phase,activeAbility,simulating){
+    const asset=aircraftAsset(renderClass,team),image=asset&&sprites[asset];
+    if(!image||!image.complete||!image.naturalWidth)return false;
+    ctx.save();
+    if(simulating&&activeAbility&&['evade','looping'].includes(activeAbility.id))ctx.scale(1,.75+.25*Math.abs(Math.cos(phase*.1)));
+    ctx.rotate(Math.PI/2);ctx.drawImage(image,-42,-28,84,56);ctx.restore();
+    ctx.save();ctx.strokeStyle='rgba(232,222,193,.8)';ctx.lineWidth=1.5;ctx.beginPath();const prop=4+5*Math.abs(Math.sin(phase));ctx.moveTo(26,-prop);ctx.lineTo(26,prop);ctx.stroke();ctx.restore();
+    return true;
+  }
   function abilityDisplay(ability, overrides) {
     const config=overrides?.[ability.id] || {};
     return {symbol:config.symbol || symbols[ability.id] || '✦',label:config.label || ability.shortLabel};
@@ -68,6 +80,27 @@ var TacticalPresentation = (() => {
       ctx.fillStyle='#827b60';ctx.fill();ctx.strokeStyle='#e3c18b';ctx.lineWidth=2;ctx.stroke();
       ctx.font='700 11px Inter,sans-serif';ctx.textAlign='center';ctx.fillStyle='#f6ead3';ctx.fillText('▲ RILIEVO',ridge.x,ridge.y+4);ctx.restore();
     }
+  }
+  function nightCity(ctx,width,height) {
+    ctx.save();ctx.fillStyle='rgba(12,24,39,.63)';ctx.fillRect(0,0,width,height);
+    // Tessuto urbano e Tamigi, disegnati sulla carta e senza effetti sul combattimento.
+    ctx.strokeStyle='rgba(185,181,154,.17)';ctx.lineWidth=3;
+    for(let x=80;x<1450;x+=110){ctx.beginPath();ctx.moveTo(x,320);ctx.lineTo(x+170,1600);ctx.stroke();}
+    for(let y=380;y<1620;y+=105){ctx.beginPath();ctx.moveTo(20,y);ctx.lineTo(1450,y-130);ctx.stroke();}
+    ctx.strokeStyle='rgba(67,103,127,.83)';ctx.lineWidth=50;ctx.beginPath();ctx.moveTo(0,1250);ctx.bezierCurveTo(340,1180,440,1020,760,1050);ctx.bezierCurveTo(1020,1080,1100,920,1500,930);ctx.stroke();
+    ctx.strokeStyle='rgba(164,181,177,.35)';ctx.lineWidth=2;ctx.stroke();
+    for(let i=0;i<220;i++){
+      const x=90+(i*137)%1320,y=350+(i*263)%1200;
+      if(Math.hypot((x-590)/1.4,y-960)>620)continue;
+      ctx.fillStyle=i%5===0?'rgba(234,197,122,.35)':'rgba(172,174,157,.19)';ctx.fillRect(x,y,10+i%4*3,8+i%3*3);
+    }
+    // Fasci di ricerca decorativi: la visibilità delle unità rimane invariata.
+    for(const [x,y,a] of [[420,1210,-1.05],[830,1050,-.8],[270,820,-1.3]]){
+      ctx.save();ctx.translate(x,y);ctx.rotate(a);const beam=ctx.createLinearGradient(0,0,500,0);
+      beam.addColorStop(0,'rgba(250,230,174,.22)');beam.addColorStop(1,'rgba(250,230,174,0)');ctx.fillStyle=beam;
+      ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(500,-50);ctx.lineTo(500,50);ctx.closePath();ctx.fill();ctx.restore();
+    }
+    ctx.restore();
   }
   let paperPattern;
   function paperSurface(ctx,width,height) {
@@ -148,6 +181,12 @@ var TacticalPresentation = (() => {
   function groundSymbol(ctx,unit) {
     const friendly=unit.team==='player';
     ctx.save();ctx.translate(unit.x,unit.y);
+    const asset=unit.team==='player'?(unit.unitType==='flak'?'contraerea':(!unit.visualType?'base-aerea':null)):null;
+    const picture=asset&&sprites[asset];
+    if(picture&&picture.complete&&picture.naturalWidth){
+      const size=unit.unitType==='flak'?[104,70]:[240,160];
+      ctx.drawImage(picture,-size[0]/2,-size[1]/2,size[0],size[1]);ctx.restore();return;
+    }
     ctx.shadowColor='rgba(22,28,25,.45)';ctx.shadowBlur=6;ctx.shadowOffsetY=3;
     ctx.fillStyle=friendly?'#465e4d':'#65534a';ctx.strokeStyle='#e3d2a3';ctx.lineWidth=2;
     if(unit.unitType==='flak'){
@@ -155,6 +194,12 @@ var TacticalPresentation = (() => {
       ctx.beginPath();for(let i=0;i<8;i++){const a=Math.PI/8+i*Math.PI/4;const x=Math.cos(a)*21,y=Math.sin(a)*21;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.closePath();ctx.fill();ctx.stroke();
       ctx.shadowBlur=0;ctx.fillStyle='#293932';ctx.fillRect(-10,-8,20,16);ctx.strokeRect(-10,-8,20,16);
       ctx.strokeStyle='#eee0b9';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-4,-2);ctx.lineTo(13,-19);ctx.moveTo(2,3);ctx.lineTo(19,-14);ctx.stroke();
+    }else if(unit.visualType==='city'){
+      ctx.shadowBlur=0;ctx.fillStyle='rgba(216,192,145,.24)';ctx.beginPath();ctx.arc(0,0,100,0,Math.PI*2);ctx.fill();
+      for(let y=-72;y<=72;y+=24)for(let x=-100;x<=100;x+=30){
+        if(Math.abs(x)+Math.abs(y)>155)continue;ctx.fillStyle=(x+y)%3===0?'#918b76':'#73796d';ctx.fillRect(x,y,23,16);ctx.strokeStyle='#c9bea2';ctx.lineWidth=1;ctx.strokeRect(x,y,23,16);
+        ctx.fillStyle='#e7c781';ctx.fillRect(x+5,y+5,3,3);ctx.fillRect(x+15,y+5,3,3);
+      }
     }else if(unit.visualType==='harbor'){
       // Porto terrestre a ovest della linea di costa, con moli che si protendono in mare.
       ctx.shadowBlur=0;ctx.fillStyle='#7b896e';ctx.strokeStyle='#59624f';ctx.lineWidth=2;
@@ -185,5 +230,5 @@ var TacticalPresentation = (() => {
     }
     ctx.restore();
   }
-  return {abilityDisplay,chartTexture,terrainElevation,contourSegments,coastalContours,landRidge,trainingChart,chartDeskDetails,groundSymbol};
+  return {abilityDisplay,loadSprites,aircraftAsset,drawAircraftSprite,chartTexture,terrainElevation,contourSegments,coastalContours,landRidge,nightCity,trainingChart,chartDeskDetails,groundSymbol};
 })();

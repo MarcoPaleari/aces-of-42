@@ -373,10 +373,10 @@
     "windStreams": [],
     "id": "capitolo1-blitz",
     "title": "4. La notte del Blitz",
+    "visualTheme": "night",
     "terrainLayout": {
-      "type": "coast_left",
-      "coastX": 1020,
-      "landName": "Inghilterra"
+      "type": "inland_plain",
+      "landName": "Londra"
     },
     "sectorTag": "CAPITOLO I • 1941 • LONDRA",
     "story": "Una formazione si avvicina alla città. Il comando segnala una seconda incursione e ha allertato altri caccia: resistete fino al loro arrivo.",
@@ -412,6 +412,7 @@
         "name": "Città",
         "team": "player",
         "unitType": "base",
+        "visualType": "city",
         "x": 590,
         "y": 960,
         "hp": 240,
