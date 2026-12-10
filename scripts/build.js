@@ -160,6 +160,7 @@ replaceRequired('        enemy.plan = bestPlan;\n      });', '        enemy.plan
 // La carta conserva le coordinate e i livelli di terreno del prototipo.
 replaceRequired("        seaGrad.addColorStop(0, '#6c9cb3');\n        seaGrad.addColorStop(0.6, '#4f7f96');\n        seaGrad.addColorStop(1, '#386175');", "        seaGrad.addColorStop(0, '#8a9b91');\n        seaGrad.addColorStop(0.6, '#758980');\n        seaGrad.addColorStop(1, '#5d7169');");
 replaceRequired("      // Griglia di navigazione con coordinate (A-H, 1-6)","      TacticalPresentation.chartTexture(ctx, MAP_WIDTH, MAP_HEIGHT);\n\n      // Griglia di navigazione con coordinate (A-H, 1-6)");
+replaceRequired('      drawGroundUnits();\n\n      // Cornice cartografica perimetrale', "      TacticalPresentation.chartDeskDetails(ctx, MAP_WIDTH, MAP_HEIGHT, state.currentMissionKey);\n      drawGroundUnits();\n\n      // Cornice cartografica perimetrale");
 replaceRequired("ctx.strokeStyle = 'rgba(245, 215, 145, 0.16)';", "ctx.strokeStyle = 'rgba(222, 209, 171, 0.07)';");
 // Le sagome effettive rimangono leggibili anche quando la mappa è molto ridotta.
 replaceRequired('      ctx.translate(x, y);\n      ctx.rotate(angle);\n      if (isGhost) ctx.globalAlpha = 0.45;', '      ctx.translate(x, y);\n      ctx.rotate(angle);\n      if (!isGhost) { const iconScale = Math.max(1, 0.75 / state.camera.zoom); ctx.scale(iconScale, iconScale); }\n      if (isGhost) ctx.globalAlpha = 0.45;');
