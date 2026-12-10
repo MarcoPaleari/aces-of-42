@@ -56,7 +56,7 @@
         "label": "Virata"
       }
     },
-    "story": "Estate 1940. Due caccia intercettano una formazione nemica sul Canale. Episodio immaginario ispirato alla Battaglia d'Inghilterra.",
+    "story": "Estate 1940. Due caccia intercettano una formazione nemica sul Canale, mentre la battaglia per la difesa dell'Inghilterra infuria.",
     "objective": {
       "type": "eliminate_all",
       "label": "Abbatti entrambi i caccia nemici"
@@ -134,6 +134,7 @@
     "windStreams": [],
     "id": "capitolo1-allarme",
     "title": "2. Allarme sulla costa",
+    "terrainLayout": {"type":"coast_left","coastX":1020,"landName":"Costa britannica"},
     "sectorTag": "CAPITOLO I • ESTATE 1940 • COSTA BRITANNICA",
     "story": "I bombardieri nemici puntano verso una base costiera. La scorta tenta di tenere occupati i caccia: fermare i bombardieri è la priorità.",
     "objective": {
@@ -233,6 +234,7 @@
     "windStreams": [],
     "id": "aurora-porto",
     "title": "3. Il porto tra i rilievi",
+    "terrainLayout": {"type":"coast_left","coastX":1020,"landName":"Costa britannica"},
     "sectorTag": "CAPITOLO I • 1941 • COSTA BRITANNICA",
     "story": "Un deposito costiero è minacciato dai bombardieri. La contraerea è pronta, ma i rilievi possono offrire copertura a entrambe le formazioni.",
     "objective": {
@@ -359,8 +361,9 @@
     "windStreams": [],
     "id": "capitolo1-blitz",
     "title": "4. La notte del Blitz",
+    "terrainLayout": {"type":"coast_left","coastX":1020,"landName":"Inghilterra"},
     "sectorTag": "CAPITOLO I • 1941 • LONDRA",
-    "story": "Una formazione si avvicina alla città. Il comando segnala una seconda incursione e ha allertato altri caccia: resistete fino al loro arrivo. Episodio immaginario ispirato al Blitz.",
+    "story": "Una formazione si avvicina alla città. Il comando segnala una seconda incursione e ha allertato altri caccia: resistete fino al loro arrivo.",
     "objective": {
       "type": "protect_targets",
       "targetId": "citta",

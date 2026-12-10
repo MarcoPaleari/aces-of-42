@@ -14,6 +14,30 @@ var TacticalPresentation = (() => {
     for(let x=160;x<width;x+=320)for(let y=160;y<height;y+=320){ctx.beginPath();ctx.moveTo(x-9,y);ctx.lineTo(x+9,y);ctx.moveTo(x,y-9);ctx.lineTo(x,y+9);ctx.stroke();}
     ctx.restore();
   }
+  // Le isoipse sono solo cartografiche: le creste che bloccano il volo restano separate.
+  function coastalContours(ctx,width,height,layout) {
+    if (!layout || layout.type!=='coast_left') return;
+    const coast=layout.coastX||650;
+    ctx.save();ctx.beginPath();ctx.moveTo(0,0);
+    for(let y=0;y<=height;y+=60)ctx.lineTo(coast+Math.sin(y*.006)*48+Math.cos(y*.015)*22,y);
+    ctx.lineTo(0,height);ctx.closePath();ctx.clip();
+    ctx.strokeStyle='rgba(65,76,53,.28)';ctx.lineWidth=1.3;
+    for(let cy=120;cy<height+300;cy+=360){
+      for(let cx=80;cx<coast+250;cx+=420){
+        for(let band=0;band<7;band++){
+          const rx=60+band*26,ry=45+band*21;
+          ctx.beginPath();
+          for(let i=0;i<=72;i++){
+            const a=i*Math.PI/36,w=1+.13*Math.sin(3*a+cy*.01)+.07*Math.cos(5*a+cx*.01);
+            const x=cx+Math.cos(a)*rx*w,y=cy+Math.sin(a)*ry*w;
+            if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+          }
+          ctx.closePath();ctx.stroke();
+        }
+      }
+    }
+    ctx.restore();
+  }
   let paperPattern;
   function paperSurface(ctx,width,height) {
     if (!paperPattern) {
@@ -101,13 +125,21 @@ var TacticalPresentation = (() => {
       ctx.shadowBlur=0;ctx.fillStyle='#293932';ctx.fillRect(-10,-8,20,16);ctx.strokeRect(-10,-8,20,16);
       ctx.strokeStyle='#eee0b9';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-4,-2);ctx.lineTo(13,-19);ctx.moveTo(2,3);ctx.lineTo(19,-14);ctx.stroke();
     }else{
-      // Deposito: due edifici, tetti a falde e tracce di magazzino.
-      ctx.fillRect(-23,-11,28,23);ctx.strokeRect(-23,-11,28,23);ctx.fillRect(7,-4,18,16);ctx.strokeRect(7,-4,18,16);
-      ctx.shadowBlur=0;ctx.fillStyle='#baac87';ctx.beginPath();ctx.moveTo(-26,-11);ctx.lineTo(-9,-21);ctx.lineTo(8,-11);ctx.closePath();ctx.fill();ctx.stroke();
-      ctx.fillStyle='#263830';ctx.fillRect(-15,2,7,10);ctx.fillRect(13,3,6,9);
-      ctx.strokeStyle='rgba(235,219,179,.6)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-20,-6);ctx.lineTo(2,-6);ctx.moveTo(10,0);ctx.lineTo(22,0);ctx.stroke();
+      // Complesso visto dall'alto: piste, piazzali e magazzini, non un marcatore.
+      ctx.shadowBlur=0;ctx.fillStyle='#87916e';ctx.strokeStyle='#5e644f';ctx.lineWidth=1.4;
+      ctx.beginPath();ctx.moveTo(-76,-39);ctx.lineTo(69,-46);ctx.lineTo(83,40);ctx.lineTo(-69,46);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.save();ctx.rotate(-.16);
+      ctx.fillStyle='#777b6c';ctx.fillRect(-68,-12,136,24);
+      ctx.strokeStyle='#c8c0a3';ctx.lineWidth=1;ctx.strokeRect(-68,-12,136,24);
+      ctx.setLineDash([8,7]);ctx.beginPath();ctx.moveTo(-60,0);ctx.lineTo(60,0);ctx.stroke();ctx.setLineDash([]);
+      ctx.restore();
+      ctx.strokeStyle='#b8ad8d';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-33,4);ctx.lineTo(-38,30);ctx.lineTo(55,30);ctx.stroke();
+      for(const [x,y,w,h] of [[-50,22,22,12],[-19,24,25,13],[15,21,24,14],[46,20,19,12],[-45,-35,26,12],[0,-38,30,12]]){
+        ctx.fillStyle='#595c4e';ctx.fillRect(x+2,y+2,w,h);ctx.fillStyle='#c2b79a';ctx.fillRect(x,y,w,h);ctx.strokeStyle='#555948';ctx.lineWidth=1;ctx.strokeRect(x,y,w,h);
+        ctx.beginPath();ctx.moveTo(x+2,y+h/2);ctx.lineTo(x+w-2,y+h/2);ctx.stroke();
+      }
     }
     ctx.restore();
   }
-  return {abilityDisplay,chartTexture,trainingChart,chartDeskDetails,groundSymbol};
+  return {abilityDisplay,chartTexture,coastalContours,trainingChart,chartDeskDetails,groundSymbol};
 })();

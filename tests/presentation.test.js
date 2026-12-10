@@ -17,3 +17,11 @@ test('training mission introduces controls without active bonuses',()=>{
   assert.equal(missions[0].tutorial,true);assert.equal(missions[0].playerFleet.length,1);
   assert.deepEqual(missions[0].abilityLimits.fighter,[]);
 });
+test('chapter coastal objectives have land beneath them and narrative without production notes',()=>{
+  const missions=JSON.parse(readFileSync('content/aurora.json','utf8'));
+  for(const mission of missions.slice(1)) assert.doesNotMatch(mission.story,/episodio immaginario|ispirato/i);
+  for(const mission of missions.filter(m=>m.objective.type==='protect_targets')){
+    assert.equal(mission.terrainLayout.type,'coast_left');
+    for(const g of mission.groundUnits) assert.ok(g.x < mission.terrainLayout.coastX-70, `${mission.title}: ${g.name}`);
+  }
+});

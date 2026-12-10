@@ -233,7 +233,7 @@ replaceRequired("        seaGrad.addColorStop(0, '#6c9cb3');\n        seaGrad.ad
 replaceRequired("ctx.strokeStyle = c % 2 === 0 ? 'rgba(255, 250, 235, 0.16)' : 'rgba(255, 250, 235, 0.08)';", "ctx.strokeStyle = 'transparent';");
 replaceRequired("ctx.strokeStyle = r % 2 === 0 ? 'rgba(255, 250, 235, 0.16)' : 'rgba(255, 250, 235, 0.08)';", "ctx.strokeStyle = 'transparent';");
 replaceRequired('      // Rosa dei venti centrale in ottone\n      ctx.save();', "      // La rosa dei venti viene disegnata sulla carta.\n      if (false) {\n      ctx.save();");
-replaceRequired('      drawTerrainLayout();', "      }\n      drawTerrainLayout();\n      TacticalPresentation.trainingChart(ctx, MAP_WIDTH, MAP_HEIGHT);");
+replaceRequired('      drawTerrainLayout();', "      }\n      drawTerrainLayout();\n      TacticalPresentation.coastalContours(ctx, MAP_WIDTH, MAP_HEIGHT, state.terrainLayout);\n      TacticalPresentation.trainingChart(ctx, MAP_WIDTH, MAP_HEIGHT);");
 replaceRequired('      for (let i = 0; i < 16; i++) {\n        state.clouds.push({', "      for (let i = 0; i < 5; i++) {\n        state.clouds.push({");
 replaceRequired("alpha: state.currentBiome === 'desert' ? 0.05 : 0.10", "alpha: state.currentBiome === 'desert' ? 0.035 : 0.045");
 replaceRequired('      drawGroundUnits();\n\n      // Cornice cartografica perimetrale', "      TacticalPresentation.chartDeskDetails(ctx, MAP_WIDTH, MAP_HEIGHT, state.currentMissionKey);\n      drawGroundUnits();\n\n      // Cornice cartografica perimetrale");
@@ -253,6 +253,9 @@ const groundStart=html.indexOf('        ctx.translate(g.x, g.y);',html.indexOf('
 const groundEnd=html.indexOf('        const barW = 42;',groundStart);
 if(groundStart<0||groundEnd<0)throw Error('Grafica delle strutture non trovata');
 html=html.slice(0,groundStart)+`        TacticalPresentation.groundSymbol(ctx, g);\n        ctx.translate(g.x, g.y);\n`+html.slice(groundEnd);
+replaceRequired('        ctx.fillRect(-barW * 0.5, -24, barW, 5);', "        const groundLabelY = g.unitType === 'flak' ? -24 : -62;\n        ctx.fillRect(-barW * 0.5, groundLabelY, barW, 5);");
+replaceRequired('        ctx.fillRect(-barW * 0.5, -24, barW * hpRatio, 5);', '        ctx.fillRect(-barW * 0.5, groundLabelY, barW * hpRatio, 5);');
+replaceRequired('        ctx.fillText(g.name, 0, 26);', "        ctx.fillText(g.name, 0, g.unitType === 'flak' ? 26 : 62);");
 // I badge delle abilità usano colori e sigle da plancia, non emoji.
 replaceRequired("          : (isActive ? 'rgba(217, 119, 6, 0.96)' : 'rgba(15, 23, 42, 0.94)');", "          : (isActive ? 'rgba(151, 117, 61, 0.98)' : 'rgba(42, 52, 45, 0.97)');");
 replaceRequired("        ctx.strokeStyle = isCooling ? '#57534e' : (isActive ? '#fef08a' : '#38bdf8');", "        ctx.strokeStyle = isCooling ? '#706d60' : (isActive ? '#f1dda6' : '#cbb98a');");
