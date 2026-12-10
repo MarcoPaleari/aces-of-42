@@ -272,27 +272,30 @@
     "tacticalTip": "Le creste scure bloccano il fuoco e distruggono gli aerei che le toccano. La contraerea spara automaticamente ai nemici a portata.",
     "islands": [
       {
-        "x": 1200,
-        "y": 620,
-        "baseR": 145,
+        "x": 650,
+        "y": 430,
+        "baseR": 210,
+        "landRidge": true,
         "seed": 3,
-        "name": "Isola Nord"
+        "name": "Alture Nord"
       },
       {
-        "x": 1350,
-        "y": 1300,
-        "baseR": 170,
+        "x": 690,
+        "y": 1490,
+        "baseR": 210,
+        "landRidge": true,
         "seed": 7,
-        "name": "Isola Sud"
+        "name": "Alture Sud"
       }
     ],
     "groundUnits": [
       {
         "id": "base",
-        "name": "Deposito alleato",
+        "name": "Porto e depositi",
         "team": "player",
         "unitType": "base",
-        "x": 610,
+        "visualType": "harbor",
+        "x": 930,
         "y": 960,
         "hp": 180,
         "range": 0,

@@ -38,6 +38,27 @@ var TacticalPresentation = (() => {
     }
     ctx.restore();
   }
+  function landRidge(ctx,ridge) {
+    ctx.save();ctx.translate(ridge.x,ridge.y);
+    for(let n=6;n>=1;n--){
+      const rx=ridge.baseR*(.35+n*.14),ry=rx*.72;
+      ctx.beginPath();
+      for(let i=0;i<=64;i++){
+        const a=i*Math.PI/32,w=1+.09*Math.sin(3*a+ridge.seed)+.05*Math.cos(5*a-ridge.seed);
+        const x=Math.cos(a)*rx*w,y=Math.sin(a)*ry*w;
+        if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+      }
+      ctx.closePath();ctx.fillStyle=n===6?'rgba(112,126,91,.18)':'rgba(112,107,79,.07)';ctx.fill();
+      ctx.strokeStyle='rgba(82,80,58,.38)';ctx.lineWidth=1.5;ctx.stroke();
+    }
+    ctx.restore();
+    const poly=ridge.peakPoly||[];
+    if(poly.length){
+      ctx.save();ctx.beginPath();poly.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();
+      ctx.fillStyle='#827b60';ctx.fill();ctx.strokeStyle='#e3c18b';ctx.lineWidth=2;ctx.stroke();
+      ctx.font='700 11px Inter,sans-serif';ctx.textAlign='center';ctx.fillStyle='#f6ead3';ctx.fillText('▲ RILIEVO',ridge.x,ridge.y+4);ctx.restore();
+    }
+  }
   let paperPattern;
   function paperSurface(ctx,width,height) {
     if (!paperPattern) {
@@ -124,6 +145,19 @@ var TacticalPresentation = (() => {
       ctx.beginPath();for(let i=0;i<8;i++){const a=Math.PI/8+i*Math.PI/4;const x=Math.cos(a)*21,y=Math.sin(a)*21;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.closePath();ctx.fill();ctx.stroke();
       ctx.shadowBlur=0;ctx.fillStyle='#293932';ctx.fillRect(-10,-8,20,16);ctx.strokeRect(-10,-8,20,16);
       ctx.strokeStyle='#eee0b9';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-4,-2);ctx.lineTo(13,-19);ctx.moveTo(2,3);ctx.lineTo(19,-14);ctx.stroke();
+    }else if(unit.visualType==='harbor'){
+      // Porto terrestre a ovest della linea di costa, con moli che si protendono in mare.
+      ctx.shadowBlur=0;ctx.fillStyle='#7b896e';ctx.strokeStyle='#59624f';ctx.lineWidth=2;
+      ctx.beginPath();ctx.moveTo(-140,-125);ctx.lineTo(35,-125);ctx.lineTo(60,-105);ctx.lineTo(60,125);ctx.lineTo(-140,125);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.fillStyle='#b8ad8d';
+      for(const y of [-90,-25,40,105]){ctx.fillRect(40,y,140,17);ctx.strokeRect(40,y,140,17);}
+      ctx.strokeStyle='#c2b69a';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(-100,-100);ctx.lineTo(-100,100);ctx.moveTo(-100,0);ctx.lineTo(58,0);ctx.stroke();
+      for(const [x,y,w,h] of [[-80,-104,40,23],[-28,-103,40,23],[-79,-64,51,23],[-14,-59,37,22],[-77,26,47,24],[-15,33,40,25],[-75,70,42,23],[-20,75,47,20]]){
+        ctx.fillStyle='#4f564a';ctx.fillRect(x+3,y+3,w,h);ctx.fillStyle='#c2b79a';ctx.fillRect(x,y,w,h);ctx.strokeStyle='#626758';ctx.lineWidth=1;ctx.strokeRect(x,y,w,h);ctx.beginPath();ctx.moveTo(x+2,y+h/2);ctx.lineTo(x+w-2,y+h/2);ctx.stroke();
+      }
+      // Navi affiancate ai moli e gru sulle banchine.
+      for(const y of [-63,8,72]){ctx.fillStyle='#394c4c';ctx.beginPath();ctx.moveTo(94,y);ctx.lineTo(165,y);ctx.lineTo(174,y+6);ctx.lineTo(165,y+12);ctx.lineTo(94,y+12);ctx.lineTo(86,y+6);ctx.closePath();ctx.fill();ctx.fillStyle='#ccc3a9';ctx.fillRect(117,y+3,22,6);}
+      ctx.strokeStyle='#635d4c';ctx.lineWidth=3;for(const y of [-82,-17,48,113]){ctx.beginPath();ctx.moveTo(68,y);ctx.lineTo(68,y-20);ctx.lineTo(89,y-20);ctx.lineTo(89,y-8);ctx.stroke();}
     }else{
       // Complesso visto dall'alto: piste, piazzali e magazzini, non un marcatore.
       ctx.shadowBlur=0;ctx.fillStyle='#87916e';ctx.strokeStyle='#5e644f';ctx.lineWidth=1.4;
@@ -141,5 +175,5 @@ var TacticalPresentation = (() => {
     }
     ctx.restore();
   }
-  return {abilityDisplay,chartTexture,coastalContours,trainingChart,chartDeskDetails,groundSymbol};
+  return {abilityDisplay,chartTexture,coastalContours,landRidge,trainingChart,chartDeskDetails,groundSymbol};
 })();

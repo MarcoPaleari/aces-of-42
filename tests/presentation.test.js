@@ -8,6 +8,13 @@ test('bonus presentation can be overridden without changing its mechanics',()=>{
   const result=context.TacticalPresentation.abilityDisplay(ability,{tight_turn:{symbol:'V',label:'Stretta'}});
   assert.equal(result.symbol,'V');assert.equal(result.label,'Stretta');assert.equal(ability.shortLabel,'Virata');
 });
+test('port mission places harbor at the coast and hills on land',()=>{
+  const mission=JSON.parse(readFileSync('content/aurora.json','utf8')).find(m=>m.title.includes('porto tra i rilievi'));
+  const port=mission.groundUnits.find(g=>g.id===mission.objective.targetId);
+  assert.equal(port.visualType,'harbor');
+  assert.ok(mission.terrainLayout.coastX-port.x<160);
+  assert.ok(mission.islands.every(hill=>hill.landRidge && hill.x+hill.baseR<mission.terrainLayout.coastX));
+});
 test('fallback bonus presentation contains no emoji',()=>{
   const result=context.TacticalPresentation.abilityDisplay({id:'tight_turn',shortLabel:'Virata'},null);
   assert.equal(result.symbol,'↶');assert.equal(result.label,'Virata');
