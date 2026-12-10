@@ -233,7 +233,7 @@ replaceRequired("        seaGrad.addColorStop(0, '#6c9cb3');\n        seaGrad.ad
 replaceRequired("ctx.strokeStyle = c % 2 === 0 ? 'rgba(255, 250, 235, 0.16)' : 'rgba(255, 250, 235, 0.08)';", "ctx.strokeStyle = 'transparent';");
 replaceRequired("ctx.strokeStyle = r % 2 === 0 ? 'rgba(255, 250, 235, 0.16)' : 'rgba(255, 250, 235, 0.08)';", "ctx.strokeStyle = 'transparent';");
 replaceRequired('      // Rosa dei venti centrale in ottone\n      ctx.save();', "      // La rosa dei venti viene disegnata sulla carta.\n      if (false) {\n      ctx.save();");
-replaceRequired('      drawTerrainLayout();', "      }\n      drawTerrainLayout();\n      TacticalPresentation.coastalContours(ctx, MAP_WIDTH, MAP_HEIGHT, state.terrainLayout);\n      TacticalPresentation.trainingChart(ctx, MAP_WIDTH, MAP_HEIGHT);");
+replaceRequired('      drawTerrainLayout();', "      }\n      drawTerrainLayout();\n      TacticalPresentation.coastalContours(ctx, MAP_WIDTH, MAP_HEIGHT, state.terrainLayout, state.islands);\n      TacticalPresentation.trainingChart(ctx, MAP_WIDTH, MAP_HEIGHT);");
 replaceRequired('      state.islands.forEach(drawCartographicIsland);', '      state.islands.forEach(island => island.landRidge ? TacticalPresentation.landRidge(ctx, island) : drawCartographicIsland(island));');
 replaceRequired('      for (let i = 0; i < 16; i++) {\n        state.clouds.push({', "      for (let i = 0; i < 5; i++) {\n        state.clouds.push({");
 replaceRequired("alpha: state.currentBiome === 'desert' ? 0.05 : 0.10", "alpha: state.currentBiome === 'desert' ? 0.035 : 0.045");

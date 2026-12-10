@@ -14,44 +14,54 @@ var TacticalPresentation = (() => {
     for(let x=160;x<width;x+=320)for(let y=160;y<height;y+=320){ctx.beginPath();ctx.moveTo(x-9,y);ctx.lineTo(x+9,y);ctx.moveTo(x,y-9);ctx.lineTo(x,y+9);ctx.stroke();}
     ctx.restore();
   }
-  // Le isoipse sono solo cartografiche: le creste che bloccano il volo restano separate.
-  function coastalContours(ctx,width,height,layout) {
+  // Un unico campo di quote evita curve sovrapposte o ripetute come timbri.
+  function terrainElevation(x,y,ridges=[]) {
+    let z=.19+.12*Math.sin(x/260+y/710)+.09*Math.cos(y/310-x/520)
+      +.045*Math.sin(x/110+y/180)*Math.cos(y/240-x/260);
+    for(const [cx,cy,rx,ry,h] of [[150,230,340,270,.33],[430,1040,360,540,.36],[110,1740,280,340,.28],[790,820,320,260,.14]]){
+      z+=h*Math.exp(-((x-cx)**2/rx**2+(y-cy)**2/ry**2));
+    }
+    for(const ridge of ridges.filter(r=>r.landRidge)){
+      const rx=ridge.baseR*1.35,ry=ridge.baseR*1.05;
+      z+=.47*Math.exp(-((x-ridge.x)**2/rx**2+(y-ridge.y)**2/ry**2));
+    }
+    return z;
+  }
+  function contourSegments(width,height,ridges=[]) {
+    const step=24, lines=[], rows=[];
+    for(let y=0;y<=height+step;y+=step){const row=[];for(let x=0;x<=width+step;x+=step)row.push({x,y,z:terrainElevation(x,y,ridges)});rows.push(row);}
+    // Ogni cella viene divisa in triangoli per risolvere senza ambiguità i valichi.
+    for(let level=.12;level<=1.08;level+=.06){
+      for(let j=0;j<rows.length-1;j++)for(let i=0;i<rows[j].length-1;i++){
+        const a=rows[j][i],b=rows[j][i+1],c=rows[j+1][i+1],d=rows[j+1][i];
+        for(const tri of [[a,b,c],[a,c,d]]){
+          const hits=[];
+          for(let k=0;k<3;k++){
+            const p=tri[k],q=tri[(k+1)%3];
+            if((p.z<level)===(q.z<level))continue;
+            const t=(level-p.z)/(q.z-p.z);hits.push([p.x+(q.x-p.x)*t,p.y+(q.y-p.y)*t]);
+          }
+          if(hits.length===2)lines.push({a:hits[0],b:hits[1],level});
+        }
+      }
+    }
+    return lines;
+  }
+  let contourCacheKey='',contourCache=[];
+  // Isoipse decorative; il contorno delle creste rimane la geometria di collisione.
+  function coastalContours(ctx,width,height,layout,ridges=[]) {
     if (!layout || layout.type!=='coast_left') return;
     const coast=layout.coastX||650;
     ctx.save();ctx.beginPath();ctx.moveTo(0,0);
     for(let y=0;y<=height;y+=60)ctx.lineTo(coast+Math.sin(y*.006)*48+Math.cos(y*.015)*22,y);
     ctx.lineTo(0,height);ctx.closePath();ctx.clip();
-    ctx.strokeStyle='rgba(65,76,53,.28)';ctx.lineWidth=1.3;
-    for(let cy=120;cy<height+300;cy+=360){
-      for(let cx=80;cx<coast+250;cx+=420){
-        for(let band=0;band<7;band++){
-          const rx=60+band*26,ry=45+band*21;
-          ctx.beginPath();
-          for(let i=0;i<=72;i++){
-            const a=i*Math.PI/36,w=1+.13*Math.sin(3*a+cy*.01)+.07*Math.cos(5*a+cx*.01);
-            const x=cx+Math.cos(a)*rx*w,y=cy+Math.sin(a)*ry*w;
-            if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
-          }
-          ctx.closePath();ctx.stroke();
-        }
-      }
-    }
+    const key=JSON.stringify([coast,height,ridges.map(r=>[r.x,r.y,r.baseR,r.landRidge])]);
+    if(key!==contourCacheKey){contourCache=contourSegments(coast+90,height,ridges);contourCacheKey=key;}
+    ctx.strokeStyle='rgba(65,76,53,.33)';ctx.lineWidth=1.4;ctx.beginPath();
+    for(const s of contourCache){ctx.moveTo(s.a[0],s.a[1]);ctx.lineTo(s.b[0],s.b[1]);}ctx.stroke();
     ctx.restore();
   }
   function landRidge(ctx,ridge) {
-    ctx.save();ctx.translate(ridge.x,ridge.y);
-    for(let n=6;n>=1;n--){
-      const rx=ridge.baseR*(.35+n*.14),ry=rx*.72;
-      ctx.beginPath();
-      for(let i=0;i<=64;i++){
-        const a=i*Math.PI/32,w=1+.09*Math.sin(3*a+ridge.seed)+.05*Math.cos(5*a-ridge.seed);
-        const x=Math.cos(a)*rx*w,y=Math.sin(a)*ry*w;
-        if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
-      }
-      ctx.closePath();ctx.fillStyle=n===6?'rgba(112,126,91,.18)':'rgba(112,107,79,.07)';ctx.fill();
-      ctx.strokeStyle='rgba(82,80,58,.38)';ctx.lineWidth=1.5;ctx.stroke();
-    }
-    ctx.restore();
     const poly=ridge.peakPoly||[];
     if(poly.length){
       ctx.save();ctx.beginPath();poly.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();
@@ -175,5 +185,5 @@ var TacticalPresentation = (() => {
     }
     ctx.restore();
   }
-  return {abilityDisplay,chartTexture,coastalContours,landRidge,trainingChart,chartDeskDetails,groundSymbol};
+  return {abilityDisplay,chartTexture,terrainElevation,contourSegments,coastalContours,landRidge,trainingChart,chartDeskDetails,groundSymbol};
 })();

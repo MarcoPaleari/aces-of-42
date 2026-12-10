@@ -8,6 +8,16 @@ test('bonus presentation can be overridden without changing its mechanics',()=>{
   const result=context.TacticalPresentation.abilityDisplay(ability,{tight_turn:{symbol:'V',label:'Stretta'}});
   assert.equal(result.symbol,'V');assert.equal(result.label,'Stretta');assert.equal(ability.shortLabel,'Virata');
 });
+test('contours follow one shared elevation field rather than overlapping decorative rings',()=>{
+  const {contourSegments,terrainElevation}=context.TacticalPresentation;
+  const hills=[{x:650,y:430,baseR:210,landRidge:true}];
+  const lines=contourSegments(1020,1920,hills);
+  assert.ok(lines.length>100);
+  assert.ok(terrainElevation(650,430,hills)>terrainElevation(1000,430,hills));
+  for(const segment of lines) for(const [x,y] of [segment.a,segment.b]){
+    assert.ok(Math.abs(terrainElevation(x,y,hills)-segment.level)<.035);
+  }
+});
 test('port mission places harbor at the coast and hills on land',()=>{
   const mission=JSON.parse(readFileSync('content/aurora.json','utf8')).find(m=>m.title.includes('porto tra i rilievi'));
   const port=mission.groundUnits.find(g=>g.id===mission.objective.targetId);
