@@ -1,5 +1,7 @@
 # Missioni
 
+Le presentazioni narrative dei capitoli sono definite in `content/capitoli.json`: `firstMission` è l'ID che apre automaticamente la presentazione, `missions` elenca le missioni associate, mentre `title`, `period` e `story` contengono il testo. Dalle schede operative delle missioni associate si può rileggere l'introduzione. ID inesistenti o assegnati a più capitoli vengono rifiutati dalla build.
+
 La campagna iniziale è un array JSON in `content/aurora.json`; i cinque scenari sperimentali sono separati in `content/scenari-prova.json` e compaiono nel selettore con il prefisso «Prova». Dopo aver modificato i dati, esegui `npm run build` per incorporarli in `gioco.html` e `index.html`, poi `npm test`. Non serve un server per giocare al file generato. Il formato non è ancora stabilizzato. Ogni missione dovrebbe avere un `id` stabile e unico: serve per conservare il miglior punteggio se si cambia l'ordine delle missioni.
 
 Ogni missione richiede `title`, `objective`, `playerFleet` ed `enemyFleet`. `sectorTag`, `story` e `tacticalTip` sono mostrati nel briefing. I velivoli hanno `id` unico, `name`, `planeClass`, `dx`, `dy` (relativi al centro della mappa 2560×1920) e `angle` in radianti. Le classi disponibili sono quelle del prototipo: `fighter`, `bomber`, `scout`, `thunderbolt`, `jet`.
