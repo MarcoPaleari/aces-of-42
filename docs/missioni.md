@@ -95,3 +95,9 @@ Con `retarget: "when_invalid"` la postazione mantiene il bersaglio finché è va
 I flag `abilityCone`, `abilityDamage`, `abilityNoFire` e `ambush` indicano rispettivamente se la postazione risente del modificatore di cono del bonus, del modificatore di danno, della manovra che impedisce il fuoco e del bonus imboscata aria-aria. `enemy` permette di sovrascrivere i parametri della singola postazione per la versione nemica dello stesso aereo. Per i velivoli esistenti sono state create postazioni esplicite con i valori precedenti, inclusa la torretta del bombardiere a 360°; i campi legacy restano disponibili per compatibilità ma, se esiste `weapons`, la configurazione delle postazioni determina il fuoco e gli archi mostrati.
 
 In pianificazione gli archi alleati rappresentano la posizione prevista a fine rotta. Selezionando un velivolo si leggono le postazioni aggiuntive e le relative gittate; ispezionando un nemico si vedono quelle nella sua posizione attuale, senza rivelarne la rotta. I settori sono limitati dai rilievi e solo una postazione configurata esplicitamente a 360° produce un anello completo.
+
+## Carta e obiettivi
+
+Le missioni sono definite in `content/aurora.json`; le caratteristiche dei velivoli sono condivise in `content/aircraft.json`. Per le mappe costiere, `terrainLayout` definisce costa, eventuale baia, promontori e zone pianeggianti; `islands` contiene i rilievi e `groundUnits` posizioni e tipi delle strutture. Per il Blitz, `terrainLayout.nightMap` contiene i punti di fiume e strade e i centri e raggi dei quartieri. Le coordinate usano la carta di 2560 × 1920 unità.
+
+Il motore in `src/presentation.js` interpreta questi dati e disegna i simboli: pista, porto, contraerea e sagome non sono file grafici di mappa indipendenti. Alcuni dettagli decorativi, come ponti e fasci di ricerca del Blitz, sono ancora definiti nel codice. Dopo una modifica, eseguire `npm test` per rigenerare e verificare `gioco.html` e `index.html`.

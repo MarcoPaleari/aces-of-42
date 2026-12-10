@@ -76,9 +76,9 @@ var MissionBriefing=(()=>{
         ctx.fillStyle='#716c50';ctx.beginPath();ctx.moveTo(250,35);ctx.lineTo(305,16);ctx.lineTo(350,52);ctx.lineTo(338,145);ctx.lineTo(285,165);ctx.lineTo(245,125);ctx.closePath();ctx.fill();ctx.strokeStyle='#ded1a5';ctx.lineWidth=2;ctx.stroke();
         ctx.setLineDash([8,6]);ctx.strokeStyle='#ffd38a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(110,75);ctx.lineTo(250,75);ctx.stroke();ctx.setLineDash([]);
         ctx.strokeStyle='#e67f72';ctx.beginPath();ctx.moveTo(445,145);ctx.lineTo(520,65);ctx.stroke();
-        ctx.fillStyle='#fff4d8';ctx.font='bold 14px sans-serif';ctx.fillText('TIRO BLOCCATO',175,50);ctx.fillText('CRESTA',300,100);ctx.fillText('FUOCO AUTO',460,180);
+        ctx.fillStyle='#fff4d8';ctx.font='bold 14px sans-serif';ctx.fillText('TIRO BLOCCATO',175,50);ctx.fillText('CRESTA',300,100);ctx.fillText('FUOCO AUTO',460,175);
         plane('player',90,75,0);plane('enemy',520,65,Math.PI);
-        if(typeof TacticalPresentation!=='undefined')TacticalPresentation.groundSymbol(ctx,{x:445,y:145,unitType:'flak',team:'player'});
+        if(typeof TacticalPresentation!=='undefined')TacticalPresentation.groundSymbol(ctx,{x:445,y:145,unitType:'flak',team:'player',visualType:'chart_flak'});
       }
     }
     const copy=document.createElement('p');copy.textContent=guideText(kind);section.appendChild(copy);container.appendChild(section);

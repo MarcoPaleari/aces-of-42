@@ -144,9 +144,9 @@
       "landName": "Costa britannica",
       "flatAreas": [
         {
-          "x": 610,
+          "x": 790,
           "y": 960,
-          "radius": 140,
+          "radius": 175,
           "transition": 160
         }
       ]
@@ -183,7 +183,7 @@
         "name": "Base costiera",
         "team": "player",
         "unitType": "base",
-        "x": 610,
+        "x": 790,
         "y": 960,
         "hp": 180,
         "range": 0,
@@ -426,7 +426,8 @@
     "visualTheme": "night",
     "terrainLayout": {
       "type": "inland_plain",
-      "landName": "Londra"
+      "landName": "Londra",
+      "nightMap": {"river": [[-120, 1190], [250, 1115], [520, 1080], [850, 1120], [1130, 1020], [1470, 1050], [1790, 930], [2110, 980], [2680, 880]], "roads": [[[-120, 890], [220, 870], [590, 960], [1040, 850], [1500, 800], [2050, 730], [2700, 770]], [[-100, 1370], [250, 1270], [600, 1260], [1000, 1300], [1470, 1170], [2050, 1260], [2690, 1160]], [[260, -100], [330, 400], [590, 960], [770, 1410], [860, 2020]], [[1080, -100], [1000, 450], [980, 850], [1130, 1340], [1190, 2020]]], "districts": [[590, 960, 270, 185], [335, 790, 210, 135], [850, 825, 230, 150], [715, 1320, 245, 130], [1230, 865, 165, 110], [1470, 1210, 170, 115]]}
     },
     "sectorTag": "ATTO I • 1941 • LONDRA",
     "story": "Una formazione si avvicina alla città. Il comando segnala una seconda incursione e ha allertato altri caccia: resistete fino al loro arrivo.",

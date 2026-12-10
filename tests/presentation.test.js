@@ -99,7 +99,8 @@ test('fighter sprite selection distinguishes sides and leaves other classes avai
 });
 
 test('night river and roads form a continuous chart over the entire map',()=>{
- const layout=context.TacticalPresentation.nightLayout(2560,1920);
+ const m=JSON.parse(readFileSync('content/aurora.json','utf8')).find(m=>m.id==='capitolo1-blitz');
+ const layout=context.TacticalPresentation.nightLayout(2560,1920,m.terrainLayout.nightMap);
  assert.ok(layout.river[0].x<0);assert.ok(layout.river.at(-1).x>2560);
  assert.ok(layout.roads.some(r=>r[0].x<0&&r.at(-1).x>2560));
  assert.ok(layout.districts.some(d=>Math.hypot(d.x-590,d.y-960)<150));
@@ -108,8 +109,31 @@ test('night river and roads form a continuous chart over the entire map',()=>{
 test('night chart and city target draw with the canvas API',()=>{
  const calls=[];const gradient={addColorStop(){}};
  const ctx=new Proxy({}, {get(target,key){if(key==='createLinearGradient')return ()=>gradient;return (...args)=>calls.push([key,...args]);},set(){return true;}});
- context.TacticalPresentation.nightCity(ctx,2560,1920);
+ const m=JSON.parse(readFileSync('content/aurora.json','utf8')).find(m=>m.id==='capitolo1-blitz');
+ context.TacticalPresentation.nightCity(ctx,2560,1920,m.terrainLayout.nightMap);
  context.TacticalPresentation.groundSymbol(ctx,{x:590,y:960,team:'player',unitType:'base',visualType:'city'});
  assert.ok(calls.some(c=>c[0]==='lineTo'&&c[1]>2560));
  assert.ok(calls.some(c=>c[0]==='arc'&&c[3]===45));
+});
+
+test('coastal airfield is on flat land near the shoreline and has room for a runway',()=>{
+ const m=JSON.parse(readFileSync('content/aurora.json','utf8')).find(m=>m.id==='capitolo1-allarme');
+ const base=m.groundUnits.find(g=>g.id===m.objective.targetId);
+ const distance=context.TacticalPresentation.shoreX(base.y,m.terrainLayout)-base.x;
+ assert.ok(distance>=130&&distance<=280);
+ assert.ok(m.terrainLayout.flatAreas.some(a=>a.x===base.x&&a.y===base.y&&a.radius>=160));
+});
+test('chart aircraft use detailed, distinct fighter and bomber drawings',()=>{
+ const commands=[];const ctx=new Proxy({}, {get(t,k){return (...args)=>commands.push([k,...args]);},set(){return true;}});
+ assert.equal(context.TacticalPresentation.drawChartAircraft(ctx,'fighter','player',0),true);
+ const fighter=commands.map(c=>c[0]).join(',');commands.length=0;
+ assert.equal(context.TacticalPresentation.drawChartAircraft(ctx,'bomber','enemy',0),true);
+ assert.notEqual(commands.map(c=>c[0]).join(','),fighter);assert.ok(commands.length>35);
+});
+
+test('Blitz geography is authored in mission configuration',()=>{
+ const m=JSON.parse(readFileSync('content/aurora.json','utf8')).find(m=>m.id==='capitolo1-blitz');
+ assert.ok(m.terrainLayout.nightMap.river.length>=5);
+ const layout=context.TacticalPresentation.nightLayout(2560,1920,m.terrainLayout.nightMap);
+ assert.equal(layout.river[1].x,m.terrainLayout.nightMap.river[1][0]);
 });

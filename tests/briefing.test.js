@@ -67,3 +67,8 @@ test('visual guides use the game aircraft renderer for turn and terrain',()=>{
   assert.ok(draws.length>=4);
  }
 });
+
+test('terrain diagram uses the map flak symbol rather than a separate illustration',()=>{
+ const source=readFileSync('src/briefing.js','utf8');
+ assert.match(source,/visualType:'chart_flak'/);
+});
