@@ -16,6 +16,14 @@ Modifica `content/aurora.json` per le missioni, `content/aircraft.json` per i ve
 
 Per ospitare il gioco online pubblica `index.html` su un hosting statico. `npm run serve` è facoltativo e serve soltanto per provarlo in locale; per giocare aprendo `gioco.html` non occorre.
 
+## Repository e pubblicazione
+
+Il codice è su [GitHub: MarcoPaleari/aces-of-42](https://github.com/MarcoPaleari/aces-of-42). Il branch `main` viene pubblicato con GitHub Pages all'indirizzo [marcopaleari.github.io/aces-of-42](https://marcopaleari.github.io/aces-of-42/), usato per provare il gioco sui diversi dispositivi.
+
+Dopo modifiche al gioco, esegui `npm run build` e `npm test`, includi nel commit i file generati aggiornati, poi esegui `git push origin main`. Verifica l'esito della pubblicazione nella pagina [GitHub Actions](https://github.com/MarcoPaleari/aces-of-42/actions). Se il remote non è configurato, aggiungilo con `git remote add origin https://github.com/MarcoPaleari/aces-of-42.git`. L'accesso in scrittura richiede un account GitHub autorizzato; non inserire credenziali nei file del progetto.
+
+Le istruzioni di lavoro per Codex e altri agenti sono in [AGENTS.md](AGENTS.md).
+
 ## Stato
 
 La campagna contiene un addestramento e tre missioni iniziali di fantasia; non è una campagna storica completa. Le meccaniche sono quelle del prototipo originale, con una correzione alla vittoria nelle missioni che richiedono la distruzione di un bersaglio a terra. La carta, le strutture e i bonus hanno ricevuto una prima revisione grafica; velivoli e altre risorse restano da affinare. Verifiche e limiti sono descritti in [docs/test.md](docs/test.md).
