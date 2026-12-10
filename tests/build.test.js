@@ -10,7 +10,7 @@ test('build produces a standalone game from the original and new mission data',a
   assert.match(html,/function drawBiplane/);
   const campaign=html.slice(html.indexOf('const CAMPAIGN_MISSIONS ='),html.indexOf('function generateProceduralMission'));
   assert.equal(campaign.includes('1. Scogliere di Dover'),false);
-  assert.ok(html.includes("enemiesAlive.length === 0 && state.currentObjective.type !== 'destroy_ground'"));
+  assert.ok(html.includes('function finishTurnSimulation() { MissionRuntime.finish(); }'));
   assert.ok(html.includes('id="musicControl"'));
   assert.ok(html.includes('header.safe-top { flex-wrap: wrap; }'));
 });

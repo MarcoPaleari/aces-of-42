@@ -87,7 +87,7 @@
     footer > div { width: max-content; margin-left: auto; margin-right: auto; }
     footer > div > div:first-of-type, footer > div > div:nth-of-type(2) > div { display: none !important; }
     #tutorialCoach { position:fixed; z-index:25; left:12px; bottom:max(88px,env(safe-area-inset-bottom)); max-width:min(360px,calc(100vw - 24px)); display:flex; gap:12px; align-items:start; padding:12px 14px; background:rgba(35,47,40,.96); color:#f0e2bd; border:1px solid #bca879; border-radius:12px; font:600 13px/1.45 Inter,sans-serif; box-shadow:0 6px 24px #0006; }
-    #tutorialCoach[hidden], [data-lesson][hidden] { display:none !important; }
+    #tutorialCoach[hidden], [data-lesson][hidden], #victoryChoice[hidden], #missileButton[hidden], #finishAfterVictory[hidden] { display:none !important; }
     #tutorialCoach button { border:0; color:#e4d1a5; background:transparent; font-size:20px; line-height:1; cursor:pointer; }
   </style>
 </head>
@@ -150,6 +150,8 @@
   </div>
 
   <!-- Barra Inferiore (Roster Velivoli, Undo/Reset, Abilità e Esegui Turno) -->
+  <button id="missileButton" hidden style="position:fixed;top:150px;left:12px;z-index:25;max-width:210px;padding:10px;background:#28352d;color:#ffe7a7;border:1px solid #bea36d;border-radius:10px;font-weight:bold"></button>
+  <button id="finishAfterVictory" hidden style="position:fixed;top:205px;left:12px;z-index:25;padding:10px;background:#28352d;color:#ffe7a7;border:1px solid #bea36d;border-radius:10px;font-weight:bold">CONCLUDI VITTORIA</button>
   <footer class="fixed bottom-0 left-0 right-0 z-20 pointer-events-none safe-bottom px-3">
     <div class="max-w-3xl mx-auto brass-panel rounded-2xl p-2.5 sm:p-3 pointer-events-auto">
       <!-- Riga Superiore: Selettore Velivoli in ordine libero + Info Classe -->
@@ -266,11 +268,15 @@
           <div id="statTurns" class="text-lg font-black text-amber-200 mt-0.5">1</div>
         </div>
         <div>
-          <div class="text-amber-400/80 uppercase font-bold text-[10px]">Velivoli Rientrati</div>
+          <div class="text-amber-400/80 uppercase font-bold text-[10px]">Velivoli Rimasti</div>
           <div id="statSurvivors" class="text-lg font-black text-emerald-300 mt-0.5">3 / 3</div>
         </div>
       </div>
 
+      <div id="victoryChoice" hidden style="margin-bottom:12px;display:flex;gap:8px">
+        <button id="finishVictory" class="brass-btn flex-1 py-3 rounded-xl font-bold text-xs">CONCLUDI</button>
+        <button id="continueVictory" class="flex-1 py-3 rounded-xl bg-stone-800 border border-amber-700 font-bold text-xs">CONTINUA A COMBATTERE</button>
+      </div>
       <div class="flex items-center gap-2">
         <button id="restartGameBtn" class="flex-1 py-3 rounded-2xl bg-stone-800 border border-amber-700/60 text-amber-200 font-steampunk font-bold uppercase tracking-wider text-xs">
           Ripeti ↺
@@ -563,6 +569,210 @@ var Reinforcements = (() => {
   }
   function hasEnemyWave(waves){return waves.some(w=>w.team==='enemy'&&w.fleet?.length!==0);}
   return {takeDue,hasEnemyWave};
+})();
+
+/* Regole indipendenti dall'interfaccia, utilizzabili anche nei test. */
+var MissionRules = (() => {
+  const pending=(s,team)=>(s.pendingReinforcements||[]).some(w=>w.team===team&&w.fleet?.length);
+  function outcome(s){
+    const o=s.currentObjective, planes=s.planes, ground=s.groundUnits;
+    const allies=planes.filter(p=>p.team==='player'&&p.alive), enemies=planes.filter(p=>p.team==='enemy'&&p.alive);
+    const structure=ground.find(g=>g.id===o.targetId);
+    if((o.type==='protect_ground'||o.type==='protect_targets')&&(!structure||!structure.alive))return 'defeat';
+    if(!allies.length)return pending(s,'player')?null:'defeat';
+    if(o.type==='protect_targets')return o.requiredIds.every(id=>planes.some(p=>p.id===id&&!p.alive))?'victory':null;
+    if(o.type==='destroy_ground')return structure&&!structure.alive?'victory':null;
+    if(o.type==='assassinate_boss'){
+      const boss=planes.find(p=>p.id===o.targetId);
+      if(boss&&!boss.alive)return 'victory';
+    }
+    if(!enemies.length&&!pending(s,'enemy'))return 'victory';
+    return null;
+  }
+  function stars(s,conditions=[]){
+    return 1+conditions.slice(0,2).filter(c=>{
+      if(c.type==='max_turn')return s.turn<=c.max;
+      if(c.type==='max_losses')return s.planes.filter(p=>p.team==='player'&&!p.alive).length<=c.max;
+      if(c.type==='structure_health'){const g=s.groundUnits.find(g=>g.id===c.targetId);return !!g&&g.maxHp>0&&g.hp/g.maxHp*100>=c.minPercent;}
+      return false;
+    }).length;
+  }
+  return {outcome,stars};
+})();
+
+/* Ciclo di missione, messaggi di rinforzo e risultato persistente. */
+var MissionRuntime = (() => {
+  const direction=w=>{const x=(w.x-1280)/1280,y=(w.y-960)/960;return Math.abs(x)>=Math.abs(y)?(x<0?'ovest':'est'):(y<0?'nord':'sud');};
+  const desc=c=>c.label||({max_losses:`Perdite massime: ${c.max}`,max_turn:`Entro il turno ${c.max}`,structure_health:`Struttura almeno al ${c.minPercent}%`}[c.type]||c.type);
+  function briefing(m){
+    const lines=(m.reinforcements||[]).map(w=>`${w.team==='player'?'Alleati':'Nemici'}: turno ${w.turn}, da ${direction(w)}`);
+    const stars=['★ Completa l’obiettivo',...(m.stars||[]).map(c=>'★ '+desc(c))];
+    const extra=[...lines,...stars];if(extra.length)document.getElementById('briefingObjective').textContent+='\n\n'+extra.join('\n');
+  }
+  function markers(){
+    if(state.phase!=='planning')return;
+    for(const w of state.pendingReinforcements||[]){
+      ctx.save();ctx.translate(w.x,w.y);ctx.scale(1/state.camera.zoom,1/state.camera.zoom);ctx.strokeStyle=w.team==='player'?'#65d6a5':'#ff9991';ctx.fillStyle=ctx.strokeStyle;ctx.lineWidth=2;
+      ctx.beginPath();ctx.arc(0,0,24,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.moveTo(-12,0);ctx.lineTo(12,0);ctx.moveTo(0,-12);ctx.lineTo(0,12);ctx.stroke();
+      ctx.textAlign='center';ctx.font='bold 13px Inter, sans-serif';ctx.fillText(`${w.team==='player'?'ALLEATI':'NEMICI'} · T${w.turn} · ${direction(w).toUpperCase()}`,0,-34);ctx.restore();
+    }
+  }
+  function radar(x,y,w,h){
+    if(state.phase!=='planning')return;
+    ctx.save();ctx.font='bold 9px Inter,sans-serif';ctx.textAlign='center';
+    for(const wave of state.pendingReinforcements||[]){
+      const px=x+wave.x/MAP_WIDTH*w,py=y+wave.y/MAP_HEIGHT*h;
+      ctx.strokeStyle=wave.team==='player'?'#65d6a5':'#ff9991';ctx.fillStyle=ctx.strokeStyle;ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.rect(px-4,py-4,8,8);ctx.stroke();ctx.fillText('T'+wave.turn,px,py-6);
+    }
+    ctx.restore();
+  }
+  function init(m){state.currentMissionData=m;state.victoryLocked=false;state.victoryStars=0;state.continuingVictory=false;const b=document.getElementById('finishAfterVictory');if(b)b.hidden=true;}
+  function saveBest(){
+    const id=state.currentMissionData?.id;if(!id)return;
+    try {const key='aces.missionStars.v1',data=JSON.parse(localStorage.getItem(key)||'{}');data[id]=Math.max(data[id]||0,state.victoryStars);localStorage.setItem(key,JSON.stringify(data));const select=document.getElementById('missionSelect'),value=select.value;populateMissionDropdown();select.value=value;}catch{}
+  }
+  function best(m){try{return JSON.parse(localStorage.getItem('aces.missionStars.v1')||'{}')[m.id]||0;}catch{return 0;}}
+  function controls(choice){
+    document.getElementById('restartGameBtn').hidden=choice;
+    document.getElementById('nextMissionBtn').hidden=choice;
+    document.getElementById('victoryChoice').hidden=!choice;
+  }
+  function result(choice){
+    state.phase=choice?'victory_choice':'gameover';
+    showGameOverModal(true,state.planes.filter(p=>p.team==='player'&&p.alive).length);
+    document.getElementById('gameOverTitle').textContent=choice?'Obiettivo completato!':'Vittoria confermata';
+    document.getElementById('gameOverDesc').textContent=`${'★'.repeat(state.victoryStars)}${'☆'.repeat(3-state.victoryStars)} · Stelle fissate al successo.${choice?' Concludi oppure continua a combattere.':''}`;
+    controls(choice);document.getElementById('finishAfterVictory').hidden=true;updateHUD();
+  }
+  function advance(){
+    state.turn++;const arrivals=deployReinforcements();state.phase='planning';state.undoStack=[];
+    state.planes.forEach(p=>{if(!p.alive)return;p.activeAbilityId=null;p.customPlanned=false;const c=getPlaneStats(p),d=(c.minSpeed+c.maxSpeed)*.5;p.plan=computeFlightPlan(p,p.x+Math.cos(p.angle)*d,p.y+Math.sin(p.angle)*d);});
+    if(!state.planes.some(p=>p.id===state.selectedPlaneId&&p.alive))state.selectedPlaneId=state.planes.find(p=>p.alive&&p.team==='player')?.id||null;
+    planEnemyTurns();updateHUD();document.getElementById('finishAfterVictory').hidden=!state.continuingVictory;
+    if(!arrivals)showToast(state.selectedPlaneId?`Turno ${state.turn}: pianifica le rotte`:'Attendi i rinforzi alleati: premi ESEGUI');
+  }
+  function finish(){
+    if(state.victoryLocked){
+      const alive=state.planes.some(p=>p.team==='player'&&p.alive), enemy=state.planes.some(p=>p.team==='enemy'&&p.alive);
+      const pending=state.pendingReinforcements||[];
+      if((!alive&&!pending.some(w=>w.team==='player'))||(!enemy&&!pending.some(w=>w.team==='enemy'))){result(false);return;}
+      advance();return;
+    }
+    const outcome=MissionRules.outcome(state);
+    if(outcome==='defeat'){state.phase='gameover';showGameOverModal(false,state.planes.filter(p=>p.team==='player'&&p.alive).length);controls(false);updateHUD();return;}
+    if(outcome==='victory'){
+      state.victoryLocked=true;state.victoryStars=MissionRules.stars(state,state.currentMissionData?.stars||[]);saveBest();result(true);return;
+    }
+    advance();
+  }
+  function connect(){
+    document.getElementById('continueVictory').addEventListener('click',()=>{
+      document.getElementById('gameOverModal').classList.add('hidden');document.getElementById('gameOverModal').classList.remove('flex');
+      state.continuingVictory=true;
+      const enemies=state.planes.some(p=>p.team==='enemy'&&p.alive),future=(state.pendingReinforcements||[]).some(w=>w.team==='enemy');
+      if(!enemies&&!future){result(false);return;}advance();
+    });
+    document.getElementById('finishVictory').addEventListener('click',()=>result(false));
+    document.getElementById('finishAfterVictory').addEventListener('click',()=>result(false));
+  }
+  return {init,briefing,markers,radar,finish,connect,best};
+})();
+
+/* Guida proporzionata, limitata da virata, tempo e distanza. */
+var Missiles = (() => {
+  const normalize=a=>Math.atan2(Math.sin(a),Math.cos(a));
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  function create(shooter,target,config){
+    return {x:shooter.x,y:shooter.y,angle:shooter.angle,team:shooter.team,targetId:target.id,config:{...config},age:0,distance:0,alive:true,reason:null};
+  }
+  function step(m,target,dt){
+    if(!m.alive||dt<=0)return false;
+    const c=m.config;
+    if(m.unguided)target=null;
+    else if(!target||!target.alive){if(c.lostTarget==='self_destruct'){m.alive=false;m.reason='lost';return false;}m.unguided=true;target=null;}
+    if(target&&c.unreachable&&c.unreachable!=='continue'){
+      const remaining=Math.min(c.maxDistance-m.distance,(c.maxLifetime-m.age)*c.speed);
+      if(Math.hypot(target.x-m.x,target.y-m.y)>remaining+c.hitRadius){
+        if(c.unreachable==='self_destruct'){m.alive=false;m.reason='unreachable';return false;}
+        if(c.unreachable==='straight'){m.unguided=true;target=null;}
+      }
+    }
+    const duration=Math.max(0,Math.min(dt,c.maxLifetime-m.age,(c.maxDistance-m.distance)/c.speed));
+    if(target){const desired=Math.atan2(target.y-m.y,target.x-m.x);m.angle=normalize(m.angle+clamp(normalize(desired-m.angle),-c.maxTurnRate*duration,c.maxTurnRate*duration));}
+    const x0=m.x,y0=m.y,dx=Math.cos(m.angle)*c.speed*duration,dy=Math.sin(m.angle)*c.speed*duration;
+    if(target){
+      const len=dx*dx+dy*dy,t=len?clamp(((target.x-x0)*dx+(target.y-y0)*dy)/len,0,1):0;
+      if(Math.hypot(target.x-(x0+dx*t),target.y-(y0+dy*t))<=c.hitRadius){
+        m.x=x0+dx*t;m.y=y0+dy*t;m.age+=duration*t;m.distance+=c.speed*duration*t;m.alive=false;m.reason='hit';return true;
+      }
+    }
+    m.x=x0+dx;m.y=y0+dy;m.age+=duration;m.distance+=c.speed*duration;
+    if(m.distance>=c.maxDistance-1e-8){m.alive=false;m.reason='range';}
+    else if(m.age>=c.maxLifetime-1e-8){m.alive=false;m.reason='lifetime';}
+    return false;
+  }
+  return {create,step};
+})();
+
+/* Ordini del giocatore e simulazione dei missili durante i sottopassi. */
+var MissileRuntime = (() => {
+  let selecting=false;
+  function init(m){state.missileConfig=m.missileSystem||null;state.missileLoadout=m.missileLoadout||{};state.missiles=[];state.missileOrders={};selecting=false;}
+  function equip(p){p.missilesRemaining=state.missileLoadout?.[p.id]||0;}
+  function launchProblem(p,target,c){
+    if(dist(p.x,p.y,target.x,target.y)>c.launchRange)return 'Bersaglio fuori portata di lancio';
+    if(Math.abs(normalizeAngle(Math.atan2(target.y-p.y,target.x-p.x)-p.angle))>c.launchHalfAngle)return 'Bersaglio fuori dal settore di lancio';
+    if(c.requireLineOfSight&&!hasClearLineOfSight(p.x,p.y,target.x,target.y))return 'Rilievo tra aereo e bersaglio';
+    if(c.requireFire&&getActiveAbilityObj(p)?.noFire)return 'La manovra attiva impedisce il lancio';
+    return null;
+  }
+  function update(){
+    const b=document.getElementById('missileButton'),p=getSelectedPlane();
+    const show=!!state.missileConfig&&!!p&&p.team==='player'&&state.phase==='planning';b.hidden=!show;
+    if(show){const target=state.planes.find(e=>e.id===state.missileOrders[p.id]&&e.alive);b.textContent=selecting?'Tocca un nemico · annulla':`Missili ${p.missilesRemaining} · ${target?'annulla '+target.name:'scegli bersaglio'}`;b.disabled=p.missilesRemaining<=0;}
+  }
+  function selectAt(x,y){
+    if(!selecting)return false;
+    const hit=PlanningControls.pickPlanningTarget(state.planes,x,y,state.camera.zoom),p=getSelectedPlane();
+    if(hit?.type==='enemy'&&p){const problem=launchProblem(p,hit.plane,state.missileConfig);if(problem){showToast(problem);return true;}state.missileOrders[p.id]=hit.plane.id;selecting=false;showToast('Bersaglio selezionato: il lancio sarà verificato a inizio turno');}
+    else showToast('Tocca un aereo nemico per il missile');
+    update();return true;
+  }
+  function launch(){
+    const c=state.missileConfig;if(!c)return;
+    for(const p of state.planes){
+      const target=p.team==='enemy'&&c.enemyAutoFire
+        ? state.planes.filter(t=>t.team==='player'&&t.alive).sort((a,b)=>dist(p.x,p.y,a.x,a.y)-dist(p.x,p.y,b.x,b.y))[0]
+        : state.planes.find(t=>t.id===state.missileOrders[p.id]&&t.alive&&t.team!==p.team);
+      if(!p.alive||!target||!(p.missilesRemaining>0))continue;
+      if(launchProblem(p,target,c)){
+        spawnFloatingText(p.x,p.y-40,'LANCIO NON POSSIBILE', '#ffd27c');continue;
+      }
+      state.missiles.push(Missiles.create(p,target,c));p.missilesRemaining--;spawnFloatingText(p.x,p.y-40,'MISSILE LANCIATO','#ffd27c');
+    }
+    state.missileOrders={};selecting=false;
+  }
+  function step(dt){
+    for(const m of state.missiles||[]){
+      if(!m.alive)continue;const target=state.planes.find(p=>p.id===m.targetId&&p.alive);
+      const x=m.x,y=m.y,hit=Missiles.step(m,target,dt);
+      if(getTerrainImpactPoint(x,y,m.x,m.y)){m.alive=false;m.reason='terrain';continue;}
+      if(m.x<0||m.y<0||m.x>MAP_WIDTH||m.y>MAP_HEIGHT){m.alive=false;m.reason='boundary';continue;}
+      if(hit&&target)applyDamage(target,m.config.damage,m.x,m.y);
+    }
+    state.missiles=(state.missiles||[]).filter(m=>m.alive);
+  }
+  function draw(){
+    const p=getSelectedPlane(),c=state.missileConfig;
+    if(state.phase==='planning'&&p&&c&&p.missilesRemaining>0){
+      ctx.save();ctx.strokeStyle='rgba(255,195,90,.65)';ctx.lineWidth=2;ctx.setLineDash([8,10]);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.arc(p.x,p.y,c.launchRange,p.angle-c.launchHalfAngle,p.angle+c.launchHalfAngle);ctx.closePath();ctx.stroke();
+      const target=state.planes.find(e=>e.id===state.missileOrders[p.id]&&e.alive);if(target){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(target.x,target.y);ctx.stroke();ctx.fillStyle='#ffe2a3';ctx.font='bold 15px Inter';ctx.fillText('BERSAGLIO ATTUALE · NON È LA ROTTA',p.x,p.y-50);}ctx.restore();
+    }
+    for(const m of state.missiles||[]){ctx.save();ctx.translate(m.x,m.y);ctx.rotate(m.angle);ctx.strokeStyle='#ffb55e';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-16,0);ctx.lineTo(5,0);ctx.stroke();ctx.fillStyle='#f9ebc8';ctx.beginPath();ctx.moveTo(11,0);ctx.lineTo(-2,-4);ctx.lineTo(-2,4);ctx.closePath();ctx.fill();ctx.restore();}
+  }
+  function connect(){document.getElementById('missileButton').addEventListener('click',()=>{const p=getSelectedPlane();if(p&&state.missileOrders[p.id]){delete state.missileOrders[p.id];selecting=false;showToast('Lancio annullato');}else{selecting=!selecting;if(selecting)showToast('Tocca il bersaglio nemico');}update();});}
+  return {init,equip,update,selectAt,launch,step,draw,connect};
 })();
 
   </script>
@@ -1280,6 +1490,7 @@ var Reinforcements = (() => {
     // Campagna Narrativa Coerente: 20 Missioni dal 1940 al 1945 (Alleati vs Luftwaffe)
     const CAMPAIGN_MISSIONS = [
   {
+    "id": "aurora-addestramento",
     "title": "0. Scuola di volo",
     "sectorTag": "1940 • Addestramento Aurora",
     "biome": "ocean",
@@ -1319,6 +1530,7 @@ var Reinforcements = (() => {
     ]
   },
   {
+    "id": "aurora-canale",
     "title": "1. Pattuglia sul Canale",
     "sectorTag": "1940 • Squadriglia Aurora",
     "biome": "ocean",
@@ -1400,6 +1612,7 @@ var Reinforcements = (() => {
     ]
   },
   {
+    "id": "aurora-porto",
     "title": "2. Il porto tra i rilievi",
     "sectorTag": "1941 • Squadriglia Aurora",
     "biome": "ocean",
@@ -1495,6 +1708,7 @@ var Reinforcements = (() => {
     ]
   },
   {
+    "id": "aurora-passo",
     "title": "3. Correnti sul passo",
     "sectorTag": "1943 • Squadriglia Aurora",
     "biome": "ocean",
@@ -1600,6 +1814,406 @@ var Reinforcements = (() => {
         "angle": 3.14
       }
     ]
+  },
+  {
+    "id": "test-duello",
+    "title": "Prova A · Duello 2 contro 2",
+    "sectorTag": "LABORATORIO · Valori provvisori",
+    "biome": "ocean",
+    "story": "Verifica stelle, perdite e tempi di missione.",
+    "objective": {
+      "type": "eliminate_all",
+      "label": "Abbatti i due avversari"
+    },
+    "stars": [
+      {
+        "type": "max_losses",
+        "max": 0,
+        "label": "Nessuna perdita alleata"
+      },
+      {
+        "type": "max_turn",
+        "max": 5,
+        "label": "Completa entro il turno 5"
+      }
+    ],
+    "islands": [],
+    "windStreams": [],
+    "groundUnits": [],
+    "playerFleet": [
+      {
+        "id": "p1",
+        "name": "Aurora 1",
+        "planeClass": "fighter",
+        "dx": -350,
+        "dy": -100,
+        "angle": 0
+      },
+      {
+        "id": "p2",
+        "name": "Aurora 2",
+        "planeClass": "fighter",
+        "dx": -350,
+        "dy": 100,
+        "angle": 0
+      }
+    ],
+    "enemyFleet": [
+      {
+        "id": "e1",
+        "name": "Nemico 1",
+        "planeClass": "fighter",
+        "dx": 350,
+        "dy": -100,
+        "angle": 3.14
+      },
+      {
+        "id": "e2",
+        "name": "Nemico 2",
+        "planeClass": "fighter",
+        "dx": 350,
+        "dy": 100,
+        "angle": 3.14
+      }
+    ],
+    "isTestScenario": true
+  },
+  {
+    "id": "test-base",
+    "title": "Prova B · Difesa della base",
+    "sectorTag": "LABORATORIO · Valori provvisori",
+    "biome": "ocean",
+    "story": "Proteggi la base e abbatti il bombardiere; la scorta non è un bersaglio obbligatorio.",
+    "objective": {
+      "type": "protect_targets",
+      "label": "Proteggi la base e abbatti il bombardiere",
+      "targetId": "base",
+      "requiredIds": [
+        "b1"
+      ]
+    },
+    "stars": [
+      {
+        "type": "structure_health",
+        "targetId": "base",
+        "minPercent": 70,
+        "label": "Base almeno al 70%"
+      },
+      {
+        "type": "max_losses",
+        "max": 0,
+        "label": "Nessuna perdita alleata"
+      }
+    ],
+    "islands": [],
+    "windStreams": [],
+    "groundUnits": [
+      {
+        "id": "base",
+        "name": "Base",
+        "team": "player",
+        "unitType": "base",
+        "x": 500,
+        "y": 960,
+        "hp": 180,
+        "range": 0,
+        "damage": 0
+      }
+    ],
+    "playerFleet": [
+      {
+        "id": "p1",
+        "name": "Difensore",
+        "planeClass": "fighter",
+        "dx": -400,
+        "dy": 0,
+        "angle": 0
+      }
+    ],
+    "enemyFleet": [
+      {
+        "id": "b1",
+        "name": "Bombardiere",
+        "planeClass": "bomber",
+        "dx": 450,
+        "dy": -100,
+        "angle": 3.14
+      },
+      {
+        "id": "e1",
+        "name": "Scorta",
+        "planeClass": "fighter",
+        "dx": 450,
+        "dy": 100,
+        "angle": 3.14
+      }
+    ],
+    "reinforcements": [
+      {
+        "turn": 2,
+        "team": "player",
+        "x": 350,
+        "y": 1100,
+        "message": "Rinforzi alleati da ovest",
+        "fleet": [
+          {
+            "id": "p2",
+            "name": "Gregario",
+            "planeClass": "fighter",
+            "dx": 0,
+            "dy": 0,
+            "angle": 0
+          }
+        ]
+      }
+    ],
+    "isTestScenario": true
+  },
+  {
+    "id": "test-deposito",
+    "title": "Prova C · Rinforzi sul deposito",
+    "sectorTag": "LABORATORIO · Valori provvisori",
+    "biome": "ocean",
+    "story": "Proteggi il deposito mentre arriva una seconda pattuglia nemica.",
+    "objective": {
+      "type": "protect_ground",
+      "label": "Proteggi il deposito e respingi le pattuglie",
+      "targetId": "base"
+    },
+    "stars": [
+      {
+        "type": "structure_health",
+        "targetId": "base",
+        "minPercent": 60,
+        "label": "Deposito almeno al 60%"
+      },
+      {
+        "type": "max_turn",
+        "max": 8,
+        "label": "Completa entro il turno 8"
+      }
+    ],
+    "islands": [],
+    "windStreams": [],
+    "groundUnits": [
+      {
+        "id": "base",
+        "name": "Deposito",
+        "team": "player",
+        "unitType": "base",
+        "x": 500,
+        "y": 960,
+        "hp": 180,
+        "range": 0,
+        "damage": 0
+      }
+    ],
+    "playerFleet": [
+      {
+        "id": "p1",
+        "name": "Difensore",
+        "planeClass": "fighter",
+        "dx": -350,
+        "dy": 0,
+        "angle": 0
+      }
+    ],
+    "enemyFleet": [
+      {
+        "id": "e1",
+        "name": "Incursore",
+        "planeClass": "fighter",
+        "dx": 350,
+        "dy": 0,
+        "angle": 3.14
+      }
+    ],
+    "reinforcements": [
+      {
+        "turn": 3,
+        "team": "enemy",
+        "x": 2200,
+        "y": 1100,
+        "message": "Nuova pattuglia nemica da est",
+        "fleet": [
+          {
+            "id": "e2",
+            "name": "Rinforzo",
+            "planeClass": "fighter",
+            "dx": 0,
+            "dy": 0,
+            "angle": 3.14
+          }
+        ]
+      }
+    ],
+    "isTestScenario": true
+  },
+  {
+    "id": "test-citta",
+    "title": "Prova D · Due ondate sulla città",
+    "sectorTag": "LABORATORIO · Valori provvisori",
+    "biome": "ocean",
+    "story": "Proteggi la città e abbatti i bombardieri di entrambe le ondate.",
+    "objective": {
+      "type": "protect_targets",
+      "label": "Proteggi la città e abbatti entrambi i bombardieri",
+      "targetId": "city",
+      "requiredIds": [
+        "b1",
+        "b2"
+      ]
+    },
+    "stars": [
+      {
+        "type": "structure_health",
+        "targetId": "city",
+        "minPercent": 75,
+        "label": "Città almeno al 75%"
+      },
+      {
+        "type": "max_losses",
+        "max": 1,
+        "label": "Al massimo una perdita alleata"
+      }
+    ],
+    "islands": [],
+    "windStreams": [],
+    "groundUnits": [
+      {
+        "id": "city",
+        "name": "Città",
+        "team": "player",
+        "unitType": "base",
+        "x": 500,
+        "y": 960,
+        "hp": 200,
+        "range": 0,
+        "damage": 0
+      }
+    ],
+    "playerFleet": [
+      {
+        "id": "p1",
+        "name": "Difensore 1",
+        "planeClass": "fighter",
+        "dx": -350,
+        "dy": -100,
+        "angle": 0
+      },
+      {
+        "id": "p2",
+        "name": "Difensore 2",
+        "planeClass": "fighter",
+        "dx": -350,
+        "dy": 100,
+        "angle": 0
+      }
+    ],
+    "enemyFleet": [
+      {
+        "id": "b1",
+        "name": "Prima ondata",
+        "planeClass": "bomber",
+        "dx": 350,
+        "dy": 0,
+        "angle": 3.14
+      }
+    ],
+    "reinforcements": [
+      {
+        "turn": 4,
+        "team": "enemy",
+        "x": 2200,
+        "y": 850,
+        "message": "Seconda ondata da est",
+        "fleet": [
+          {
+            "id": "b2",
+            "name": "Seconda ondata",
+            "planeClass": "bomber",
+            "dx": 0,
+            "dy": 0,
+            "angle": 3.14
+          },
+          {
+            "id": "e2",
+            "name": "Scorta",
+            "planeClass": "fighter",
+            "dx": 0,
+            "dy": 120,
+            "angle": 3.14
+          }
+        ]
+      }
+    ],
+    "isTestScenario": true
+  },
+  {
+    "id": "test-missili",
+    "title": "Prova E · Missili guidati",
+    "sectorTag": "LABORATORIO · Arma sperimentale",
+    "biome": "ocean",
+    "story": "Seleziona il caccia, scegli un bersaglio nemico e prepara il lancio. Anche il bersaglio dispone di missili: prova a schivarli.",
+    "tacticalTip": "Tocca MISSILI e poi il nemico nel settore tratteggiato; premi ESEGUI per lanciare. La linea indica la posizione attuale, non predice la traiettoria.",
+    "objective": {
+      "type": "eliminate_all",
+      "label": "Intercetta l'aereo bersaglio"
+    },
+    "stars": [
+      {
+        "type": "max_losses",
+        "max": 0,
+        "label": "Nessuna perdita alleata"
+      },
+      {
+        "type": "max_turn",
+        "max": 6,
+        "label": "Completa entro il turno 6"
+      }
+    ],
+    "missileSystem": {
+      "speed": 240,
+      "maxTurnRate": 1.3,
+      "maxLifetime": 5,
+      "maxDistance": 1000,
+      "damage": 50,
+      "hitRadius": 18,
+      "launchRange": 650,
+      "launchHalfAngle": 1.2,
+      "lostTarget": "self_destruct",
+      "requireLineOfSight": true,
+      "requireFire": true,
+      "enemyAutoFire": true
+    },
+    "missileLoadout": {
+      "p1": 3,
+      "e1": 2
+    },
+    "islands": [],
+    "windStreams": [],
+    "groundUnits": [],
+    "playerFleet": [
+      {
+        "id": "p1",
+        "name": "Caccia sperimentale",
+        "planeClass": "fighter",
+        "dx": -220,
+        "dy": 0,
+        "angle": 0
+      }
+    ],
+    "enemyFleet": [
+      {
+        "id": "e1",
+        "name": "Bersaglio",
+        "planeClass": "fighter",
+        "dx": 220,
+        "dy": 0,
+        "angle": 3.14
+      }
+    ],
+    "isTestScenario": true
   }
 ];
 
@@ -1696,6 +2310,7 @@ var Reinforcements = (() => {
       const tx = x + Math.cos(angle) * defaultDist;
       const ty = y + Math.sin(angle) * defaultDist;
       plane.plan = computeFlightPlan(plane, tx, ty);
+      MissileRuntime.equip(plane);
       return plane;
     }
 
@@ -1736,7 +2351,8 @@ var Reinforcements = (() => {
       CAMPAIGN_MISSIONS.forEach((m, idx) => {
         const opt = document.createElement('option');
         opt.value = String(idx);
-        opt.textContent = m.title;
+        const best = MissionRuntime.best(m);
+        opt.textContent = m.title + (best ? ' · ' + '★'.repeat(best) : '');
         sel.appendChild(opt);
       });
       const procOpt = document.createElement('option');
@@ -1774,6 +2390,8 @@ var Reinforcements = (() => {
       state.screenShake = 0;
 
       initCartographicWorld(missionData);
+      MissionRuntime.init(missionData);
+      MissileRuntime.init(missionData);
       state.pendingReinforcements = (missionData.reinforcements || []).map(w => ({...w, fleet:w.fleet.map(p=>({...p}))}));
 
       state.clouds = [];
@@ -1823,6 +2441,7 @@ var Reinforcements = (() => {
         : '';
       document.getElementById('briefingObjective').textContent = missionData.objective.label + secText;
       document.getElementById('briefingTacticalTip').textContent = missionData.tacticalTip || '';
+      MissionRuntime.briefing(missionData);
 
       const uniqueClasses = [...new Set(missionData.playerFleet.map(p => p.planeClass))];
       const newClasses = uniqueClasses.filter(c => !state.seenAircraftClasses.has(c));
@@ -1978,7 +2597,7 @@ var Reinforcements = (() => {
               score += bestTargetScore + TacticalAI.abilityScore(ability, enemy, {shot,threat});
               if (threat) score -= difficulty === 'barone' ? 135 : 70;
               // I bombardieri attaccano il bersaglio della missione, non solo i caccia.
-              if (enemy.planeClass === 'bomber' && state.currentObjective?.type === 'protect_ground') {
+              if (enemy.planeClass === 'bomber' && ['protect_ground','protect_targets'].includes(state.currentObjective?.type)) {
                 const target = state.groundUnits.find(g => g.alive && g.team === 'player' && g.id === state.currentObjective.targetId);
                 if (target) {
                   const d = dist(plan.endX, plan.endY, target.x, target.y);
@@ -2020,6 +2639,7 @@ var Reinforcements = (() => {
       state.simProgress = 0;
       state.undoStack = [];
       state.tracers = [];
+      MissileRuntime.launch();
 
       state.planes.forEach(p => {
         if (!p.alive) return;
@@ -2110,6 +2730,7 @@ var Reinforcements = (() => {
           }
         });
 
+        MissileRuntime.step(TURN_DURATION / SUBSTEPS);
         if (s % 3 === 0) {
           resolveCombatStep();
         }
@@ -2353,59 +2974,7 @@ var Reinforcements = (() => {
       return due.length>0;
     }
 
-    function finishTurnSimulation() {
-      const playersAlive = state.planes.filter(p => p.alive && p.team === 'player');
-      const enemiesAlive = state.planes.filter(p => p.alive && p.team === 'enemy');
-
-      const bossEliminated = state.currentObjective.type === 'assassinate_boss' &&
-        !enemiesAlive.some(e => e.id === state.currentObjective.targetId) && !(state.pendingReinforcements || []).some(w => w.team === 'enemy' && w.fleet.some(p => p.id === state.currentObjective.targetId));
-
-      const enemyGroundDestroyed = state.currentObjective.type === 'destroy_ground' &&
-        !state.groundUnits.some(g => g.alive && g.id === state.currentObjective.targetId);
-
-      const allyGroundDestroyed = state.currentObjective.type === 'protect_ground' &&
-        !state.groundUnits.some(g => g.alive && g.id === state.currentObjective.targetId);
-
-      if (allyGroundDestroyed) {
-        state.phase = 'gameover';
-        showGameOverModal(false, playersAlive.length, 'Il bersaglio alleato al suolo è stato distrutto dal nemico!');
-        updateHUD();
-        return;
-      }
-
-      if (playersAlive.length === 0 || (enemiesAlive.length === 0 && state.currentObjective.type !== 'destroy_ground' && !Reinforcements.hasEnemyWave(state.pendingReinforcements || [])) || bossEliminated || enemyGroundDestroyed) {
-        state.phase = 'gameover';
-        const isWin = playersAlive.length > 0 && (enemiesAlive.length === 0 || bossEliminated || enemyGroundDestroyed);
-        showGameOverModal(isWin, playersAlive.length);
-        updateHUD();
-        return;
-      }
-
-      state.turn++;
-      const arrivals = deployReinforcements();
-      state.phase = 'planning';
-      state.undoStack = [];
-
-      state.planes.forEach(p => {
-        if (!p.alive) return;
-        const cls = getPlaneStats(p);
-        p.activeAbilityId = null;
-        p.customPlanned = false;
-        const defaultDist = (cls.minSpeed + cls.maxSpeed) * 0.5;
-        const tx = p.x + Math.cos(p.angle) * defaultDist;
-        const ty = p.y + Math.sin(p.angle) * defaultDist;
-        p.plan = computeFlightPlan(p, tx, ty);
-      });
-
-      const currentSel = state.planes.find(p => p.id === state.selectedPlaneId);
-      if (!currentSel || !currentSel.alive) {
-        state.selectedPlaneId = playersAlive[0].id;
-      }
-
-      planEnemyTurns();
-      updateHUD();
-      if (!arrivals) showToast(`Turno ${state.turn}: pianifica le rotte`);
-    }
+    function finishTurnSimulation() { MissionRuntime.finish(); }
 
     // --- GESTIONE TELECAMERA & COORDINATE ---
     function screenToWorld(sx, sy) {
@@ -2522,6 +3091,7 @@ var Reinforcements = (() => {
 
       if (state.phase === 'planning') {
         const worldPos = screenToWorld(e.clientX, e.clientY);
+        if (MissileRuntime.selectAt(worldPos.x, worldPos.y)) { state.pointer.mode = 'missile-pick'; return; }
 
         // 1. Controlla prima se l'utente ha toccato uno dei pallini del menu radiale aperto
         if (checkRadialBubbleClick(worldPos.x, worldPos.y)) {
@@ -3190,6 +3760,7 @@ var Reinforcements = (() => {
         ctx.fill();
       });
 
+      MissionRuntime.radar(x, y, w, h);
       const topLeft = screenToWorld(0, 0);
       const botRight = screenToWorld(canvas.width, canvas.height);
       const vx = x + clamp(topLeft.x / MAP_WIDTH, 0, 1) * w;
@@ -3737,7 +4308,9 @@ var Reinforcements = (() => {
       ctx.translate(-state.camera.x, -state.camera.y);
 
       drawCartographicMap();
+      MissionRuntime.markers();
       drawPlanningOverlays();
+      MissileRuntime.draw();
 
       state.tracers.forEach(tr => {
         ctx.save();
@@ -3898,6 +4471,7 @@ var Reinforcements = (() => {
       resetRouteBtn.disabled = state.phase !== 'planning' || !getSelectedPlane();
 
       const sel = getSelectedPlane();
+      MissileRuntime.update();
       const inspectedEnemy = state.planes.find(p => p.id === state.inspectedEnemyId && p.alive);
       const abilityBtn = document.getElementById('abilityBtn');
       const execBtn = document.getElementById('executeTurnBtn');
@@ -3954,7 +4528,7 @@ var Reinforcements = (() => {
       const modal = document.getElementById('gameOverModal');
       const totalAllies = state.planes.filter(p => p.team === 'player').length;
       const currentIdx = parseInt(state.currentMissionKey, 10);
-      const hasNextMission = !isNaN(currentIdx) && currentIdx < CAMPAIGN_MISSIONS.length - 1;
+      const hasNextMission = !isNaN(currentIdx) && currentIdx < CAMPAIGN_MISSIONS.length - 1 && (CAMPAIGN_MISSIONS[currentIdx].isTestScenario || !CAMPAIGN_MISSIONS[currentIdx + 1].isTestScenario);
 
       const secondaryNote = (isVictory && state.secondaryObjective)
         ? (state.portIntelLeaked
@@ -4115,6 +4689,8 @@ var Reinforcements = (() => {
 })();
 
 TutorialCoach.connect(document.getElementById('gameCanvas'), document.getElementById('executeTurnBtn'));
+MissionRuntime.connect();
+MissileRuntime.connect();
 </script>
 </body>
 </html>

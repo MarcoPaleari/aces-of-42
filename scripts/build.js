@@ -1,7 +1,9 @@
 import {readFile,writeFile} from 'node:fs/promises';
 
 let source=await readFile("aces_of_42_cieli_d_europa (2).html",'utf8');
-const missions=JSON.parse(await readFile('content/aurora.json','utf8'));
+const campaign=JSON.parse(await readFile('content/aurora.json','utf8'));
+const trials=JSON.parse(await readFile('content/scenari-prova.json','utf8')).map(m=>({...m,isTestScenario:true}));
+const missions=[...campaign,...trials];
 const aircraft=JSON.parse(await readFile('content/aircraft.json','utf8'));
 const abilityCatalog=JSON.parse(await readFile('content/abilities.json','utf8'));
 const music=await readFile('src/campaign-music.js','utf8');
@@ -12,6 +14,10 @@ const tactics=await readFile('src/tactics.js','utf8');
 const boundary=await readFile('src/boundary.js','utf8');
 const terrain=await readFile('src/terrain.js','utf8');
 const reinforcements=await readFile('src/reinforcements.js','utf8');
+const rules=await readFile('src/mission-rules.js','utf8');
+const missionRuntime=await readFile('src/mission-runtime.js','utf8');
+const missiles=await readFile('src/missiles.js','utf8');
+const missileRuntime=await readFile('src/missile-runtime.js','utf8');
 const renderTypes=new Set(['fighter','bomber','scout','thunderbolt','jet']);
 const runtimeClasses={};
 for(const [id,plane] of Object.entries(aircraft)){
@@ -28,8 +34,10 @@ if(classStart<0||classEnd<0)throw Error('Catalogo aerei originale non trovato');
 source=source.slice(0,classStart)+'    const PLANE_CLASSES = '+JSON.stringify(runtimeClasses,null,2)+';\n'+source.slice(classEnd);
 if(!Array.isArray(missions)||!missions.length)throw Error('La campagna è vuota');
 const ids=new Set();
+const missionIds=new Set();
 for(const m of missions){
   if(!m.title||!m.objective?.label||!Array.isArray(m.playerFleet)||!m.playerFleet.length||!Array.isArray(m.enemyFleet)||!m.enemyFleet.length)throw Error(`Missione incompleta: ${m.title}`);
+  if(m.id){if(missionIds.has(m.id))throw Error(`ID missione duplicato: ${m.id}`);missionIds.add(m.id);}
   ids.clear();for(const unit of [...m.playerFleet,...m.enemyFleet,...(m.groundUnits||[])]){if(!unit.id||ids.has(unit.id))throw Error(`ID duplicato nella missione ${m.title}: ${unit.id}`);ids.add(unit.id);if(unit.planeClass&&!runtimeClasses[unit.planeClass])throw Error(`Aereo sconosciuto: ${unit.planeClass}`);}
   for(const wave of m.reinforcements||[]){
     if(!Number.isInteger(wave.turn)||wave.turn<2||!['player','enemy'].includes(wave.team)||!Number.isFinite(wave.x)||!Number.isFinite(wave.y)||!Array.isArray(wave.fleet)||!wave.fleet.length)throw Error(`Rinforzi non validi: ${m.title}`);
@@ -38,8 +46,14 @@ for(const m of missions){
       ids.add(unit.id);
     }
   }
-  if(!['eliminate_all','protect_ground','destroy_ground','assassinate_boss'].includes(m.objective.type))throw Error(`Obiettivo sconosciuto: ${m.objective.type}`);
+  if(!['eliminate_all','protect_ground','destroy_ground','assassinate_boss','protect_targets'].includes(m.objective.type))throw Error(`Obiettivo sconosciuto: ${m.objective.type}`);
   if(m.objective.type!=='eliminate_all'&&!ids.has(m.objective.targetId))throw Error(`Bersaglio inesistente: ${m.objective.targetId}`);
+  const enemies=[...m.enemyFleet,...(m.reinforcements||[]).filter(w=>w.team==='enemy').flatMap(w=>w.fleet)];
+  const allPlanes=[...m.playerFleet,...m.enemyFleet,...(m.reinforcements||[]).flatMap(w=>w.fleet)];
+  if(m.objective.type==='protect_targets'&&(!Array.isArray(m.objective.requiredIds)||!m.objective.requiredIds.length||m.objective.requiredIds.some(id=>!enemies.some(p=>p.id===id))))throw Error(`Bersagli richiesti non validi: ${m.title}`);
+  if(m.objective.type==='protect_targets'&&!(m.groundUnits||[]).some(g=>g.id===m.objective.targetId&&g.team==='player'))throw Error(`Struttura protetta non valida: ${m.title}`);
+  if((m.stars||[]).length>2||(m.stars||[]).some(s=>!['max_turn','max_losses','structure_health'].includes(s.type)||(s.type==='max_turn'&&(!Number.isInteger(s.max)||s.max<1))||(s.type==='max_losses'&&(!Number.isInteger(s.max)||s.max<0))||(s.type==='structure_health'&&(!(m.groundUnits||[]).some(g=>g.id===s.targetId)||!Number.isFinite(s.minPercent)||s.minPercent<0||s.minPercent>100))))throw Error(`Condizioni stelle non valide: ${m.title}`);
+  if(m.missileSystem){const c=m.missileSystem;for(const k of ['speed','maxLifetime','maxDistance','damage','hitRadius','launchRange'])if(!Number.isFinite(c[k])||c[k]<=0)throw Error(`Parametro missile non valido: ${k}`);if(!Number.isFinite(c.maxTurnRate)||c.maxTurnRate<0||!Number.isFinite(c.launchHalfAngle)||c.launchHalfAngle<0||c.launchHalfAngle>Math.PI||!['self_destruct','straight'].includes(c.lostTarget)||!['continue','self_destruct','straight'].includes(c.unreachable||'continue'))throw Error('Comportamento missile non valido');for(const [id,count] of Object.entries(m.missileLoadout||{}))if(!allPlanes.some(p=>p.id===id)||!Number.isInteger(count)||count<0)throw Error(`Dotazione missili non valida: ${id}`);}
 }
 const start=source.indexOf('    const CAMPAIGN_MISSIONS = [');
 const end=source.indexOf('\n    /**\n     * Generatore Procedurale',start);
@@ -89,8 +103,17 @@ replaceRequired('        ctx.fillText(ab.icon, bx, by + 2 / zoom);', '        ct
 replaceRequired('        ctx.fillText(isCooling ? `${cd}t` : ab.shortLabel, bx, by + 15);', '        ctx.fillText(isCooling ? `${cd}t` : display.label, bx, by + 15 / zoom);');
 replaceRequired("      if (state.pointer.mode === 'drag-handle' && state.phase === 'planning') {\n        const sel = getSelectedPlane();", "      if (state.pointer.mode === 'drag-handle' && state.phase === 'planning') {\n        if (dist(e.clientX, e.clientY, state.pointer.startX, state.pointer.startY) < 8 && !state.pointer.dragSnapshotTaken) return;\n        const sel = getSelectedPlane();");
 replaceRequired("    window.addEventListener('resize', resizeCanvas);", "    window.addEventListener('resize', () => { resizeCanvas(); if (state.planes.length) centerCameraOnAction(); });");
-replaceRequired('  <script>\n    // --- AUDIO PROCEDURALE ---',`  <script>\n${planning}\n${presentation}\n${tutorial}\n${tactics}\n${boundary}\n${terrain}\n${reinforcements}\n  </script>\n  <script>\n    // --- AUDIO PROCEDURALE ---`);
+replaceRequired('  <script>\n    // --- AUDIO PROCEDURALE ---',`  <script>\n${planning}\n${presentation}\n${tutorial}\n${tactics}\n${boundary}\n${terrain}\n${reinforcements}\n${rules}\n${missionRuntime}\n${missiles}\n${missileRuntime}\n  </script>\n  <script>\n    // --- AUDIO PROCEDURALE ---`);
 replaceRequired('      initCartographicWorld(missionData);', '      initCartographicWorld(missionData);\n      state.pendingReinforcements = (missionData.reinforcements || []).map(w => ({...w, fleet:w.fleet.map(p=>({...p}))}));');
+replaceRequired('      initCartographicWorld(missionData);', '      initCartographicWorld(missionData);\n      MissionRuntime.init(missionData);\n      MissileRuntime.init(missionData);');
+replaceRequired('      plane.plan = computeFlightPlan(plane, tx, ty);\n      return plane;', '      plane.plan = computeFlightPlan(plane, tx, ty);\n      MissileRuntime.equip(plane);\n      return plane;');
+replaceRequired("      document.getElementById('briefingTacticalTip').textContent = missionData.tacticalTip || '';", "      document.getElementById('briefingTacticalTip').textContent = missionData.tacticalTip || '';\n      MissionRuntime.briefing(missionData);");
+replaceRequired('        const worldPos = screenToWorld(e.clientX, e.clientY);', "        const worldPos = screenToWorld(e.clientX, e.clientY);\n        if (MissileRuntime.selectAt(worldPos.x, worldPos.y)) { state.pointer.mode = 'missile-pick'; return; }");
+replaceRequired('      state.tracers = [];\n\n      state.planes.forEach(p => {', '      state.tracers = [];\n      MissileRuntime.launch();\n\n      state.planes.forEach(p => {');
+replaceRequired('        if (s % 3 === 0) {\n          resolveCombatStep();', '        MissileRuntime.step(TURN_DURATION / SUBSTEPS);\n        if (s % 3 === 0) {\n          resolveCombatStep();');
+replaceRequired('      drawCartographicMap();\n      drawPlanningOverlays();', '      drawCartographicMap();\n      MissionRuntime.markers();\n      drawPlanningOverlays();\n      MissileRuntime.draw();');
+replaceRequired('      const topLeft = screenToWorld(0, 0);', '      MissionRuntime.radar(x, y, w, h);\n      const topLeft = screenToWorld(0, 0);');
+replaceRequired('      const inspectedEnemy = state.planes.find(p => p.id === state.inspectedEnemyId && p.alive);', '      MissileRuntime.update();\n      const inspectedEnemy = state.planes.find(p => p.id === state.inspectedEnemyId && p.alive);');
 replaceRequired('    function finishTurnSimulation() {', `    function deployReinforcements() {
       const {due,pending}=Reinforcements.takeDue(state.pendingReinforcements || [],state.turn);
       state.pendingReinforcements=pending;
@@ -169,7 +192,7 @@ html=html.slice(0,scoreStart)+`              const candidateStats = getPlaneStat
               score += bestTargetScore + TacticalAI.abilityScore(ability, enemy, {shot,threat});
               if (threat) score -= difficulty === 'barone' ? 135 : 70;
               // I bombardieri attaccano il bersaglio della missione, non solo i caccia.
-              if (enemy.planeClass === 'bomber' && state.currentObjective?.type === 'protect_ground') {
+              if (enemy.planeClass === 'bomber' && ['protect_ground','protect_targets'].includes(state.currentObjective?.type)) {
                 const target = state.groundUnits.find(g => g.alive && g.team === 'player' && g.id === state.currentObjective.targetId);
                 if (target) {
                   const d = dist(plan.endX, plan.endY, target.x, target.y);
@@ -238,6 +261,22 @@ for (const [id,file,alt] of [
 const oldEndCondition='if (playersAlive.length === 0 || enemiesAlive.length === 0 || bossEliminated || enemyGroundDestroyed)';
 if(!html.includes(oldEndCondition))throw Error('Condizione di vittoria originale non trovata');
 html=html.replace(oldEndCondition,"if (playersAlive.length === 0 || (enemiesAlive.length === 0 && state.currentObjective.type !== 'destroy_ground' && !Reinforcements.hasEnemyWave(state.pendingReinforcements || [])) || bossEliminated || enemyGroundDestroyed)");
+const finishStart=html.indexOf('    function finishTurnSimulation() {');
+const finishEnd=html.indexOf('    // --- GESTIONE TELECAMERA',finishStart);
+if(finishStart<0||finishEnd<0)throw Error('Ciclo fine turno non trovato');
+html=html.slice(0,finishStart)+'    function finishTurnSimulation() { MissionRuntime.finish(); }\n\n'+html.slice(finishEnd);
+replaceRequired('        opt.textContent = m.title;', "        const best = MissionRuntime.best(m);\n        opt.textContent = m.title + (best ? ' · ' + '★'.repeat(best) : '');");
+replaceRequired('      const hasNextMission = !isNaN(currentIdx) && currentIdx < CAMPAIGN_MISSIONS.length - 1;', '      const hasNextMission = !isNaN(currentIdx) && currentIdx < CAMPAIGN_MISSIONS.length - 1 && (CAMPAIGN_MISSIONS[currentIdx].isTestScenario || !CAMPAIGN_MISSIONS[currentIdx + 1].isTestScenario);');
+replaceRequired('      <div class="flex items-center gap-2">\n        <button id="restartGameBtn"', `      <div id="victoryChoice" hidden style="margin-bottom:12px;display:flex;gap:8px">
+        <button id="finishVictory" class="brass-btn flex-1 py-3 rounded-xl font-bold text-xs">CONCLUDI</button>
+        <button id="continueVictory" class="flex-1 py-3 rounded-xl bg-stone-800 border border-amber-700 font-bold text-xs">CONTINUA A COMBATTERE</button>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="restartGameBtn"`);
+replaceRequired('>Velivoli Rientrati</div>', '>Velivoli Rimasti</div>');
+replaceRequired('  <footer class="fixed bottom-0', `  <button id="missileButton" hidden style="position:fixed;top:150px;left:12px;z-index:25;max-width:210px;padding:10px;background:#28352d;color:#ffe7a7;border:1px solid #bea36d;border-radius:10px;font-weight:bold"></button>
+  <button id="finishAfterVictory" hidden style="position:fixed;top:205px;left:12px;z-index:25;padding:10px;background:#28352d;color:#ffe7a7;border:1px solid #bea36d;border-radius:10px;font-weight:bold">CONCLUDI VITTORIA</button>
+  <footer class="fixed bottom-0`);
 html=html.replace('Campagna 20 Livelli','Campagna').replace('le 20 missioni della campagna','le missioni della campagna').replace('tutte le 20 missioni della campagna europea (1940-1945)','tutte le missioni della campagna');
 html=html.replace("<strong class=\"text-amber-300\">1. Ordine Libero & Menu Radiale sull'Aereo:</strong> Tocca un tuo aereo per selezionarlo, poi fai <strong>doppio tap / doppio clic</strong> (o tieni premuto) sull'aereo per aprire i <strong>pallini delle azioni speciali</strong> direttamente sul velivolo!",'<strong class="text-amber-300">1. Selezione e azioni speciali:</strong> Tocca un aereo per selezionarlo; trascina la freccia di arrivo per impostare la rotta e tocca i bonus accanto alla destinazione.');
 html=html.replaceAll('Doppio clic sull’aereo per aprire le azioni speciali (con pro e contro tattici).','Seleziona un aereo e usa i bonus accanto alla freccia di arrivo.');
@@ -256,11 +295,11 @@ html=html.replace('</style>',`@media (max-width: 600px) {
     footer > div { width: max-content; margin-left: auto; margin-right: auto; }
     footer > div > div:first-of-type, footer > div > div:nth-of-type(2) > div { display: none !important; }
     #tutorialCoach { position:fixed; z-index:25; left:12px; bottom:max(88px,env(safe-area-inset-bottom)); max-width:min(360px,calc(100vw - 24px)); display:flex; gap:12px; align-items:start; padding:12px 14px; background:rgba(35,47,40,.96); color:#f0e2bd; border:1px solid #bca879; border-radius:12px; font:600 13px/1.45 Inter,sans-serif; box-shadow:0 6px 24px #0006; }
-    #tutorialCoach[hidden], [data-lesson][hidden] { display:none !important; }
+    #tutorialCoach[hidden], [data-lesson][hidden], #victoryChoice[hidden], #missileButton[hidden], #finishAfterVictory[hidden] { display:none !important; }
     #tutorialCoach button { border:0; color:#e4d1a5; background:transparent; font-size:20px; line-height:1; cursor:pointer; }
   </style>`);
 html=html.replace('<button id="startPlayingBtn"',`<div class="mt-4 border-t border-amber-800/60 pt-3"><label for="musicControl" class="text-xs font-bold text-amber-200">Colonna sonora</label><select id="musicControl" class="ml-2 bg-stone-900 text-amber-100 rounded-lg p-2 text-xs"><option value="shuffle">Alterna i brani</option><option value="0">Heroic Age</option><option value="1">Evil March</option><option value="off">Disattivata</option></select><label for="musicVolume" class="text-xs ml-2">Volume</label><input id="musicVolume" aria-label="Volume musica" type="range" min="0" max="100" value="35" class="w-20 align-middle"><p class="text-xs mt-2">Musiche: Kevin MacLeod · <a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p></div><button id="startPlayingBtn"`);
-html=html.replace('</body>',`<script>\n${music}\nTutorialCoach.connect(document.getElementById('gameCanvas'), document.getElementById('executeTurnBtn'));\n</script>\n</body>`);
+html=html.replace('</body>',`<script>\n${music}\nTutorialCoach.connect(document.getElementById('gameCanvas'), document.getElementById('executeTurnBtn'));\nMissionRuntime.connect();\nMissileRuntime.connect();\n</script>\n</body>`);
 await writeFile('gioco.html',html,'utf8');
 await writeFile('index.html',html,'utf8');
 console.log(`Creati gioco.html e index.html con ${missions.length} missioni.`);

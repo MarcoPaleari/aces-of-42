@@ -1,5 +1,6 @@
 [
   {
+    "id":"aurora-addestramento",
     "title":"0. Scuola di volo",
     "sectorTag":"1940 • Addestramento Aurora",
     "biome":"ocean",
@@ -13,6 +14,7 @@
     "enemyFleet":[{"id":"e1","name":"Bersaglio","planeClass":"fighter","dx":350,"dy":0,"angle":3.14}]
   },
   {
+    "id":"aurora-canale",
     "title": "1. Pattuglia sul Canale",
     "sectorTag": "1940 • Squadriglia Aurora",
     "biome": "ocean",
@@ -28,6 +30,7 @@
     "reinforcements":[{"turn":3,"team":"enemy","x":2200,"y":960,"message":"Radio: rinforzi nemici in arrivo da est!","fleet":[{"id":"e3","name":"Rinforzo","planeClass":"fighter","dx":0,"dy":0,"angle":3.141592653589793}]}]
   },
   {
+    "id":"aurora-porto",
     "title": "2. Il porto tra i rilievi",
     "sectorTag": "1941 • Squadriglia Aurora",
     "biome":"ocean",
@@ -42,6 +45,7 @@
     "enemyFleet":[{"id":"e1","name":"Bombardiere","planeClass":"bomber","dx":390,"dy":-100,"angle":3.14},{"id":"e2","name":"Scorta","planeClass":"fighter","dx":390,"dy":120,"angle":3.14}]
   },
   {
+    "id":"aurora-passo",
     "title":"3. Correnti sul passo",
     "sectorTag":"1943 • Squadriglia Aurora",
     "biome":"ocean",

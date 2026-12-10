@@ -1,10 +1,10 @@
 # Missioni
 
-La campagna iniziale è un array JSON in `content/aurora.json`. Dopo averlo modificato, esegui `npm run build` per incorporarlo in `gioco.html` e `index.html`, poi `npm test`. Non serve un server per giocare al file generato. Il formato non è ancora stabilizzato.
+La campagna iniziale è un array JSON in `content/aurora.json`; i cinque scenari sperimentali sono separati in `content/scenari-prova.json` e compaiono nel selettore con il prefisso «Prova». Dopo aver modificato i dati, esegui `npm run build` per incorporarli in `gioco.html` e `index.html`, poi `npm test`. Non serve un server per giocare al file generato. Il formato non è ancora stabilizzato. Ogni missione dovrebbe avere un `id` stabile e unico: serve per conservare il miglior punteggio se si cambia l'ordine delle missioni.
 
 Ogni missione richiede `title`, `objective`, `playerFleet` ed `enemyFleet`. `sectorTag`, `story` e `tacticalTip` sono mostrati nel briefing. I velivoli hanno `id` unico, `name`, `planeClass`, `dx`, `dy` (relativi al centro della mappa 2560×1920) e `angle` in radianti. Le classi disponibili sono quelle del prototipo: `fighter`, `bomber`, `scout`, `thunderbolt`, `jet`.
 
-`objective.type` può essere `eliminate_all`, `assassinate_boss`, `destroy_ground` o `protect_ground`; gli ultimi tre richiedono un `targetId` presente nella missione. `objective.label` è il testo del briefing. `islands` definisce rilievi con `x`, `y`, `baseR`, `seed` e `name`; `windStreams` usa `x`, `y`, `radius`, `angle`, `strength` e `label`; `groundUnits` contiene ID, nome, squadra, tipo, coordinate, HP, gittata e danni. Consulta gli esempi nella campagna e il codice del prototipo per i dettagli.
+`objective.type` può essere `eliminate_all`, `assassinate_boss`, `destroy_ground`, `protect_ground` o `protect_targets`; gli ultimi quattro richiedono un `targetId` presente nella missione. Con `protect_targets`, `targetId` identifica una struttura alleata da proteggere e `requiredIds` elenca gli ID dei velivoli nemici obbligatori, comprese eventuali ondate future. La scorta non elencata non è obbligatoria. `objective.label` è il testo del briefing. `islands` definisce rilievi con `x`, `y`, `baseR`, `seed` e `name`; `windStreams` usa `x`, `y`, `radius`, `angle`, `strength` e `label`; `groundUnits` contiene ID, nome, squadra, tipo, coordinate, HP, gittata e danni. Consulta gli esempi nella campagna e il codice del prototipo per i dettagli.
 
 La cresta scura di ogni rilievo usa lo stesso poligono sia per bloccare il fuoco sia per le collisioni degli aerei. Un impatto distrugge il velivolo; la costa e le aree chiare intorno alla cresta restano sorvolabili. La rotta selezionata diventa rossa se è previsto un impatto. Posizionare i velivoli iniziali fuori dalle creste.
 
@@ -22,7 +22,32 @@ Un array facoltativo `reinforcements` permette a una o più pattuglie alleate (`
 }]
 ```
 
-L'arrivo compare dopo il turno precedente, con messaggio e mappa centrata sul punto d'ingresso. Le ondate sono inserite una sola volta e ripristinate al riavvio della missione. Negli obiettivi di eliminazione le ondate nemiche in attesa impediscono una vittoria anticipata; la perdita di tutti gli aerei alleati causa comunque la sconfitta. La vittoria per distruzione dell'obiettivo a terra può terminare la missione prima di un'ondata futura.
+L'arrivo compare prima della pianificazione del turno indicato, con messaggio e mappa centrata sul punto d'ingresso. Turno e direzione stimata rispetto al centro della mappa sono visibili nel briefing e come indicazione sulla mappa. Le ondate sono inserite una sola volta e ripristinate al riavvio della missione. Negli obiettivi di eliminazione le ondate nemiche in attesa impediscono una vittoria anticipata. Se tutti gli alleati presenti sono abbattuti ma ne arriveranno altri, la missione prosegue: premi ESEGUI per far passare i turni fino all'arrivo. La distruzione di un obiettivo a terra o dei soli bersagli richiesti può portare alla vittoria mentre esistono altre ondate future.
+
+## Stelle e vittoria
+
+Il successo vale sempre una stella. L'array facoltativo `stars` contiene al massimo due condizioni aggiuntive, ciascuna con `label` mostrata nel briefing:
+
+```json
+"stars": [
+  {"type":"structure_health", "targetId":"base", "minPercent":70, "label":"Base almeno al 70%"},
+  {"type":"max_losses", "max":0, "label":"Nessuna perdita alleata"}
+]
+```
+
+Si può usare anche `{"type":"max_turn","max":5,"label":"Entro il turno 5"}`. Le condizioni sono valutate alla fine del turno in cui l'obiettivo viene raggiunto: le perdite contano gli aerei alleati effettivamente abbattuti fino a quel momento; l'integrità usa HP attuali divisi per HP iniziali. Le missioni senza condizioni extra danno una stella. Il numero di stelle non blocca il passaggio alla missione successiva.
+
+Il giocatore può concludere subito o continuare. Vittoria e stelle sono fissate al successo anche se dopo si perdono aerei o strutture. Durante la continuazione le ondate previste arrivano normalmente; si può concludere manualmente oppure la battaglia termina quando non rimangono nemici né ondate nemiche, o quando non rimangono alleati né rinforzi alleati. Il miglior risultato per `id` viene memorizzato in `localStorage` sul browser e mostrato nel selettore: non è sincronizzato tra dispositivi e può andare perso cancellando i dati del sito. La missione casuale non salva stelle senza un ID stabile.
+
+## Missili sperimentali
+
+Lo scenario «Prova E» è separato dalla campagna. `missileLoadout` associa a ciascun ID il numero intero di missili disponibili. `missileSystem` contiene:
+
+- `speed`: unità mappa al secondo; `maxTurnRate`: radianti al secondo; `damage` e `hitRadius`: danno e raggio d'impatto.
+- `maxLifetime`: secondi di simulazione; `maxDistance`: unità di mappa percorse. Sono limiti indipendenti: il missile si esaurisce al primo raggiunto. I tempi di pianificazione non fanno avanzare il missile.
+- `launchRange` e `launchHalfAngle`: distanza e semiampliezza del settore di lancio in radianti, misurati dalla posizione e dalla direzione dell'aereo all'inizio del turno. `requireLineOfSight` richiede visuale libera; `requireFire` vieta il lancio quando la manovra attiva impedisce il fuoco. Un lancio non valido non consuma munizioni.
+- `lostTarget`: `self_destruct` o `straight` quando il bersaglio è distrutto. `unreachable` opzionale: `continue` (predefinito), `self_destruct` o `straight` quando la posizione attuale del bersaglio supera la distanza residua percorribile; questa è una stima che non prevede il movimento futuro. In modalità `straight` il missile prosegue senza agganciare un nuovo bersaglio fino a scadenza.
+- `enemyAutoFire: true` abilita i lanci dei nemici dotati di missili. La guida usa la posizione corrente del bersaglio, non la sua rotta pianificata. Un missile è eliminato se tocca una cresta o esce dalla mappa. Il settore tratteggiato mostra i limiti di lancio; la linea indica la posizione attuale del bersaglio e non promette una traiettoria o un colpo certo. Tocca MISSILI, seleziona un nemico valido e premi ESEGUI. La stessa scelta permette di annullare il lancio prima dell'esecuzione.
 
 Con `abilityLimits` si possono introdurre gradualmente le abilità del giocatore: ad esempio `{"fighter":["tight_turn"]}` mostra ai caccia solo la virata stretta. Una classe non indicata mantiene tutte le sue abilità; un array vuoto le disabilita. Le abilità dell'IA non vengono modificate.
 
