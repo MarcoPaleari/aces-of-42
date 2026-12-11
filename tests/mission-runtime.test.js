@@ -33,3 +33,14 @@ test('continuation keeps future enemy waves and advances the turn',()=>{
   const {c,state,element}=setup();state.planes[1].alive=false;state.pendingReinforcements=[{team:'enemy',turn:3,fleet:[{id:'later'}]}];c.MissionRuntime.finish();element('continueVictory').click();
   assert.equal(state.phase,'planning');assert.equal(state.turn,2);assert.equal(state.pendingReinforcements.length,1);assert.equal(state.victoryStars,2);
 });
+
+test('victory ends directly when no enemy aircraft or enemy waves remain',()=>{
+ const {c,state,element}=setup();state.planes[1].alive=false;c.MissionRuntime.finish();
+ assert.equal(state.phase,'gameover');assert.equal(element('victoryChoice').hidden,true);
+ assert.equal(element('gameOverTitle').textContent,'Vittoria confermata');
+});
+
+test('a pending allied wave alone does not offer a fight against eliminated enemies',()=>{
+ const {c,state,element}=setup();state.planes[1].alive=false;state.pendingReinforcements=[{team:'player',turn:3,fleet:[{id:'p2'}]}];c.MissionRuntime.finish();
+ assert.equal(state.phase,'gameover');assert.equal(element('victoryChoice').hidden,true);
+});
