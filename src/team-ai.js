@@ -57,7 +57,7 @@ function planEnemyTurnsTeam() {
           const d=dist(plan.endX,plan.endY,objective.exit.x,objective.exit.y);score-=d*1.1;if(d<objective.exit.radius)score+=2000;
         }
         if(objective?.type==='pursuit'&&objective.runnerTeam==='enemy'&&(objective.runnerIds||[]).includes(enemy.id)&&opponents.length){
-          const nearest=Math.min(...opponents.map(p=>dist(plan.endX,plan.endY,p.x,p.y)));score+=Math.min(nearest,900)*.25;
+          const nearest=Math.min(...opponents.map(p=>dist(plan.endX,plan.endY,p.x,p.y)));score+=Math.min(nearest,900)*.25;if(objective.rendezvous&&!enemy.reachedRendezvous)score-=dist(plan.endX,plan.endY,objective.rendezvous.x,objective.rendezvous.y)*.65;
         }
         if(state.portZones.length&&enemy.planeClass==='scout')score-=dist(plan.endX,plan.endY,state.portZones[0].x,state.portZones[0].y)*.14;
         if(difficulty==='cadetto')score+=(Math.random()-.5)*95; else if(difficulty==='asso')score+=(Math.random()-.5)*24;

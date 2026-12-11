@@ -13,7 +13,9 @@
       "b1",
       "b2",
       "b3",
-      "b4"
+      "b4",
+      "b5",
+      "b6"
     ]
   },
   "axisBriefing": {
@@ -225,6 +227,56 @@
           "angle": 3.141592653589793
         }
       ]
+    },
+    {
+      "team": "enemy",
+      "turn": 9,
+      "edge": "east",
+      "x": 2560,
+      "y": 650,
+      "fleet": [
+        {
+          "id": "b5",
+          "name": "Bombardiere",
+          "planeClass": "ju88",
+          "dx": 0,
+          "dy": -100,
+          "angle": 3.141592653589793
+        },
+        {
+          "id": "e5",
+          "name": "Scorta",
+          "planeClass": "bf109",
+          "dx": 0,
+          "dy": 100,
+          "angle": 3.141592653589793
+        }
+      ]
+    },
+    {
+      "team": "enemy",
+      "turn": 12,
+      "edge": "east",
+      "x": 2560,
+      "y": 1250,
+      "fleet": [
+        {
+          "id": "b6",
+          "name": "Bombardiere",
+          "planeClass": "he111",
+          "dx": 0,
+          "dy": -100,
+          "angle": 3.141592653589793
+        },
+        {
+          "id": "e6",
+          "name": "Scorta",
+          "planeClass": "bf110",
+          "dx": 0,
+          "dy": 100,
+          "angle": 3.141592653589793
+        }
+      ]
     }
   ],
   "gridRotation": 15,
@@ -238,7 +290,9 @@
       "overdrive"
     ],
     "mosquito": [
-      "gas"
+      "looping",
+      "evade",
+      "turbo"
     ],
     "p40": [
       "overdrive",
@@ -251,11 +305,11 @@
   },
   "enemyAbilityLimits": {
     "bf109": [
-      "tight_turn",
       "overdrive"
     ],
     "bf110": [
-      "gas"
+      "gas",
+      "looping"
     ],
     "ju88": [
       "repair",

@@ -49,13 +49,23 @@ var MissionBriefing=(()=>{
       }
       container.appendChild(section);
     }
-    const kind=m.lesson==='turn'?'turn':m.id==='aurora-porto'?'terrain':null;
+    const kind=m.lesson==='turn'&&m.front!=='axis'?'turn':m.id==='aurora-porto'?'terrain':null;
     if(kind&&drawPlane)renderGuide(kind,container,drawPlane,m);
     for(const lesson of m.lessons||[]){
       const section=document.createElement('section');section.className='briefing-guide';
       const title=document.createElement('h3');title.textContent=lesson.title;section.appendChild(title);
-      const diagram=document.createElement('p');diagram.className='lesson-steps';diagram.textContent='① SELEZIONA IL VELIVOLO   →   ② TOCCA IL BONUS VICINO ALLA ROTTA';section.appendChild(diagram);
-      const copy=document.createElement('p');copy.textContent=lesson.text;section.appendChild(copy);container.appendChild(section);
+      const canvas=document.createElement('canvas');canvas.width=600;canvas.height=170;canvas.className='briefing-guide-canvas';canvas.setAttribute('role','img');canvas.setAttribute('aria-label',lesson.text||lesson.title);section.appendChild(canvas);
+      const ctx=canvas.getContext('2d');
+      if(ctx&&drawPlane){
+        ctx.fillStyle='#849785';ctx.fillRect(0,0,600,170);ctx.strokeStyle='#f8d78a';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(115,100);ctx.lineTo(420,100);ctx.stroke();
+        const type=m.playerFleet?.find(p=>/fumogena/i.test(lesson.title)?['bf110','mosquito'].includes(p.planeClass):/concentrato/i.test(lesson.title)?['hurricane','bf109'].includes(p.planeClass):/P-40/i.test(lesson.title)?p.planeClass==='p40':/P-47/i.test(lesson.title)?p.planeClass==='p47':/BOMBARDIERI/i.test(lesson.title)?p.planeClass==='ju88':/LOOPING|DIFENSIVA/i.test(lesson.title)?p.planeClass==='mosquito':p.planeClass==='spitfire')?.planeClass||m.playerFleet?.[0]?.planeClass;
+        if(type){const paint=()=>drawPlane({id:'lesson-preview',team:'player',planeClass:type,activeAbilityId:null,isBriefing:true},105,100,0,true,ctx);paint();if(typeof TacticalPresentation!=='undefined')TacticalPresentation.onImageReady?.(catalog[type]?.image,paint);}
+        ctx.fillStyle='#f3c55c';ctx.beginPath();ctx.arc(420,100,19,0,Math.PI*2);ctx.fill();ctx.fillStyle='#182a27';ctx.font='bold 20px sans-serif';ctx.textAlign='center';ctx.fillText('➤',420,107);
+        const icon=/fumogena/i.test(lesson.title)?'GS':/concentrato/i.test(lesson.title)?'FU':/bombardieri/i.test(lesson.title)?'RP / DF':/looping|difensiva/i.test(lesson.title)?'LP':'VE';ctx.fillStyle='#1b2a25';ctx.beginPath();ctx.arc(420,42,24,0,Math.PI*2);ctx.fill();ctx.fillStyle='#f7e4a5';ctx.fillText(icon,420,48);
+        if(/fumogena/i.test(lesson.title)){ctx.fillStyle='rgba(128,176,77,.6)';for(const x of [180,215,250]){ctx.beginPath();ctx.arc(x,100,18,0,Math.PI*2);ctx.fill();}}else if(/looping|difensiva/i.test(lesson.title)){ctx.strokeStyle='#c8e3f2';ctx.lineWidth=4;ctx.beginPath();ctx.arc(245,85,35,.3,Math.PI*1.8);ctx.stroke();}else if(/concentrato/i.test(lesson.title)){ctx.fillStyle='rgba(246,128,105,.35)';ctx.beginPath();ctx.moveTo(175,100);ctx.lineTo(310,75);ctx.lineTo(310,125);ctx.closePath();ctx.fill();}
+        ctx.font='bold 15px sans-serif';ctx.fillStyle='#fff4d8';ctx.fillText('① SELEZIONA',115,155);ctx.fillText('② TOCCA IL BONUS',420,155);
+      }
+      container.appendChild(section);
     }
   }
   function guideText(kind){

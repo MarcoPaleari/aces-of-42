@@ -157,24 +157,7 @@
       }
     ]
   },
-  "islands": [
-    {
-      "x": 350,
-      "y": 500,
-      "baseR": 170,
-      "seed": 3,
-      "name": "Altura nord",
-      "landRidge": true
-    },
-    {
-      "x": 460,
-      "y": 1350,
-      "baseR": 180,
-      "seed": 5,
-      "name": "Altura sud",
-      "landRidge": true
-    }
-  ],
+  "islands": [],
   "windStreams": [],
   "reinforcements": [],
   "gridRotation": 15,
@@ -188,7 +171,9 @@
       "overdrive"
     ],
     "mosquito": [
-      "gas"
+      "looping",
+      "evade",
+      "turbo"
     ],
     "p40": [
       "overdrive",
@@ -197,7 +182,6 @@
   },
   "enemyAbilityLimits": {
     "bf109": [
-      "tight_turn",
       "overdrive"
     ],
     "bf110": [

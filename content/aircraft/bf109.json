@@ -17,7 +17,6 @@
   "renderClass": "fighter",
   "abilityIds": [
     "fighter.overdrive",
-    "fighter.tight_turn",
     "fighter.immelmann",
     "fighter.turbo"
   ],

@@ -78,6 +78,7 @@ var MissionRuntime = (() => {
     state.phase=choice?'victory_choice':'gameover';
     showGameOverModal(true,state.planes.filter(p=>p.team==='player'&&p.alive).length);
     document.getElementById('gameOverTitle').textContent=choice?'Obiettivo completato!':'Vittoria confermata';
+    if(state.currentObjective?.type==='convoy'&&state.groundUnits?.find(g=>g.id===state.currentObjective.targetId)?.arrived)document.getElementById('gameOverTitle').textContent='La petroliera è arrivata in porto';
     document.getElementById('gameOverDesc').textContent=`${'★'.repeat(state.victoryStars)}${'☆'.repeat(3-state.victoryStars)} · Stelle fissate al successo.${choice?' Concludi oppure continua a combattere.':''}`;
     controls(choice);document.getElementById('finishAfterVictory').hidden=true;updateHUD();
   }
@@ -86,7 +87,7 @@ var MissionRuntime = (() => {
     state.planes.forEach(p=>{if(!p.alive)return;p.activeAbilityId=null;p.fireAbilityId=null;p.customPlanned=false;const c=getPlaneStats(p),d=(c.minSpeed+c.maxSpeed)*.5;p.plan=computeFlightPlan(p,p.x+Math.cos(p.angle)*d,p.y+Math.sin(p.angle)*d);});
     if(!state.planes.some(p=>p.id===state.selectedPlaneId&&p.alive))state.selectedPlaneId=state.planes.find(p=>p.alive&&p.team==='player')?.id||null;
     planEnemyTurns();updateHUD();document.getElementById('finishAfterVictory').hidden=!state.continuingVictory;
-    if(state.currentObjective?.type==='pursuit'){const reached=MissionRules.outcome(state);if(reached){state.victoryAtStart=reached==='victory';finish();return;}}
+    if(!state.victoryLocked&&state.currentObjective?.type==='pursuit'){const reached=MissionRules.outcome(state);if(reached){state.victoryAtStart=reached==='victory';finish();return;}}
     const upcoming=Reinforcements.preview(state.pendingReinforcements||[],state.turn);
     if(upcoming.length)announce();else if(!arrivals)showToast(state.selectedPlaneId?`Turno ${state.turn}: pianifica le rotte`:(state.currentObjective?.type==='convoy'?'Segui il convoglio: premi ESEGUI':'Attendi i rinforzi: premi ESEGUI'));
   }

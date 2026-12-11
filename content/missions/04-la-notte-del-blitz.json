@@ -12,7 +12,6 @@
   },
   "enemyAbilityLimits": {
     "bf109": [
-      "tight_turn",
       "overdrive"
     ],
     "ju88": [

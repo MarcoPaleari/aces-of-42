@@ -62,9 +62,7 @@
   ],
   "cumulativeStars": true,
   "enemyAbilityLimits": {
-    "bf109": [
-      "tight_turn"
-    ],
+    "bf109": [],
     "ju88": []
   },
   "stars": [
@@ -95,6 +93,7 @@
         "max": 10,
         "label": "Concludi entro il turno 10"
       }
-    ]
+    ],
+    "lessons": []
   }
 }

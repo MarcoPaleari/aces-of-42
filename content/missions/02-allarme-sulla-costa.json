@@ -7,9 +7,7 @@
     ]
   },
   "enemyAbilityLimits": {
-    "bf109": [
-      "tight_turn"
-    ],
+    "bf109": [],
     "ju88": []
   },
   "windStreams": [],

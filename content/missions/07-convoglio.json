@@ -225,12 +225,13 @@
       "overdrive"
     ],
     "mosquito": [
-      "gas"
+      "looping",
+      "evade",
+      "turbo"
     ]
   },
   "enemyAbilityLimits": {
     "bf109": [
-      "tight_turn",
       "overdrive"
     ],
     "bf110": [

@@ -2,9 +2,9 @@
   "key": "he111",
   "label": "He 111",
   "fullTitle": "Bombardiere He 111",
-  "roleHint": "Bombardiere corazzato • Riparazione",
-  "briefingDesc": "Bombardiere resistente con riparazione lenta.",
-  "maxHp": 135,
+  "roleHint": "Bombardiere pesante • Bombe più potenti",
+  "briefingDesc": "Bombardiere pesante, lento e vulnerabile sui fianchi, trasporta bombe più potenti.",
+  "maxHp": 110,
   "minSpeed": 95,
   "maxSpeed": 165,
   "maxTurnAngle": 1.0053096491487339,
@@ -44,8 +44,8 @@
         "right": 0
       },
       "angle": 3.141592653589793,
-      "halfAngle": 1.0471975511965976,
-      "range": 145,
+      "halfAngle": 0.75,
+      "range": 125,
       "airDamage": 0.6,
       "groundDamage": 0,
       "retarget": "when_invalid",
@@ -56,9 +56,9 @@
       "ambush": false
     }
   ],
-  "bombDamage": 55,
+  "bombDamage": 75,
   "bombRadius": 45,
-  "intel": "Bombardiere resistente",
+  "intel": "Bombardiere pesante • Bombe più potenti",
   "visualSide": "enemy",
   "image": {
     "src": "content/grafica/aerei/he111.svg",

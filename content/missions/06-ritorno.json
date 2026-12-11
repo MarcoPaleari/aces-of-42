@@ -3,10 +3,10 @@
   "title": "II-2. Ritorno alla base",
   "sectorTag": "ATTO II • 1942 • MEDITERRANEO",
   "biome": "ocean",
-  "story": "Quattro velivoli rientrano inseguiti. L’isola è l’ultima copertura prima del mare aperto.",
+  "story": "Tre velivoli rientrano inseguiti. Raggiungi il punto di ritrovo a ovest e ricongiungiti ai rinforzi.",
   "objective": {
     "type": "pursuit",
-    "label": "Resisti fino ai rinforzi",
+    "label": "Raggiungi il punto di ritrovo a ovest e ricongiungiti ai rinforzi",
     "runnerTeam": "player",
     "runnerIds": [
       "p1",
@@ -23,10 +23,15 @@
     "reliefIds": [
       "p5",
       "p6"
-    ]
+    ],
+    "rendezvous": {
+      "x": 430,
+      "y": 960,
+      "radius": 270
+    }
   },
   "axisBriefing": {
-    "label": "Abbatti la formazione in fuga",
+    "label": "Abbatti tutti i velivoli in fuga prima del ricongiungimento",
     "story": "La pattuglia avversaria cerca riparo tra le creste. Intercettala prima che arrivi aiuto.",
     "stars": [
       {
@@ -197,12 +202,13 @@
       "overdrive"
     ],
     "mosquito": [
-      "gas"
+      "looping",
+      "evade",
+      "turbo"
     ]
   },
   "enemyAbilityLimits": {
     "bf109": [
-      "tight_turn",
       "overdrive"
     ],
     "bf110": [
@@ -211,8 +217,8 @@
   },
   "lessons": [
     {
-      "title": "SCIA FUMOGENA",
-      "text": "Seleziona il Mosquito e tocca Gas: lascia una nube pericolosa dietro di sé, utile contro chi ti insegue."
+      "title": "MANOVRA DIFENSIVA",
+      "text": "L’assetto evasivo riduce i danni subiti; il looping protegge ma impedisce di sparare."
     }
   ]
 }

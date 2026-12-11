@@ -2,12 +2,12 @@
   "key": "mosquito",
   "label": "Mosquito",
   "fullTitle": "Caccia-Ricognitore Mosquito",
-  "roleHint": "Ricognitore bimotore • Scia fumogena",
-  "briefingDesc": "Ricognitore bimotore veloce: può ostacolare gli inseguitori con una scia fumogena.",
+  "roleHint": "Ricognitore veloce • Manovre difensive",
+  "briefingDesc": "Bimotore veloce: usa la spinta o le manovre difensive per sfuggire agli inseguitori.",
   "maxHp": 85,
-  "minSpeed": 155,
-  "maxSpeed": 295,
-  "maxTurnAngle": 1.82212373908208,
+  "minSpeed": 175,
+  "maxSpeed": 340,
+  "maxTurnAngle": 1.5,
   "gunRange": 235,
   "gunHalfAngle": 0.6785840131753953,
   "damagePerHit": 2.15,
@@ -41,7 +41,7 @@
       "ambush": true
     }
   ],
-  "intel": "Ricognitore bimotore • Scia fumogena",
+  "intel": "Ricognitore veloce • Manovre difensive",
   "visualSide": "player",
   "image": {
     "src": "content/grafica/aerei/mosquito.svg",

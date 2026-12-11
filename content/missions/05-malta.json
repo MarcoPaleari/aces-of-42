@@ -28,6 +28,12 @@
         "max": 9,
         "label": "Concludi entro il turno 9"
       }
+    ],
+    "lessons": [
+      {
+        "title": "SPINTA MOTORE",
+        "text": "Il turbo aumenta la velocità e riduce leggermente la virata."
+      }
     ]
   },
   "stars": [
@@ -62,7 +68,7 @@
     {
       "id": "p3",
       "name": "P3",
-      "planeClass": "hurricane",
+      "planeClass": "mosquito",
       "dx": -970,
       "dy": 280,
       "angle": -0.872665
@@ -154,16 +160,25 @@
     ],
     "hurricane": [
       "overdrive"
+    ],
+    "mosquito": [
+      "looping"
     ]
   },
   "enemyAbilityLimits": {
     "bf109": [
-      "tight_turn",
-      "overdrive"
+      "overdrive",
+      "turbo"
     ],
     "ju88": [
       "repair",
       "evade"
     ]
-  }
+  },
+  "lessons": [
+    {
+      "title": "LOOPING DIFENSIVO",
+      "text": "Il looping riduce i danni subiti e impedisce il fuoco; dopo l’uso si ricarica."
+    }
+  ]
 }

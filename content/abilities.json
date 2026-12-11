@@ -14,9 +14,9 @@
     "name": "Virata Stretta",
     "shortLabel": "Virata",
     "icon": "↪️",
-    "desc": "+38% sterzata ma velocità -35%",
+    "desc": "+25% sterzata ma velocità -35%",
     "cooldown": 1,
-    "turnMult": 1.38,
+    "turnMult": 1.25,
     "speedMult": 0.65
   },
   "fighter.immelmann": {
@@ -34,10 +34,10 @@
     "name": "WEP Turbo",
     "shortLabel": "Turbo",
     "icon": "⚡",
-    "desc": "+40% velocità ma virata -25%",
+    "desc": "+40% velocità, virata -12%",
     "cooldown": 2,
     "speedMult": 1.4,
-    "turnMult": 0.75
+    "turnMult": 0.88
   },
   "bomber.repair": {
     "id": "repair",
@@ -102,10 +102,10 @@
     "name": "Iniezione Acqua",
     "shortLabel": "Turbo",
     "icon": "⚡",
-    "desc": "+42% velocità ma virata -25%",
+    "desc": "+42% velocità, virata -12%",
     "cooldown": 2,
     "speedMult": 1.42,
-    "turnMult": 0.75
+    "turnMult": 0.88
   },
   "thunderbolt.immelmann": {
     "id": "immelmann",

@@ -85,3 +85,8 @@ test('a pursuit won when reinforcements arrive continues without skipping their 
  c.MissionRuntime.finish();assert.equal(state.turn,2);assert.equal(state.phase,'victory_choice');element('continueVictory').click();
  assert.equal(state.turn,2);assert.equal(state.phase,'planning');
 });
+test('continuing a completed pursuit advances only once even if its condition remains satisfied',()=>{
+ const {c,state,element}=setup();state.currentObjective={type:'pursuit'};c.MissionRules.outcome=()=> 'victory';
+ c.MissionRuntime.finish();element('continueVictory').click();assert.equal(state.turn,2);
+ state.phase='simulating';c.MissionRuntime.finish();assert.equal(state.turn,3);assert.equal(state.phase,'planning');
+});

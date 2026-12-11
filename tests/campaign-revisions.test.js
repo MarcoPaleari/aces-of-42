@@ -23,3 +23,11 @@ test('campaign revisions add coastal defences, space, and a delayed pursuit',()=
  const convoy=get('atto2-convoglio');assert.ok(convoy.groundUnits.filter(g=>g.motion).every(g=>g.motion.speed===120));assert.ok(convoy.playerFleet.every(p=>p.angle < -2));
  const finale=get('atto2-fuga');assert.equal(finale.objective.type,'raid');assert.ok(finale.playerFleet.some(p=>p.planeClass==='p47'));assert.ok(finale.reinforcements.some(w=>w.team==='enemy'));
 });
+test('aircraft differences and defensive abilities remain independent of team',()=>{
+ const {aircraft}=loadContent();assert.ok(!aircraft.bf109.abilityIds.includes('fighter.tight_turn'));assert.ok(aircraft.mosquito.maxSpeed>aircraft.spitfire.maxSpeed);assert.ok(aircraft.hurricane.damagePerHit>aircraft.spitfire.damagePerHit);assert.ok(aircraft.he111.bombDamage>aircraft.ju88.bombDamage);
+ const chase=campaign.find(m=>m.id==='atto2-ritorno');assert.ok(chase.abilityLimits.mosquito.includes('looping'));assert.ok(!chase.abilityLimits.mosquito.includes('gas'));assert.ok(chase.enemyAbilityLimits.bf110.includes('gas'));
+});
+test('game offers a compact mobile menu and draws the selected handle after aircraft',()=>{
+ const game=readFileSync('gioco.html','utf8');assert.ok(game.includes('id="mobileMenuBtn"'));assert.ok(game.includes('id="quickControls"'));
+ const render=game.slice(game.indexOf('    function render()'));assert.ok(render.indexOf('const selected=state.planes.find')>render.indexOf('state.planes.forEach(plane =>'));
+});
