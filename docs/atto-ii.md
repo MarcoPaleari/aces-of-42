@@ -6,79 +6,121 @@
 
 Una schermata narrativa con il testo sulla carta della prima missione, come nell’Atto I. Un’eventuale illustrazione deve integrarsi con la carta e lasciare il testo leggibile.
 
+**Fronte alleato**
+
 > Il mare è diventato una via di rifornimento e un campo di battaglia. Ogni nave che raggiunge un porto tiene aperta la resistenza; ogni pista perduta allontana la speranza. Nel Mediterraneo, la guerra si combatte ora su più fronti — e nuovi alleati stanno arrivando.
 
-## Schede di progetto
+**Fronte tedesco / Asse**
 
-Numeri, turni e soglie sono **valori iniziali da collaudare**, non risultati già bilanciati. I numeri nemici qui servono a configurare le missioni: il briefing non li rivela. Per tutte le missioni, la prima stella si ottiene con la vittoria; la seconda e la terza sono obiettivi aggiuntivi indipendenti. La terza non richiede automaticamente la seconda. I risultati si fissano al successo e, se restano avversari o sono attese ondate nemiche, si può continuare a combattere. Non sono previste nuove manovre o missili come requisito dell’Atto.
+> Nel Mediterraneo, ogni rotta può decidere il destino della battaglia. Le formazioni partono verso isole, convogli e coste lontane; il tempo per colpire e tornare si fa sempre più breve. All’orizzonte compaiono nuove insegne.
+
+## Principi di gioco
+
+- Ogni missione può essere giocata dal **fronte alleato** oppure dal **fronte tedesco / Asse**. È la stessa situazione: stessa carta, formazioni, direzioni, tempi e unità iniziali; cambiano aerei controllati, briefing, radio e obiettivi. Gli aerei italiani eventualmente presenti sono alleati della formazione tedesca e mantengono le proprie insegne.
+- Chi gioca controlla le unità aeree del fronte selezionato, compresi i bombardieri: il bombardamento sotto il velivolo resta automatico. Gli obiettivi devono essere speculari sul risultato fondamentale, ma non devono avere le stesse stelle o la stessa difficoltà.
+- Nessun numero nemico nel briefing. Quando un’ondata viene rilevata, la radio può comunicarne numero e provenienza. Insegne, voce e colori si adattano al fronte scelto.
+- Una stella per la vittoria, più una per ciascuna condizione aggiuntiva indipendente. Punteggio e miglior risultato vanno conservati **separatamente per fronte**, preservando le stelle alleate già salvate. Si può continuare dopo il successo quando restano avversari o sono attese ondate; niente richiesta quando non ce ne sono.
+- Quantità e turni seguenti sono una base per i test, non un bilanciamento già verificato. Il tempo annunciato alla radio e le sagome appaiono solo nel turno di avvistamento. Le ondate non sono obbligatorie in ogni missione.
+
+## Aerei e capacità: proposta
+
+I modelli hanno file e grafica indipendenti. Nessuna formazione deve essere composta solo da copie dello stesso aereo. Le capacità sono una proposta di dotazione, non attributi già garantiti dal gioco:
+
+| Modello | Ruolo | Dotazione proposta |
+| --- | --- | --- |
+| Spitfire | Caccia agile, duelli | Virata stretta; spirale evasiva |
+| Hurricane | Caccia più robusto, copertura | Fuoco concentrato; spirale evasiva |
+| Beaufighter | Bimotore pesante, armi frontali | Accelerazione; fuoco concentrato; postazione posteriore se configurata |
+| P-40F | Caccia USA equilibrato | Accelerazione; virata stretta |
+| P-38 | Bimotore veloce, intercettazione | Accelerazione; inversione / looping |
+| Bf 109 | Caccia rapido, inseguimento | Accelerazione; virata stretta |
+| Bf 110 | Caccia pesante con copertura posteriore | Fuoco concentrato; accelerazione; postazione posteriore |
+| Re.2001 / M.C.202 | Caccia italiano agile, duello | Virata stretta; spirale evasiva |
+| Ju 88 / He 111 | Bombardieri diversi per robustezza e difesa | Bombe; postazioni con propri archi; riparazione in volo dove assegnata |
+
+Non occorre introdurli tutti insieme: Spitfire e Bf 109 possono tornare, ma affiancati ad altri modelli e con compiti diversi. P-40F e P-38 rendono riconoscibile l’arrivo degli Stati Uniti; il P-38 entrò in servizio su larga scala nella campagna nordafricana nel novembre 1942 ([National Museum of the USAF](https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/196280/AFmuseum/lockheed-p-38l-lightning/)). Il Re.2001 operò su Malta nel 1942 ([profilo storico](https://www.gruppofalchi.com/files/Profile-Publications-Aircraft-244---Reggiane-Re-2001.pdf)). Le scelte restano subordinate a leggibilità e divertimento.
+
+La **spirale evasiva** dovrebbe essere sempre disponibile sugli aerei che la possiedono: protezione moderata, traiettoria più vincolata / virata più ampia, senza riduzione obbligatoria di velocità; proposta combinabile con accelerazione. Le manovre potenti richiedono ricarica. Il **fuoco concentrato** si ricarica per surriscaldamento e dovrebbe combinarsi con una manovra soltanto quando questa consente di sparare. La riparazione in volo deve essere lenta da ricaricare, senza vincoli pesanti aggiuntivi. Valori, animazioni, singole dotazioni e combinazioni vanno bilanciati: il motore attuale ha un solo bonus attivo per aereo e le configurazioni esistenti non realizzano ancora tutte queste regole.
+
+## Missioni
 
 ### 1. L’isola sotto attacco — Malta, primavera 1942
 
-**Racconto.** L’isola resiste, ma le piste sono esposte. Una formazione si avvicina da nord: se riesce a colpire, i caccia a terra non potranno proteggere il porto.
+**Racconto.** Le piste sono sotto assedio. Se i bombardieri passano, i caccia non potranno più difendere l’isola; sopra il mare le pattuglie hanno pochi minuti per intercettarli.
 
-**Carta e formazione.** Una grande isola occupa il centro-sud; la pista si trova su terreno pianeggiante, arretrata rispetto alla costa nord. A est un promontorio offre copertura; a ovest un passaggio sul mare permette una rotta più ampia. Tre Spitfire iniziano a sud-ovest dell’isola, diretti a nord-est. Due Ju 88 arrivano da nord puntando sulla pista; due Bf 109 li scortano più a est. La separazione iniziale deve lasciare circa due turni per scegliere la rotta prima del contatto: non una partenza frontale obbligata.
+**Carta.** Isola centro-sud, pista in pianura, promontorio e creste a est, rotta più ampia sul mare a ovest. Le quote si raccordano ai rilievi; le parti sorvolabili sono leggibili. La distanza lascia circa due turni per il posizionamento.
 
-**Ordine.** Proteggi la pista e abbatti entrambi i bombardieri. La scorta non è obbligatoria. Sconfitta se la pista è distrutta o se tutti i nostri caccia sono perduti. Nessun rinforzo previsto.
+**Formazioni iniziali.** Da sud-ovest: 2 Spitfire e 2 Hurricane. Da nord e nord-est: 2 Ju 88, 2 Bf 109 e 1 Re.2001, distribuiti fra bombardieri e scorta. Nessun rinforzo: cinque modelli in una battaglia 4 contro 5.
 
-**Stelle.** ★ Obiettivo completato. +★ Nessun caccia alleato perduto. +★ Pista almeno al 70% dell’integrità iniziale.
+**Fronte alleato.** Proteggere la pista e abbattere i due bombardieri; la scorta è facoltativa. +★ Nessun caccia alleato perduto. +★ Pista almeno al 70%.
 
-**Tattica.** Una parte dei caccia può tagliare verso ovest e puntare ai bombardieri; gli altri possono attirare la scorta a est. Creste, visuale e contraerea seguono le regole già introdotte: non serve un nuovo tutorial.
+**Fronte tedesco / Asse.** Distruggere la pista con i bombardieri e la scorta. +★ Almeno un bombardiere sopravvive. +★ Non perdere più di due aerei controllati. Se entrambi i bombardieri sono abbattuti prima che la pista sia distrutta, l’attacco fallisce: i caccia rimasti non cambiano il risultato.
+
+**Capacità e tattica.** Spitfire e Re.2001 privilegiano il duello; gli Hurricane possono coprire la rotta e usare fuoco concentrato. Chi difende può separarsi fra passaggio a ovest e copertura a est; chi attacca sceglie se tenere compatta la scorta o mandarla avanti.
 
 ### 2. Ritorno alla base — Mediterraneo centrale, estate 1942
 
-**Racconto.** Dopo un’intercettazione lontano dalla costa, tre caccia rientrano con il nemico alle calcagna. La radio promette aiuto, ma bisogna resistere fino al suo arrivo.
+**Racconto.** Una formazione danneggiata rientra inseguita. Una piccola isola offre l’unica copertura prima del mare aperto. La radio promette aiuto, ma bisogna arrivarci vivi.
 
-**Carta e formazione.** La costa corre obliqua a sud-ovest e offre un promontorio sorvolabile ai lati, con una cresta chiaramente segnalata. Tre Spitfire partono verso sud-ovest; tre Bf 109 sono dietro di loro a nord-est, già orientati nella stessa direzione. La distanza deve consentire una prima decisione prima del tiro, ma senza regalare turni di attesa. Due Spitfire alleati arrivano dal bordo sud-ovest all’inizio del turno 7; la comunicazione radio e le sagome compaiono nel turno precedente. Il turno non è indicato nel briefing.
+**Carta.** Isola indipendente al centro, circondata dal mare, con una cresta irregolare e due passaggi realmente sorvolabili fra i rilievi. Le quote seguono la stessa geometria delle creste che bloccano tiro e volo. Si può anche aggirare l’isola via mare: più spazio ma meno copertura. Nessun corridoio è una finta apertura.
 
-**Ordine.** Mantieni in volo almeno uno dei tre caccia iniziali fino all’arrivo dei rinforzi. La vittoria si verifica **all’inizio del turno in cui entrano**, dopo averli schierati. Se tutti e tre i caccia iniziali vengono distrutti prima dell’arrivo, è sconfitta anche se i rinforzi sono ancora previsti. Abbattere tutti gli inseguitori prima dell’arrivo equivale a mettere in salvo la formazione: vittoria immediata, senza costringere il giocatore ad aspettare. Se l’ultimo aereo iniziale e l’ultimo inseguitore vengono distrutti nello stesso turno, prevale la sconfitta.
+**Formazioni iniziali.** Davanti, verso sud-ovest: 2 Spitfire, 1 Hurricane e 1 Beaufighter. Dietro, sulla stessa direttrice: 3 Bf 109 e 2 M.C.202. All’inizio del turno 7 arrivano dal sud-ovest 1 Spitfire e 1 Hurricane; radio e sagome compaiono nel turno precedente. Distanza iniziale: prima decisione prima del tiro, senza attesa lunga.
 
-**Stelle.** ★ Obiettivo completato. +★ Almeno due dei tre caccia iniziali sopravvivono. +★ Tutti e tre i caccia iniziali sopravvivono. Per queste condizioni non si contano eventuali perdite dei rinforzi.
+**Fronte alleato.** Mantenere in volo almeno uno dei quattro aerei iniziali fino all’arrivo dei rinforzi; se tutti gli inseguitori sono abbattuti prima, vittoria immediata. +★ Sopravvivono almeno tre aerei iniziali. +★ Sopravvive il Beaufighter. Le perdite dei rinforzi non contano per queste condizioni.
 
-**Tattica.** Si può restare compatti e fuggire, usare il rilievo per interrompere il tiro, oppure lasciare un caccia a coprire la ritirata. I nemici devono inseguire la formazione, non puntare a un bersaglio a terra.
+**Fronte tedesco / Asse.** Abbattere tutti e quattro gli aerei iniziali prima che arrivino i rinforzi. +★ Completare entro il turno 5. +★ Perdere al massimo un aereo della formazione iniziale.
 
-**Da implementare.** Obiettivo di sopravvivenza fino all’arrivo di un gruppo identificato, valutazione all’ingresso dei rinforzi e comportamento IA di inseguimento. Il turno 7 e le distanze iniziali vanno tarati in partita.
+**Capacità e tattica.** La spirale serve a uscire dalla linea di tiro, l’accelerazione a guadagnare distanza o chiuderla; il bimotore può coprire il rientro con la sua postazione posteriore. Inseguimento, creste e passaggi devono funzionare per entrambi i fronti.
+
+**Da implementare.** Sopravvivenza fino all’ingresso di un gruppo, vittoria valutata all’arrivo, IA di inseguimento e isola con passaggi verificabili. Se l’ultimo aereo in fuga e l’ultimo inseguitore sono distrutti nello stesso istante, prevale la sconfitta della formazione in fuga.
 
 ### 3. La rotta dei rifornimenti — convoglio per Malta, agosto 1942
 
-**Racconto.** Il carburante dell’isola viaggia su poche navi. La più importante deve raggiungere il porto: perderla significa lasciare a terra i caccia proprio quando servono di più.
+**Racconto.** Una petroliera porta il carburante necessario a tenere in volo i caccia dell’isola. La rotta verso il porto è aperta, ma le formazioni d’attacco arrivano da più direzioni.
 
-**Carta e formazione.** Il convoglio procede da sud-ovest a nord-est verso un porto incastonato nella costa. Una petroliera designata e due mercantili avanzano su rotte parallele; tre Spitfire iniziano ai lati e davanti al convoglio. Due Ju 88 si avvicinano da nord e due Bf 109 da est, con direttrici convergenti ma senza partire in contatto. Nessuna seconda ondata prevista.
+**Formazioni.** Petroliera e due mercantili navigano da sud-ovest verso nord-est. La scorta comprende 2 Spitfire, 1 Hurricane e 1 Beaufighter, distribuiti davanti e ai lati. Dall’altro fronte arrivano 2 Ju 88, 1 He 111, 2 Bf 109 e 1 M.C.202, inizialmente da nord ed est. Nessuna seconda ondata prevista.
 
-**Ordine.** Porta la petroliera all’ingresso del porto. Sconfitta se viene distrutta o se non rimane alcun caccia alleato. L’arrivo è rilevato quando la nave entra nella zona di destinazione; il danno del turno viene risolto prima della verifica, quindi una petroliera distrutta nello stesso turno non conta come arrivata. Se tutti gli attaccanti vengono abbattuti e almeno un caccia alleato sopravvive, la missione si considera vinta: la rotta è libera e non si obbliga il giocatore a eseguire turni vuoti. Se l’ultimo caccia e l’ultimo attaccante sono distrutti nello stesso turno, prevale la sconfitta. I due mercantili sono secondari.
+**Fronte alleato.** Portare la petroliera all’ingresso del porto oppure eliminare tutti gli attaccanti lasciando viva la petroliera. +★ Sopravvive almeno un mercantile secondario. +★ Petroliera almeno al 70%.
 
-**Stelle.** ★ Obiettivo completato. +★ Almeno uno dei due mercantili secondari sopravvive. +★ Petroliera almeno al 70% dell’integrità iniziale.
+**Fronte tedesco / Asse.** Affondare la petroliera prima che entri nel porto. +★ Affondare almeno un mercantile secondario. +★ Riportare almeno due bombardieri ancora in volo al successo.
 
-**Tattica.** I bombardieri sono la minaccia principale per la petroliera; i caccia di scorta possono distrarre il giocatore e allontanarlo dalla rotta. La petroliera e le altre navi restano riconoscibili e le loro condizioni di successo chiare.
+**Capacità e tattica.** Le difese posteriori e la riparazione lenta distinguono i bombardieri; il Beaufighter può contrastare una direttrice mentre i caccia proteggono l’altra. Bombe sotto l’aereo: niente siluri obbligatori o meccaniche nuove superflue per questa missione.
 
-**Da implementare.** Navi come unità mobili, rotte e zona di arrivo; bombe e fuoco contro bersagli navali; IA capace di scegliere un bersaglio in movimento. Il convoglio non deve essere una fila di icone decorative: scafi e porto devono appartenere alla carta e alle posizioni effettive.
+**Da implementare.** Navi mobili, bombardamento e fuoco contro bersagli navali, porto e arrivo alla destinazione, IA che difende o attacca il convoglio. Se la scorta aerea alleata è abbattuta ma la petroliera è ancora in navigazione, la missione prosegue: dal fronte alleato si può attendere l’esito con un comando rapido, dal fronte Asse si continua l’attacco. Se la petroliera è distrutta prima di entrare nella zona, vince l’Asse; se entra viva prima del danno fatale, vince il fronte alleato. Se gli eventi sono simultanei nello stesso intervallo, la distruzione prevale. I combattimenti possono continuare dopo il successo quando restano nemici.
 
 ### 4. Nuove insegne — operazione Torch, novembre 1942
 
-**Racconto.** Una nuova forza è arrivata sulle coste del Nord Africa. Sopra la zona di sbarco, britannici e americani devono coprirsi a vicenda mentre gli attaccanti si avvicinano.
+**Racconto.** Dopo anni di guerra, nuove insegne attraversano il cielo. Sulla costa nordafricana britannici e americani convergono mentre i bombardieri puntano alla zona di sbarco.
 
-**Carta e formazione.** Costa nordafricana obliqua, mare a nord e zona di sbarco sulla costa, con rilievi più interni. Due Spitfire partono a nord-ovest sul mare; due P-40F statunitensi a sud-est nell’entroterra, entrambi con spazio per convergere sul bersaglio. Due Ju 88 arrivano da est con due Bf 109 di scorta. Le due formazioni alleate iniziano separate ma entrambe controllabili dal primo turno; non serve un’altra ondata.
+**Formazioni.** Sul mare a nord-ovest: 2 Spitfire e 1 Beaufighter. Nell’entroterra a sud-est: 2 P-40F e 1 P-38, tutti controllabili dall’inizio sul fronte alleato. Da est: 2 Ju 88, 1 Bf 110, 2 Bf 109 e 1 M.C.202. La zona di sbarco è sulla costa; due creste interne creano passaggi senza coprire la struttura. Nessuna ondata obbligatoria.
 
-**Ordine.** Proteggi la zona di sbarco e abbatti i bombardieri. La scorta non è obbligatoria. Sconfitta se la zona è distrutta o tutti i caccia alleati sono perduti.
+**Fronte alleato.** Difendere lo sbarco e abbattere i due bombardieri. +★ Perdere al massimo un aereo. +★ Zona di sbarco almeno al 70%.
 
-**Stelle.** ★ Obiettivo completato. +★ Nessun caccia alleato perduto. +★ Zona di sbarco almeno al 70% dell’integrità iniziale.
+**Fronte tedesco / Asse.** Distruggere la zona di sbarco prima di perdere entrambi i bombardieri. +★ Conservare almeno un bombardiere. +★ Perdere al massimo due aerei.
 
-**Tattica.** Il gruppo britannico può tagliare la rotta dei bombardieri dal mare; quello statunitense può salire dal lato interno e minacciare la scorta. Non c’è una formazione unica obbligatoria. Gli aerei americani sono subito giocabili e riconoscibili, con le proprie caratteristiche.
+**Capacità e tattica.** I P-40F sono equilibrati; il P-38 usa velocità e inversione per intercettare dal fianco. Bf 110 e Beaufighter sono più pesanti e hanno coperture diverse. Il P-40F fu impiegato a supporto di Torch ([Air Force Medical Service](https://www.airforcemedicine.af.mil/News/Display/Article/1686400/76-years-ago-remembering-medical-support-for-Operation-Torch/)).
 
-**Da implementare.** Modello indipendente P-40F con grafica e valori da bilanciare; carta della costa e struttura della zona di sbarco. Il P-40F fu impiegato a supporto di Torch ([Air Force Medical Service](https://www.airforcemedicine.af.mil/News/Display/Article/1686400/76-years-ago-remembering-medical-support-for-Operation-Torch/)).
+**Da implementare.** Modelli P-40F, P-38 e M.C.202, loro asset e dotazioni; eventuale postazione posteriore; carta e struttura dello sbarco.
 
 ### 5. Ultima rotta — finale dell’Atto, fine 1942
 
-**Racconto.** Una formazione nemica cerca di uscire dal settore con il favore dei rilievi. Le pattuglie alleate sono distanti: bisogna chiudere il corridoio prima che i bombardieri passino.
+**Racconto.** Una formazione cerca di uscire dal settore con il favore dei rilievi. Le pattuglie sono disperse: l’intercettazione deve riuscire prima che il corridoio si chiuda.
 
-**Carta e formazione.** La costa e due rilievi delimitano un corridoio obliquo nord-est/sud-ovest; le creste devono corrispondere alle quote e lasciare passaggi visibili. Due Spitfire partono a nord-ovest, un P-40F a sud-est. Tre Ju 88 e due Bf 109 iniziano verso nord-est, diretti all’uscita sud-ovest. Le distanze devono lasciare circa due turni per preparare un attacco incrociato, con una direttrice alternativa intorno a ciascuna cresta. Due Bf 109 nemici arrivano dal lato est all’inizio del turno 5, annunciati via radio nel turno precedente.
+**Formazioni.** La costa e due rilievi delimitano un corridoio nord-est/sud-ovest. Gli alleati iniziano divisi: 2 Spitfire a nord-ovest e 1 P-40F a sud-est. Nel corridoio: 2 Ju 88, 1 He 111, 2 Bf 109 e 1 Bf 110 diretti all’uscita sud-ovest. Tre contro sei all’inizio: intenzionalmente difficile, ma con circa due turni per preparare l’attacco. Due P-38 alleati arrivano all’inizio del turno 4; due Bf 109 dell’Asse all’inizio del turno 5, ciascuna ondata annunciata solo al proprio avvistamento. Questi tempi sono provvisori.
 
-**Ordine.** Abbatti i tre bombardieri prima che uno qualunque attraversi la zona di uscita. La scorta non è obbligatoria. Sconfitta se un bombardiere designato raggiunge l’uscita o tutti i caccia alleati sono perduti. Un passaggio nell’uscita viene registrato come fuga, non come abbattimento o impatto sul bordo. Se l’ultimo bombardiere viene distrutto prima di attraversare, la missione è vinta anche se le scorte sono ancora presenti; se attraversa vivo prima del colpo fatale, è sconfitta.
+**Fronte alleato.** Abbattere tutti e tre i bombardieri prima che uno qualunque attraversi l’uscita; la scorta non è obbligatoria. +★ Perdere al massimo un aereo alleato. +★ Fermare i bombardieri entro il turno 8.
 
-**Stelle.** ★ Obiettivo completato. +★ Nessun caccia alleato perduto. +★ Obiettivo completato entro il turno 8. La soglia temporale è provvisoria e deve lasciare una possibilità reale di manovra.
+**Fronte tedesco / Asse.** Portare almeno un bombardiere attraverso l’uscita. +★ Conservare almeno due bombardieri al momento del primo attraversamento, incluso quello che esce. +★ Perdere al massimo due aerei controllati prima del successo. I caccia possono coprire la rotta o attaccare gli intercettori; i bombardieri sono pilotabili e hanno difese diverse.
 
-**Tattica.** L’attacco dal fianco può separare la scorta; il caccia a sud-est può anticipare l’uscita o unirsi agli altri. La nuova pattuglia nemica complica il piano, ma può non arrivare prima di una vittoria particolarmente rapida.
+**Equità e tensione.** Una fuga completata vince per l’Asse e perde per gli alleati; l’abbattimento di tutti i bombardieri produce l’esito inverso. L’uscita va registrata come fuga, non come abbattimento o impatto sul bordo. Conta l’ordine effettivo fra attraversamento e danno; nello stesso intervallo prevale l’attraversamento se il bombardiere è ancora vivo al momento dell’ingresso. La scorta può restare in battaglia dopo l’obiettivo. La missione va collaudata su entrambi i fronti: tre contro sei non deve tradursi in una sconfitta inevitabile prima che arrivino gli aiuti.
 
-**Da implementare.** Zona di uscita e ordine temporale fra fuga e distruzione, IA diretta alla fuga, registrazione dello stato «fuggito» distinto da «abbattuto»; geometria configurabile e mappa più ampia se il test ne mostra la necessità.
+**Da implementare.** Zona e stato di fuga, ordine temporale degli eventi, IA di rotta e scorta, selezione del fronte, rinforzi e stelle per entrambi i lati. Non ridurre automaticamente la formazione avversaria in base al fronte scelto.
+
+## Regole comuni per i due fronti
+
+Le condizioni di vittoria devono valutare lo stesso evento nel mondo di gioco per entrambe le prospettive: distruzione della pista, sopravvivenza degli aerei iniziali, arrivo / affondamento della petroliera, distruzione dello sbarco, fuga / abbattimento dei bombardieri. Le precedenze degli eventi simultanei devono essere definite una volta sola. Dopo il successo, il giocatore può continuare se restano avversari o ondate nemiche in arrivo; la vittoria e le stelle restano fissate.
+
+La scelta del fronte richiede lavoro sul motore: proprietà di squadre e unità, controllo e IA di entrambi i lati, obiettivi e stelle per prospettiva, identificazione di bersagli e strutture, radio, tutorial / briefing e salvataggi distinti. Occorre provare ogni missione in entrambe le prospettive: specularità del risultato non garantisce equità o durata equivalente.
 
 ## Spazio e ritmo
 
