@@ -132,3 +132,9 @@ test('night map draws its grid above the dark background and aligns its compass'
  assert.match(src,/ctx\.rotate\(gridRotation\*Math\.PI\/180\);ctx\.strokeStyle/);
  assert.match(build,/TacticalPresentation\.nightCloud/);
 });
+
+test('map scale uses the same rotation as the chart grid',()=>{
+ const rotations=[];const ctx=new Proxy({}, {get(target,key){if(key==='rotate')return angle=>rotations.push(angle);return ()=>{};},set(){return true;}});
+ context.TacticalPresentation.chartDeskDetails(ctx,2560,1920,'4',15);
+ assert.ok(rotations.some(angle=>Math.abs(angle-15*Math.PI/180)<1e-10));
+});

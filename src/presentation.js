@@ -234,7 +234,7 @@ var TacticalPresentation = (() => {
     ctx.restore();
   }
   // Prova visiva: un dettaglio diverso sulle prime due mappe.
-  function chartDeskDetails(ctx,width,height,mission) {
+  function chartDeskDetails(ctx,width,height,mission,gridRotation=0) {
     const number=Number(mission);
     if (Number.isInteger(number) && number%3===0) {
     ctx.save();
@@ -255,7 +255,7 @@ var TacticalPresentation = (() => {
     }
     if (Number.isInteger(number) && number%3===1) {
       // Scala grafica decorativa, senza unità o distanze fittizie.
-      ctx.save();ctx.translate(width-390,height-95);ctx.fillStyle='rgba(233,222,184,.52)';ctx.font='bold 14px Georgia, serif';ctx.fillText('SCALE',0,-12);
+      ctx.save();ctx.translate(width-390,height-95);ctx.rotate(gridRotation*Math.PI/180);ctx.fillStyle='rgba(233,222,184,.52)';ctx.font='bold 14px Georgia, serif';ctx.fillText('SCALE',0,-12);
       for(let i=0;i<4;i++){ctx.fillStyle=i%2?'rgba(43,65,65,.48)':'rgba(233,222,184,.48)';ctx.fillRect(i*42,0,42,8);}
       ctx.strokeStyle='rgba(233,222,184,.55)';ctx.lineWidth=1;ctx.strokeRect(0,0,168,8);ctx.restore();
     }

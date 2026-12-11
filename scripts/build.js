@@ -308,7 +308,7 @@ replaceRequired('ctx.fillText(layout.landName.toUpperCase(), 55, 72);', "Tactica
 replaceRequired('ctx.fillText(island.name.toUpperCase(), island.x, island.y + island.baseR + 22);', "TacticalPresentation.chartLabel(ctx, island.name.toUpperCase(), island.x, island.y + island.baseR + 22, state.currentMissionData?.gridRotation || 0);");
 replaceRequired('      for (let i = 0; i < 16; i++) {\n        state.clouds.push({', "      for (let i = 0; i < 5; i++) {\n        state.clouds.push({");
 replaceRequired("alpha: state.currentBiome === 'desert' ? 0.05 : 0.10", "alpha: state.currentBiome === 'desert' ? 0.035 : 0.045");
-replaceRequired('      drawGroundUnits();\n\n      // Cornice cartografica perimetrale', "      if (!customMap) TacticalPresentation.chartDeskDetails(ctx, MAP_WIDTH, MAP_HEIGHT, state.currentMissionKey);\n      drawGroundUnits();\n\n      // Cornice cartografica perimetrale");
+replaceRequired('      drawGroundUnits();\n\n      // Cornice cartografica perimetrale', "      if (!customMap) TacticalPresentation.chartDeskDetails(ctx, MAP_WIDTH, MAP_HEIGHT, state.currentMissionKey, state.currentMissionData?.gridRotation || 0);\n      drawGroundUnits();\n\n      // Cornice cartografica perimetrale");
 replaceRequired("ctx.strokeStyle = 'rgba(245, 215, 145, 0.16)';", "ctx.strokeStyle = 'rgba(222, 209, 171, 0.07)';");
 replaceRequired('      // Cornice cartografica perimetrale', '      ctx.restore(); // fine ritaglio carta\n      // Cornice cartografica perimetrale');
 // Le sagome effettive rimangono leggibili anche quando la mappa è molto ridotta.
