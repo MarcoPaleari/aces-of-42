@@ -1,0 +1,219 @@
+{
+  "id": "atto2-convoglio",
+  "title": "II-3. La rotta dei rifornimenti",
+  "sectorTag": "ATTO II • 1942 • MEDITERRANEO",
+  "biome": "ocean",
+  "story": "La petroliera deve raggiungere Malta. Proteggi la rotta, non perdere di vista il convoglio.",
+  "objective": {
+    "type": "convoy",
+    "label": "Proteggi la petroliera fino al porto",
+    "targetId": "petroliera",
+    "attackerTeam": "enemy"
+  },
+  "axisBriefing": {
+    "label": "Affonda la petroliera prima del porto",
+    "story": "Il convoglio avanza sotto scorta. Raggiungi la petroliera e colpisci prima che entri in porto.",
+    "stars": [
+      {
+        "type": "max_losses",
+        "max": 2,
+        "label": "Al massimo due perdite"
+      },
+      {
+        "type": "max_turn",
+        "max": 8,
+        "label": "Concludi entro il turno 8"
+      }
+    ]
+  },
+  "stars": [
+    {
+      "type": "max_losses",
+      "max": 1,
+      "label": "Al massimo una perdita"
+    },
+    {
+      "type": "max_turn",
+      "max": 9,
+      "label": "Concludi entro il turno 9"
+    }
+  ],
+  "playerFleet": [
+    {
+      "id": "p1",
+      "name": "P1",
+      "planeClass": "spitfire",
+      "dx": 470,
+      "dy": 140,
+      "angle": -1.570796
+    },
+    {
+      "id": "p2",
+      "name": "P2",
+      "planeClass": "hurricane",
+      "dx": 620,
+      "dy": 290,
+      "angle": -1.570796
+    },
+    {
+      "id": "p3",
+      "name": "P3",
+      "planeClass": "mosquito",
+      "dx": 770,
+      "dy": 130,
+      "angle": -1.570796
+    },
+    {
+      "id": "p4",
+      "name": "P4",
+      "planeClass": "spitfire",
+      "dx": 570,
+      "dy": 520,
+      "angle": -1.047198
+    }
+  ],
+  "enemyFleet": [
+    {
+      "id": "b1",
+      "name": "B1",
+      "planeClass": "ju88",
+      "dx": 260,
+      "dy": -560,
+      "angle": 1.396263
+    },
+    {
+      "id": "b2",
+      "name": "B2",
+      "planeClass": "ju88",
+      "dx": 450,
+      "dy": -570,
+      "angle": 1.658063
+    },
+    {
+      "id": "b3",
+      "name": "B3",
+      "planeClass": "he111",
+      "dx": 640,
+      "dy": -530,
+      "angle": 1.832596
+    },
+    {
+      "id": "e1",
+      "name": "E1",
+      "planeClass": "bf109",
+      "dx": 1080,
+      "dy": -260,
+      "angle": 2.70526
+    },
+    {
+      "id": "e2",
+      "name": "E2",
+      "planeClass": "bf110",
+      "dx": 1020,
+      "dy": -60,
+      "angle": 2.792527
+    },
+    {
+      "id": "e3",
+      "name": "E3",
+      "planeClass": "bf109",
+      "dx": 1060,
+      "dy": 120,
+      "angle": 3.141593
+    }
+  ],
+  "groundUnits": [
+    {
+      "id": "petroliera",
+      "name": "Petroliera",
+      "team": "player",
+      "structure": "ship",
+      "x": 2120,
+      "y": 1350,
+      "motion": {
+        "x": 940,
+        "y": 600,
+        "speed": 170,
+        "arrivalRadius": 30
+      },
+      "image": {
+        "src": "content/grafica/nave.svg",
+        "width": 120,
+        "height": 45,
+        "rotation": -145
+      }
+    },
+    {
+      "id": "mercantile1",
+      "name": "Mercantile",
+      "team": "player",
+      "structure": "ship",
+      "x": 2210,
+      "y": 1460,
+      "motion": {
+        "x": 1020,
+        "y": 710,
+        "speed": 170,
+        "arrivalRadius": 30
+      },
+      "image": {
+        "src": "content/grafica/nave.svg",
+        "width": 120,
+        "height": 45,
+        "rotation": -145
+      }
+    },
+    {
+      "id": "mercantile2",
+      "name": "Mercantile",
+      "team": "player",
+      "structure": "ship",
+      "x": 2300,
+      "y": 1570,
+      "motion": {
+        "x": 1130,
+        "y": 820,
+        "speed": 170,
+        "arrivalRadius": 30
+      },
+      "image": {
+        "src": "content/grafica/nave.svg",
+        "width": 120,
+        "height": 45,
+        "rotation": -145
+      }
+    },
+    {
+      "id": "porto",
+      "name": "Porto",
+      "team": "player",
+      "structure": "port",
+      "x": 760,
+      "y": 600
+    }
+  ],
+  "terrainLayout": {
+    "type": "coast_left",
+    "coastX": 1100,
+    "landName": "Malta",
+    "bay": {
+      "centerY": 600,
+      "halfWidth": 210,
+      "depth": 200,
+      "headlands": []
+    },
+    "flatAreas": [
+      {
+        "x": 760,
+        "y": 600,
+        "radius": 120,
+        "transition": 100
+      }
+    ]
+  },
+  "islands": [],
+  "windStreams": [],
+  "reinforcements": [],
+  "gridRotation": 15,
+  "aircraftStyle": "chart"
+}

@@ -1,0 +1,56 @@
+{
+  "key": "hurricane",
+  "label": "Hurricane",
+  "fullTitle": "Caccia Hurricane",
+  "roleHint": "Caccia robusto • Scia fumogena",
+  "briefingDesc": "Caccia robusto con capacità speciali proprie.",
+  "maxHp": 120,
+  "minSpeed": 150,
+  "maxSpeed": 250,
+  "maxTurnAngle": 1.52,
+  "gunRange": 270,
+  "gunHalfAngle": 0.42411500823462206,
+  "damagePerHit": 2.35,
+  "groundDamageMult": 0.12,
+  "turretRange": 0,
+  "turretDamage": 0,
+  "renderClass": "fighter",
+  "abilityIds": [
+    "fighter.overdrive",
+    "special.gas"
+  ],
+  "weapons": [
+    {
+      "id": "front",
+      "position": {
+        "forward": 20,
+        "right": 0
+      },
+      "angle": 0,
+      "halfAngle": 0.42411500823462206,
+      "range": 270,
+      "airDamage": 2.35,
+      "groundDamage": 0.282,
+      "retarget": "when_invalid",
+      "allowFocus": true,
+      "abilityCone": true,
+      "abilityDamage": true,
+      "abilityNoFire": true,
+      "ambush": true
+    }
+  ],
+  "intel": "Caccia robusto",
+  "visualSide": "player",
+  "image": {
+    "src": "content/grafica/aerei/hurricane.svg",
+    "width": 90,
+    "height": 90
+  },
+  "propellers": [
+    {
+      "x": 30,
+      "y": 0,
+      "radius": 7
+    }
+  ]
+}

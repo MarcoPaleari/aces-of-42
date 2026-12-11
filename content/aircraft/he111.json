@@ -1,0 +1,80 @@
+{
+  "key": "he111",
+  "label": "He 111",
+  "fullTitle": "Bombardiere He 111",
+  "roleHint": "Bombardiere corazzato • Riparazione",
+  "briefingDesc": "Bombardiere resistente con riparazione lenta.",
+  "maxHp": 135,
+  "minSpeed": 95,
+  "maxSpeed": 165,
+  "maxTurnAngle": 1.0053096491487339,
+  "gunRange": 185,
+  "gunHalfAngle": 0.33929200658769765,
+  "damagePerHit": 1.15,
+  "groundDamageMult": 0.12,
+  "turretRange": 195,
+  "turretDamage": 1.45,
+  "renderClass": "bomber",
+  "abilityIds": [
+    "bomber.repair"
+  ],
+  "weapons": [
+    {
+      "id": "front",
+      "position": {
+        "forward": 22,
+        "right": 0
+      },
+      "angle": 0,
+      "halfAngle": 0.33929200658769765,
+      "range": 185,
+      "airDamage": 1.15,
+      "groundDamage": 0.13799999999999998,
+      "retarget": "when_invalid",
+      "allowFocus": true,
+      "abilityCone": true,
+      "abilityDamage": true,
+      "abilityNoFire": true,
+      "ambush": true
+    },
+    {
+      "id": "turret",
+      "position": {
+        "forward": -18,
+        "right": 0
+      },
+      "angle": 3.141592653589793,
+      "halfAngle": 1.413716694115407,
+      "range": 145,
+      "airDamage": 0.6,
+      "groundDamage": 0,
+      "retarget": "when_invalid",
+      "allowFocus": true,
+      "abilityCone": false,
+      "abilityDamage": false,
+      "abilityNoFire": false,
+      "ambush": false
+    }
+  ],
+  "bombDamage": 55,
+  "bombRadius": 45,
+  "intel": "Bombardiere resistente",
+  "visualSide": "enemy",
+  "image": {
+    "src": "content/grafica/aerei/he111.svg",
+    "width": 90,
+    "height": 90
+  },
+  "propellers": [
+    {
+      "x": 17,
+      "y": -17,
+      "radius": 6
+    },
+    {
+      "x": 17,
+      "y": 17,
+      "radius": 6
+    }
+  ]
+}

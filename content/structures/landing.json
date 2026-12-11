@@ -1,0 +1,12 @@
+{
+  "unitType": "base",
+  "visualType": "landing",
+  "hp": 220,
+  "range": 0,
+  "damage": 0,
+  "image": {
+    "src": "content/grafica/sbarco.svg",
+    "width": 260,
+    "height": 140
+  }
+}

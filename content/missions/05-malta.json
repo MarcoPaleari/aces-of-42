@@ -1,0 +1,151 @@
+{
+  "id": "atto2-malta",
+  "title": "II-1. L’isola sotto attacco",
+  "sectorTag": "ATTO II • 1942 • MEDITERRANEO",
+  "biome": "ocean",
+  "story": "Malta resiste. Difendi la pista e spezza l’attacco prima che i bombardieri raggiungano la costa.",
+  "objective": {
+    "type": "raid",
+    "label": "Difendi la pista e ferma i bombardieri",
+    "targetId": "base",
+    "attackerTeam": "enemy",
+    "bomberIds": [
+      "b1",
+      "b2"
+    ]
+  },
+  "axisBriefing": {
+    "label": "Distruggi la pista con i bombardieri",
+    "story": "La formazione è in rotta verso Malta. Apri un varco nella difesa e proteggi i bombardieri.",
+    "stars": [
+      {
+        "type": "max_losses",
+        "max": 2,
+        "label": "Al massimo due perdite"
+      },
+      {
+        "type": "max_turn",
+        "max": 9,
+        "label": "Concludi entro il turno 9"
+      }
+    ],
+    "tacticalTip": "Seleziona un aereo con GAS e tocca GS vicino alla destinazione: lascia una nube che danneggia i nemici."
+  },
+  "stars": [
+    {
+      "type": "max_losses",
+      "max": 1,
+      "label": "Al massimo una perdita"
+    },
+    {
+      "type": "max_turn",
+      "max": 9,
+      "label": "Concludi entro il turno 9"
+    }
+  ],
+  "playerFleet": [
+    {
+      "id": "p1",
+      "name": "P1",
+      "planeClass": "spitfire",
+      "dx": -860,
+      "dy": 380,
+      "angle": -0.959931
+    },
+    {
+      "id": "p2",
+      "name": "P2",
+      "planeClass": "hurricane",
+      "dx": -740,
+      "dy": 460,
+      "angle": -0.959931
+    },
+    {
+      "id": "p3",
+      "name": "P3",
+      "planeClass": "mosquito",
+      "dx": -970,
+      "dy": 280,
+      "angle": -0.872665
+    },
+    {
+      "id": "p4",
+      "name": "P4",
+      "planeClass": "spitfire",
+      "dx": -630,
+      "dy": 520,
+      "angle": -1.047198
+    }
+  ],
+  "enemyFleet": [
+    {
+      "id": "b1",
+      "name": "B1",
+      "planeClass": "ju88",
+      "dx": -130,
+      "dy": -750,
+      "angle": 1.919862
+    },
+    {
+      "id": "b2",
+      "name": "B2",
+      "planeClass": "ju88",
+      "dx": 10,
+      "dy": -730,
+      "angle": 1.919862
+    },
+    {
+      "id": "e1",
+      "name": "E1",
+      "planeClass": "bf109",
+      "dx": 220,
+      "dy": -610,
+      "angle": 2.530727
+    },
+    {
+      "id": "e2",
+      "name": "E2",
+      "planeClass": "bf110",
+      "dx": 340,
+      "dy": -520,
+      "angle": 2.530727
+    },
+    {
+      "id": "e3",
+      "name": "E3",
+      "planeClass": "bf109",
+      "dx": 220,
+      "dy": -410,
+      "angle": 2.70526
+    }
+  ],
+  "groundUnits": [
+    {
+      "id": "base",
+      "name": "Pista",
+      "team": "player",
+      "structure": "airfield",
+      "x": 680,
+      "y": 960
+    }
+  ],
+  "terrainLayout": {
+    "type": "coast_left",
+    "coastX": 1050,
+    "landName": "Malta",
+    "flatAreas": [
+      {
+        "x": 680,
+        "y": 960,
+        "radius": 175,
+        "transition": 150
+      }
+    ]
+  },
+  "islands": [],
+  "windStreams": [],
+  "reinforcements": [],
+  "gridRotation": 15,
+  "aircraftStyle": "chart",
+  "tacticalTip": "Seleziona un aereo con GAS e tocca GS vicino alla destinazione: lascia una nube che danneggia i nemici."
+}

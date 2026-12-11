@@ -2,7 +2,7 @@
   "key": "mosquito",
   "label": "Mosquito",
   "fullTitle": "Caccia-Ricognitore Mosquito",
-  "roleHint": "Bimotore snello • Cono ampio • Looping",
+  "roleHint": "Bimotore rapido • Looping • Scia fumogena",
   "briefingDesc": "Caccia-ricognitore britannico leggero e affusolato in legno: cono frontale ampio, Barrel Roll e Giro della Morte completo (Looping). Doppio clic per il menu bonus.",
   "maxHp": 85,
   "minSpeed": 155,
@@ -18,7 +18,8 @@
   "abilityIds": [
     "scout.evade",
     "scout.looping",
-    "scout.turbo"
+    "scout.turbo",
+    "special.gas"
   ],
   "weapons": [
     {

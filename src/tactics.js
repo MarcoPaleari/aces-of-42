@@ -24,6 +24,7 @@ var TacticalAI = (() => {
   function abilityScore(ab,enemy,{shot,threat}){
     if(!ab)return 0;
     let score=-10;
+    if(ab.id==='gas'&&threat)score+=35;
     if(ab.id==='repair')score+=Math.min(30,Math.max(0,enemy.maxHp-enemy.hp))*2.5;
     if(ab.dmgTakenMult<1&&threat)score+=(1-ab.dmgTakenMult)*65;
     if(ab.dmgMult>1&&shot)score+=(ab.dmgMult-1)*100;

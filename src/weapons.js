@@ -21,7 +21,7 @@ var Weapons = (() => {
     });
   }
   function valid(plane,w,t,kind,clear){
-    if(!plane.alive||w.disabled||!t.alive||t.team===plane.team)return false;
+    if(!plane.alive||w.disabled||!t.alive||t.arrived||t.team===plane.team)return false;
     const damage=kind==='ground'?w.groundDamage:w.airDamage;if(!(damage>0))return false;
     const p=origin(plane,w),dx=t.x-p.x,dy=t.y-p.y,range=kind==='ground'?(w.groundRange??w.range):w.range;
     if(Math.hypot(dx,dy)>range)return false;

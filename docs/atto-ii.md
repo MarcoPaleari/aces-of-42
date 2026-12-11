@@ -1,6 +1,22 @@
 # Atto II — Il Mediterraneo in fiamme
 
-**Proposta da discutere, non ancora configurata nel gioco.** Periodo: 1942. Dopo la difesa dell’Inghilterra, la guerra si sposta sulle rotte mediterranee: isole sotto pressione, convogli da proteggere e forze americane che entrano in scena. Malta e l’operazione Torch sono riferimenti riconoscibili; obiettivi e situazioni sono pensati per il gioco.
+**Periodo: 1942.** Le schede dettagliate sotto descrivono anche possibili sviluppi oltre alla versione di prova. Dopo la difesa dell’Inghilterra, la guerra si sposta sulle rotte mediterranee: isole sotto pressione, convogli da proteggere e forze americane che entrano in scena. Malta e l’operazione Torch sono riferimenti riconoscibili; obiettivi e situazioni sono pensati per il gioco.
+
+## Versione di prova giocabile
+
+Le cinque missioni sono ora configurate in `content/missions/` e si possono avviare dal selettore dell’Atto II; il menu **Fronte** passa fra Alleati e Asse mantenendo posizioni e tempistiche. Questa prima versione prova i ruoli arcade, non realizza ancora ogni dettaglio della proposta sottostante:
+
+| Missione | Alleati iniziali | Asse iniziale | Meccanica da provare |
+| --- | --- | --- | --- |
+| L’isola sotto attacco | 2 Spitfire, Hurricane, Mosquito | 2 Ju 88, 2 Bf 109, Bf 110 | Attacco / difesa della pista |
+| Ritorno alla base | 2 Spitfire, Hurricane, Mosquito | 3 Bf 109, 2 Bf 110 | Inseguimento, isola e rinforzi |
+| La rotta dei rifornimenti | 2 Spitfire, Hurricane, Mosquito | 2 Ju 88, He 111, 2 Bf 109, Bf 110 | Petroliera e mercantili in movimento |
+| Nuove insegne | Spitfire, Hurricane, Mosquito, 2 P-40 | 2 Ju 88, 2 Bf 109, Bf 110 | Intercettazione da gruppi separati |
+| Ultima rotta | Spitfire, Mosquito, P-40 | 2 Ju 88, He 111, 2 Bf 109, Bf 110 | Fuga dal settore, ondate per entrambi |
+
+Gli SVG dei nuovi velivoli e delle strutture sono asset provvisori. Hurricane e P-40 hanno caratteristiche distinte; He 111 è più robusto ma più lento del Ju 88. La scia fumogena, disponibile su Hurricane, Mosquito e Bf 110, danneggia solo gli avversari dentro le nubi, che durano circa cinque secondi di simulazione; va bilanciata giocando. La riparazione non disabilita più tiro e virata, e mantiene la propria ricarica. Al momento è selezionabile **un solo bonus per aereo alla volta**: le combinazioni, la spirale sempre disponibile, i caccia italiani e il P-38 restano da realizzare. I valori delle stelle nella prova usano condizioni di perdite e tempo per entrambi i fronti, e non ancora tutte le condizioni specifiche proposte sotto.
+
+Il convoglio raggiunge la zona del porto; se la petroliera arriva oppure tutti gli attaccanti vengono abbattuti, vincono gli Alleati, se viene distrutta vince l’Asse. Nel finale, un bombardiere fuggito è distinto da un bombardiere abbattuto. I punteggi per fronte sono separati. Queste regole sono coperte da test automatici, ma difficoltà, grafica e manovrabilità richiedono una prova umana.
 
 ## Introduzione dell’Atto
 

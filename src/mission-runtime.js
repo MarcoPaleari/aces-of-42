@@ -19,7 +19,7 @@ var MissionRuntime = (() => {
     const modal=document.getElementById('radioModal');
     if(!radioQueue.length){modal.hidden=true;return;}
     const wave=radioQueue[0],message=radioText(wave);
-    document.getElementById('radioTitle').textContent=wave.team==='player'?'TRASMISSIONE ALLEATA':'ALLARME RADAR';
+    document.getElementById('radioTitle').textContent=wave.team==='player'?(state.currentMissionData?.front==='axis'?'TRASMISSIONE ASSE':'TRASMISSIONE ALLEATA'):'ALLARME RADAR';
     document.getElementById('radioMessage').textContent=message;modal.hidden=false;
     document.getElementById('radioContinue').focus?.();
     if(typeof audio!=='undefined'&&audio.enabled){
@@ -43,7 +43,7 @@ var MissionRuntime = (() => {
       const side=Reinforcements.edge(w,MAP_WIDTH,MAP_HEIGHT),anchor=Reinforcements.entry(w,{},MAP_WIDTH,MAP_HEIGHT);
       ctx.save();ctx.translate(anchor.x,anchor.y);ctx.scale(1/state.camera.zoom,1/state.camera.zoom);ctx.strokeStyle=w.team==='player'?'#65d6a5':'#ff9991';ctx.fillStyle=ctx.strokeStyle;ctx.lineWidth=2;
       ctx.beginPath();ctx.arc(0,0,24,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.moveTo(-12,0);ctx.lineTo(12,0);ctx.moveTo(0,-12);ctx.lineTo(0,12);ctx.stroke();
-      ctx.textAlign=side==='west'?'left':side==='east'?'right':'center';ctx.font='bold 13px Inter, sans-serif';ctx.fillText(`${w.team==='player'?'ALLEATI':'NEMICI'} · ${directionFor(w).toUpperCase()}`,0,-34);ctx.restore();
+      ctx.textAlign=side==='west'?'left':side==='east'?'right':'center';ctx.font='bold 13px Inter, sans-serif';ctx.fillText(`${w.team==='player'?'AMICI':'NEMICI'} · ${directionFor(w).toUpperCase()}`,0,-34);ctx.restore();
       if(w.turn===state.turn+1){
         for(const plane of w.fleet){
           const point=Reinforcements.entry(w,plane,MAP_WIDTH,MAP_HEIGHT),scale=Math.max(1,.75/state.camera.zoom);
@@ -63,12 +63,12 @@ var MissionRuntime = (() => {
     }
     ctx.restore();
   }
-  function init(m){radioQueue=[];announced=new Set();document.getElementById('radioModal').hidden=true;state.lastAirEngagementTurn=0;state.currentMissionData=m;state.victoryLocked=false;state.victoryStars=0;state.continuingVictory=false;const b=document.getElementById('finishAfterVictory');if(b)b.hidden=true;}
+  function init(m){radioQueue=[];announced=new Set();document.getElementById('radioModal').hidden=true;state.lastAirEngagementTurn=0;state.gasClouds=[];state.victoryAtStart=false;state.currentMissionData=m;state.victoryLocked=false;state.victoryStars=0;state.continuingVictory=false;const b=document.getElementById('finishAfterVictory');if(b)b.hidden=true;}
   function saveBest(){
-    const id=state.currentMissionData?.id;if(!id)return;
+    const id=state.currentMissionData?.progressId||state.currentMissionData?.id;if(!id)return;
     try {const key='aces.missionStars.v1',data=JSON.parse(localStorage.getItem(key)||'{}');data[id]=Math.max(data[id]||0,state.victoryStars);localStorage.setItem(key,JSON.stringify(data));const select=document.getElementById('missionSelect'),value=select.value;populateMissionDropdown();select.value=value;}catch{}
   }
-  function best(m){try{return JSON.parse(localStorage.getItem('aces.missionStars.v1')||'{}')[m.id]||0;}catch{return 0;}}
+  function best(m){try{const front=document.getElementById('frontSelect')?.value;const id=front==='axis'&&m.axisBriefing?m.id+':axis':m.id;return JSON.parse(localStorage.getItem('aces.missionStars.v1')||'{}')[id]||0;}catch{return 0;}}
   function controls(choice){
     document.getElementById('restartGameBtn').hidden=choice;
     document.getElementById('nextMissionBtn').hidden=choice;
@@ -86,8 +86,9 @@ var MissionRuntime = (() => {
     state.planes.forEach(p=>{if(!p.alive)return;p.activeAbilityId=null;p.customPlanned=false;const c=getPlaneStats(p),d=(c.minSpeed+c.maxSpeed)*.5;p.plan=computeFlightPlan(p,p.x+Math.cos(p.angle)*d,p.y+Math.sin(p.angle)*d);});
     if(!state.planes.some(p=>p.id===state.selectedPlaneId&&p.alive))state.selectedPlaneId=state.planes.find(p=>p.alive&&p.team==='player')?.id||null;
     planEnemyTurns();updateHUD();document.getElementById('finishAfterVictory').hidden=!state.continuingVictory;
+    if(state.currentObjective?.type==='pursuit'){const reached=MissionRules.outcome(state);if(reached){state.victoryAtStart=reached==='victory';finish();return;}}
     const upcoming=Reinforcements.preview(state.pendingReinforcements||[],state.turn);
-    if(upcoming.length)announce();else if(!arrivals)showToast(state.selectedPlaneId?`Turno ${state.turn}: pianifica le rotte`:'Attendi i rinforzi alleati: premi ESEGUI');
+    if(upcoming.length)announce();else if(!arrivals)showToast(state.selectedPlaneId?`Turno ${state.turn}: pianifica le rotte`:(state.currentObjective?.type==='convoy'?'Segui il convoglio: premi ESEGUI':'Attendi i rinforzi: premi ESEGUI'));
   }
   function finish(){
     if(state.victoryLocked){
@@ -111,7 +112,8 @@ var MissionRuntime = (() => {
       document.getElementById('gameOverModal').classList.add('hidden');document.getElementById('gameOverModal').classList.remove('flex');
       state.continuingVictory=true;
       const enemies=state.planes.some(p=>p.team==='enemy'&&p.alive),future=(state.pendingReinforcements||[]).some(w=>w.team==='enemy');
-      if(!enemies&&!future){result(false);return;}advance();
+      if(!enemies&&!future){result(false);return;}
+      if(state.victoryAtStart){state.victoryAtStart=false;state.phase='planning';document.getElementById('finishAfterVictory').hidden=false;updateHUD();return;}advance();
     });
     document.getElementById('finishVictory').addEventListener('click',()=>result(false));
     document.getElementById('finishAfterVictory').addEventListener('click',()=>result(false));

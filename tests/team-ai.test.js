@@ -38,3 +38,18 @@ test('la valutazione conserva i vincoli del bersaglio già agganciato',()=>{
  c.Weapons.select=(shooter,...rest)=>{if(shooter.id==='e1'&&shooter.weaponTargets?.front==='p')observed=true;return original(shooter,...rest);};
  c.planEnemyTurnsTeam();assert.equal(observed,true);assert.equal(enemy.weaponTargets.front,'p');
 });
+
+test('AI bomber can pursue a moving ground target even with no enemy aircraft',()=>{
+ const c=setup();c.state.planes.find(p=>p.team==='player').alive=false;const bomber=c.state.planes.find(p=>p.id==='e1');bomber.planeClass='ju88';c.state.planes.find(p=>p.id==='e2').alive=false;
+ c.state.currentObjective={type:'convoy',attackerTeam:'enemy',targetId:'ship'};c.state.groundUnits=[{id:'ship',team:'player',alive:true,x:850,y:800}];
+ const stats={minSpeed:100,maxSpeed:200,maxTurnAngle:1,gunRange:100,gunHalfAngle:.4,damagePerHit:1,groundDamageMult:.12,turretRange:0,abilities:[],renderClass:'bomber',bombRadius:45,bombDamage:55};c.getPlaneStats=()=>stats;
+ c.computeFlightPlan=(p,x,y)=>({p0:{x:p.x,y:p.y},p1:{x:p.x+(x-p.x)/3,y:p.y+(y-p.y)/3},p2:{x:p.x+2*(x-p.x)/3,y:p.y+2*(y-p.y)/3},p3:{x,y},endX:x,endY:y,endAngle:Math.atan2(y-p.y,x-p.x),boundaryHit:null,terrainHit:null});
+ c.cubicBezier=(a,b,c,d,t)=>({x:(1-t)**3*a.x+3*(1-t)**2*t*b.x+3*(1-t)*t*t*c.x+t**3*d.x,y:(1-t)**3*a.y+3*(1-t)**2*t*b.y+3*(1-t)*t*t*c.y+t**3*d.y});
+ c.planEnemyTurnsTeam();assert.ok(bomber.plan);assert.ok(bomber.plan.endX>bomber.x);
+});
+test('AI escaping bomber chooses a route toward the exit',()=>{
+ const c=setup(),b=c.state.planes.find(p=>p.id==='e1');b.planeClass='ju88';b.angle=Math.PI;c.state.planes.find(p=>p.id==='e2').alive=false;
+ c.state.currentObjective={type:'escape',attackerTeam:'enemy',bomberIds:['e1'],exit:{x:50,y:800,radius:100}};
+ const stats={minSpeed:100,maxSpeed:200,maxTurnAngle:1,gunRange:100,gunHalfAngle:.4,damagePerHit:1,groundDamageMult:.12,turretRange:0,abilities:[],renderClass:'bomber'};c.getPlaneStats=()=>stats;c.planEnemyTurnsTeam();
+ assert.ok(b.plan);assert.ok(b.plan.endX<b.x);
+});

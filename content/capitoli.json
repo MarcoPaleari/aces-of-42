@@ -12,5 +12,20 @@
     "title": "I cieli d'Inghilterra",
     "period": "ATTO I · 1940–1941 · EUROPA OCCIDENTALE",
     "story": "L'estate del 1940 porta la guerra nei cieli sopra il Canale. Mentre la Battaglia d'Inghilterra infuria, le squadriglie britanniche intercettano incursioni dirette verso la costa e le città."
+  },
+  {
+    "id": "mediterraneo",
+    "firstMission": "atto2-malta",
+    "missions": [
+      "atto2-malta",
+      "atto2-ritorno",
+      "atto2-convoglio",
+      "atto2-torch",
+      "atto2-fuga"
+    ],
+    "title": "Il Mediterraneo in fiamme",
+    "period": "ATTO II · 1942 · MEDITERRANEO",
+    "story": "Il mare è diventato una via di rifornimento e un campo di battaglia. Ogni nave che raggiunge un porto tiene aperta la resistenza; ogni pista perduta allontana la speranza. Nel Mediterraneo, nuovi alleati stanno arrivando.",
+    "axisStory": "Ogni rotta può decidere il destino della battaglia. Le formazioni partono verso isole, convogli e coste lontane; il tempo per colpire e tornare si fa sempre più breve. All’orizzonte compaiono nuove insegne."
   }
 ]

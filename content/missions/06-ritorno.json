@@ -1,0 +1,194 @@
+{
+  "id": "atto2-ritorno",
+  "title": "II-2. Ritorno alla base",
+  "sectorTag": "ATTO II • 1942 • MEDITERRANEO",
+  "biome": "ocean",
+  "story": "Quattro velivoli rientrano inseguiti. L’isola è l’ultima copertura prima del mare aperto.",
+  "objective": {
+    "type": "pursuit",
+    "label": "Resisti fino ai rinforzi",
+    "runnerTeam": "player",
+    "runnerIds": [
+      "p1",
+      "p2",
+      "p3",
+      "p4"
+    ],
+    "pursuerIds": [
+      "e1",
+      "e2",
+      "e3",
+      "e4",
+      "e5"
+    ],
+    "reliefIds": [
+      "p5",
+      "p6"
+    ]
+  },
+  "axisBriefing": {
+    "label": "Abbatti la formazione in fuga",
+    "story": "La pattuglia avversaria cerca riparo tra le creste. Intercettala prima che arrivi aiuto.",
+    "stars": [
+      {
+        "type": "max_losses",
+        "max": 1,
+        "label": "Al massimo una perdita"
+      },
+      {
+        "type": "max_turn",
+        "max": 6,
+        "label": "Concludi entro il turno 6"
+      }
+    ]
+  },
+  "stars": [
+    {
+      "type": "max_losses",
+      "max": 1,
+      "label": "Al massimo una perdita"
+    },
+    {
+      "type": "max_turn",
+      "max": 9,
+      "label": "Concludi entro il turno 9"
+    }
+  ],
+  "playerFleet": [
+    {
+      "id": "p1",
+      "name": "P1",
+      "planeClass": "spitfire",
+      "dx": 170,
+      "dy": -160,
+      "angle": 3.403392
+    },
+    {
+      "id": "p2",
+      "name": "P2",
+      "planeClass": "hurricane",
+      "dx": 170,
+      "dy": 40,
+      "angle": 3.403392
+    },
+    {
+      "id": "p3",
+      "name": "P3",
+      "planeClass": "mosquito",
+      "dx": 240,
+      "dy": -60,
+      "angle": 3.403392
+    },
+    {
+      "id": "p4",
+      "name": "P4",
+      "planeClass": "spitfire",
+      "dx": 170,
+      "dy": 240,
+      "angle": 3.403392
+    }
+  ],
+  "enemyFleet": [
+    {
+      "id": "e1",
+      "name": "E1",
+      "planeClass": "bf109",
+      "dx": 670,
+      "dy": -260,
+      "angle": 3.403392
+    },
+    {
+      "id": "e2",
+      "name": "E2",
+      "planeClass": "bf110",
+      "dx": 710,
+      "dy": -110,
+      "angle": 3.403392
+    },
+    {
+      "id": "e3",
+      "name": "E3",
+      "planeClass": "bf109",
+      "dx": 690,
+      "dy": 40,
+      "angle": 3.403392
+    },
+    {
+      "id": "e4",
+      "name": "E4",
+      "planeClass": "bf109",
+      "dx": 730,
+      "dy": 190,
+      "angle": 3.403392
+    },
+    {
+      "id": "e5",
+      "name": "E5",
+      "planeClass": "bf110",
+      "dx": 700,
+      "dy": 340,
+      "angle": 3.403392
+    }
+  ],
+  "groundUnits": [],
+  "terrainLayout": null,
+  "islands": [
+    {
+      "x": 1210,
+      "y": 890,
+      "baseR": 340,
+      "peakScale": 0.05,
+      "seed": 2.1,
+      "name": "Isola",
+      "hasAirfield": false
+    },
+    {
+      "x": 1100,
+      "y": 740,
+      "baseR": 160,
+      "peakScale": 0.55,
+      "seed": 4.2,
+      "name": "Cresta nord",
+      "landRidge": true
+    },
+    {
+      "x": 1310,
+      "y": 1040,
+      "baseR": 150,
+      "peakScale": 0.55,
+      "seed": 7.1,
+      "name": "Cresta sud",
+      "landRidge": true
+    }
+  ],
+  "windStreams": [],
+  "reinforcements": [
+    {
+      "team": "player",
+      "turn": 7,
+      "edge": "west",
+      "x": 0,
+      "y": 960,
+      "fleet": [
+        {
+          "id": "p5",
+          "name": "Rinforzo",
+          "planeClass": "spitfire",
+          "dx": 0,
+          "dy": -100,
+          "angle": 0
+        },
+        {
+          "id": "p6",
+          "name": "Rinforzo",
+          "planeClass": "hurricane",
+          "dx": 0,
+          "dy": 100,
+          "angle": 0
+        }
+      ]
+    }
+  ],
+  "gridRotation": 15,
+  "aircraftStyle": "chart"
+}

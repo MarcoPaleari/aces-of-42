@@ -2,7 +2,7 @@
   "key": "bf110",
   "label": "Bf 110",
   "fullTitle": "Caccia Pesante Bf 110",
-  "roleHint": "Il Bf 110 è pesante e meno agile: evita il fuoco frontale.",
+  "roleHint": "Caccia pesante • Accelerazione • Scia fumogena",
   "briefingDesc": "Il Bf 110 è pesante e meno agile: evita il fuoco frontale.",
   "maxHp": 105,
   "minSpeed": 140,
@@ -18,7 +18,8 @@
   "abilityIds": [
     "scout.evade",
     "scout.looping",
-    "scout.turbo"
+    "scout.turbo",
+    "special.gas"
   ],
   "weapons": [
     {

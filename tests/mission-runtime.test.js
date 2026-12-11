@@ -74,3 +74,14 @@ test('radio voice and signal honor the sound setting',()=>{
  element('radioContinue').click();c.audio.enabled=false;state.pendingReinforcements=[{team:'enemy',turn:2,edge:'east',x:2560,y:960,fleet:[{id:'e2'}]}];c.MissionRuntime.announce();
  assert.equal(tones.length,1);assert.equal(spoken.length,1);
 });
+
+test('front-specific best score does not overwrite allied progress',()=>{
+ const {c,state,saved}=setup();saved['aces.missionStars.v1']=JSON.stringify({test:3});state.currentMissionData.progressId='test:axis';c.MissionRuntime.finish();
+ const scores=JSON.parse(saved['aces.missionStars.v1']);assert.equal(scores.test,3);assert.equal(scores['test:axis'],2);
+});
+test('a pursuit won when reinforcements arrive continues without skipping their turn',()=>{
+ const {c,state,element}=setup();state.currentObjective={type:'pursuit'};c.MissionRules.outcome=()=>state.planes.some(p=>p.id==='relief')?'victory':null;
+ c.deployReinforcements=()=>{state.planes.push({id:'relief',team:'player',alive:true,x:20,y:20,angle:0});return true};
+ c.MissionRuntime.finish();assert.equal(state.turn,2);assert.equal(state.phase,'victory_choice');element('continueVictory').click();
+ assert.equal(state.turn,2);assert.equal(state.phase,'planning');
+});

@@ -5,7 +5,7 @@ var Bombs=(()=>{
       if(!plane.alive||plane.bombLastTurn===state.turn)continue;
       const {bombDamage,bombRadius}=getPlaneStats(plane);
       if(!(bombDamage>0&&bombRadius>0))continue;
-      const target=state.groundUnits.filter(g=>g.alive&&g.team!==plane.team&&Math.hypot(g.x-plane.x,g.y-plane.y)<=bombRadius)
+      const target=state.groundUnits.filter(g=>g.alive&&!g.arrived&&g.team!==plane.team&&Math.hypot(g.x-plane.x,g.y-plane.y)<=bombRadius)
         .sort((a,b)=>Math.hypot(a.x-plane.x,a.y-plane.y)-Math.hypot(b.x-plane.x,b.y-plane.y))[0];
       if(!target)continue;
       plane.bombLastTurn=state.turn;target.hp=Math.max(0,target.hp-bombDamage);
@@ -18,7 +18,7 @@ var Bombs=(()=>{
     const plane=getSelectedPlane();if(!plane||plane.team!=='player'||!plane.alive)return;
     const {bombRadius}=getPlaneStats(plane);if(!(bombRadius>0))return;
     ctx.save();ctx.strokeStyle='#ffcb7a';ctx.lineWidth=2/state.camera.zoom;ctx.setLineDash([6/state.camera.zoom,4/state.camera.zoom]);
-    for(const target of state.groundUnits.filter(g=>g.alive&&g.team!==plane.team)){
+    for(const target of state.groundUnits.filter(g=>g.alive&&!g.arrived&&g.team!==plane.team)){
       ctx.beginPath();ctx.arc(target.x,target.y,bombRadius,0,Math.PI*2);ctx.stroke();
     }
     ctx.restore();

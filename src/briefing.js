@@ -32,7 +32,7 @@ var MissionBriefing=(()=>{
     const data=summarize(m);
     if(m.tutorial){header.hidden=true;return;}
     header.hidden=false;
-    for(const [side,label,list] of [['player','ALLEATI',data.allies],['enemy','NEMICI AVVISTATI',data.enemies]]){
+    for(const [side,label,list] of [['player',m.front==='axis'?'LE TUE FORZE':'ALLEATI',data.allies],['enemy','NEMICI AVVISTATI',data.enemies]]){
       const section=document.createElement('section');section.className='briefing-force '+side;
       const title=document.createElement('h3');title.textContent=label;section.appendChild(title);
       for(const entry of list){
@@ -44,7 +44,7 @@ var MissionBriefing=(()=>{
         const details=document.createElement('div');const name=document.createElement('strong');
         name.textContent=!entry.type?'Tipo non identificato':side==='player'?(cls?.fullTitle||entry.type):(m.tutorial?'Bersaglio di addestramento':cls?.fullTitle||entry.type);
         details.appendChild(name);const quantity=document.createElement('span');quantity.className='briefing-quantity';quantity.textContent=entry.count===null?'':` · ${entry.count} ${entry.count===1?'velivolo':'velivoli'}`;details.appendChild(quantity);
-        const info=document.createElement('p');info.textContent=!entry.type?'Nessun dato disponibile.':renderClass==='bomber'?'Rosso: arma frontale · Oro: torretta. Bombe sulla verticale.':side==='player'?'Caccia intercettore':m.tutorial?'Esercizio di intercettazione':'Caccia nemico';details.appendChild(info);
+        const info=document.createElement('p');info.textContent=!entry.type?'Nessun dato disponibile.':renderClass==='bomber'?'Rosso: arma frontale · Oro: torretta. Bombe sulla verticale.':(cls?.roleHint||'Caccia');details.appendChild(info);
         row.appendChild(details);section.appendChild(row);
       }
       container.appendChild(section);

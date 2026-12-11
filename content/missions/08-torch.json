@@ -1,0 +1,174 @@
+{
+  "id": "atto2-torch",
+  "title": "II-4. Nuove insegne",
+  "sectorTag": "ATTO II • 1942 • MEDITERRANEO",
+  "biome": "ocean",
+  "story": "Sulle coste nordafricane le nuove forze americane convergono con i caccia britannici. Proteggi lo sbarco.",
+  "objective": {
+    "type": "raid",
+    "label": "Proteggi la zona di sbarco",
+    "targetId": "sbarco",
+    "attackerTeam": "enemy",
+    "bomberIds": [
+      "b1",
+      "b2"
+    ]
+  },
+  "axisBriefing": {
+    "label": "Colpisci la zona di sbarco",
+    "story": "Una nuova forza alleata sbarca sulla costa. La scorta deve aprire un varco ai bombardieri.",
+    "stars": [
+      {
+        "type": "max_losses",
+        "max": 2,
+        "label": "Al massimo due perdite"
+      },
+      {
+        "type": "max_turn",
+        "max": 9,
+        "label": "Concludi entro il turno 9"
+      }
+    ]
+  },
+  "stars": [
+    {
+      "type": "max_losses",
+      "max": 1,
+      "label": "Al massimo una perdita"
+    },
+    {
+      "type": "max_turn",
+      "max": 9,
+      "label": "Concludi entro il turno 9"
+    }
+  ],
+  "playerFleet": [
+    {
+      "id": "p1",
+      "name": "P1",
+      "planeClass": "spitfire",
+      "dx": -880,
+      "dy": -340,
+      "angle": 0.698132
+    },
+    {
+      "id": "p2",
+      "name": "P2",
+      "planeClass": "hurricane",
+      "dx": -780,
+      "dy": -290,
+      "angle": 0.698132
+    },
+    {
+      "id": "p3",
+      "name": "P3",
+      "planeClass": "mosquito",
+      "dx": -860,
+      "dy": -160,
+      "angle": 0.610865
+    },
+    {
+      "id": "p4",
+      "name": "P4",
+      "planeClass": "p40",
+      "dx": -480,
+      "dy": 490,
+      "angle": -1.047198
+    },
+    {
+      "id": "p5",
+      "name": "P5",
+      "planeClass": "p40",
+      "dx": -300,
+      "dy": 540,
+      "angle": -1.134464
+    }
+  ],
+  "enemyFleet": [
+    {
+      "id": "b1",
+      "name": "B1",
+      "planeClass": "ju88",
+      "dx": 770,
+      "dy": -260,
+      "angle": 3.141593
+    },
+    {
+      "id": "b2",
+      "name": "B2",
+      "planeClass": "ju88",
+      "dx": 850,
+      "dy": -90,
+      "angle": 3.141593
+    },
+    {
+      "id": "e1",
+      "name": "E1",
+      "planeClass": "bf109",
+      "dx": 640,
+      "dy": -390,
+      "angle": 3.141593
+    },
+    {
+      "id": "e2",
+      "name": "E2",
+      "planeClass": "bf110",
+      "dx": 660,
+      "dy": 60,
+      "angle": 3.141593
+    },
+    {
+      "id": "e3",
+      "name": "E3",
+      "planeClass": "bf109",
+      "dx": 820,
+      "dy": 140,
+      "angle": 3.228859
+    }
+  ],
+  "groundUnits": [
+    {
+      "id": "sbarco",
+      "name": "Sbarco",
+      "team": "player",
+      "structure": "landing",
+      "x": 1020,
+      "y": 960
+    }
+  ],
+  "terrainLayout": {
+    "type": "coast_left",
+    "coastX": 1100,
+    "landName": "Nord Africa",
+    "flatAreas": [
+      {
+        "x": 950,
+        "y": 960,
+        "radius": 170,
+        "transition": 100
+      }
+    ]
+  },
+  "islands": [
+    {
+      "x": 350,
+      "y": 500,
+      "baseR": 170,
+      "seed": 3,
+      "name": "Altura nord",
+      "landRidge": true
+    },
+    {
+      "x": 460,
+      "y": 1350,
+      "baseR": 180,
+      "seed": 5,
+      "name": "Altura sud",
+      "landRidge": true
+    }
+  ],
+  "windStreams": [],
+  "reinforcements": [],
+  "gridRotation": 15,
+  "aircraftStyle": "chart"
+}

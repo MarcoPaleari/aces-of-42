@@ -1,6 +1,6 @@
 /* Presentazione della carta: nessuna regola di combattimento dipende da questi disegni. */
 var TacticalPresentation = (() => {
-  const symbols={tight_turn:'↶',overdrive:'FU',immelmann:'IM',turbo:'VE',repair:'RP',evade:'DF',looping:'LP'};
+  const symbols={tight_turn:'↶',gas:'GS',overdrive:'FU',immelmann:'IM',turbo:'VE',repair:'RP',evade:'DF',looping:'LP'};
   const sprites={};
   function loadSprites(data){for(const [id,url] of Object.entries(data)){const image=new Image();image.src=url;sprites[id]=image;}}
   function abilityDisplay(ability, overrides) {

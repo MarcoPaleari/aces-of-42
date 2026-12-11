@@ -1,0 +1,199 @@
+{
+  "id": "atto2-fuga",
+  "title": "II-5. Ultima rotta",
+  "sectorTag": "ATTO II • 1942 • MEDITERRANEO",
+  "biome": "ocean",
+  "story": "Il corridoio si sta chiudendo. Ferma i bombardieri prima che raggiungano l’uscita.",
+  "objective": {
+    "type": "escape",
+    "label": "Ferma i bombardieri prima della fuga",
+    "attackerTeam": "enemy",
+    "bomberIds": [
+      "b1",
+      "b2",
+      "b3"
+    ],
+    "exit": {
+      "x": 400,
+      "y": 1000,
+      "radius": 140
+    }
+  },
+  "axisBriefing": {
+    "label": "Porta almeno un bombardiere all’uscita",
+    "story": "Le rotte si restringono e il nemico converge. Scorta i bombardieri fuori dal settore.",
+    "stars": [
+      {
+        "type": "max_losses",
+        "max": 2,
+        "label": "Al massimo due perdite"
+      },
+      {
+        "type": "max_turn",
+        "max": 9,
+        "label": "Concludi entro il turno 9"
+      }
+    ]
+  },
+  "stars": [
+    {
+      "type": "max_losses",
+      "max": 1,
+      "label": "Al massimo una perdita"
+    },
+    {
+      "type": "max_turn",
+      "max": 9,
+      "label": "Concludi entro il turno 9"
+    }
+  ],
+  "playerFleet": [
+    {
+      "id": "p1",
+      "name": "P1",
+      "planeClass": "spitfire",
+      "dx": -530,
+      "dy": -570,
+      "angle": 1.396263
+    },
+    {
+      "id": "p2",
+      "name": "P2",
+      "planeClass": "mosquito",
+      "dx": -380,
+      "dy": -510,
+      "angle": 1.745329
+    },
+    {
+      "id": "p3",
+      "name": "P3",
+      "planeClass": "p40",
+      "dx": -530,
+      "dy": 540,
+      "angle": -1.308997
+    }
+  ],
+  "enemyFleet": [
+    {
+      "id": "b1",
+      "name": "B1",
+      "planeClass": "ju88",
+      "dx": 670,
+      "dy": -160,
+      "angle": 3.141593
+    },
+    {
+      "id": "b2",
+      "name": "B2",
+      "planeClass": "ju88",
+      "dx": 770,
+      "dy": -10,
+      "angle": 3.141593
+    },
+    {
+      "id": "b3",
+      "name": "B3",
+      "planeClass": "he111",
+      "dx": 690,
+      "dy": 140,
+      "angle": 3.141593
+    },
+    {
+      "id": "e1",
+      "name": "E1",
+      "planeClass": "bf109",
+      "dx": 510,
+      "dy": -310,
+      "angle": 3.141593
+    },
+    {
+      "id": "e2",
+      "name": "E2",
+      "planeClass": "bf110",
+      "dx": 590,
+      "dy": 290,
+      "angle": 3.141593
+    },
+    {
+      "id": "e3",
+      "name": "E3",
+      "planeClass": "bf109",
+      "dx": 820,
+      "dy": 390,
+      "angle": 3.228859
+    }
+  ],
+  "groundUnits": [],
+  "terrainLayout": null,
+  "islands": [
+    {
+      "x": 1250,
+      "y": 640,
+      "baseR": 200,
+      "seed": 3,
+      "name": "Cresta nord"
+    },
+    {
+      "x": 1250,
+      "y": 1350,
+      "baseR": 200,
+      "seed": 6,
+      "name": "Cresta sud"
+    }
+  ],
+  "windStreams": [],
+  "reinforcements": [
+    {
+      "team": "player",
+      "turn": 4,
+      "edge": "west",
+      "x": 0,
+      "y": 1250,
+      "fleet": [
+        {
+          "id": "p4",
+          "name": "Rinforzo",
+          "planeClass": "p40",
+          "dx": 0,
+          "dy": -100,
+          "angle": 0
+        },
+        {
+          "id": "p5",
+          "name": "Rinforzo",
+          "planeClass": "mosquito",
+          "dx": 0,
+          "dy": 100,
+          "angle": 0
+        }
+      ]
+    },
+    {
+      "team": "enemy",
+      "turn": 5,
+      "edge": "east",
+      "x": 2560,
+      "y": 900,
+      "fleet": [
+        {
+          "id": "e4",
+          "name": "Rinforzo",
+          "planeClass": "bf109",
+          "dx": 0,
+          "dy": -100,
+          "angle": 3.141592653589793
+        },
+        {
+          "id": "e5",
+          "name": "Rinforzo",
+          "planeClass": "bf110",
+          "dx": 0,
+          "dy": 100,
+          "angle": 3.141592653589793
+        }
+      ]
+    }
+  ],
+  "gridRotation": 15,
+  "aircraftStyle": "chart"
+}

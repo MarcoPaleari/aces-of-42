@@ -1,0 +1,21 @@
+/* Trasforma la prospettiva senza spostare unità o modificare la cronologia. */
+var MissionPerspective=(()=>{
+ const opposite=team=>team==='player'?'enemy':team==='enemy'?'player':team;
+ function apply(base,front){
+  const m=JSON.parse(JSON.stringify(base));
+  if(front!=='axis'||!m.axisBriefing){m.front='allied';return m;}
+  [m.playerFleet,m.enemyFleet]=[m.enemyFleet,m.playerFleet];
+  for(const g of m.groundUnits||[])g.team=opposite(g.team);
+  for(const w of m.reinforcements||[])w.team=opposite(w.team);
+  if(m.objective.attackerTeam)m.objective.attackerTeam=opposite(m.objective.attackerTeam);
+  if(m.objective.defenderTeam)m.objective.defenderTeam=opposite(m.objective.defenderTeam);
+  if(m.objective.runnerTeam)m.objective.runnerTeam=opposite(m.objective.runnerTeam);
+  m.objective.label=m.axisBriefing.label;
+  if(m.axisBriefing.story)m.story=m.axisBriefing.story;
+  if(m.axisBriefing.tacticalTip)m.tacticalTip=m.axisBriefing.tacticalTip;
+  if(m.axisBriefing.stars)m.stars=m.axisBriefing.stars;
+  [m.abilityLimits,m.enemyAbilityLimits]=[m.enemyAbilityLimits,m.abilityLimits];
+  m.front='axis';m.progressId=m.id+':axis';return m;
+ }
+ return {apply};
+})();

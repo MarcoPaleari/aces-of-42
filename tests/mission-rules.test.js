@@ -19,3 +19,16 @@ test('training does not become stuck if the last enemy is shot down early',()=>{
  const s=base();s.currentObjective={type:'engage_air',minTurns:2};s.planes.find(p=>p.id==='escort').alive=false;s.lastAirEngagementTurn=1;
  s.turn=1;assert.equal(R.outcome(s),null);s.turn=2;assert.equal(R.outcome(s),'victory');
 });
+
+test('raid produces opposite outcomes from the same destruction',()=>{
+ const s=base();s.currentObjective={type:'raid',targetId:'base',attackerTeam:'enemy',bomberIds:['b1']};s.planes.find(p=>p.id==='b1').alive=true;assert.equal(R.outcome(s),null);
+ s.groundUnits[0].alive=false;assert.equal(R.outcome(s),'defeat');s.currentObjective.attackerTeam='player';assert.equal(R.outcome(s),'victory');
+});
+test('escape records fleeing separately from being shot down',()=>{
+ const s=base();s.currentObjective={type:'escape',attackerTeam:'enemy',bomberIds:['b1']};s.planes.find(p=>p.id==='b1').escaped=true;assert.equal(R.outcome(s),'defeat');
+ s.currentObjective.attackerTeam='player';assert.equal(R.outcome(s),'victory');
+});
+test('pursuit finishes when relief enters or all runners are lost',()=>{
+ const s=base();s.currentObjective={type:'pursuit',runnerTeam:'player',runnerIds:['p'],pursuerIds:['escort'],reliefIds:['p2']};assert.equal(R.outcome(s),null);
+ s.planes.push({id:'p2',team:'player',alive:true});assert.equal(R.outcome(s),'victory');s.planes[0].alive=false;assert.equal(R.outcome(s),'defeat');
+});

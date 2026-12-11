@@ -44,10 +44,8 @@
     "name": "Riparazione Volo (+30 HP)",
     "shortLabel": "Ripara",
     "icon": "🔧",
-    "desc": "+30 HP ma niente fuoco e virata dolce",
-    "cooldown": 3,
-    "noFire": true,
-    "turnMult": 0.45
+    "desc": "Ripara lentamente; il sistema richiede tempo per ricaricarsi",
+    "cooldown": 3
   },
   "bomber.evade": {
     "id": "evade",
@@ -148,5 +146,13 @@
     "cooldown": 3,
     "noFire": true,
     "dmgTakenMult": 0.35
+  },
+  "special.gas": {
+    "id": "gas",
+    "name": "Scia fumogena",
+    "shortLabel": "Gas",
+    "icon": "☁",
+    "desc": "Rilascia una nube pericolosa per gli inseguitori",
+    "cooldown": 3
   }
 }

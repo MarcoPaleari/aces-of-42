@@ -5,6 +5,27 @@ var MissionRules = (() => {
     const o=s.currentObjective, planes=s.planes, ground=s.groundUnits;
     const allies=planes.filter(p=>p.team==='player'&&p.alive), enemies=planes.filter(p=>p.team==='enemy'&&p.alive);
     const structure=ground.find(g=>g.id===o.targetId);
+    const result=team=>team==='player'?'victory':'defeat';
+    const other=team=>team==='player'?'enemy':'player';
+    const idsAlive=ids=>(ids||[]).some(id=>planes.some(p=>p.id===id&&p.alive));
+    if(o.type==='raid'){
+      if(!structure||!structure.alive)return result(o.attackerTeam);
+      if(!idsAlive(o.bomberIds))return result(other(o.attackerTeam));
+    }
+    if(o.type==='pursuit'){
+      if(!idsAlive(o.runnerIds))return result(other(o.runnerTeam));
+      if(idsAlive(o.reliefIds)||(!idsAlive(o.pursuerIds)&&!(s.pendingReinforcements||[]).some(w=>w.team===other(o.runnerTeam))))return result(o.runnerTeam);
+    }
+    if(o.type==='convoy'){
+      if(!structure||!structure.alive)return result(o.attackerTeam);
+      if(structure.arrived)return result(other(o.attackerTeam));
+      if(!planes.some(p=>p.team===o.attackerTeam&&p.alive)&&!pending(s,o.attackerTeam))return result(other(o.attackerTeam));
+      return null;
+    }
+    if(o.type==='escape'){
+      if((o.bomberIds||[]).some(id=>planes.some(p=>p.id===id&&p.escaped)))return result(o.attackerTeam);
+      if(!idsAlive(o.bomberIds))return result(other(o.attackerTeam));
+    }
     if((o.type==='protect_ground'||o.type==='protect_targets')&&(!structure||!structure.alive))return 'defeat';
     if(!allies.length)return pending(s,'player')?null:'defeat';
     if(o.type==='engage_air'){
@@ -24,7 +45,7 @@ var MissionRules = (() => {
   function stars(s,conditions=[],cumulative=false){
     const results=conditions.slice(0,2).map(c=>{
       if(c.type==='max_turn')return s.turn<=c.max;
-      if(c.type==='max_losses')return s.planes.filter(p=>p.team==='player'&&!p.alive).length<=c.max;
+      if(c.type==='max_losses')return s.planes.filter(p=>p.team==='player'&&!p.alive&&!p.escaped).length<=c.max;
       if(c.type==='structure_health'){const g=s.groundUnits.find(g=>g.id===c.targetId);return !!g&&g.maxHp>0&&g.hp/g.maxHp*100>=c.minPercent;}
       return false;
     });

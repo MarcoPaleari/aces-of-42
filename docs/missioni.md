@@ -146,3 +146,9 @@ Per una mappa disegnata, nel file della missione aggiungi:
 L'immagine copre l'intera area della mappa; preparala con le stesse proporzioni della mappa, 4:3. `showGrid` è facoltativo e vale `true` per impostazione predefinita; con `false` nasconde la griglia e la rosa generate dal motore. Un'immagine di mappa sostituisce il disegno geografico procedurale, mentre strutture, rilievi interattivi, rotte e indicatori sono livelli separati. La geometria di costa e rilievi configurata nella missione continua a determinare le regole: occorre allinearla alla carta illustrata.
 
 Per tutti questi elementi la build valida e incorpora immagini PNG, JPEG, WebP o SVG da `content/`, mantenendo possibile aprire `gioco.html` offline. Le immagini mancanti sono segnalate durante la build. Se una struttura o mappa non viene caricata, si usa la grafica procedurale; per un aereo viene mostrato un semplice indicatore. Gli SVG provvisori dei velivoli sono in `content/grafica/aerei/` e possono essere sostituiti con PNG o altri asset senza cambiare il motore.
+
+## Prova dell’Atto II e scelta del fronte
+
+Le missioni dell’Atto II hanno `axisBriefing`: il selettore **Fronte** scambia le flotte controllate, la proprietà delle strutture e dei rinforzi, mantenendo posizione e tempi. L’obiettivo condiviso usa `attackerTeam` o `runnerTeam` e produce risultati opposti in base al fronte; le stelle dell’Asse sono in `axisBriefing.stars`, salvate separatamente. Sono disponibili gli obiettivi `raid`, `pursuit`, `convoy` ed `escape`. Le navi con `motion` avanzano durante la simulazione verso una destinazione; nell’uscita dei bombardieri `escaped` è distinto da un abbattimento.
+
+La capacità `gas` lascia nubi che durano cinque secondi di simulazione e danneggiano gli avversari nell’area, senza colpire gli alleati. È ancora soggetta a bilanciamento. Il sistema corrente consente un solo bonus attivo per aereo.
