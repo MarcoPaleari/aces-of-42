@@ -2,8 +2,8 @@
   "key": "mosquito",
   "label": "Mosquito",
   "fullTitle": "Caccia-Ricognitore Mosquito",
-  "roleHint": "Bimotore rapido • Looping • Scia fumogena",
-  "briefingDesc": "Caccia-ricognitore britannico leggero e affusolato in legno: cono frontale ampio, Barrel Roll e Giro della Morte completo (Looping). Doppio clic per il menu bonus.",
+  "roleHint": "Ricognitore bimotore • Scia fumogena",
+  "briefingDesc": "Ricognitore bimotore veloce: può ostacolare gli inseguitori con una scia fumogena.",
   "maxHp": 85,
   "minSpeed": 155,
   "maxSpeed": 295,
@@ -41,7 +41,7 @@
       "ambush": true
     }
   ],
-  "intel": "Bimotore snello • Cono ampio • Looping",
+  "intel": "Ricognitore bimotore • Scia fumogena",
   "visualSide": "player",
   "image": {
     "src": "content/grafica/aerei/mosquito.svg",

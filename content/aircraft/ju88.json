@@ -12,8 +12,8 @@
   "gunHalfAngle": 0.33929200658769765,
   "damagePerHit": 1.15,
   "groundDamageMult": 0.12,
-  "turretRange": 195,
-  "turretDamage": 1.45,
+  "turretRange": 145,
+  "turretDamage": 0.6,
   "renderClass": "bomber",
   "abilityIds": [
     "bomber.repair",
@@ -45,7 +45,7 @@
         "right": 0
       },
       "angle": 3.141592653589793,
-      "halfAngle": 1.413716694115407,
+      "halfAngle": 1.0471975511965976,
       "range": 145,
       "airDamage": 0.6,
       "groundDamage": 0,

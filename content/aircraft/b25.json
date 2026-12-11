@@ -45,9 +45,9 @@
         "right": 0
       },
       "angle": 3.141592653589793,
-      "halfAngle": 1.413716694115407,
+      "halfAngle": 1.0471975511965976,
       "range": 195,
-      "airDamage": 1.45,
+      "airDamage": 0.6,
       "groundDamage": 0,
       "retarget": "when_invalid",
       "allowFocus": true,

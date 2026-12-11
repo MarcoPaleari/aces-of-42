@@ -47,41 +47,41 @@
       "id": "p1",
       "name": "P1",
       "planeClass": "spitfire",
-      "dx": -880,
-      "dy": -340,
-      "angle": 0.698132
+      "dx": -1130,
+      "dy": -660,
+      "angle": 0.65
     },
     {
       "id": "p2",
       "name": "P2",
       "planeClass": "hurricane",
-      "dx": -780,
-      "dy": -290,
-      "angle": 0.698132
+      "dx": -980,
+      "dy": -610,
+      "angle": 0.65
     },
     {
       "id": "p3",
       "name": "P3",
       "planeClass": "mosquito",
-      "dx": -860,
-      "dy": -160,
-      "angle": 0.610865
+      "dx": -1100,
+      "dy": -470,
+      "angle": 0.6
     },
     {
       "id": "p4",
       "name": "P4",
       "planeClass": "p40",
-      "dx": -480,
-      "dy": 490,
-      "angle": -1.047198
+      "dx": -630,
+      "dy": 820,
+      "angle": -1.05
     },
     {
       "id": "p5",
       "name": "P5",
       "planeClass": "p40",
-      "dx": -300,
-      "dy": 540,
-      "angle": -1.134464
+      "dx": -430,
+      "dy": 820,
+      "angle": -1.13
     }
   ],
   "enemyFleet": [
@@ -89,41 +89,41 @@
       "id": "b1",
       "name": "B1",
       "planeClass": "ju88",
-      "dx": 770,
+      "dx": 1160,
       "dy": -260,
-      "angle": 3.141593
+      "angle": 3.141592653589793
     },
     {
       "id": "b2",
       "name": "B2",
       "planeClass": "ju88",
-      "dx": 850,
-      "dy": -90,
-      "angle": 3.141593
+      "dx": 1170,
+      "dy": -60,
+      "angle": 3.141592653589793
     },
     {
       "id": "e1",
       "name": "E1",
       "planeClass": "bf109",
-      "dx": 640,
-      "dy": -390,
-      "angle": 3.141593
+      "dx": 1120,
+      "dy": -460,
+      "angle": 3.141592653589793
     },
     {
       "id": "e2",
       "name": "E2",
       "planeClass": "bf110",
-      "dx": 660,
-      "dy": 60,
-      "angle": 3.141593
+      "dx": 1120,
+      "dy": 140,
+      "angle": 3.141592653589793
     },
     {
       "id": "e3",
       "name": "E3",
       "planeClass": "bf109",
-      "dx": 820,
-      "dy": 140,
-      "angle": 3.228859
+      "dx": 1170,
+      "dy": 340,
+      "angle": 3.23
     }
   ],
   "groundUnits": [
@@ -134,6 +134,14 @@
       "structure": "landing",
       "x": 1020,
       "y": 960
+    },
+    {
+      "id": "flak-porto",
+      "name": "Contraerea",
+      "team": "player",
+      "structure": "flak",
+      "x": 880,
+      "y": 1100
     }
   ],
   "terrainLayout": {
@@ -170,5 +178,40 @@
   "windStreams": [],
   "reinforcements": [],
   "gridRotation": 15,
-  "aircraftStyle": "chart"
+  "aircraftStyle": "chart",
+  "abilityLimits": {
+    "spitfire": [
+      "tight_turn",
+      "turbo"
+    ],
+    "hurricane": [
+      "overdrive"
+    ],
+    "mosquito": [
+      "gas"
+    ],
+    "p40": [
+      "overdrive",
+      "turbo"
+    ]
+  },
+  "enemyAbilityLimits": {
+    "bf109": [
+      "tight_turn",
+      "overdrive"
+    ],
+    "bf110": [
+      "gas"
+    ],
+    "ju88": [
+      "repair",
+      "evade"
+    ]
+  },
+  "lessons": [
+    {
+      "title": "P-40 WARHAWK",
+      "text": "Il P-40 è resistente e colpisce forte. Seleziona il velivolo e tocca vicino alla rotta Turbo o Salva: puoi attivarli insieme."
+    }
+  ]
 }

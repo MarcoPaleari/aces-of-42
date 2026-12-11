@@ -28,8 +28,7 @@
         "max": 9,
         "label": "Concludi entro il turno 9"
       }
-    ],
-    "tacticalTip": "Seleziona un aereo con GAS e tocca GS vicino alla destinazione: lascia una nube che danneggia i nemici."
+    ]
   },
   "stars": [
     {
@@ -63,7 +62,7 @@
     {
       "id": "p3",
       "name": "P3",
-      "planeClass": "mosquito",
+      "planeClass": "hurricane",
       "dx": -970,
       "dy": 280,
       "angle": -0.872665
@@ -103,14 +102,6 @@
       "angle": 2.530727
     },
     {
-      "id": "e2",
-      "name": "E2",
-      "planeClass": "bf110",
-      "dx": 340,
-      "dy": -520,
-      "angle": 2.530727
-    },
-    {
       "id": "e3",
       "name": "E3",
       "planeClass": "bf109",
@@ -127,6 +118,14 @@
       "structure": "airfield",
       "x": 680,
       "y": 960
+    },
+    {
+      "id": "flak-porto",
+      "name": "Contraerea",
+      "team": "player",
+      "structure": "flak",
+      "x": 810,
+      "y": 1120
     }
   ],
   "terrainLayout": {
@@ -147,5 +146,24 @@
   "reinforcements": [],
   "gridRotation": 15,
   "aircraftStyle": "chart",
-  "tacticalTip": "Seleziona un aereo con GAS e tocca GS vicino alla destinazione: lascia una nube che danneggia i nemici."
+  "tacticalTip": "Seleziona un aereo con GAS e tocca GS vicino alla destinazione: lascia una nube che danneggia i nemici.",
+  "abilityLimits": {
+    "spitfire": [
+      "tight_turn",
+      "turbo"
+    ],
+    "hurricane": [
+      "overdrive"
+    ]
+  },
+  "enemyAbilityLimits": {
+    "bf109": [
+      "tight_turn",
+      "overdrive"
+    ],
+    "ju88": [
+      "repair",
+      "evade"
+    ]
+  }
 }

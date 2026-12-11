@@ -1,0 +1,25 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {loadContent} from '../scripts/content-loader.js';
+import vm from 'node:vm';
+const {campaign}=loadContent(),c={};for(const f of ['src/perspective.js','src/mission-rules.js','src/presentation.js'])vm.runInNewContext(readFileSync(f,'utf8'),c);
+test('all campaign missions have playable opposing perspectives',()=>{
+ for(const m of campaign){const a=c.MissionPerspective.apply(m,'axis');assert.equal(a.front,'axis',m.title);assert.equal(a.playerFleet[0].id,m.enemyFleet[0].id);assert.equal(a.progressId,m.id+':axis');}
+});
+test('the first act attack reverses the ground objective and waits for later bomber waves',()=>{
+ const m=campaign.find(m=>m.id==='capitolo1-blitz'),a=c.MissionPerspective.apply(m,'axis');
+ const s={currentObjective:a.objective,planes:[...a.playerFleet.map(p=>({...p,team:'player',alive:!['b1','b2'].includes(p.id)})),...a.enemyFleet.map(p=>({...p,team:'enemy',alive:true}))],groundUnits:a.groundUnits.map(g=>({...g,alive:true})),pendingReinforcements:a.reinforcements,turn:2};
+ assert.equal(a.objective.type,'raid');assert.equal(a.objective.attackerTeam,'player');assert.equal(c.MissionRules.outcome(s),null);
+ s.groundUnits.find(g=>g.id==='citta').alive=false;assert.equal(c.MissionRules.outcome(s),'victory');
+});
+test('front selection occurs only on entering the game',()=>{
+ const game=readFileSync('gioco.html','utf8');assert.ok(game.includes('id="campaignFrontModal"'));assert.ok(game.includes('id="chooseAllied"'));assert.ok(game.includes('id="chooseAxis"'));assert.ok(!game.includes('id="briefingFrontSelect"'));assert.ok(!game.includes('id="chapterFrontSelect"'));
+});
+test('campaign revisions add coastal defences, space, and a delayed pursuit',()=>{
+ const get=id=>campaign.find(m=>m.id===id);
+ for(const id of ['atto2-malta','atto2-convoglio','atto2-torch','atto2-fuga']){const m=get(id),flak=m.groundUnits.find(g=>g.structure==='flak');assert.ok(flak,id);assert.ok(flak.x<c.TacticalPresentation.shoreX(flak.y,m.terrainLayout),id+' flak on land');}
+ const chase=get('atto2-ritorno');assert.equal(chase.playerFleet.length,3);assert.equal(chase.reinforcements[0].turn,10);assert.ok(chase.playerFleet.every(p=>p.dx+1280>1800));assert.ok(chase.enemyFleet.every(p=>p.dx+1280>2300));
+ const convoy=get('atto2-convoglio');assert.ok(convoy.groundUnits.filter(g=>g.motion).every(g=>g.motion.speed===120));assert.ok(convoy.playerFleet.every(p=>p.angle < -2));
+ const finale=get('atto2-fuga');assert.equal(finale.objective.type,'raid');assert.ok(finale.playerFleet.some(p=>p.planeClass==='p47'));assert.ok(finale.reinforcements.some(w=>w.team==='enemy'));
+});

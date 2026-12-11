@@ -3,12 +3,22 @@
   "cumulativeStars": true,
   "abilityLimits": {
     "spitfire": [
-      "tight_turn"
+      "tight_turn",
+      "turbo"
+    ],
+    "hurricane": [
+      "overdrive"
     ]
   },
   "enemyAbilityLimits": {
-    "bf109": [],
-    "ju88": []
+    "bf109": [
+      "tight_turn",
+      "overdrive"
+    ],
+    "ju88": [
+      "repair",
+      "evade"
+    ]
   },
   "windStreams": [],
   "id": "capitolo1-blitz",
@@ -288,7 +298,7 @@
     {
       "id": "p5",
       "name": "Caccia 3",
-      "planeClass": "spitfire",
+      "planeClass": "hurricane",
       "dx": -390,
       "dy": 0,
       "angle": 0.05
@@ -399,5 +409,46 @@
     }
   ],
   "gridRotation": 15,
-  "aircraftStyle": "chart"
+  "aircraftStyle": "chart",
+  "axisBriefing": {
+    "label": "Distruggi la città",
+    "story": "Prendi il comando della formazione tedesca. Una formazione si avvicina alla città. Il comando segnala una seconda incursione e ha allertato altri caccia: resistete fino al loro arrivo.",
+    "objective": {
+      "type": "raid",
+      "label": "Distruggi la città",
+      "targetId": "citta",
+      "attackerTeam": "enemy",
+      "bomberIds": [
+        "b1",
+        "b2",
+        "b3",
+        "b4",
+        "b5"
+      ]
+    },
+    "lessons": [
+      {
+        "title": "PROTEGGI I BOMBARDIERI",
+        "text": "Seleziona un Ju 88 e tocca il bonus vicino alla rotta: Ripara recupera integrità; Scudo riduce i danni subiti ma rallenta. Entrambi hanno una ricarica."
+      }
+    ],
+    "stars": [
+      {
+        "type": "max_losses",
+        "max": 1,
+        "label": "Al massimo una perdita"
+      },
+      {
+        "type": "max_turn",
+        "max": 10,
+        "label": "Concludi entro il turno 10"
+      }
+    ]
+  },
+  "lessons": [
+    {
+      "title": "SPINTA MOTORE",
+      "text": "Seleziona uno Spitfire e tocca Turbo: guadagni velocità, ma la virata si allarga. Poi il motore deve raffreddarsi."
+    }
+  ]
 }

@@ -83,7 +83,7 @@ var MissionRuntime = (() => {
   }
   function advance(){
     state.turn++;const arrivals=deployReinforcements();state.phase='planning';state.undoStack=[];
-    state.planes.forEach(p=>{if(!p.alive)return;p.activeAbilityId=null;p.customPlanned=false;const c=getPlaneStats(p),d=(c.minSpeed+c.maxSpeed)*.5;p.plan=computeFlightPlan(p,p.x+Math.cos(p.angle)*d,p.y+Math.sin(p.angle)*d);});
+    state.planes.forEach(p=>{if(!p.alive)return;p.activeAbilityId=null;p.fireAbilityId=null;p.customPlanned=false;const c=getPlaneStats(p),d=(c.minSpeed+c.maxSpeed)*.5;p.plan=computeFlightPlan(p,p.x+Math.cos(p.angle)*d,p.y+Math.sin(p.angle)*d);});
     if(!state.planes.some(p=>p.id===state.selectedPlaneId&&p.alive))state.selectedPlaneId=state.planes.find(p=>p.alive&&p.team==='player')?.id||null;
     planEnemyTurns();updateHUD();document.getElementById('finishAfterVictory').hidden=!state.continuingVictory;
     if(state.currentObjective?.type==='pursuit'){const reached=MissionRules.outcome(state);if(reached){state.victoryAtStart=reached==='victory';finish();return;}}

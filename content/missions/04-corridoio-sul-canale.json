@@ -7,10 +7,16 @@
   "abilityLimits": {
     "spitfire": [
       "tight_turn"
+    ],
+    "hurricane": [
+      "overdrive"
     ]
   },
   "enemyAbilityLimits": {
-    "bf109": [],
+    "bf109": [
+      "tight_turn",
+      "overdrive"
+    ],
     "ju88": []
   },
   "story": "Un’incursione attraversa il Canale sotto scorta. Le nostre pattuglie hanno pochi minuti per spezzare la formazione prima che raggiunga la costa.",
@@ -54,7 +60,7 @@
     {
       "id": "p3",
       "name": "Caccia 3",
-      "planeClass": "spitfire",
+      "planeClass": "hurricane",
       "dx": -550,
       "dy": 180,
       "angle": 0
@@ -103,5 +109,33 @@
     }
   ],
   "gridRotation": 15,
-  "aircraftStyle": "chart"
+  "aircraftStyle": "chart",
+  "axisBriefing": {
+    "label": "Intercetta la formazione nemica",
+    "story": "Prendi il comando della formazione tedesca. Un’incursione attraversa il Canale sotto scorta. Le nostre pattuglie hanno pochi minuti per spezzare la formazione prima che raggiunga la costa.",
+    "lessons": [
+      {
+        "title": "FUOCO CONCENTRATO",
+        "text": "Seleziona un Bf 109 e tocca 20mm: la salva è più potente ma il settore di tiro si restringe. Puoi combinarla con una manovra che permette di sparare."
+      }
+    ],
+    "stars": [
+      {
+        "type": "max_losses",
+        "max": 1,
+        "label": "Al massimo una perdita"
+      },
+      {
+        "type": "max_turn",
+        "max": 10,
+        "label": "Concludi entro il turno 10"
+      }
+    ]
+  },
+  "lessons": [
+    {
+      "title": "FUOCO CONCENTRATO",
+      "text": "Seleziona un Hurricane e tocca 20mm: la salva è più potente ma il settore di tiro si restringe. Si ricarica dopo l’uso."
+    }
+  ]
 }

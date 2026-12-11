@@ -51,6 +51,12 @@ var MissionBriefing=(()=>{
     }
     const kind=m.lesson==='turn'?'turn':m.id==='aurora-porto'?'terrain':null;
     if(kind&&drawPlane)renderGuide(kind,container,drawPlane,m);
+    for(const lesson of m.lessons||[]){
+      const section=document.createElement('section');section.className='briefing-guide';
+      const title=document.createElement('h3');title.textContent=lesson.title;section.appendChild(title);
+      const diagram=document.createElement('p');diagram.className='lesson-steps';diagram.textContent='① SELEZIONA IL VELIVOLO   →   ② TOCCA IL BONUS VICINO ALLA ROTTA';section.appendChild(diagram);
+      const copy=document.createElement('p');copy.textContent=lesson.text;section.appendChild(copy);container.appendChild(section);
+    }
   }
   function guideText(kind){
     return kind==='turn'?'Seleziona il caccia, trascina la freccia di arrivo e tocca ↶ accanto alla destinazione. La virata si stringe e il caccia rallenta.':

@@ -2,8 +2,8 @@
   "key": "bf110",
   "label": "Bf 110",
   "fullTitle": "Caccia Pesante Bf 110",
-  "roleHint": "Caccia pesante • Accelerazione • Scia fumogena",
-  "briefingDesc": "Il Bf 110 è pesante e meno agile: evita il fuoco frontale.",
+  "roleHint": "Caccia pesante • Scia fumogena",
+  "briefingDesc": "Caccia bimotore pesante: può ostacolare gli inseguitori con una scia fumogena.",
   "maxHp": 105,
   "minSpeed": 140,
   "maxSpeed": 270,
@@ -41,7 +41,7 @@
       "ambush": true
     }
   ],
-  "intel": "Il Bf 110 è pesante e meno agile: evita il fuoco frontale.",
+  "intel": "Caccia pesante • Scia fumogena",
   "visualSide": "enemy",
   "image": {
     "src": "content/grafica/aerei/bf110.svg",

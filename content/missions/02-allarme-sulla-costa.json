@@ -7,7 +7,9 @@
     ]
   },
   "enemyAbilityLimits": {
-    "bf109": [],
+    "bf109": [
+      "tight_turn"
+    ],
     "ju88": []
   },
   "windStreams": [],
@@ -107,5 +109,31 @@
     }
   ],
   "gridRotation": 15,
-  "aircraftStyle": "chart"
+  "aircraftStyle": "chart",
+  "axisBriefing": {
+    "label": "Distruggi la base",
+    "story": "Prendi il comando della formazione tedesca. I bombardieri nemici puntano verso una base costiera. La scorta tenta di tenere occupati i caccia: fermare i bombardieri è la priorità.",
+    "objective": {
+      "type": "raid",
+      "label": "Distruggi la base",
+      "targetId": "base",
+      "attackerTeam": "enemy",
+      "bomberIds": [
+        "b1",
+        "b2"
+      ]
+    },
+    "stars": [
+      {
+        "type": "max_losses",
+        "max": 1,
+        "label": "Al massimo una perdita"
+      },
+      {
+        "type": "max_turn",
+        "max": 10,
+        "label": "Concludi entro il turno 10"
+      }
+    ]
+  }
 }

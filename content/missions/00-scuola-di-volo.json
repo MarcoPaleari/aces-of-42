@@ -39,5 +39,24 @@
     }
   ],
   "gridRotation": 15,
-  "aircraftStyle": "chart"
+  "aircraftStyle": "chart",
+  "axisBriefing": {
+    "label": "Pianifica il volo e ingaggia il bersaglio",
+    "story": "Prendi il comando della formazione tedesca. Impara a dare un ordine di volo e osserva la risoluzione simultanea delle rotte.",
+    "stars": [
+      {
+        "type": "max_losses",
+        "max": 1,
+        "label": "Al massimo una perdita"
+      },
+      {
+        "type": "max_turn",
+        "max": 10,
+        "label": "Concludi entro il turno 10"
+      }
+    ]
+  },
+  "enemyAbilityLimits": {
+    "bf109": []
+  }
 }

@@ -24,8 +24,8 @@ test('multiple configured lessons do not interrupt the briefing',()=>{
  assert.equal(nodes.lessonIntro.hidden,true);assert.equal(nodes.chapterIntro.hidden,false);nodes.chapterContinue.click();assert.equal(nodes.briefingModal.hidden,false);
 });
 
-test('act introduction offers front choice and shows the selected perspective',()=>{
+test('act introduction shows the selected perspective without another front choice',()=>{
  const {c,nodes}=setup();c.CHAPTERS[0].axisStory='Prospettiva Asse';
  c.ChapterIntro.start({id:'m1',front:'axis',axisBriefing:{label:'Attacca'}});
- assert.equal(nodes.chapterFrontControl.hidden,false);assert.equal(nodes.chapterFrontSelect.value,'axis');assert.equal(nodes.chapterStory.textContent,'Prospettiva Asse');
+ assert.equal(nodes.chapterFrontControl.hidden,true);assert.equal(nodes.chapterStory.textContent,'Prospettiva Asse');
 });

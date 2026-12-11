@@ -9,7 +9,7 @@ export async function integrateChapters(html,missions){
   }
   const replace=(before,after)=>{if(!html.includes(before))throw Error(`Integrazione capitoli: ${before.slice(0,60)}`);html=html.replace(before,after);};
   replace('  <!-- Modale Briefing Pre-Missione -->',`  <section id="chapterIntro" hidden role="dialog" aria-modal="true" aria-labelledby="chapterTitle">
-    <div class="chapter-card"><label id="chapterFrontControl" hidden>Fronte <select id="chapterFrontSelect" aria-label="Scegli il fronte"><option value="allied">Alleati</option><option value="axis">Asse</option></select></label><p id="chapterPeriod" class="chapter-period"></p><h1 id="chapterTitle"></h1><div class="chapter-rule" aria-hidden="true">◆</div><p id="chapterStory" class="chapter-story"></p><button id="chapterContinue" class="brass-btn">CONTINUA →</button></div>
+    <div class="chapter-card"><p id="chapterPeriod" class="chapter-period"></p><h1 id="chapterTitle"></h1><div class="chapter-rule" aria-hidden="true">◆</div><p id="chapterStory" class="chapter-story"></p><button id="chapterContinue" class="brass-btn">CONTINUA →</button></div>
   </section>
   <!-- Modale Briefing Pre-Missione -->`);
   replace('      <button id="launchMissionBtn"', '      <button id="chapterReplay" type="button" hidden>Rivedi introduzione dell’Atto</button>\n      <button id="launchMissionBtn"');

@@ -11,8 +11,7 @@
     "runnerIds": [
       "p1",
       "p2",
-      "p3",
-      "p4"
+      "p3"
     ],
     "pursuerIds": [
       "e1",
@@ -37,8 +36,14 @@
       },
       {
         "type": "max_turn",
-        "max": 6,
-        "label": "Concludi entro il turno 6"
+        "max": 9,
+        "label": "Concludi entro il turno 9"
+      }
+    ],
+    "lessons": [
+      {
+        "title": "SCIA FUMOGENA",
+        "text": "Seleziona il Bf 110 e tocca Gas: lascia una nube pericolosa dietro di sé. Evita anche le scie nemiche."
       }
     ]
   },
@@ -59,7 +64,7 @@
       "id": "p1",
       "name": "P1",
       "planeClass": "spitfire",
-      "dx": 170,
+      "dx": 560,
       "dy": -160,
       "angle": 3.403392
     },
@@ -67,7 +72,7 @@
       "id": "p2",
       "name": "P2",
       "planeClass": "hurricane",
-      "dx": 170,
+      "dx": 560,
       "dy": 40,
       "angle": 3.403392
     },
@@ -75,16 +80,8 @@
       "id": "p3",
       "name": "P3",
       "planeClass": "mosquito",
-      "dx": 240,
+      "dx": 630,
       "dy": -60,
-      "angle": 3.403392
-    },
-    {
-      "id": "p4",
-      "name": "P4",
-      "planeClass": "spitfire",
-      "dx": 170,
-      "dy": 240,
       "angle": 3.403392
     }
   ],
@@ -93,7 +90,7 @@
       "id": "e1",
       "name": "E1",
       "planeClass": "bf109",
-      "dx": 670,
+      "dx": 1060,
       "dy": -260,
       "angle": 3.403392
     },
@@ -101,7 +98,7 @@
       "id": "e2",
       "name": "E2",
       "planeClass": "bf110",
-      "dx": 710,
+      "dx": 1100,
       "dy": -110,
       "angle": 3.403392
     },
@@ -109,7 +106,7 @@
       "id": "e3",
       "name": "E3",
       "planeClass": "bf109",
-      "dx": 690,
+      "dx": 1080,
       "dy": 40,
       "angle": 3.403392
     },
@@ -117,7 +114,7 @@
       "id": "e4",
       "name": "E4",
       "planeClass": "bf109",
-      "dx": 730,
+      "dx": 1120,
       "dy": 190,
       "angle": 3.403392
     },
@@ -125,7 +122,7 @@
       "id": "e5",
       "name": "E5",
       "planeClass": "bf110",
-      "dx": 700,
+      "dx": 1090,
       "dy": 340,
       "angle": 3.403392
     }
@@ -165,7 +162,7 @@
   "reinforcements": [
     {
       "team": "player",
-      "turn": 7,
+      "turn": 10,
       "edge": "west",
       "x": 0,
       "y": 960,
@@ -190,5 +187,32 @@
     }
   ],
   "gridRotation": 15,
-  "aircraftStyle": "chart"
+  "aircraftStyle": "chart",
+  "abilityLimits": {
+    "spitfire": [
+      "tight_turn",
+      "turbo"
+    ],
+    "hurricane": [
+      "overdrive"
+    ],
+    "mosquito": [
+      "gas"
+    ]
+  },
+  "enemyAbilityLimits": {
+    "bf109": [
+      "tight_turn",
+      "overdrive"
+    ],
+    "bf110": [
+      "gas"
+    ]
+  },
+  "lessons": [
+    {
+      "title": "SCIA FUMOGENA",
+      "text": "Seleziona il Mosquito e tocca Gas: lascia una nube pericolosa dietro di sé, utile contro chi ti insegue."
+    }
+  ]
 }

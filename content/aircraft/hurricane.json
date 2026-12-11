@@ -2,8 +2,8 @@
   "key": "hurricane",
   "label": "Hurricane",
   "fullTitle": "Caccia Hurricane",
-  "roleHint": "Caccia robusto • Scia fumogena",
-  "briefingDesc": "Caccia robusto con capacità speciali proprie.",
+  "roleHint": "Caccia robusto • Fuoco concentrato",
+  "briefingDesc": "Caccia robusto, capace di concentrare il fuoco.",
   "maxHp": 120,
   "minSpeed": 150,
   "maxSpeed": 250,
@@ -39,7 +39,7 @@
       "ambush": true
     }
   ],
-  "intel": "Caccia robusto",
+  "intel": "Caccia robusto • Fuoco concentrato",
   "visualSide": "player",
   "image": {
     "src": "content/grafica/aerei/hurricane.svg",

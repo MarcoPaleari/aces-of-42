@@ -10,7 +10,9 @@ var MissionRules = (() => {
     const idsAlive=ids=>(ids||[]).some(id=>planes.some(p=>p.id===id&&p.alive));
     if(o.type==='raid'){
       if(!structure||!structure.alive)return result(o.attackerTeam);
-      if(!idsAlive(o.bomberIds))return result(other(o.attackerTeam));
+      if(!idsAlive(o.bomberIds)&&!(s.pendingReinforcements||[]).some(w=>w.team===o.attackerTeam&&(w.fleet||[]).some(p=>(o.bomberIds||[]).includes(p.id))))return result(other(o.attackerTeam));
+      if(!allies.length&&!pending(s,'player'))return 'defeat';
+      return null;
     }
     if(o.type==='pursuit'){
       if(!idsAlive(o.runnerIds))return result(other(o.runnerTeam));

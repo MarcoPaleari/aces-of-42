@@ -79,7 +79,7 @@
     .safe-bottom {
       padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
     }
-  #radioModal[hidden]{display:none!important}#radioModal{position:fixed;inset:0;z-index:75;display:grid;place-items:center;padding:24px;background:rgba(9,17,17,.75)}.radio-card{width:min(100%,430px);padding:26px;text-align:center;background:linear-gradient(145deg,#34453d,#1b2622);border:2px solid #c5aa6f;border-radius:16px;box-shadow:0 12px 40px #000b;color:#f5e8ca}.radio-signal{color:#e4c57f;font-size:26px;letter-spacing:5px}.radio-eyebrow{font:700 11px system-ui;letter-spacing:.18em;color:#d9bd80}.radio-card h2{font:700 24px Georgia,serif;color:#f2d89e;margin:12px 0}.radio-card #radioMessage{font:18px/1.5 Georgia,serif}.radio-card button{margin-top:22px;padding:12px 28px;min-height:48px;font-weight:700}#briefingFrontControl[hidden]{display:none!important}#frontSelect[hidden]{display:none!important} .briefing-guide{margin:14px 0;padding:12px;border:1px solid #827657;border-radius:10px;background:#1a2622;color:#f6edda}.briefing-guide h3{font-weight:bold;font-size:13px;color:#edcf83;margin-bottom:8px}.briefing-guide p{font-size:14px;line-height:1.45;margin-top:8px}.briefing-guide-canvas{display:block;width:100%;height:auto;border-radius:6px}.briefing-force{margin:8px 0;padding:10px;border:1px solid #7e795e;border-radius:10px;background:#1a2622}.briefing-force.enemy{background:#2a2420}.briefing-force h3{font-size:12px;letter-spacing:.08em;color:#e8d9ae;margin-bottom:8px}.briefing-force-row{display:flex;gap:10px;align-items:center;margin:4px 0;color:#f6edda;font-size:14px}.briefing-force-row p{font-size:13px;line-height:1.4;color:#d8d0bb}.briefing-quantity{color:#e5c985}.briefing-force-icon{width:110px;flex:none;color:#b9c9a8}.briefing-plane{display:block;width:110px;height:102px}.briefing-force.enemy .briefing-force-icon{color:#d8a996} @media (max-width: 600px) {
+  #radioModal[hidden]{display:none!important}#radioModal{position:fixed;inset:0;z-index:75;display:grid;place-items:center;padding:24px;background:rgba(9,17,17,.75)}.radio-card{width:min(100%,430px);padding:26px;text-align:center;background:linear-gradient(145deg,#34453d,#1b2622);border:2px solid #c5aa6f;border-radius:16px;box-shadow:0 12px 40px #000b;color:#f5e8ca}.radio-signal{color:#e4c57f;font-size:26px;letter-spacing:5px}.radio-eyebrow{font:700 11px system-ui;letter-spacing:.18em;color:#d9bd80}.radio-card h2{font:700 24px Georgia,serif;color:#f2d89e;margin:12px 0}.radio-card #radioMessage{font:18px/1.5 Georgia,serif}.radio-card button{margin-top:22px;padding:12px 28px;min-height:48px;font-weight:700}#campaignFrontModal[hidden]{display:none!important}#campaignFrontModal{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:24px;background:rgba(9,17,17,.83)}.front-choices{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:24px}.front-choices button{padding:14px 24px;min-width:135px}#frontSelect[hidden]{display:none!important} .briefing-guide{margin:14px 0;padding:12px;border:1px solid #827657;border-radius:10px;background:#1a2622;color:#f6edda}.briefing-guide h3{font-weight:bold;font-size:13px;color:#edcf83;margin-bottom:8px}.briefing-guide p{font-size:14px;line-height:1.45;margin-top:8px}.briefing-guide-canvas{display:block;width:100%;height:auto;border-radius:6px}.briefing-force{margin:8px 0;padding:10px;border:1px solid #7e795e;border-radius:10px;background:#1a2622}.briefing-force.enemy{background:#2a2420}.briefing-force h3{font-size:12px;letter-spacing:.08em;color:#e8d9ae;margin-bottom:8px}.briefing-force-row{display:flex;gap:10px;align-items:center;margin:4px 0;color:#f6edda;font-size:14px}.briefing-force-row p{font-size:13px;line-height:1.4;color:#d8d0bb}.briefing-quantity{color:#e5c985}.briefing-force-icon{width:110px;flex:none;color:#b9c9a8}.briefing-plane{display:block;width:110px;height:102px}.briefing-force.enemy .briefing-force-icon{color:#d8a996} @media (max-width: 600px) {
       header.safe-top { flex-wrap: wrap; }
       header.safe-top > div:first-child { width: 100%; justify-content: space-between; }
       header.safe-top > div:last-child { margin-left: auto; }
@@ -230,8 +230,9 @@
   <section id="radioModal" hidden role="dialog" aria-modal="true" aria-labelledby="radioTitle" aria-describedby="radioMessage">
     <div class="radio-card"><div class="radio-signal" aria-hidden="true">◉ · · ·</div><p class="radio-eyebrow">COMUNICAZIONE RADIO</p><h2 id="radioTitle"></h2><p id="radioMessage"></p><button id="radioContinue" class="brass-btn">RICEVUTO</button></div>
   </section>
+  <section id="campaignFrontModal" role="dialog" aria-modal="true" aria-labelledby="campaignFrontTitle"><div class="radio-card"><p class="radio-eyebrow">ACES OF ’42 · CAMPAGNA</p><h2 id="campaignFrontTitle">SCEGLI IL TUO FRONTE</h2><p>Guiderai questo schieramento per tutta la campagna.</p><div class="front-choices"><button id="chooseAllied" class="brass-btn">ALLEATI</button><button id="chooseAxis" class="brass-btn">ASSE</button></div></div></section>
   <section id="chapterIntro" hidden role="dialog" aria-modal="true" aria-labelledby="chapterTitle">
-    <div class="chapter-card"><label id="chapterFrontControl" hidden>Fronte <select id="chapterFrontSelect" aria-label="Scegli il fronte"><option value="allied">Alleati</option><option value="axis">Asse</option></select></label><p id="chapterPeriod" class="chapter-period"></p><h1 id="chapterTitle"></h1><div class="chapter-rule" aria-hidden="true">◆</div><p id="chapterStory" class="chapter-story"></p><button id="chapterContinue" class="brass-btn">CONTINUA →</button></div>
+    <div class="chapter-card"><p id="chapterPeriod" class="chapter-period"></p><h1 id="chapterTitle"></h1><div class="chapter-rule" aria-hidden="true">◆</div><p id="chapterStory" class="chapter-story"></p><button id="chapterContinue" class="brass-btn">CONTINUA →</button></div>
   </section>
   <!-- Modale Briefing Pre-Missione -->
   <div id="briefingModal" class="fixed inset-0 z-40 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
@@ -262,7 +263,6 @@
         <div id="briefingAircraftList" class="space-y-2"></div>
       </div>
 
-      <label id="briefingFrontControl" hidden class="block text-sm text-amber-200 my-3">Fronte <select id="briefingFrontSelect" aria-label="Scegli il fronte" class="bg-stone-900 border border-amber-700 rounded-lg px-2 py-2 ml-2"><option value="allied">Alleati</option><option value="axis">Asse</option></select></label>
       <button id="chapterReplay" type="button" hidden>Rivedi introduzione dell’Atto</button>
       <button id="launchMissionBtn" class="brass-btn w-full py-3 rounded-2xl font-steampunk font-black uppercase tracking-wider text-sm">
         Decolla in Missione ✈️
@@ -774,6 +774,12 @@ var MissionBriefing=(()=>{
     }
     const kind=m.lesson==='turn'?'turn':m.id==='aurora-porto'?'terrain':null;
     if(kind&&drawPlane)renderGuide(kind,container,drawPlane,m);
+    for(const lesson of m.lessons||[]){
+      const section=document.createElement('section');section.className='briefing-guide';
+      const title=document.createElement('h3');title.textContent=lesson.title;section.appendChild(title);
+      const diagram=document.createElement('p');diagram.className='lesson-steps';diagram.textContent='① SELEZIONA IL VELIVOLO   →   ② TOCCA IL BONUS VICINO ALLA ROTTA';section.appendChild(diagram);
+      const copy=document.createElement('p');copy.textContent=lesson.text;section.appendChild(copy);container.appendChild(section);
+    }
   }
   function guideText(kind){
     return kind==='turn'?'Seleziona il caccia, trascina la freccia di arrivo e tocca ↶ accanto alla destinazione. La virata si stringe e il caccia rallenta.':
@@ -1043,7 +1049,9 @@ var MissionRules = (() => {
     const idsAlive=ids=>(ids||[]).some(id=>planes.some(p=>p.id===id&&p.alive));
     if(o.type==='raid'){
       if(!structure||!structure.alive)return result(o.attackerTeam);
-      if(!idsAlive(o.bomberIds))return result(other(o.attackerTeam));
+      if(!idsAlive(o.bomberIds)&&!(s.pendingReinforcements||[]).some(w=>w.team===o.attackerTeam&&(w.fleet||[]).some(p=>(o.bomberIds||[]).includes(p.id))))return result(other(o.attackerTeam));
+      if(!allies.length&&!pending(s,'player'))return 'defeat';
+      return null;
     }
     if(o.type==='pursuit'){
       if(!idsAlive(o.runnerIds))return result(other(o.runnerTeam));
@@ -1096,6 +1104,8 @@ var MissionPerspective=(()=>{
   [m.playerFleet,m.enemyFleet]=[m.enemyFleet,m.playerFleet];
   for(const g of m.groundUnits||[])g.team=opposite(g.team);
   for(const w of m.reinforcements||[])w.team=opposite(w.team);
+  if(m.axisBriefing.objective)m.objective=m.axisBriefing.objective;
+  if(m.axisBriefing.lessons)m.lessons=m.axisBriefing.lessons;else delete m.lessons;
   if(m.objective.attackerTeam)m.objective.attackerTeam=opposite(m.objective.attackerTeam);
   if(m.objective.defenderTeam)m.objective.defenderTeam=opposite(m.objective.defenderTeam);
   if(m.objective.runnerTeam)m.objective.runnerTeam=opposite(m.objective.runnerTeam);
@@ -1234,7 +1244,7 @@ var MissionRuntime = (() => {
   }
   function advance(){
     state.turn++;const arrivals=deployReinforcements();state.phase='planning';state.undoStack=[];
-    state.planes.forEach(p=>{if(!p.alive)return;p.activeAbilityId=null;p.customPlanned=false;const c=getPlaneStats(p),d=(c.minSpeed+c.maxSpeed)*.5;p.plan=computeFlightPlan(p,p.x+Math.cos(p.angle)*d,p.y+Math.sin(p.angle)*d);});
+    state.planes.forEach(p=>{if(!p.alive)return;p.activeAbilityId=null;p.fireAbilityId=null;p.customPlanned=false;const c=getPlaneStats(p),d=(c.minSpeed+c.maxSpeed)*.5;p.plan=computeFlightPlan(p,p.x+Math.cos(p.angle)*d,p.y+Math.sin(p.angle)*d);});
     if(!state.planes.some(p=>p.id===state.selectedPlaneId&&p.alive))state.selectedPlaneId=state.planes.find(p=>p.alive&&p.team==='player')?.id||null;
     planEnemyTurns();updateHUD();document.getElementById('finishAfterVictory').hidden=!state.continuingVictory;
     if(state.currentObjective?.type==='pursuit'){const reached=MissionRules.outcome(state);if(reached){state.victoryAtStart=reached==='victory';finish();return;}}
@@ -1655,9 +1665,9 @@ var WeaponVisuals = (() => {
           "right": 0
         },
         "angle": 3.141592653589793,
-        "halfAngle": 1.413716694115407,
+        "halfAngle": 1.0471975511965976,
         "range": 195,
-        "airDamage": 1.45,
+        "airDamage": 0.6,
         "groundDamage": 0,
         "retarget": "when_invalid",
         "allowFocus": true,
@@ -1713,15 +1723,15 @@ var WeaponVisuals = (() => {
     "key": "bf109",
     "label": "Bf 109",
     "fullTitle": "Caccia Bf 109G",
-    "roleHint": "Il Bf 109 è più veloce, ma vira più largo: sfrutta la manovrabilità dello Spitfire.",
-    "briefingDesc": "Il Bf 109 è più veloce, ma vira più largo: sfrutta la manovrabilità dello Spitfire.",
+    "roleHint": "Intercettore veloce • Cannone potente",
+    "briefingDesc": "Intercettore veloce con cannone potente e virata ampia.",
     "maxHp": 90,
     "minSpeed": 168,
-    "maxSpeed": 318,
-    "maxTurnAngle": 1.382300767579509,
+    "maxSpeed": 335,
+    "maxTurnAngle": 1.42,
     "gunRange": 295,
     "gunHalfAngle": 0.3110176727053895,
-    "damagePerHit": 2.45,
+    "damagePerHit": 2.8,
     "groundDamageMult": 0.12,
     "turretRange": 0,
     "turretDamage": 0,
@@ -1736,8 +1746,8 @@ var WeaponVisuals = (() => {
         "angle": 0,
         "halfAngle": 0.3110176727053895,
         "range": 295,
-        "airDamage": 2.45,
-        "groundDamage": 0.294,
+        "airDamage": 2.8,
+        "groundDamage": 0.336,
         "retarget": "when_invalid",
         "allowFocus": true,
         "abilityCone": true,
@@ -1746,7 +1756,7 @@ var WeaponVisuals = (() => {
         "ambush": true
       }
     ],
-    "intel": "Il Bf 109 è più veloce, ma vira più largo: sfrutta la manovrabilità dello Spitfire.",
+    "intel": "Intercettore veloce • Cannone potente",
     "visualSide": "enemy",
     "image": {
       "src": "content/grafica/aerei/bf109.svg",
@@ -1807,8 +1817,8 @@ var WeaponVisuals = (() => {
     "key": "bf110",
     "label": "Bf 110",
     "fullTitle": "Caccia Pesante Bf 110",
-    "roleHint": "Caccia pesante • Accelerazione • Scia fumogena",
-    "briefingDesc": "Il Bf 110 è pesante e meno agile: evita il fuoco frontale.",
+    "roleHint": "Caccia pesante • Scia fumogena",
+    "briefingDesc": "Caccia bimotore pesante: può ostacolare gli inseguitori con una scia fumogena.",
     "maxHp": 105,
     "minSpeed": 140,
     "maxSpeed": 270,
@@ -1840,7 +1850,7 @@ var WeaponVisuals = (() => {
         "ambush": true
       }
     ],
-    "intel": "Il Bf 110 è pesante e meno agile: evita il fuoco frontale.",
+    "intel": "Caccia pesante • Scia fumogena",
     "visualSide": "enemy",
     "image": {
       "src": "content/grafica/aerei/bf110.svg",
@@ -2027,7 +2037,7 @@ var WeaponVisuals = (() => {
           "right": 0
         },
         "angle": 3.141592653589793,
-        "halfAngle": 1.413716694115407,
+        "halfAngle": 1.0471975511965976,
         "range": 145,
         "airDamage": 0.6,
         "groundDamage": 0,
@@ -2075,8 +2085,8 @@ var WeaponVisuals = (() => {
     "key": "hurricane",
     "label": "Hurricane",
     "fullTitle": "Caccia Hurricane",
-    "roleHint": "Caccia robusto • Scia fumogena",
-    "briefingDesc": "Caccia robusto con capacità speciali proprie.",
+    "roleHint": "Caccia robusto • Fuoco concentrato",
+    "briefingDesc": "Caccia robusto, capace di concentrare il fuoco.",
     "maxHp": 120,
     "minSpeed": 150,
     "maxSpeed": 250,
@@ -2108,7 +2118,7 @@ var WeaponVisuals = (() => {
         "ambush": true
       }
     ],
-    "intel": "Caccia robusto",
+    "intel": "Caccia robusto • Fuoco concentrato",
     "visualSide": "player",
     "image": {
       "src": "content/grafica/aerei/hurricane.svg",
@@ -2157,8 +2167,8 @@ var WeaponVisuals = (() => {
     "gunHalfAngle": 0.33929200658769765,
     "damagePerHit": 1.15,
     "groundDamageMult": 0.12,
-    "turretRange": 195,
-    "turretDamage": 1.45,
+    "turretRange": 145,
+    "turretDamage": 0.6,
     "renderClass": "bomber",
     "weapons": [
       {
@@ -2186,7 +2196,7 @@ var WeaponVisuals = (() => {
           "right": 0
         },
         "angle": 3.141592653589793,
-        "halfAngle": 1.413716694115407,
+        "halfAngle": 1.0471975511965976,
         "range": 145,
         "airDamage": 0.6,
         "groundDamage": 0,
@@ -2400,8 +2410,8 @@ var WeaponVisuals = (() => {
     "key": "mosquito",
     "label": "Mosquito",
     "fullTitle": "Caccia-Ricognitore Mosquito",
-    "roleHint": "Bimotore rapido • Looping • Scia fumogena",
-    "briefingDesc": "Caccia-ricognitore britannico leggero e affusolato in legno: cono frontale ampio, Barrel Roll e Giro della Morte completo (Looping). I bonus disponibili sono accanto alla freccia di arrivo.",
+    "roleHint": "Ricognitore bimotore • Scia fumogena",
+    "briefingDesc": "Ricognitore bimotore veloce: può ostacolare gli inseguitori con una scia fumogena.",
     "maxHp": 85,
     "minSpeed": 155,
     "maxSpeed": 295,
@@ -2433,7 +2443,7 @@ var WeaponVisuals = (() => {
         "ambush": true
       }
     ],
-    "intel": "Bimotore snello • Cono ampio • Looping",
+    "intel": "Ricognitore bimotore • Scia fumogena",
     "visualSide": "player",
     "image": {
       "src": "content/grafica/aerei/mosquito.svg",
@@ -2497,15 +2507,15 @@ var WeaponVisuals = (() => {
     "key": "p40",
     "label": "P-40 Warhawk",
     "fullTitle": "Caccia P-40 Warhawk",
-    "roleHint": "Caccia robusto • Accelerazione",
-    "briefingDesc": "Caccia robusto con capacità speciali proprie.",
-    "maxHp": 115,
+    "roleHint": "Caccia resistente • Armamento potente",
+    "briefingDesc": "Caccia resistente, con armamento potente e virata ampia.",
+    "maxHp": 130,
     "minSpeed": 150,
-    "maxSpeed": 275,
+    "maxSpeed": 300,
     "maxTurnAngle": 1.35,
     "gunRange": 270,
     "gunHalfAngle": 0.42411500823462206,
-    "damagePerHit": 2.35,
+    "damagePerHit": 2.8,
     "groundDamageMult": 0.12,
     "turretRange": 0,
     "turretDamage": 0,
@@ -2520,8 +2530,8 @@ var WeaponVisuals = (() => {
         "angle": 0,
         "halfAngle": 0.42411500823462206,
         "range": 270,
-        "airDamage": 2.35,
-        "groundDamage": 0.282,
+        "airDamage": 2.8,
+        "groundDamage": 0.336,
         "retarget": "when_invalid",
         "allowFocus": true,
         "abilityCone": true,
@@ -2530,7 +2540,7 @@ var WeaponVisuals = (() => {
         "ambush": true
       }
     ],
-    "intel": "Caccia robusto",
+    "intel": "Caccia resistente • Armamento potente",
     "visualSide": "player",
     "image": {
       "src": "content/grafica/aerei/p40.svg",
@@ -2656,11 +2666,11 @@ var WeaponVisuals = (() => {
     "label": "Spitfire",
     "fullTitle": "Caccia Spitfire Mk.V",
     "roleHint": "Intercettore agile • Virata stretta",
-    "briefingDesc": "Caccia intercettore britannico dalle ali ellittiche: eccelle nelle virate strette rispetto al Bf 109 tedesco. Seleziona un aereo e usa i bonus accanto alla freccia di arrivo.",
+    "briefingDesc": "Intercettore agile, efficace nei duelli manovrati.",
     "maxHp": 95,
     "minSpeed": 150,
     "maxSpeed": 295,
-    "maxTurnAngle": 1.6964600329384885,
+    "maxTurnAngle": 1.55,
     "gunRange": 270,
     "gunHalfAngle": 0.42411500823462206,
     "damagePerHit": 2.35,
@@ -2758,9 +2768,9 @@ var WeaponVisuals = (() => {
     }
 
     function getActiveAbilityObj(plane) {
-      if (!plane || !plane.activeAbilityId) return null;
+      if (!plane) return null;
       const base = PLANE_CLASSES[plane.planeClass] || PLANE_CLASSES.spitfire;
-      return (base.abilities || []).find(a => a.id === plane.activeAbilityId) || null;
+      return AbilityState.combined(plane,base.abilities);
     }
 
     // --- MATEMATICA VETTORIALE, CURVE & COPERTURA OROGRAFICA ---
@@ -3092,7 +3102,26 @@ var WeaponVisuals = (() => {
       }
     ],
     "gridRotation": 15,
-    "aircraftStyle": "chart"
+    "aircraftStyle": "chart",
+    "axisBriefing": {
+      "label": "Pianifica il volo e ingaggia il bersaglio",
+      "story": "Prendi il comando della formazione tedesca. Impara a dare un ordine di volo e osserva la risoluzione simultanea delle rotte.",
+      "stars": [
+        {
+          "type": "max_losses",
+          "max": 1,
+          "label": "Al massimo una perdita"
+        },
+        {
+          "type": "max_turn",
+          "max": 10,
+          "label": "Concludi entro il turno 10"
+        }
+      ]
+    },
+    "enemyAbilityLimits": {
+      "bf109": []
+    }
   },
   {
     "id": "aurora-canale",
@@ -3158,7 +3187,9 @@ var WeaponVisuals = (() => {
     ],
     "cumulativeStars": true,
     "enemyAbilityLimits": {
-      "bf109": [],
+      "bf109": [
+        "tight_turn"
+      ],
       "ju88": []
     },
     "stars": [
@@ -3174,7 +3205,23 @@ var WeaponVisuals = (() => {
       }
     ],
     "gridRotation": 15,
-    "aircraftStyle": "chart"
+    "aircraftStyle": "chart",
+    "axisBriefing": {
+      "label": "Abbatti i caccia nemici",
+      "story": "Prendi il comando della formazione tedesca. Estate 1940. Due caccia intercettano una formazione nemica sul Canale, mentre la battaglia per la difesa dell'Inghilterra infuria.",
+      "stars": [
+        {
+          "type": "max_losses",
+          "max": 1,
+          "label": "Al massimo una perdita"
+        },
+        {
+          "type": "max_turn",
+          "max": 10,
+          "label": "Concludi entro il turno 10"
+        }
+      ]
+    }
   },
   {
     "biome": "ocean",
@@ -3185,7 +3232,9 @@ var WeaponVisuals = (() => {
       ]
     },
     "enemyAbilityLimits": {
-      "bf109": [],
+      "bf109": [
+        "tight_turn"
+      ],
       "ju88": []
     },
     "windStreams": [],
@@ -3290,7 +3339,33 @@ var WeaponVisuals = (() => {
       }
     ],
     "gridRotation": 15,
-    "aircraftStyle": "chart"
+    "aircraftStyle": "chart",
+    "axisBriefing": {
+      "label": "Distruggi la base",
+      "story": "Prendi il comando della formazione tedesca. I bombardieri nemici puntano verso una base costiera. La scorta tenta di tenere occupati i caccia: fermare i bombardieri è la priorità.",
+      "objective": {
+        "type": "raid",
+        "label": "Distruggi la base",
+        "targetId": "base",
+        "attackerTeam": "enemy",
+        "bomberIds": [
+          "b1",
+          "b2"
+        ]
+      },
+      "stars": [
+        {
+          "type": "max_losses",
+          "max": 1,
+          "label": "Al massimo una perdita"
+        },
+        {
+          "type": "max_turn",
+          "max": 10,
+          "label": "Concludi entro il turno 10"
+        }
+      ]
+    }
   },
   {
     "biome": "ocean",
@@ -3301,7 +3376,9 @@ var WeaponVisuals = (() => {
       ]
     },
     "enemyAbilityLimits": {
-      "bf109": [],
+      "bf109": [
+        "tight_turn"
+      ],
       "ju88": []
     },
     "windStreams": [],
@@ -3461,7 +3538,33 @@ var WeaponVisuals = (() => {
         "angle": 3.14
       }
     ],
-    "aircraftStyle": "chart"
+    "aircraftStyle": "chart",
+    "axisBriefing": {
+      "label": "Distruggi la base",
+      "story": "Prendi il comando della formazione tedesca. Un deposito costiero è minacciato dai bombardieri. La contraerea è pronta, ma i rilievi possono offrire copertura a entrambe le formazioni.",
+      "objective": {
+        "type": "raid",
+        "label": "Distruggi la base",
+        "targetId": "base",
+        "attackerTeam": "enemy",
+        "bomberIds": [
+          "b1",
+          "b2"
+        ]
+      },
+      "stars": [
+        {
+          "type": "max_losses",
+          "max": 1,
+          "label": "Al massimo una perdita"
+        },
+        {
+          "type": "max_turn",
+          "max": 10,
+          "label": "Concludi entro il turno 10"
+        }
+      ]
+    }
   },
   {
     "id": "capitolo1-corridoio",
@@ -3472,10 +3575,16 @@ var WeaponVisuals = (() => {
     "abilityLimits": {
       "spitfire": [
         "tight_turn"
+      ],
+      "hurricane": [
+        "overdrive"
       ]
     },
     "enemyAbilityLimits": {
-      "bf109": [],
+      "bf109": [
+        "tight_turn",
+        "overdrive"
+      ],
       "ju88": []
     },
     "story": "Un’incursione attraversa il Canale sotto scorta. Le nostre pattuglie hanno pochi minuti per spezzare la formazione prima che raggiunga la costa.",
@@ -3519,7 +3628,7 @@ var WeaponVisuals = (() => {
       {
         "id": "p3",
         "name": "Caccia 3",
-        "planeClass": "spitfire",
+        "planeClass": "hurricane",
         "dx": -550,
         "dy": 180,
         "angle": 0
@@ -3568,19 +3677,57 @@ var WeaponVisuals = (() => {
       }
     ],
     "gridRotation": 15,
-    "aircraftStyle": "chart"
+    "aircraftStyle": "chart",
+    "axisBriefing": {
+      "label": "Intercetta la formazione nemica",
+      "story": "Prendi il comando della formazione tedesca. Un’incursione attraversa il Canale sotto scorta. Le nostre pattuglie hanno pochi minuti per spezzare la formazione prima che raggiunga la costa.",
+      "lessons": [
+        {
+          "title": "FUOCO CONCENTRATO",
+          "text": "Seleziona un Bf 109 e tocca 20mm: la salva è più potente ma il settore di tiro si restringe. Puoi combinarla con una manovra che permette di sparare."
+        }
+      ],
+      "stars": [
+        {
+          "type": "max_losses",
+          "max": 1,
+          "label": "Al massimo una perdita"
+        },
+        {
+          "type": "max_turn",
+          "max": 10,
+          "label": "Concludi entro il turno 10"
+        }
+      ]
+    },
+    "lessons": [
+      {
+        "title": "FUOCO CONCENTRATO",
+        "text": "Seleziona un Hurricane e tocca 20mm: la salva è più potente ma il settore di tiro si restringe. Si ricarica dopo l’uso."
+      }
+    ]
   },
   {
     "biome": "ocean",
     "cumulativeStars": true,
     "abilityLimits": {
       "spitfire": [
-        "tight_turn"
+        "tight_turn",
+        "turbo"
+      ],
+      "hurricane": [
+        "overdrive"
       ]
     },
     "enemyAbilityLimits": {
-      "bf109": [],
-      "ju88": []
+      "bf109": [
+        "tight_turn",
+        "overdrive"
+      ],
+      "ju88": [
+        "repair",
+        "evade"
+      ]
     },
     "windStreams": [],
     "id": "capitolo1-blitz",
@@ -3878,7 +4025,7 @@ var WeaponVisuals = (() => {
       {
         "id": "p5",
         "name": "Caccia 3",
-        "planeClass": "spitfire",
+        "planeClass": "hurricane",
         "dx": -390,
         "dy": 0,
         "angle": 0.05
@@ -3989,7 +4136,48 @@ var WeaponVisuals = (() => {
       }
     ],
     "gridRotation": 15,
-    "aircraftStyle": "chart"
+    "aircraftStyle": "chart",
+    "axisBriefing": {
+      "label": "Distruggi la città",
+      "story": "Prendi il comando della formazione tedesca. Una formazione si avvicina alla città. Il comando segnala una seconda incursione e ha allertato altri caccia: resistete fino al loro arrivo.",
+      "objective": {
+        "type": "raid",
+        "label": "Distruggi la città",
+        "targetId": "citta",
+        "attackerTeam": "enemy",
+        "bomberIds": [
+          "b1",
+          "b2",
+          "b3",
+          "b4",
+          "b5"
+        ]
+      },
+      "lessons": [
+        {
+          "title": "PROTEGGI I BOMBARDIERI",
+          "text": "Seleziona un Ju 88 e tocca il bonus vicino alla rotta: Ripara recupera integrità; Scudo riduce i danni subiti ma rallenta. Entrambi hanno una ricarica."
+        }
+      ],
+      "stars": [
+        {
+          "type": "max_losses",
+          "max": 1,
+          "label": "Al massimo una perdita"
+        },
+        {
+          "type": "max_turn",
+          "max": 10,
+          "label": "Concludi entro il turno 10"
+        }
+      ]
+    },
+    "lessons": [
+      {
+        "title": "SPINTA MOTORE",
+        "text": "Seleziona uno Spitfire e tocca Turbo: guadagni velocità, ma la virata si allarga. Poi il motore deve raffreddarsi."
+      }
+    ]
   },
   {
     "id": "atto2-malta",
@@ -4021,8 +4209,7 @@ var WeaponVisuals = (() => {
           "max": 9,
           "label": "Concludi entro il turno 9"
         }
-      ],
-      "tacticalTip": "Seleziona un aereo con GAS e tocca GS vicino alla destinazione: lascia una nube che danneggia i nemici."
+      ]
     },
     "stars": [
       {
@@ -4056,7 +4243,7 @@ var WeaponVisuals = (() => {
       {
         "id": "p3",
         "name": "P3",
-        "planeClass": "mosquito",
+        "planeClass": "hurricane",
         "dx": -970,
         "dy": 280,
         "angle": -0.872665
@@ -4096,14 +4283,6 @@ var WeaponVisuals = (() => {
         "angle": 2.530727
       },
       {
-        "id": "e2",
-        "name": "E2",
-        "planeClass": "bf110",
-        "dx": 340,
-        "dy": -520,
-        "angle": 2.530727
-      },
-      {
         "id": "e3",
         "name": "E3",
         "planeClass": "bf109",
@@ -4125,6 +4304,19 @@ var WeaponVisuals = (() => {
         "structure": "airfield",
         "x": 680,
         "y": 960
+      },
+      {
+        "unitType": "flak",
+        "visualType": "chart_flak",
+        "hp": 85,
+        "range": 185,
+        "damage": 1.25,
+        "id": "flak-porto",
+        "name": "Contraerea",
+        "team": "player",
+        "structure": "flak",
+        "x": 810,
+        "y": 1120
       }
     ],
     "terrainLayout": {
@@ -4145,7 +4337,26 @@ var WeaponVisuals = (() => {
     "reinforcements": [],
     "gridRotation": 15,
     "aircraftStyle": "chart",
-    "tacticalTip": "Seleziona un aereo con GAS e tocca GS vicino alla destinazione: lascia una nube che danneggia i nemici."
+    "tacticalTip": "Seleziona un aereo con GAS e tocca GS vicino alla destinazione: lascia una nube che danneggia i nemici.",
+    "abilityLimits": {
+      "spitfire": [
+        "tight_turn",
+        "turbo"
+      ],
+      "hurricane": [
+        "overdrive"
+      ]
+    },
+    "enemyAbilityLimits": {
+      "bf109": [
+        "tight_turn",
+        "overdrive"
+      ],
+      "ju88": [
+        "repair",
+        "evade"
+      ]
+    }
   },
   {
     "id": "atto2-ritorno",
@@ -4160,8 +4371,7 @@ var WeaponVisuals = (() => {
       "runnerIds": [
         "p1",
         "p2",
-        "p3",
-        "p4"
+        "p3"
       ],
       "pursuerIds": [
         "e1",
@@ -4186,8 +4396,14 @@ var WeaponVisuals = (() => {
         },
         {
           "type": "max_turn",
-          "max": 6,
-          "label": "Concludi entro il turno 6"
+          "max": 9,
+          "label": "Concludi entro il turno 9"
+        }
+      ],
+      "lessons": [
+        {
+          "title": "SCIA FUMOGENA",
+          "text": "Seleziona il Bf 110 e tocca Gas: lascia una nube pericolosa dietro di sé. Evita anche le scie nemiche."
         }
       ]
     },
@@ -4208,7 +4424,7 @@ var WeaponVisuals = (() => {
         "id": "p1",
         "name": "P1",
         "planeClass": "spitfire",
-        "dx": 170,
+        "dx": 560,
         "dy": -160,
         "angle": 3.403392
       },
@@ -4216,7 +4432,7 @@ var WeaponVisuals = (() => {
         "id": "p2",
         "name": "P2",
         "planeClass": "hurricane",
-        "dx": 170,
+        "dx": 560,
         "dy": 40,
         "angle": 3.403392
       },
@@ -4224,16 +4440,8 @@ var WeaponVisuals = (() => {
         "id": "p3",
         "name": "P3",
         "planeClass": "mosquito",
-        "dx": 240,
+        "dx": 630,
         "dy": -60,
-        "angle": 3.403392
-      },
-      {
-        "id": "p4",
-        "name": "P4",
-        "planeClass": "spitfire",
-        "dx": 170,
-        "dy": 240,
         "angle": 3.403392
       }
     ],
@@ -4242,7 +4450,7 @@ var WeaponVisuals = (() => {
         "id": "e1",
         "name": "E1",
         "planeClass": "bf109",
-        "dx": 670,
+        "dx": 1060,
         "dy": -260,
         "angle": 3.403392
       },
@@ -4250,7 +4458,7 @@ var WeaponVisuals = (() => {
         "id": "e2",
         "name": "E2",
         "planeClass": "bf110",
-        "dx": 710,
+        "dx": 1100,
         "dy": -110,
         "angle": 3.403392
       },
@@ -4258,7 +4466,7 @@ var WeaponVisuals = (() => {
         "id": "e3",
         "name": "E3",
         "planeClass": "bf109",
-        "dx": 690,
+        "dx": 1080,
         "dy": 40,
         "angle": 3.403392
       },
@@ -4266,7 +4474,7 @@ var WeaponVisuals = (() => {
         "id": "e4",
         "name": "E4",
         "planeClass": "bf109",
-        "dx": 730,
+        "dx": 1120,
         "dy": 190,
         "angle": 3.403392
       },
@@ -4274,7 +4482,7 @@ var WeaponVisuals = (() => {
         "id": "e5",
         "name": "E5",
         "planeClass": "bf110",
-        "dx": 700,
+        "dx": 1090,
         "dy": 340,
         "angle": 3.403392
       }
@@ -4314,7 +4522,7 @@ var WeaponVisuals = (() => {
     "reinforcements": [
       {
         "team": "player",
-        "turn": 7,
+        "turn": 10,
         "edge": "west",
         "x": 0,
         "y": 960,
@@ -4339,7 +4547,34 @@ var WeaponVisuals = (() => {
       }
     ],
     "gridRotation": 15,
-    "aircraftStyle": "chart"
+    "aircraftStyle": "chart",
+    "abilityLimits": {
+      "spitfire": [
+        "tight_turn",
+        "turbo"
+      ],
+      "hurricane": [
+        "overdrive"
+      ],
+      "mosquito": [
+        "gas"
+      ]
+    },
+    "enemyAbilityLimits": {
+      "bf109": [
+        "tight_turn",
+        "overdrive"
+      ],
+      "bf110": [
+        "gas"
+      ]
+    },
+    "lessons": [
+      {
+        "title": "SCIA FUMOGENA",
+        "text": "Seleziona il Mosquito e tocca Gas: lascia una nube pericolosa dietro di sé, utile contro chi ti insegue."
+      }
+    ]
   },
   {
     "id": "atto2-convoglio",
@@ -4386,33 +4621,33 @@ var WeaponVisuals = (() => {
         "id": "p1",
         "name": "P1",
         "planeClass": "spitfire",
-        "dx": 470,
-        "dy": 140,
-        "angle": -1.570796
+        "dx": 250,
+        "dy": 290,
+        "angle": -2.57
       },
       {
         "id": "p2",
         "name": "P2",
         "planeClass": "hurricane",
-        "dx": 620,
-        "dy": 290,
-        "angle": -1.570796
+        "dx": 420,
+        "dy": 360,
+        "angle": -2.57
       },
       {
         "id": "p3",
         "name": "P3",
         "planeClass": "mosquito",
-        "dx": 770,
-        "dy": 130,
-        "angle": -1.570796
+        "dx": 320,
+        "dy": 490,
+        "angle": -2.57
       },
       {
         "id": "p4",
         "name": "P4",
         "planeClass": "spitfire",
-        "dx": 570,
-        "dy": 520,
-        "angle": -1.047198
+        "dx": 530,
+        "dy": 540,
+        "angle": -2.57
       }
     ],
     "enemyFleet": [
@@ -4420,49 +4655,41 @@ var WeaponVisuals = (() => {
         "id": "b1",
         "name": "B1",
         "planeClass": "ju88",
-        "dx": 260,
-        "dy": -560,
-        "angle": 1.396263
+        "dx": 20,
+        "dy": -850,
+        "angle": 1.35
       },
       {
         "id": "b2",
         "name": "B2",
         "planeClass": "ju88",
-        "dx": 450,
-        "dy": -570,
-        "angle": 1.658063
+        "dx": 300,
+        "dy": -840,
+        "angle": 1.65
       },
       {
         "id": "b3",
         "name": "B3",
         "planeClass": "he111",
-        "dx": 640,
-        "dy": -530,
-        "angle": 1.832596
+        "dx": 600,
+        "dy": -850,
+        "angle": 1.85
       },
       {
         "id": "e1",
         "name": "E1",
         "planeClass": "bf109",
-        "dx": 1080,
-        "dy": -260,
-        "angle": 2.70526
+        "dx": 1180,
+        "dy": -250,
+        "angle": 2.7
       },
       {
         "id": "e2",
         "name": "E2",
         "planeClass": "bf110",
-        "dx": 1020,
-        "dy": -60,
-        "angle": 2.792527
-      },
-      {
-        "id": "e3",
-        "name": "E3",
-        "planeClass": "bf109",
-        "dx": 1060,
-        "dy": 120,
-        "angle": 3.141593
+        "dx": 1180,
+        "dy": 90,
+        "angle": 2.9
       }
     ],
     "groundUnits": [
@@ -4482,12 +4709,12 @@ var WeaponVisuals = (() => {
         "name": "Petroliera",
         "team": "player",
         "structure": "ship",
-        "x": 2120,
+        "x": 1620,
         "y": 1350,
         "motion": {
-          "x": 940,
+          "x": 470,
           "y": 600,
-          "speed": 170,
+          "speed": 120,
           "arrivalRadius": 30
         }
       },
@@ -4507,12 +4734,12 @@ var WeaponVisuals = (() => {
         "name": "Mercantile",
         "team": "player",
         "structure": "ship",
-        "x": 2210,
+        "x": 1710,
         "y": 1460,
         "motion": {
-          "x": 1020,
+          "x": 550,
           "y": 710,
-          "speed": 170,
+          "speed": 120,
           "arrivalRadius": 30
         }
       },
@@ -4532,12 +4759,12 @@ var WeaponVisuals = (() => {
         "name": "Mercantile",
         "team": "player",
         "structure": "ship",
-        "x": 2300,
+        "x": 1800,
         "y": 1570,
         "motion": {
-          "x": 1130,
+          "x": 660,
           "y": 820,
-          "speed": 170,
+          "speed": 120,
           "arrivalRadius": 30
         }
       },
@@ -4551,13 +4778,26 @@ var WeaponVisuals = (() => {
         "name": "Porto",
         "team": "player",
         "structure": "port",
-        "x": 760,
+        "x": 260,
         "y": 600
+      },
+      {
+        "unitType": "flak",
+        "visualType": "chart_flak",
+        "hp": 85,
+        "range": 185,
+        "damage": 1.25,
+        "id": "flak-porto",
+        "name": "Contraerea",
+        "team": "player",
+        "structure": "flak",
+        "x": 390,
+        "y": 750
       }
     ],
     "terrainLayout": {
       "type": "coast_left",
-      "coastX": 1100,
+      "coastX": 600,
       "landName": "Malta",
       "bay": {
         "centerY": 600,
@@ -4567,7 +4807,7 @@ var WeaponVisuals = (() => {
       },
       "flatAreas": [
         {
-          "x": 760,
+          "x": 260,
           "y": 600,
           "radius": 120,
           "transition": 100
@@ -4578,7 +4818,35 @@ var WeaponVisuals = (() => {
     "windStreams": [],
     "reinforcements": [],
     "gridRotation": 15,
-    "aircraftStyle": "chart"
+    "aircraftStyle": "chart",
+    "abilityLimits": {
+      "spitfire": [
+        "tight_turn",
+        "turbo"
+      ],
+      "hurricane": [
+        "overdrive"
+      ],
+      "mosquito": [
+        "gas"
+      ]
+    },
+    "enemyAbilityLimits": {
+      "bf109": [
+        "tight_turn",
+        "overdrive"
+      ],
+      "bf110": [
+        "gas"
+      ],
+      "ju88": [
+        "repair",
+        "evade"
+      ],
+      "he111": [
+        "repair"
+      ]
+    }
   },
   {
     "id": "atto2-torch",
@@ -4629,41 +4897,41 @@ var WeaponVisuals = (() => {
         "id": "p1",
         "name": "P1",
         "planeClass": "spitfire",
-        "dx": -880,
-        "dy": -340,
-        "angle": 0.698132
+        "dx": -1130,
+        "dy": -660,
+        "angle": 0.65
       },
       {
         "id": "p2",
         "name": "P2",
         "planeClass": "hurricane",
-        "dx": -780,
-        "dy": -290,
-        "angle": 0.698132
+        "dx": -980,
+        "dy": -610,
+        "angle": 0.65
       },
       {
         "id": "p3",
         "name": "P3",
         "planeClass": "mosquito",
-        "dx": -860,
-        "dy": -160,
-        "angle": 0.610865
+        "dx": -1100,
+        "dy": -470,
+        "angle": 0.6
       },
       {
         "id": "p4",
         "name": "P4",
         "planeClass": "p40",
-        "dx": -480,
-        "dy": 490,
-        "angle": -1.047198
+        "dx": -630,
+        "dy": 820,
+        "angle": -1.05
       },
       {
         "id": "p5",
         "name": "P5",
         "planeClass": "p40",
-        "dx": -300,
-        "dy": 540,
-        "angle": -1.134464
+        "dx": -430,
+        "dy": 820,
+        "angle": -1.13
       }
     ],
     "enemyFleet": [
@@ -4671,41 +4939,41 @@ var WeaponVisuals = (() => {
         "id": "b1",
         "name": "B1",
         "planeClass": "ju88",
-        "dx": 770,
+        "dx": 1160,
         "dy": -260,
-        "angle": 3.141593
+        "angle": 3.141592653589793
       },
       {
         "id": "b2",
         "name": "B2",
         "planeClass": "ju88",
-        "dx": 850,
-        "dy": -90,
-        "angle": 3.141593
+        "dx": 1170,
+        "dy": -60,
+        "angle": 3.141592653589793
       },
       {
         "id": "e1",
         "name": "E1",
         "planeClass": "bf109",
-        "dx": 640,
-        "dy": -390,
-        "angle": 3.141593
+        "dx": 1120,
+        "dy": -460,
+        "angle": 3.141592653589793
       },
       {
         "id": "e2",
         "name": "E2",
         "planeClass": "bf110",
-        "dx": 660,
-        "dy": 60,
-        "angle": 3.141593
+        "dx": 1120,
+        "dy": 140,
+        "angle": 3.141592653589793
       },
       {
         "id": "e3",
         "name": "E3",
         "planeClass": "bf109",
-        "dx": 820,
-        "dy": 140,
-        "angle": 3.228859
+        "dx": 1170,
+        "dy": 340,
+        "angle": 3.23
       }
     ],
     "groundUnits": [
@@ -4726,6 +4994,19 @@ var WeaponVisuals = (() => {
         "structure": "landing",
         "x": 1020,
         "y": 960
+      },
+      {
+        "unitType": "flak",
+        "visualType": "chart_flak",
+        "hp": 85,
+        "range": 185,
+        "damage": 1.25,
+        "id": "flak-porto",
+        "name": "Contraerea",
+        "team": "player",
+        "structure": "flak",
+        "x": 880,
+        "y": 1100
       }
     ],
     "terrainLayout": {
@@ -4762,32 +5043,64 @@ var WeaponVisuals = (() => {
     "windStreams": [],
     "reinforcements": [],
     "gridRotation": 15,
-    "aircraftStyle": "chart"
+    "aircraftStyle": "chart",
+    "abilityLimits": {
+      "spitfire": [
+        "tight_turn",
+        "turbo"
+      ],
+      "hurricane": [
+        "overdrive"
+      ],
+      "mosquito": [
+        "gas"
+      ],
+      "p40": [
+        "overdrive",
+        "turbo"
+      ]
+    },
+    "enemyAbilityLimits": {
+      "bf109": [
+        "tight_turn",
+        "overdrive"
+      ],
+      "bf110": [
+        "gas"
+      ],
+      "ju88": [
+        "repair",
+        "evade"
+      ]
+    },
+    "lessons": [
+      {
+        "title": "P-40 WARHAWK",
+        "text": "Il P-40 è resistente e colpisce forte. Seleziona il velivolo e tocca vicino alla rotta Turbo o Salva: puoi attivarli insieme."
+      }
+    ]
   },
   {
     "id": "atto2-fuga",
-    "title": "II-5. Ultima rotta",
+    "title": "II-5. Tempesta sul porto",
     "sectorTag": "ATTO II • 1942 • MEDITERRANEO",
     "biome": "ocean",
-    "story": "Il corridoio si sta chiudendo. Ferma i bombardieri prima che raggiungano l’uscita.",
+    "story": "L’ultima grande incursione punta al porto. I rinforzi sono in volo: intercetta la formazione prima che le bombe colpiscano i moli.",
     "objective": {
-      "type": "escape",
-      "label": "Ferma i bombardieri prima della fuga",
+      "type": "raid",
+      "label": "Difendi il porto: abbatti tutti i bombardieri",
+      "targetId": "porto",
       "attackerTeam": "enemy",
       "bomberIds": [
         "b1",
         "b2",
-        "b3"
-      ],
-      "exit": {
-        "x": 400,
-        "y": 1000,
-        "radius": 140
-      }
+        "b3",
+        "b4"
+      ]
     },
     "axisBriefing": {
-      "label": "Porta almeno un bombardiere all’uscita",
-      "story": "Le rotte si restringono e il nemico converge. Scorta i bombardieri fuori dal settore.",
+      "label": "Distruggi il porto con i bombardieri",
+      "story": "La formazione d’attacco converge sul porto. Proteggi i bombardieri e apri un varco nella difesa.",
       "stars": [
         {
           "type": "max_losses",
@@ -4796,8 +5109,8 @@ var WeaponVisuals = (() => {
         },
         {
           "type": "max_turn",
-          "max": 9,
-          "label": "Concludi entro il turno 9"
+          "max": 12,
+          "label": "Concludi entro il turno 12"
         }
       ]
     },
@@ -4818,25 +5131,41 @@ var WeaponVisuals = (() => {
         "id": "p1",
         "name": "P1",
         "planeClass": "spitfire",
-        "dx": -530,
-        "dy": -570,
-        "angle": 1.396263
+        "dx": -930,
+        "dy": -460,
+        "angle": 0.3
       },
       {
         "id": "p2",
         "name": "P2",
-        "planeClass": "mosquito",
-        "dx": -380,
-        "dy": -510,
-        "angle": 1.745329
+        "planeClass": "hurricane",
+        "dx": -830,
+        "dy": -320,
+        "angle": 0.3
       },
       {
         "id": "p3",
         "name": "P3",
         "planeClass": "p40",
-        "dx": -530,
-        "dy": 540,
-        "angle": -1.308997
+        "dx": -930,
+        "dy": 490,
+        "angle": -0.3
+      },
+      {
+        "id": "p4",
+        "name": "P4",
+        "planeClass": "p47",
+        "dx": -810,
+        "dy": 340,
+        "angle": -0.3
+      },
+      {
+        "id": "p5",
+        "name": "P5",
+        "planeClass": "mosquito",
+        "dx": -760,
+        "dy": 0,
+        "angle": 0
       }
     ],
     "enemyFleet": [
@@ -4844,80 +5173,110 @@ var WeaponVisuals = (() => {
         "id": "b1",
         "name": "B1",
         "planeClass": "ju88",
-        "dx": 670,
-        "dy": -160,
-        "angle": 3.141593
+        "dx": 1000,
+        "dy": -360,
+        "angle": 3.141592653589793
       },
       {
         "id": "b2",
         "name": "B2",
         "planeClass": "ju88",
-        "dx": 770,
-        "dy": -10,
-        "angle": 3.141593
+        "dx": 1080,
+        "dy": -170,
+        "angle": 3.141592653589793
       },
       {
         "id": "b3",
         "name": "B3",
         "planeClass": "he111",
-        "dx": 690,
-        "dy": 140,
-        "angle": 3.141593
+        "dx": 1070,
+        "dy": 40,
+        "angle": 3.141592653589793
       },
       {
         "id": "e1",
         "name": "E1",
         "planeClass": "bf109",
-        "dx": 510,
-        "dy": -310,
-        "angle": 3.141593
+        "dx": 940,
+        "dy": -530,
+        "angle": 3.141592653589793
       },
       {
         "id": "e2",
         "name": "E2",
         "planeClass": "bf110",
-        "dx": 590,
-        "dy": 290,
-        "angle": 3.141593
+        "dx": 940,
+        "dy": 220,
+        "angle": 3.141592653589793
       },
       {
         "id": "e3",
         "name": "E3",
         "planeClass": "bf109",
-        "dx": 820,
-        "dy": 390,
-        "angle": 3.228859
+        "dx": 1000,
+        "dy": 410,
+        "angle": 3.141592653589793
       }
     ],
-    "groundUnits": [],
-    "terrainLayout": null,
-    "islands": [
+    "groundUnits": [
       {
-        "x": 1250,
-        "y": 640,
-        "baseR": 200,
-        "seed": 3,
-        "name": "Cresta nord"
+        "unitType": "base",
+        "visualType": "chart_port",
+        "hp": 180,
+        "range": 0,
+        "damage": 0,
+        "id": "porto",
+        "name": "Porto",
+        "team": "player",
+        "structure": "port",
+        "x": 480,
+        "y": 960
       },
       {
-        "x": 1250,
-        "y": 1350,
-        "baseR": 200,
-        "seed": 6,
-        "name": "Cresta sud"
+        "unitType": "flak",
+        "visualType": "chart_flak",
+        "hp": 85,
+        "range": 185,
+        "damage": 1.25,
+        "id": "flak-porto",
+        "name": "Contraerea",
+        "team": "player",
+        "structure": "flak",
+        "x": 500,
+        "y": 1090
       }
     ],
+    "terrainLayout": {
+      "type": "coast_left",
+      "coastX": 720,
+      "landName": "Porto",
+      "bay": {
+        "centerY": 960,
+        "halfWidth": 210,
+        "depth": 160,
+        "headlands": []
+      },
+      "flatAreas": [
+        {
+          "x": 480,
+          "y": 960,
+          "radius": 120,
+          "transition": 100
+        }
+      ]
+    },
+    "islands": [],
     "windStreams": [],
     "reinforcements": [
       {
         "team": "player",
-        "turn": 4,
+        "turn": 5,
         "edge": "west",
         "x": 0,
-        "y": 1250,
+        "y": 1350,
         "fleet": [
           {
-            "id": "p4",
+            "id": "p6",
             "name": "Rinforzo",
             "planeClass": "p40",
             "dx": 0,
@@ -4925,9 +5284,9 @@ var WeaponVisuals = (() => {
             "angle": 0
           },
           {
-            "id": "p5",
+            "id": "p7",
             "name": "Rinforzo",
-            "planeClass": "mosquito",
+            "planeClass": "spitfire",
             "dx": 0,
             "dy": 100,
             "angle": 0
@@ -4936,23 +5295,23 @@ var WeaponVisuals = (() => {
       },
       {
         "team": "enemy",
-        "turn": 5,
+        "turn": 6,
         "edge": "east",
         "x": 2560,
         "y": 900,
         "fleet": [
           {
-            "id": "e4",
-            "name": "Rinforzo",
-            "planeClass": "bf109",
+            "id": "b4",
+            "name": "Bombardiere",
+            "planeClass": "he111",
             "dx": 0,
             "dy": -100,
             "angle": 3.141592653589793
           },
           {
-            "id": "e5",
-            "name": "Rinforzo",
-            "planeClass": "bf110",
+            "id": "e4",
+            "name": "Scorta",
+            "planeClass": "bf109",
             "dx": 0,
             "dy": 100,
             "angle": 3.141592653589793
@@ -4961,7 +5320,49 @@ var WeaponVisuals = (() => {
       }
     ],
     "gridRotation": 15,
-    "aircraftStyle": "chart"
+    "aircraftStyle": "chart",
+    "abilityLimits": {
+      "spitfire": [
+        "tight_turn",
+        "turbo"
+      ],
+      "hurricane": [
+        "overdrive"
+      ],
+      "mosquito": [
+        "gas"
+      ],
+      "p40": [
+        "overdrive",
+        "turbo"
+      ],
+      "p47": [
+        "overdrive",
+        "turbo"
+      ]
+    },
+    "enemyAbilityLimits": {
+      "bf109": [
+        "tight_turn",
+        "overdrive"
+      ],
+      "bf110": [
+        "gas"
+      ],
+      "ju88": [
+        "repair",
+        "evade"
+      ],
+      "he111": [
+        "repair"
+      ]
+    },
+    "lessons": [
+      {
+        "title": "P-47 THUNDERBOLT",
+        "text": "Un caccia pesante, resistente e potente. Combina Turbo e Salva con i pulsanti accanto alla rotta per intercettare la formazione."
+      }
+    ]
   },
   {
     "id": "test-duello",
@@ -5519,7 +5920,7 @@ var WeaponVisuals = (() => {
       }
 
       const rawMission = state.currentMissionKey === 'procedural' ? generateProceduralMission() : (CAMPAIGN_MISSIONS[parseInt(state.currentMissionKey, 10)] || CAMPAIGN_MISSIONS[0]);
-      const frontSelect=document.getElementById('frontSelect');frontSelect.hidden=!rawMission.axisBriefing;
+      const frontSelect=document.getElementById('frontSelect');
       const missionData=MissionPerspective.apply(rawMission,frontSelect.value);
 
       if (missionData.recommendedDiff) {
@@ -5580,7 +5981,6 @@ var WeaponVisuals = (() => {
      */
     function showMissionBriefing(missionData) {
       const modal = document.getElementById('briefingModal');
-      document.getElementById('briefingFrontControl').hidden=!missionData.axisBriefing;document.getElementById('briefingFrontSelect').value=missionData.front||'allied';
       document.getElementById('briefingTitle').textContent = missionData.title;
       document.getElementById('briefingSectorBadge').textContent = missionData.sectorTag || '1942 • Europa';
       const chapterArt = document.getElementById('chapterOneArt'); chapterArt.style.display = missionData.sectorTag?.startsWith('ATTO I •') ? 'block' : 'none';
@@ -5607,6 +6007,7 @@ var WeaponVisuals = (() => {
         endX: plane.plan.endX,
         endY: plane.plan.endY,
         activeAbilityId: plane.activeAbilityId,
+        fireAbilityId: plane.fireAbilityId,
         customPlanned: plane.customPlanned
       });
       if (state.undoStack.length > 30) state.undoStack.shift();
@@ -5620,6 +6021,7 @@ var WeaponVisuals = (() => {
       if (plane) {
         state.selectedPlaneId = plane.id;
         plane.activeAbilityId = snap.activeAbilityId;
+        plane.fireAbilityId = snap.fireAbilityId;
         plane.customPlanned = snap.customPlanned;
         plane.plan = computeFlightPlan(plane, snap.endX, snap.endY);
         audio.playClick(410);
@@ -5635,6 +6037,7 @@ var WeaponVisuals = (() => {
       pushUndoSnapshot(plane);
       const cls = getPlaneStats(plane);
       plane.activeAbilityId = null;
+      plane.fireAbilityId = null;
       plane.customPlanned = false;
       const defaultDist = (cls.minSpeed + cls.maxSpeed) * 0.5;
       const tx = plane.x + Math.cos(plane.angle) * defaultDist;
@@ -5859,9 +6262,10 @@ function planEnemyTurnsTeam() {
         const opponents = state.planes.filter(o => o.alive && o.team !== p.team);
         p.startedInCover = opponents.length > 0 && opponents.every(o => !hasClearLineOfSight(o.x, o.y, p.x, p.y));
 
+        if(p.fireAbilityId){const fire=(cls.abilities||[]).find(a=>a.id===p.fireAbilityId);if(fire)p.abilityCooldowns[fire.id]=fire.cooldown;}
         // Decrementa solo i cooldown delle abilità NON usate in questo turno
         for (const k of Object.keys(p.abilityCooldowns)) {
-          if (p.abilityCooldowns[k] > 0 && k !== p.activeAbilityId) {
+          if (p.abilityCooldowns[k] > 0 && k !== p.activeAbilityId && k !== p.fireAbilityId) {
             p.abilityCooldowns[k]--;
           }
         }
@@ -6142,11 +6546,11 @@ function planEnemyTurnsTeam() {
             audio.playClick(300);
           } else {
             pushUndoSnapshot(plane);
-            plane.activeAbilityId = (plane.activeAbilityId === b.ability.id) ? null : b.ability.id;
+            if(!AbilityState.toggle(plane,b.ability,PLANE_CLASSES[plane.planeClass].abilities)){showToast('Questa manovra impedisce di sparare');return true;}
             plane.customPlanned = true;
             plane.plan = computeFlightPlan(plane, plane.plan.endX, plane.plan.endY);
             audio.playClick(plane.activeAbilityId ? 760 : 440);
-            showToast(plane.activeAbilityId
+            showToast(plane.activeAbilityId || plane.fireAbilityId
               ? `${b.ability.icon} ${b.ability.name}: ${b.ability.desc}`
               : 'Bonus disattivato');
           }
@@ -7052,7 +7456,7 @@ function planEnemyTurnsTeam() {
         const bx = center.x + (idx - (abilities.length - 1) / 2) * gap;
         const by = center.y;
         const display = TacticalPresentation.abilityDisplay(ab, state.abilityPresentation);
-        const isActive = plane.activeAbilityId === ab.id;
+        const isActive = plane.activeAbilityId === ab.id || plane.fireAbilityId === ab.id;
         const cd = plane.abilityCooldowns[ab.id] || 0;
         const isCooling = cd > 0;
 
@@ -7374,8 +7778,6 @@ function planEnemyTurnsTeam() {
       initGame(e.target.value);
     });
 
-    document.getElementById('briefingFrontSelect').addEventListener('change', e => { document.getElementById('frontSelect').value=e.target.value; populateMissionDropdown(); initGame(); });
-    document.getElementById('frontSelect').addEventListener('change', () => { populateMissionDropdown(); initGame(); });
     document.getElementById('difficultySelect').addEventListener('change', () => {
       if (state.phase === 'planning') {
         audio.playClick(480);
@@ -7450,6 +7852,7 @@ function planEnemyTurnsTeam() {
       populateMissionDropdown();
       initGame();
       requestAnimationFrame(gameLoop);
+      for(const [id,front] of [['chooseAllied','allied'],['chooseAxis','axis']])document.getElementById(id).addEventListener('click',()=>{document.getElementById('frontSelect').value=front;document.getElementById('campaignFrontModal').hidden=true;populateMissionDropdown();initGame();},{once:true});
     };
   </script>
 <script>
@@ -7485,14 +7888,13 @@ TutorialCoach.connect(document.getElementById('gameCanvas'), document.getElement
 MissionRuntime.connect();
 MissileRuntime.connect();
 </script>
-<script>var CHAPTERS=[{"id":"battaglia-inghilterra","firstMission":"aurora-canale","missions":["aurora-canale","capitolo1-allarme","aurora-porto","capitolo1-corridoio","capitolo1-blitz"],"title":"I cieli d'Inghilterra","period":"ATTO I · 1940–1941 · EUROPA OCCIDENTALE","story":"L'estate del 1940 porta la guerra nei cieli sopra il Canale. Mentre la Battaglia d'Inghilterra infuria, le squadriglie britanniche intercettano incursioni dirette verso la costa e le città."},{"id":"mediterraneo","firstMission":"atto2-malta","missions":["atto2-malta","atto2-ritorno","atto2-convoglio","atto2-torch","atto2-fuga"],"title":"Il Mediterraneo in fiamme","period":"ATTO II · 1942 · MEDITERRANEO","story":"Il mare è diventato una via di rifornimento e un campo di battaglia. Ogni nave che raggiunge un porto tiene aperta la resistenza; ogni pista perduta allontana la speranza. Nel Mediterraneo, nuovi alleati stanno arrivando.","axisStory":"Ogni rotta può decidere il destino della battaglia. Le formazioni partono verso isole, convogli e coste lontane; il tempo per colpire e tornare si fa sempre più breve. All’orizzonte compaiono nuove insegne."}];
+<script>var CHAPTERS=[{"id":"battaglia-inghilterra","firstMission":"aurora-canale","missions":["aurora-canale","capitolo1-allarme","aurora-porto","capitolo1-corridoio","capitolo1-blitz"],"title":"I cieli d'Inghilterra","period":"ATTO I · 1940–1941 · EUROPA OCCIDENTALE","story":"L'estate del 1940 porta la guerra nei cieli sopra il Canale. Mentre la Battaglia d'Inghilterra infuria, le squadriglie britanniche intercettano incursioni dirette verso la costa e le città.","axisStory":"Nel cielo sopra il Canale, le formazioni tedesche aprono la strada ai bombardieri diretti verso la costa britannica. La battaglia per il controllo dell’aria è cominciata."},{"id":"mediterraneo","firstMission":"atto2-malta","missions":["atto2-malta","atto2-ritorno","atto2-convoglio","atto2-torch","atto2-fuga"],"title":"Il Mediterraneo in fiamme","period":"ATTO II · 1942 · MEDITERRANEO","story":"Il mare è diventato una via di rifornimento e un campo di battaglia. Ogni nave che raggiunge un porto tiene aperta la resistenza; ogni pista perduta allontana la speranza. Nel Mediterraneo, nuovi alleati stanno arrivando.","axisStory":"Ogni rotta può decidere il destino della battaglia. Le formazioni partono verso isole, convogli e coste lontane; il tempo per colpire e tornare si fa sempre più breve. All’orizzonte compaiono nuove insegne."}];
 /* Presentazione narrativa e scheda operativa restano due momenti distinti. */
 var ChapterIntro=(()=>{
   let current=null,currentMission=null;
   const el=id=>document.getElementById(id);
   function open(narrative=current){
     if(!current)return;
-    el('chapterFrontControl').hidden=!currentMission?.axisBriefing;el('chapterFrontSelect').value=currentMission?.front||'allied';
     el('chapterTitle').textContent=narrative.title;
     el('chapterPeriod').textContent=narrative.period;
     el('chapterStory').textContent=narrative.story;
@@ -7513,7 +7915,7 @@ var ChapterIntro=(()=>{
     else if(current&&mission.story)open({title:mission.title,period:mission.sectorTag||current.period,story:mission.story});
     else showBriefing();
   }
-  function connect(){el('chapterFrontSelect').addEventListener('change',()=>{el('frontSelect').value=el('chapterFrontSelect').value;populateMissionDropdown();initGame();});el('chapterContinue').addEventListener('click',close);el('chapterReplay').addEventListener('click',()=>open());}
+  function connect(){el('chapterContinue').addEventListener('click',close);el('chapterReplay').addEventListener('click',()=>open());}
   return {start,connect};
 })();
 

@@ -7,6 +7,8 @@ var MissionPerspective=(()=>{
   [m.playerFleet,m.enemyFleet]=[m.enemyFleet,m.playerFleet];
   for(const g of m.groundUnits||[])g.team=opposite(g.team);
   for(const w of m.reinforcements||[])w.team=opposite(w.team);
+  if(m.axisBriefing.objective)m.objective=m.axisBriefing.objective;
+  if(m.axisBriefing.lessons)m.lessons=m.axisBriefing.lessons;else delete m.lessons;
   if(m.objective.attackerTeam)m.objective.attackerTeam=opposite(m.objective.attackerTeam);
   if(m.objective.defenderTeam)m.objective.defenderTeam=opposite(m.objective.defenderTeam);
   if(m.objective.runnerTeam)m.objective.runnerTeam=opposite(m.objective.runnerTeam);

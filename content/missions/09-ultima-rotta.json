@@ -1,27 +1,24 @@
 {
   "id": "atto2-fuga",
-  "title": "II-5. Ultima rotta",
+  "title": "II-5. Tempesta sul porto",
   "sectorTag": "ATTO II • 1942 • MEDITERRANEO",
   "biome": "ocean",
-  "story": "Il corridoio si sta chiudendo. Ferma i bombardieri prima che raggiungano l’uscita.",
+  "story": "L’ultima grande incursione punta al porto. I rinforzi sono in volo: intercetta la formazione prima che le bombe colpiscano i moli.",
   "objective": {
-    "type": "escape",
-    "label": "Ferma i bombardieri prima della fuga",
+    "type": "raid",
+    "label": "Difendi il porto: abbatti tutti i bombardieri",
+    "targetId": "porto",
     "attackerTeam": "enemy",
     "bomberIds": [
       "b1",
       "b2",
-      "b3"
-    ],
-    "exit": {
-      "x": 400,
-      "y": 1000,
-      "radius": 140
-    }
+      "b3",
+      "b4"
+    ]
   },
   "axisBriefing": {
-    "label": "Porta almeno un bombardiere all’uscita",
-    "story": "Le rotte si restringono e il nemico converge. Scorta i bombardieri fuori dal settore.",
+    "label": "Distruggi il porto con i bombardieri",
+    "story": "La formazione d’attacco converge sul porto. Proteggi i bombardieri e apri un varco nella difesa.",
     "stars": [
       {
         "type": "max_losses",
@@ -30,8 +27,8 @@
       },
       {
         "type": "max_turn",
-        "max": 9,
-        "label": "Concludi entro il turno 9"
+        "max": 12,
+        "label": "Concludi entro il turno 12"
       }
     ]
   },
@@ -52,25 +49,41 @@
       "id": "p1",
       "name": "P1",
       "planeClass": "spitfire",
-      "dx": -530,
-      "dy": -570,
-      "angle": 1.396263
+      "dx": -930,
+      "dy": -460,
+      "angle": 0.3
     },
     {
       "id": "p2",
       "name": "P2",
-      "planeClass": "mosquito",
-      "dx": -380,
-      "dy": -510,
-      "angle": 1.745329
+      "planeClass": "hurricane",
+      "dx": -830,
+      "dy": -320,
+      "angle": 0.3
     },
     {
       "id": "p3",
       "name": "P3",
       "planeClass": "p40",
-      "dx": -530,
-      "dy": 540,
-      "angle": -1.308997
+      "dx": -930,
+      "dy": 490,
+      "angle": -0.3
+    },
+    {
+      "id": "p4",
+      "name": "P4",
+      "planeClass": "p47",
+      "dx": -810,
+      "dy": 340,
+      "angle": -0.3
+    },
+    {
+      "id": "p5",
+      "name": "P5",
+      "planeClass": "mosquito",
+      "dx": -760,
+      "dy": 0,
+      "angle": 0
     }
   ],
   "enemyFleet": [
@@ -78,80 +91,100 @@
       "id": "b1",
       "name": "B1",
       "planeClass": "ju88",
-      "dx": 670,
-      "dy": -160,
-      "angle": 3.141593
+      "dx": 1000,
+      "dy": -360,
+      "angle": 3.141592653589793
     },
     {
       "id": "b2",
       "name": "B2",
       "planeClass": "ju88",
-      "dx": 770,
-      "dy": -10,
-      "angle": 3.141593
+      "dx": 1080,
+      "dy": -170,
+      "angle": 3.141592653589793
     },
     {
       "id": "b3",
       "name": "B3",
       "planeClass": "he111",
-      "dx": 690,
-      "dy": 140,
-      "angle": 3.141593
+      "dx": 1070,
+      "dy": 40,
+      "angle": 3.141592653589793
     },
     {
       "id": "e1",
       "name": "E1",
       "planeClass": "bf109",
-      "dx": 510,
-      "dy": -310,
-      "angle": 3.141593
+      "dx": 940,
+      "dy": -530,
+      "angle": 3.141592653589793
     },
     {
       "id": "e2",
       "name": "E2",
       "planeClass": "bf110",
-      "dx": 590,
-      "dy": 290,
-      "angle": 3.141593
+      "dx": 940,
+      "dy": 220,
+      "angle": 3.141592653589793
     },
     {
       "id": "e3",
       "name": "E3",
       "planeClass": "bf109",
-      "dx": 820,
-      "dy": 390,
-      "angle": 3.228859
+      "dx": 1000,
+      "dy": 410,
+      "angle": 3.141592653589793
     }
   ],
-  "groundUnits": [],
-  "terrainLayout": null,
-  "islands": [
+  "groundUnits": [
     {
-      "x": 1250,
-      "y": 640,
-      "baseR": 200,
-      "seed": 3,
-      "name": "Cresta nord"
+      "id": "porto",
+      "name": "Porto",
+      "team": "player",
+      "structure": "port",
+      "x": 480,
+      "y": 960
     },
     {
-      "x": 1250,
-      "y": 1350,
-      "baseR": 200,
-      "seed": 6,
-      "name": "Cresta sud"
+      "id": "flak-porto",
+      "name": "Contraerea",
+      "team": "player",
+      "structure": "flak",
+      "x": 500,
+      "y": 1090
     }
   ],
+  "terrainLayout": {
+    "type": "coast_left",
+    "coastX": 720,
+    "landName": "Porto",
+    "bay": {
+      "centerY": 960,
+      "halfWidth": 210,
+      "depth": 160,
+      "headlands": []
+    },
+    "flatAreas": [
+      {
+        "x": 480,
+        "y": 960,
+        "radius": 120,
+        "transition": 100
+      }
+    ]
+  },
+  "islands": [],
   "windStreams": [],
   "reinforcements": [
     {
       "team": "player",
-      "turn": 4,
+      "turn": 5,
       "edge": "west",
       "x": 0,
-      "y": 1250,
+      "y": 1350,
       "fleet": [
         {
-          "id": "p4",
+          "id": "p6",
           "name": "Rinforzo",
           "planeClass": "p40",
           "dx": 0,
@@ -159,9 +192,9 @@
           "angle": 0
         },
         {
-          "id": "p5",
+          "id": "p7",
           "name": "Rinforzo",
-          "planeClass": "mosquito",
+          "planeClass": "spitfire",
           "dx": 0,
           "dy": 100,
           "angle": 0
@@ -170,23 +203,23 @@
     },
     {
       "team": "enemy",
-      "turn": 5,
+      "turn": 6,
       "edge": "east",
       "x": 2560,
       "y": 900,
       "fleet": [
         {
-          "id": "e4",
-          "name": "Rinforzo",
-          "planeClass": "bf109",
+          "id": "b4",
+          "name": "Bombardiere",
+          "planeClass": "he111",
           "dx": 0,
           "dy": -100,
           "angle": 3.141592653589793
         },
         {
-          "id": "e5",
-          "name": "Rinforzo",
-          "planeClass": "bf110",
+          "id": "e4",
+          "name": "Scorta",
+          "planeClass": "bf109",
           "dx": 0,
           "dy": 100,
           "angle": 3.141592653589793
@@ -195,5 +228,47 @@
     }
   ],
   "gridRotation": 15,
-  "aircraftStyle": "chart"
+  "aircraftStyle": "chart",
+  "abilityLimits": {
+    "spitfire": [
+      "tight_turn",
+      "turbo"
+    ],
+    "hurricane": [
+      "overdrive"
+    ],
+    "mosquito": [
+      "gas"
+    ],
+    "p40": [
+      "overdrive",
+      "turbo"
+    ],
+    "p47": [
+      "overdrive",
+      "turbo"
+    ]
+  },
+  "enemyAbilityLimits": {
+    "bf109": [
+      "tight_turn",
+      "overdrive"
+    ],
+    "bf110": [
+      "gas"
+    ],
+    "ju88": [
+      "repair",
+      "evade"
+    ],
+    "he111": [
+      "repair"
+    ]
+  },
+  "lessons": [
+    {
+      "title": "P-47 THUNDERBOLT",
+      "text": "Un caccia pesante, resistente e potente. Combina Turbo e Salva con i pulsanti accanto alla rotta per intercettare la formazione."
+    }
+  ]
 }
