@@ -1,0 +1,23 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+function startGame(){
+ const nodes={},noop=()=>{};let next=0;
+ function node(id){
+  if(nodes[id])return nodes[id];
+  return nodes[id]={id,value:id==='frontSelect'?'allied':id==='difficultySelect'?'asso':'',hidden:false,style:{},dataset:{},classList:{add:noop,remove:noop,contains:()=>false,toggle:noop},
+   addEventListener(event,callback){this['on'+event]=callback;},appendChild:noop,replaceChildren:noop,setAttribute:noop,focus:noop,
+   querySelector(selector){return node(id+selector);},getBoundingClientRect:()=>({width:800,height:600,left:0,top:0}),
+   getContext:()=>new Proxy({measureText:()=>({width:20}),canvas:{width:800,height:600}},{get:(obj,key)=>key in obj?obj[key]:noop,set:(obj,key,val)=>(obj[key]=val,true)})};
+ }
+ const document={getElementById:node,createElement:()=>node('created'+next++),querySelectorAll:()=>[],addEventListener:noop,body:node('body')};
+ const context={console,document,window:{addEventListener:noop,devicePixelRatio:1,innerWidth:800,innerHeight:600},Image:class{},Audio:class{addEventListener(){}},localStorage:{getItem:()=>null,setItem:noop},requestAnimationFrame:noop,setTimeout:noop,performance:{now:()=>0},Math};
+ context.window.document=document;vm.createContext(context);
+ const html=readFileSync('gioco.html','utf8');for(const match of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))if(match[1].trim())vm.runInContext(match[1],context);
+ context.window.onload();return {nodes,context};
+}
+for(const [button,front] of [['chooseAllied','allied'],['chooseAxis','axis']])test(`game loads and ${front} selection starts training`,()=>{
+ const {nodes,context}=startGame();assert.equal(typeof nodes[button].onclick,'function');nodes[button].onclick();assert.equal(nodes.frontSelect.value,front);assert.equal(nodes.campaignFrontModal.hidden,true);
+ assert.equal(vm.runInContext('state.currentMissionData.front',context),front);assert.equal(nodes.briefingModal.hidden,false);
+});
