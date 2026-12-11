@@ -12,7 +12,7 @@
   },
   "windStreams": [],
   "id": "capitolo1-blitz",
-  "title": "4. La notte del Blitz",
+  "title": "5. La notte del Blitz",
   "enemyNumbersHidden": true,
   "visualTheme": "night",
   "terrainLayout": {
@@ -212,7 +212,8 @@
       "b1",
       "b2",
       "b3",
-      "b4"
+      "b4",
+      "b5"
     ],
     "label": "Proteggi la città e abbatti i bombardieri di entrambe le ondate"
   },
@@ -283,6 +284,14 @@
       "dx": -390,
       "dy": 120,
       "angle": -0.05
+    },
+    {
+      "id": "p5",
+      "name": "Caccia 3",
+      "planeClass": "spitfire",
+      "dx": -390,
+      "dy": 0,
+      "angle": 0.05
     }
   ],
   "enemyFleet": [
@@ -307,7 +316,15 @@
       "name": "Scorta",
       "planeClass": "bf109",
       "dx": 300,
-      "dy": 0,
+      "dy": -180,
+      "angle": 3.14
+    },
+    {
+      "id": "e3",
+      "name": "Scorta 3",
+      "planeClass": "bf109",
+      "dx": 300,
+      "dy": 180,
       "angle": 3.14
     }
   ],
@@ -325,7 +342,7 @@
           "name": "Bombardiere 3",
           "planeClass": "ju88",
           "dx": 0,
-          "dy": -120,
+          "dy": -200,
           "angle": 3.141592653589793
         },
         {
@@ -333,7 +350,15 @@
           "name": "Bombardiere 4",
           "planeClass": "ju88",
           "dx": 0,
-          "dy": 120,
+          "dy": 200,
+          "angle": 3.141592653589793
+        },
+        {
+          "id": "b5",
+          "name": "Bombardiere 5",
+          "planeClass": "ju88",
+          "dx": 0,
+          "dy": 70,
           "angle": 3.141592653589793
         },
         {
@@ -341,7 +366,7 @@
           "name": "Scorta 2",
           "planeClass": "bf109",
           "dx": 0,
-          "dy": 0,
+          "dy": -70,
           "angle": 3.141592653589793
         }
       ]

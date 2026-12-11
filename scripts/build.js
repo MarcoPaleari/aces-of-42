@@ -64,8 +64,9 @@ for(const m of missions){
       ids.add(unit.id);
     }
   }
-  if(!['eliminate_all','protect_ground','destroy_ground','assassinate_boss','protect_targets'].includes(m.objective.type))throw Error(`Obiettivo sconosciuto: ${m.objective.type}`);
-  if(m.objective.type!=='eliminate_all'&&!ids.has(m.objective.targetId))throw Error(`Bersaglio inesistente: ${m.objective.targetId}`);
+  if(!['eliminate_all','protect_ground','destroy_ground','assassinate_boss','protect_targets','engage_air'].includes(m.objective.type))throw Error(`Obiettivo sconosciuto: ${m.objective.type}`);
+  if(!['eliminate_all','engage_air'].includes(m.objective.type)&&!ids.has(m.objective.targetId))throw Error(`Bersaglio inesistente: ${m.objective.targetId}`);
+  if(m.objective.type==='engage_air'&&(!Number.isInteger(m.objective.minTurns)||m.objective.minTurns<1))throw Error(`Turni di ingaggio non validi: ${m.title}`);
   const enemies=[...m.enemyFleet,...(m.reinforcements||[]).filter(w=>w.team==='enemy').flatMap(w=>w.fleet)];
   const allPlanes=[...m.playerFleet,...m.enemyFleet,...(m.reinforcements||[]).flatMap(w=>w.fleet)];
   if(m.objective.type==='protect_targets'&&(!Array.isArray(m.objective.requiredIds)||!m.objective.requiredIds.length||m.objective.requiredIds.some(id=>!enemies.some(p=>p.id===id))))throw Error(`Bersagli richiesti non validi: ${m.title}`);
@@ -163,10 +164,16 @@ replaceRequired('        ctx.fillText(isCooling ? `${cd}t` : ab.shortLabel, bx, 
 replaceRequired("      if (state.pointer.mode === 'drag-handle' && state.phase === 'planning') {\n        const sel = getSelectedPlane();", "      if (state.pointer.mode === 'drag-handle' && state.phase === 'planning') {\n        if (dist(e.clientX, e.clientY, state.pointer.startX, state.pointer.startY) < 8 && !state.pointer.dragSnapshotTaken) return;\n        const sel = getSelectedPlane();");
 replaceRequired("    window.addEventListener('resize', resizeCanvas);", "    window.addEventListener('resize', () => { resizeCanvas(); if (state.planes.length) centerCameraOnAction(); });");
 replaceRequired('  <script>\n    // --- AUDIO PROCEDURALE ---',`  <script>\n${planning}\n${presentation}\n${briefing}\nTacticalPresentation.loadSprites(${JSON.stringify(sprites)});\n${tutorial}\n${tactics}\n${boundary}\n${terrain}\n${reinforcements}\n${rules}\n${missionRuntime}\n${bombs}\n${missiles}\n${missileRuntime}\n  </script>\n  <script>\n    // --- AUDIO PROCEDURALE ---`);
+replaceRequired('  <!-- Modale Briefing Pre-Missione -->', `  <section id="radioModal" hidden role="dialog" aria-modal="true" aria-labelledby="radioTitle" aria-describedby="radioMessage">
+    <div class="radio-card"><div class="radio-signal" aria-hidden="true">◉ · · ·</div><p class="radio-eyebrow">COMUNICAZIONE RADIO</p><h2 id="radioTitle"></h2><p id="radioMessage"></p><button id="radioContinue" class="brass-btn">RICEVUTO</button></div>
+  </section>
+  <!-- Modale Briefing Pre-Missione -->`);
+replaceRequired("      document.getElementById('briefingModal').classList.remove('flex');\n    });", "      document.getElementById('briefingModal').classList.remove('flex');\n      MissionRuntime.announce();\n    });");
+html=html.replace('</style>',`#radioModal[hidden]{display:none!important}#radioModal{position:fixed;inset:0;z-index:75;display:grid;place-items:center;padding:24px;background:rgba(9,17,17,.75)}.radio-card{width:min(100%,430px);padding:26px;text-align:center;background:linear-gradient(145deg,#34453d,#1b2622);border:2px solid #c5aa6f;border-radius:16px;box-shadow:0 12px 40px #000b;color:#f5e8ca}.radio-signal{color:#e4c57f;font-size:26px;letter-spacing:5px}.radio-eyebrow{font:700 11px system-ui;letter-spacing:.18em;color:#d9bd80}.radio-card h2{font:700 24px Georgia,serif;color:#f2d89e;margin:12px 0}.radio-card #radioMessage{font:18px/1.5 Georgia,serif}.radio-card button{margin-top:22px;padding:12px 28px;min-height:48px;font-weight:700}</style>`);
 replaceRequired('      initCartographicWorld(missionData);', '      initCartographicWorld(missionData);\n      state.pendingReinforcements = (missionData.reinforcements || []).map(w => ({...w, fleet:w.fleet.map(p=>({...p}))}));');
 replaceRequired('      initCartographicWorld(missionData);', '      initCartographicWorld(missionData);\n      MissionRuntime.init(missionData);\n      MissileRuntime.init(missionData);');
 replaceRequired('      plane.plan = computeFlightPlan(plane, tx, ty);\n      return plane;', '      plane.plan = computeFlightPlan(plane, tx, ty);\n      MissileRuntime.equip(plane);\n      return plane;');
-replaceRequired("      document.getElementById('briefingTacticalTip').textContent = missionData.tacticalTip || '';", "      document.getElementById('briefingTacticalTip').textContent = missionData.tacticalTip || '';\n      MissionRuntime.briefing(missionData);");
+replaceRequired("      document.getElementById('briefingTacticalTip').textContent = missionData.tacticalTip || '';", "      document.getElementById('briefingTacticalTip').textContent = missionData.tacticalTip || '';\n");
 replaceRequired('        const worldPos = screenToWorld(e.clientX, e.clientY);', "        const worldPos = screenToWorld(e.clientX, e.clientY);\n        if (MissileRuntime.selectAt(worldPos.x, worldPos.y)) { state.pointer.mode = 'missile-pick'; return; }");
 replaceRequired('      state.tracers = [];\n\n      state.planes.forEach(p => {', '      state.tracers = [];\n      MissileRuntime.launch();\n\n      state.planes.forEach(p => {');
 replaceRequired('        if (s % 3 === 0) {\n          resolveCombatStep();', '        MissileRuntime.step(TURN_DURATION / SUBSTEPS);\n        Bombs.step();\n        if (s % 3 === 0) {\n          resolveCombatStep();');

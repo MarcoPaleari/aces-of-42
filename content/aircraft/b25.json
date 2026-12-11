@@ -9,7 +9,7 @@
   "maxSpeed": 210,
   "maxTurnAngle": 0.91106186954104,
   "gunRange": 235,
-  "gunHalfAngle": 0.37699111843077515,
+  "gunHalfAngle": 0.33929200658769765,
   "damagePerHit": 1.95,
   "groundDamageMult": 0.12,
   "turretRange": 195,
@@ -27,7 +27,7 @@
         "right": 0
       },
       "angle": 0,
-      "halfAngle": 0.37699111843077515,
+      "halfAngle": 0.33929200658769765,
       "range": 235,
       "airDamage": 1.95,
       "groundDamage": 0.23399999999999999,
@@ -45,7 +45,7 @@
         "right": 0
       },
       "angle": 3.141592653589793,
-      "halfAngle": 1.5707963267948966,
+      "halfAngle": 1.413716694115407,
       "range": 195,
       "airDamage": 1.45,
       "groundDamage": 0,

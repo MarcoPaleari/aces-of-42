@@ -44,3 +44,33 @@ test('a pending allied wave alone does not offer a fight against eliminated enem
  const {c,state,element}=setup();state.planes[1].alive=false;state.pendingReinforcements=[{team:'player',turn:3,fleet:[{id:'p2'}]}];c.MissionRuntime.finish();
  assert.equal(state.phase,'gameover');assert.equal(element('victoryChoice').hidden,true);
 });
+
+test('announces waves only on the preview turn and only once',()=>{
+ const {c,state,element}=setup();element('radioModal').hidden=true;state.phase='planning';state.turn=1;state.pendingReinforcements=[{team:'enemy',turn:3,edge:'east',x:2560,y:100,fleet:[{id:'e2'},{id:'e3'}]}];
+ c.MissionRuntime.announce();assert.equal(element('radioModal').hidden,true);
+ state.turn=2;c.MissionRuntime.announce();assert.equal(element('radioModal').hidden,false);
+ assert.match(element('radioMessage').textContent,/2/);assert.match(element('radioMessage').textContent,/nord-est/i);
+ element('radioContinue').click();assert.equal(element('radioModal').hidden,true);c.MissionRuntime.announce();assert.equal(element('radioModal').hidden,true);
+});
+test('future reinforcements are not revealed by markers or radar before preview',()=>{
+ const {c,state}=setup(),drawn=[];state.phase='planning';state.turn=1;state.pendingReinforcements=[{team:'enemy',turn:5,edge:'east',x:2560,y:960,fleet:[{id:'e2'}]}];
+ c.ctx={save(){},restore(){},translate(){drawn.push('marker')},scale(){},beginPath(){},arc(){},stroke(){},moveTo(){},lineTo(){},fillText(){},rect(){drawn.push('radar')}};
+ c.MissionRuntime.markers();c.MissionRuntime.radar(0,0,100,100);assert.equal(drawn.length,0);
+});
+
+test('simultaneous radio reports queue once in order',()=>{
+ const {c,state,element}=setup();element('radioModal').hidden=true;state.turn=3;state.phase='planning';
+ state.pendingReinforcements=[{team:'enemy',turn:4,edge:'north',x:200,y:0,fleet:[{id:'e'}]},{team:'player',turn:4,edge:'west',x:0,y:960,fleet:[{id:'p2'},{id:'p3'}]}];
+ c.MissionRuntime.announce();assert.match(element('radioTitle').textContent,/RADAR/);assert.match(element('radioMessage').textContent,/nord-ovest/);
+ c.MissionRuntime.announce();element('radioContinue').click();assert.match(element('radioTitle').textContent,/ALLEATA/);assert.match(element('radioMessage').textContent,/2 velivoli/);
+ element('radioContinue').click();assert.equal(element('radioModal').hidden,true);
+});
+
+test('radio voice and signal honor the sound setting',()=>{
+ const {c,state,element}=setup(),spoken=[],tones=[];element('radioModal').hidden=true;
+ c.audio={enabled:true,playClick:f=>tones.push(f)};c.SpeechSynthesisUtterance=function(text){this.text=text};c.speechSynthesis={speak:u=>spoken.push(u),cancel(){}};
+ state.turn=1;state.pendingReinforcements=[{team:'player',turn:2,edge:'east',x:2560,y:960,fleet:[{id:'p2'}]}];c.MissionRuntime.announce();
+ assert.equal(tones.length,1);assert.equal(spoken.length,1);assert.equal(spoken[0].lang,'it-IT');
+ element('radioContinue').click();c.audio.enabled=false;state.pendingReinforcements=[{team:'enemy',turn:2,edge:'east',x:2560,y:960,fleet:[{id:'e2'}]}];c.MissionRuntime.announce();
+ assert.equal(tones.length,1);assert.equal(spoken.length,1);
+});

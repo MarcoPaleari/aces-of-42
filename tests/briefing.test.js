@@ -38,7 +38,7 @@ test('bomber diagram calls the game aircraft renderer and draws each real sector
  const canvas={width:130,height:120,getContext:()=>ctx};let used=null;
  c.MissionBriefing.preview(canvas,aircraft.ju88,'ju88','enemy',(...args)=>{used=args},true);
  assert.equal(used[0].planeClass,'ju88');assert.equal(used[0].team,'enemy');assert.equal(used[5],ctx);
- assert.equal(arcs.length,2);assert.ok(Math.abs((arcs[1][4]-arcs[1][3])-Math.PI)<1e-8);
+ assert.equal(arcs.length,2);assert.ok(Math.abs((arcs[1][4]-arcs[1][3])-Math.PI*.9)<1e-8);
 });
 
 test('briefing diagrams explain activation and terrain without exposing unit counts',()=>{

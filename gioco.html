@@ -79,7 +79,7 @@
     .safe-bottom {
       padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
     }
-   .briefing-guide{margin:14px 0;padding:12px;border:1px solid #827657;border-radius:10px;background:#1a2622;color:#f6edda}.briefing-guide h3{font-weight:bold;font-size:13px;color:#edcf83;margin-bottom:8px}.briefing-guide p{font-size:14px;line-height:1.45;margin-top:8px}.briefing-guide-canvas{display:block;width:100%;height:auto;border-radius:6px}.briefing-force{margin:8px 0;padding:10px;border:1px solid #7e795e;border-radius:10px;background:#1a2622}.briefing-force.enemy{background:#2a2420}.briefing-force h3{font-size:12px;letter-spacing:.08em;color:#e8d9ae;margin-bottom:8px}.briefing-force-row{display:flex;gap:10px;align-items:center;margin:4px 0;color:#f6edda;font-size:14px}.briefing-force-row p{font-size:13px;line-height:1.4;color:#d8d0bb}.briefing-quantity{color:#e5c985}.briefing-force-icon{width:110px;flex:none;color:#b9c9a8}.briefing-plane{display:block;width:110px;height:102px}.briefing-force.enemy .briefing-force-icon{color:#d8a996} @media (max-width: 600px) {
+  #radioModal[hidden]{display:none!important}#radioModal{position:fixed;inset:0;z-index:75;display:grid;place-items:center;padding:24px;background:rgba(9,17,17,.75)}.radio-card{width:min(100%,430px);padding:26px;text-align:center;background:linear-gradient(145deg,#34453d,#1b2622);border:2px solid #c5aa6f;border-radius:16px;box-shadow:0 12px 40px #000b;color:#f5e8ca}.radio-signal{color:#e4c57f;font-size:26px;letter-spacing:5px}.radio-eyebrow{font:700 11px system-ui;letter-spacing:.18em;color:#d9bd80}.radio-card h2{font:700 24px Georgia,serif;color:#f2d89e;margin:12px 0}.radio-card #radioMessage{font:18px/1.5 Georgia,serif}.radio-card button{margin-top:22px;padding:12px 28px;min-height:48px;font-weight:700} .briefing-guide{margin:14px 0;padding:12px;border:1px solid #827657;border-radius:10px;background:#1a2622;color:#f6edda}.briefing-guide h3{font-weight:bold;font-size:13px;color:#edcf83;margin-bottom:8px}.briefing-guide p{font-size:14px;line-height:1.45;margin-top:8px}.briefing-guide-canvas{display:block;width:100%;height:auto;border-radius:6px}.briefing-force{margin:8px 0;padding:10px;border:1px solid #7e795e;border-radius:10px;background:#1a2622}.briefing-force.enemy{background:#2a2420}.briefing-force h3{font-size:12px;letter-spacing:.08em;color:#e8d9ae;margin-bottom:8px}.briefing-force-row{display:flex;gap:10px;align-items:center;margin:4px 0;color:#f6edda;font-size:14px}.briefing-force-row p{font-size:13px;line-height:1.4;color:#d8d0bb}.briefing-quantity{color:#e5c985}.briefing-force-icon{width:110px;flex:none;color:#b9c9a8}.briefing-plane{display:block;width:110px;height:102px}.briefing-force.enemy .briefing-force-icon{color:#d8a996} @media (max-width: 600px) {
       header.safe-top { flex-wrap: wrap; }
       header.safe-top > div:first-child { width: 100%; justify-content: space-between; }
       header.safe-top > div:last-child { margin-left: auto; }
@@ -226,6 +226,9 @@
     </div>
   </div>
 
+  <section id="radioModal" hidden role="dialog" aria-modal="true" aria-labelledby="radioTitle" aria-describedby="radioMessage">
+    <div class="radio-card"><div class="radio-signal" aria-hidden="true">◉ · · ·</div><p class="radio-eyebrow">COMUNICAZIONE RADIO</p><h2 id="radioTitle"></h2><p id="radioMessage"></p><button id="radioContinue" class="brass-btn">RICEVUTO</button></div>
+  </section>
   <section id="chapterIntro" hidden role="dialog" aria-modal="true" aria-labelledby="chapterTitle">
     <div class="chapter-card"><p id="chapterPeriod" class="chapter-period"></p><h1 id="chapterTitle"></h1><div class="chapter-rule" aria-hidden="true">◆</div><p id="chapterStory" class="chapter-story"></p><button id="chapterContinue" class="brass-btn">CONTINUA →</button></div>
   </section>
@@ -1034,6 +1037,11 @@ var MissionRules = (() => {
     const structure=ground.find(g=>g.id===o.targetId);
     if((o.type==='protect_ground'||o.type==='protect_targets')&&(!structure||!structure.alive))return 'defeat';
     if(!allies.length)return pending(s,'player')?null:'defeat';
+    if(o.type==='engage_air'){
+      const afterTwo=s.lastAirEngagementTurn>o.minTurns;
+      const noTargets=!enemies.length&&!pending(s,'enemy')&&s.lastAirEngagementTurn>0&&s.turn>=o.minTurns;
+      return afterTwo||noTargets?'victory':null;
+    }
     if(o.type==='protect_targets')return o.requiredIds.every(id=>planes.some(p=>p.id===id&&!p.alive))?'victory':null;
     if(o.type==='destroy_ground')return structure&&!structure.alive?'victory':null;
     if(o.type==='assassinate_boss'){
@@ -1057,19 +1065,50 @@ var MissionRules = (() => {
 
 /* Ciclo di missione, messaggi di rinforzo e risultato persistente. */
 var MissionRuntime = (() => {
-  const direction=w=>({west:'ovest',east:'est',north:'nord',south:'sud'})[Reinforcements.edge(w,MAP_WIDTH,MAP_HEIGHT)];
   const desc=c=>c.label||({max_losses:`Perdite massime: ${c.max}`,max_turn:`Entro il turno ${c.max}`,structure_health:`Struttura almeno al ${c.minPercent}%`}[c.type]||c.type);
-  function briefing(m){
-    const lines=(m.reinforcements||[]).map(w=>`${w.team==='player'?'Alleati':'Nemici'}: turno ${w.turn}, da ${direction(w)}`);
-    const extra=lines;if(extra.length)document.getElementById('briefingObjective').textContent+='\n\n'+extra.join('\n');
+  let radioQueue=[],announced=new Set();
+  function directionFor(w){
+    const side=Reinforcements.edge(w,MAP_WIDTH,MAP_HEIGHT);
+    if(side==='east'||side==='west'){
+      const prefix=w.y<MAP_HEIGHT/3?'nord-':w.y>MAP_HEIGHT*2/3?'sud-':'';
+      return prefix+(side==='east'?'est':'ovest');
+    }
+    const prefix=side==='north'?'nord':'sud';
+    return prefix+(w.x<MAP_WIDTH/3?'-ovest':w.x>MAP_WIDTH*2/3?'-est':'');
+  }
+  function radioText(w){
+    const n=w.fleet.length,units=`${n} ${n===1?'velivolo':'velivoli'}`,from=directionFor(w);
+    return w.team==='player'?`Qui rinforzi: ${units} in arrivo da ${from}. Tenete duro!`:`Radar: rilevati ${units} nemici da ${from}. Arrivo imminente.`;
+  }
+  function showRadio(){
+    const modal=document.getElementById('radioModal');
+    if(!radioQueue.length){modal.hidden=true;return;}
+    const wave=radioQueue[0],message=radioText(wave);
+    document.getElementById('radioTitle').textContent=wave.team==='player'?'TRASMISSIONE ALLEATA':'ALLARME RADAR';
+    document.getElementById('radioMessage').textContent=message;modal.hidden=false;
+    document.getElementById('radioContinue').focus?.();
+    if(typeof audio!=='undefined'&&audio.enabled){
+      audio.playClick?.(720);
+      if(typeof speechSynthesis!=='undefined'&&typeof SpeechSynthesisUtterance!=='undefined'){
+        const speech=new SpeechSynthesisUtterance(message);speech.lang='it-IT';speech.rate=.96;
+        try{speechSynthesis.speak(speech);}catch{}
+      }
+    }
+  }
+  function announce(){
+    for(const wave of Reinforcements.preview(state.pendingReinforcements||[],state.turn)){
+      if(!announced.has(wave)){announced.add(wave);radioQueue.push(wave);}
+    }
+    if(radioQueue.length&&document.getElementById('radioModal').hidden)showRadio();
+    else if(!radioQueue.length)document.getElementById('radioModal').hidden=true;
   }
   function markers(){
     if(state.phase!=='planning')return;
-    for(const w of state.pendingReinforcements||[]){
+    for(const w of Reinforcements.preview(state.pendingReinforcements||[],state.turn)){
       const side=Reinforcements.edge(w,MAP_WIDTH,MAP_HEIGHT),anchor=Reinforcements.entry(w,{},MAP_WIDTH,MAP_HEIGHT);
       ctx.save();ctx.translate(anchor.x,anchor.y);ctx.scale(1/state.camera.zoom,1/state.camera.zoom);ctx.strokeStyle=w.team==='player'?'#65d6a5':'#ff9991';ctx.fillStyle=ctx.strokeStyle;ctx.lineWidth=2;
       ctx.beginPath();ctx.arc(0,0,24,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.moveTo(-12,0);ctx.lineTo(12,0);ctx.moveTo(0,-12);ctx.lineTo(0,12);ctx.stroke();
-      ctx.textAlign=side==='west'?'left':side==='east'?'right':'center';ctx.font='bold 13px Inter, sans-serif';ctx.fillText(`${w.team==='player'?'ALLEATI':'NEMICI'} · T${w.turn} · ${direction(w).toUpperCase()}`,0,-34);ctx.restore();
+      ctx.textAlign=side==='west'?'left':side==='east'?'right':'center';ctx.font='bold 13px Inter, sans-serif';ctx.fillText(`${w.team==='player'?'ALLEATI':'NEMICI'} · ${directionFor(w).toUpperCase()}`,0,-34);ctx.restore();
       if(w.turn===state.turn+1){
         for(const plane of w.fleet){
           const point=Reinforcements.entry(w,plane,MAP_WIDTH,MAP_HEIGHT),scale=Math.max(1,.75/state.camera.zoom);
@@ -1082,14 +1121,14 @@ var MissionRuntime = (() => {
   function radar(x,y,w,h){
     if(state.phase!=='planning')return;
     ctx.save();ctx.font='bold 9px Inter,sans-serif';ctx.textAlign='center';
-    for(const wave of state.pendingReinforcements||[]){
+    for(const wave of Reinforcements.preview(state.pendingReinforcements||[],state.turn)){
       const entry=Reinforcements.entry(wave,{},MAP_WIDTH,MAP_HEIGHT),px=x+entry.x/MAP_WIDTH*w,py=y+entry.y/MAP_HEIGHT*h;
       ctx.strokeStyle=wave.team==='player'?'#65d6a5':'#ff9991';ctx.fillStyle=ctx.strokeStyle;ctx.lineWidth=1.5;
-      ctx.beginPath();ctx.rect(px-4,py-4,8,8);ctx.stroke();ctx.fillText('T'+wave.turn,px,py-6);
+      ctx.beginPath();ctx.rect(px-4,py-4,8,8);ctx.stroke();ctx.fillText(wave.team==='player'?'A':'N',px,py-6);
     }
     ctx.restore();
   }
-  function init(m){state.currentMissionData=m;state.victoryLocked=false;state.victoryStars=0;state.continuingVictory=false;const b=document.getElementById('finishAfterVictory');if(b)b.hidden=true;}
+  function init(m){radioQueue=[];announced=new Set();document.getElementById('radioModal').hidden=true;state.lastAirEngagementTurn=0;state.currentMissionData=m;state.victoryLocked=false;state.victoryStars=0;state.continuingVictory=false;const b=document.getElementById('finishAfterVictory');if(b)b.hidden=true;}
   function saveBest(){
     const id=state.currentMissionData?.id;if(!id)return;
     try {const key='aces.missionStars.v1',data=JSON.parse(localStorage.getItem(key)||'{}');data[id]=Math.max(data[id]||0,state.victoryStars);localStorage.setItem(key,JSON.stringify(data));const select=document.getElementById('missionSelect'),value=select.value;populateMissionDropdown();select.value=value;}catch{}
@@ -1112,7 +1151,8 @@ var MissionRuntime = (() => {
     state.planes.forEach(p=>{if(!p.alive)return;p.activeAbilityId=null;p.customPlanned=false;const c=getPlaneStats(p),d=(c.minSpeed+c.maxSpeed)*.5;p.plan=computeFlightPlan(p,p.x+Math.cos(p.angle)*d,p.y+Math.sin(p.angle)*d);});
     if(!state.planes.some(p=>p.id===state.selectedPlaneId&&p.alive))state.selectedPlaneId=state.planes.find(p=>p.alive&&p.team==='player')?.id||null;
     planEnemyTurns();updateHUD();document.getElementById('finishAfterVictory').hidden=!state.continuingVictory;
-    if(!arrivals){const upcoming=Reinforcements.preview(state.pendingReinforcements||[],state.turn);showToast(upcoming.length?'Rinforzi nel prossimo turno: controlla il radar':(state.selectedPlaneId?`Turno ${state.turn}: pianifica le rotte`:'Attendi i rinforzi alleati: premi ESEGUI'));}
+    const upcoming=Reinforcements.preview(state.pendingReinforcements||[],state.turn);
+    if(upcoming.length)announce();else if(!arrivals)showToast(state.selectedPlaneId?`Turno ${state.turn}: pianifica le rotte`:'Attendi i rinforzi alleati: premi ESEGUI');
   }
   function finish(){
     if(state.victoryLocked){
@@ -1131,6 +1171,7 @@ var MissionRuntime = (() => {
     advance();
   }
   function connect(){
+    document.getElementById('radioContinue').addEventListener('click',()=>{if(typeof speechSynthesis!=='undefined')speechSynthesis.cancel();radioQueue.shift();showRadio();});
     document.getElementById('continueVictory').addEventListener('click',()=>{
       document.getElementById('gameOverModal').classList.add('hidden');document.getElementById('gameOverModal').classList.remove('flex');
       state.continuingVictory=true;
@@ -1140,7 +1181,7 @@ var MissionRuntime = (() => {
     document.getElementById('finishVictory').addEventListener('click',()=>result(false));
     document.getElementById('finishAfterVictory').addEventListener('click',()=>result(false));
   }
-  return {init,briefing,markers,radar,finish,connect,best};
+  return {init,markers,radar,finish,connect,best,announce,radioText};
 })();
 
 /* Bombardamento automatico: un rilascio per velivolo e turno, solo sul bersaglio sorvolato. */
@@ -1336,6 +1377,7 @@ var WeaponCombat = (() => {
       const shots=Weapons.select(shooter,stations,state.planes,state.groundUnits,hasClearLineOfSight);
       for(const shot of shots){
         const target=shot.target,w=shot.weapon;if(!shooter.alive||!target.alive)continue;
+        if(shot.kind==='air')state.lastAirEngagementTurn=state.turn;
         const spread=(Math.random()-.5)*(shot.kind==='air'?14:16),a=Math.atan2(target.y-shot.origin.y,target.x-shot.origin.x);
         const hx=target.x+Math.cos(a+Math.PI/2)*spread,hy=target.y+Math.sin(a+Math.PI/2)*spread;
         const key=shooter.id+':'+w.id;
@@ -1493,7 +1535,7 @@ var WeaponVisuals = (() => {
     "maxSpeed": 210,
     "maxTurnAngle": 0.91106186954104,
     "gunRange": 235,
-    "gunHalfAngle": 0.37699111843077515,
+    "gunHalfAngle": 0.33929200658769765,
     "damagePerHit": 1.95,
     "groundDamageMult": 0.12,
     "turretRange": 195,
@@ -1507,7 +1549,7 @@ var WeaponVisuals = (() => {
           "right": 0
         },
         "angle": 0,
-        "halfAngle": 0.37699111843077515,
+        "halfAngle": 0.33929200658769765,
         "range": 235,
         "airDamage": 1.95,
         "groundDamage": 0.23399999999999999,
@@ -1525,7 +1567,7 @@ var WeaponVisuals = (() => {
           "right": 0
         },
         "angle": 3.141592653589793,
-        "halfAngle": 1.5707963267948966,
+        "halfAngle": 1.413716694115407,
         "range": 195,
         "airDamage": 1.45,
         "groundDamage": 0,
@@ -1592,7 +1634,7 @@ var WeaponVisuals = (() => {
     "maxSpeed": 318,
     "maxTurnAngle": 1.382300767579509,
     "gunRange": 295,
-    "gunHalfAngle": 0.34557519189487723,
+    "gunHalfAngle": 0.3110176727053895,
     "damagePerHit": 2.45,
     "groundDamageMult": 0.12,
     "turretRange": 0,
@@ -1606,7 +1648,7 @@ var WeaponVisuals = (() => {
           "right": 0
         },
         "angle": 0,
-        "halfAngle": 0.34557519189487723,
+        "halfAngle": 0.3110176727053895,
         "range": 295,
         "airDamage": 2.45,
         "groundDamage": 0.294,
@@ -1686,7 +1728,7 @@ var WeaponVisuals = (() => {
     "maxSpeed": 270,
     "maxTurnAngle": 1.350884841043611,
     "gunRange": 255,
-    "gunHalfAngle": 0.5654866776461628,
+    "gunHalfAngle": 0.5089380098815465,
     "damagePerHit": 2.2,
     "groundDamageMult": 0.12,
     "turretRange": 0,
@@ -1700,7 +1742,7 @@ var WeaponVisuals = (() => {
           "right": 0
         },
         "angle": 0,
-        "halfAngle": 0.5654866776461628,
+        "halfAngle": 0.5089380098815465,
         "range": 255,
         "airDamage": 2.2,
         "groundDamage": 0.264,
@@ -1775,7 +1817,7 @@ var WeaponVisuals = (() => {
     "maxSpeed": 295,
     "maxTurnAngle": 1.4451326206513049,
     "gunRange": 270,
-    "gunHalfAngle": 0.47123889803846897,
+    "gunHalfAngle": 0.42411500823462206,
     "damagePerHit": 2.85,
     "groundDamageMult": 0.12,
     "turretRange": 0,
@@ -1789,7 +1831,7 @@ var WeaponVisuals = (() => {
           "right": 0
         },
         "angle": 0,
-        "halfAngle": 0.47123889803846897,
+        "halfAngle": 0.42411500823462206,
         "range": 270,
         "airDamage": 2.85,
         "groundDamage": 0.34199999999999997,
@@ -1859,7 +1901,7 @@ var WeaponVisuals = (() => {
     "maxSpeed": 180,
     "maxTurnAngle": 1.0053096491487339,
     "gunRange": 185,
-    "gunHalfAngle": 0.37699111843077515,
+    "gunHalfAngle": 0.33929200658769765,
     "damagePerHit": 1.15,
     "groundDamageMult": 0.12,
     "turretRange": 195,
@@ -1873,7 +1915,7 @@ var WeaponVisuals = (() => {
           "right": 0
         },
         "angle": 0,
-        "halfAngle": 0.37699111843077515,
+        "halfAngle": 0.33929200658769765,
         "range": 185,
         "airDamage": 1.15,
         "groundDamage": 0.13799999999999998,
@@ -1891,7 +1933,7 @@ var WeaponVisuals = (() => {
           "right": 0
         },
         "angle": 3.141592653589793,
-        "halfAngle": 1.5707963267948966,
+        "halfAngle": 1.413716694115407,
         "range": 145,
         "airDamage": 0.6,
         "groundDamage": 0,
@@ -1958,7 +2000,7 @@ var WeaponVisuals = (() => {
     "maxSpeed": 395,
     "maxTurnAngle": 0.9424777960769379,
     "gunRange": 330,
-    "gunHalfAngle": 0.3612831551628262,
+    "gunHalfAngle": 0.3251548396465436,
     "damagePerHit": 2.85,
     "groundDamageMult": 0.12,
     "turretRange": 0,
@@ -1972,7 +2014,7 @@ var WeaponVisuals = (() => {
           "right": 0
         },
         "angle": 0,
-        "halfAngle": 0.3612831551628262,
+        "halfAngle": 0.3251548396465436,
         "range": 330,
         "airDamage": 2.85,
         "groundDamage": 0.34199999999999997,
@@ -2036,7 +2078,7 @@ var WeaponVisuals = (() => {
     "maxSpeed": 365,
     "maxTurnAngle": 1.1309733552923256,
     "gunRange": 315,
-    "gunHalfAngle": 0.4084070449666731,
+    "gunHalfAngle": 0.3675663404700058,
     "damagePerHit": 2.65,
     "groundDamageMult": 0.12,
     "turretRange": 0,
@@ -2050,7 +2092,7 @@ var WeaponVisuals = (() => {
           "right": 0
         },
         "angle": 0,
-        "halfAngle": 0.4084070449666731,
+        "halfAngle": 0.3675663404700058,
         "range": 315,
         "airDamage": 2.65,
         "groundDamage": 0.318,
@@ -2114,7 +2156,7 @@ var WeaponVisuals = (() => {
     "maxSpeed": 295,
     "maxTurnAngle": 1.82212373908208,
     "gunRange": 235,
-    "gunHalfAngle": 0.7539822368615503,
+    "gunHalfAngle": 0.6785840131753953,
     "damagePerHit": 2.15,
     "groundDamageMult": 0.12,
     "turretRange": 0,
@@ -2128,7 +2170,7 @@ var WeaponVisuals = (() => {
           "right": 0
         },
         "angle": 0,
-        "halfAngle": 0.7539822368615503,
+        "halfAngle": 0.6785840131753953,
         "range": 235,
         "airDamage": 2.15,
         "groundDamage": 0.258,
@@ -2203,7 +2245,7 @@ var WeaponVisuals = (() => {
     "maxSpeed": 275,
     "maxTurnAngle": 1.1938052083641213,
     "gunRange": 280,
-    "gunHalfAngle": 0.5026548245743669,
+    "gunHalfAngle": 0.45238934211693027,
     "damagePerHit": 2.75,
     "groundDamageMult": 0.12,
     "turretRange": 0,
@@ -2217,7 +2259,7 @@ var WeaponVisuals = (() => {
           "right": 0
         },
         "angle": 0,
-        "halfAngle": 0.5026548245743669,
+        "halfAngle": 0.45238934211693027,
         "range": 280,
         "airDamage": 2.75,
         "groundDamage": 0.32999999999999996,
@@ -2287,7 +2329,7 @@ var WeaponVisuals = (() => {
     "maxSpeed": 295,
     "maxTurnAngle": 1.6964600329384885,
     "gunRange": 270,
-    "gunHalfAngle": 0.47123889803846897,
+    "gunHalfAngle": 0.42411500823462206,
     "damagePerHit": 2.35,
     "groundDamageMult": 0.12,
     "turretRange": 0,
@@ -2301,7 +2343,7 @@ var WeaponVisuals = (() => {
           "right": 0
         },
         "angle": 0,
-        "halfAngle": 0.47123889803846897,
+        "halfAngle": 0.42411500823462206,
         "range": 270,
         "airDamage": 2.35,
         "groundDamage": 0.282,
@@ -2688,8 +2730,9 @@ var WeaponVisuals = (() => {
     },
     "story": "Impara a dare un ordine di volo e osserva la risoluzione simultanea delle rotte.",
     "objective": {
-      "type": "eliminate_all",
-      "label": "Intercetta l'aereo di addestramento"
+      "type": "engage_air",
+      "minTurns": 2,
+      "label": "Pianifica il volo e ingaggia il bersaglio"
     },
     "tacticalTip": "Segui le indicazioni sulla mappa. Puoi provare le rotte senza limiti di tempo.",
     "islands": [],
@@ -3088,6 +3131,113 @@ var WeaponVisuals = (() => {
     "aircraftStyle": "chart"
   },
   {
+    "id": "capitolo1-corridoio",
+    "title": "4. Corridoio sul Canale",
+    "sectorTag": "ATTO I • 1941 • CANALE",
+    "biome": "ocean",
+    "cumulativeStars": true,
+    "abilityLimits": {
+      "spitfire": [
+        "tight_turn"
+      ]
+    },
+    "enemyAbilityLimits": {
+      "bf109": [],
+      "ju88": []
+    },
+    "story": "Un’incursione attraversa il Canale sotto scorta. Le nostre pattuglie hanno pochi minuti per spezzare la formazione prima che raggiunga la costa.",
+    "objective": {
+      "type": "eliminate_all",
+      "label": "Intercetta la formazione nemica"
+    },
+    "stars": [
+      {
+        "type": "max_losses",
+        "max": 1,
+        "label": "Al massimo un caccia alleato perduto"
+      },
+      {
+        "type": "max_turn",
+        "max": 9,
+        "label": "Concludi entro il turno 9"
+      }
+    ],
+    "tacticalTip": "Coordina i caccia: separa la scorta dai bombardieri.",
+    "islands": [],
+    "windStreams": [],
+    "groundUnits": [],
+    "playerFleet": [
+      {
+        "id": "p1",
+        "name": "Caccia 1",
+        "planeClass": "spitfire",
+        "dx": -550,
+        "dy": -180,
+        "angle": 0
+      },
+      {
+        "id": "p2",
+        "name": "Caccia 2",
+        "planeClass": "spitfire",
+        "dx": -550,
+        "dy": 0,
+        "angle": 0
+      },
+      {
+        "id": "p3",
+        "name": "Caccia 3",
+        "planeClass": "spitfire",
+        "dx": -550,
+        "dy": 180,
+        "angle": 0
+      }
+    ],
+    "enemyFleet": [
+      {
+        "id": "e1",
+        "name": "Scorta 1",
+        "planeClass": "bf109",
+        "dx": 450,
+        "dy": -220,
+        "angle": 3.141592653589793
+      },
+      {
+        "id": "e2",
+        "name": "Scorta 2",
+        "planeClass": "bf109",
+        "dx": 450,
+        "dy": 0,
+        "angle": 3.141592653589793
+      },
+      {
+        "id": "e3",
+        "name": "Scorta 3",
+        "planeClass": "bf109",
+        "dx": 450,
+        "dy": 220,
+        "angle": 3.141592653589793
+      },
+      {
+        "id": "b1",
+        "name": "Bombardiere 1",
+        "planeClass": "ju88",
+        "dx": 620,
+        "dy": -110,
+        "angle": 3.141592653589793
+      },
+      {
+        "id": "b2",
+        "name": "Bombardiere 2",
+        "planeClass": "ju88",
+        "dx": 620,
+        "dy": 110,
+        "angle": 3.141592653589793
+      }
+    ],
+    "gridRotation": 15,
+    "aircraftStyle": "chart"
+  },
+  {
     "biome": "ocean",
     "cumulativeStars": true,
     "abilityLimits": {
@@ -3101,7 +3251,7 @@ var WeaponVisuals = (() => {
     },
     "windStreams": [],
     "id": "capitolo1-blitz",
-    "title": "4. La notte del Blitz",
+    "title": "5. La notte del Blitz",
     "enemyNumbersHidden": true,
     "visualTheme": "night",
     "terrainLayout": {
@@ -3301,7 +3451,8 @@ var WeaponVisuals = (() => {
         "b1",
         "b2",
         "b3",
-        "b4"
+        "b4",
+        "b5"
       ],
       "label": "Proteggi la città e abbatti i bombardieri di entrambe le ondate"
     },
@@ -3390,6 +3541,14 @@ var WeaponVisuals = (() => {
         "dx": -390,
         "dy": 120,
         "angle": -0.05
+      },
+      {
+        "id": "p5",
+        "name": "Caccia 3",
+        "planeClass": "spitfire",
+        "dx": -390,
+        "dy": 0,
+        "angle": 0.05
       }
     ],
     "enemyFleet": [
@@ -3414,7 +3573,15 @@ var WeaponVisuals = (() => {
         "name": "Scorta",
         "planeClass": "bf109",
         "dx": 300,
-        "dy": 0,
+        "dy": -180,
+        "angle": 3.14
+      },
+      {
+        "id": "e3",
+        "name": "Scorta 3",
+        "planeClass": "bf109",
+        "dx": 300,
+        "dy": 180,
         "angle": 3.14
       }
     ],
@@ -3432,7 +3599,7 @@ var WeaponVisuals = (() => {
             "name": "Bombardiere 3",
             "planeClass": "ju88",
             "dx": 0,
-            "dy": -120,
+            "dy": -200,
             "angle": 3.141592653589793
           },
           {
@@ -3440,7 +3607,15 @@ var WeaponVisuals = (() => {
             "name": "Bombardiere 4",
             "planeClass": "ju88",
             "dx": 0,
-            "dy": 120,
+            "dy": 200,
+            "angle": 3.141592653589793
+          },
+          {
+            "id": "b5",
+            "name": "Bombardiere 5",
+            "planeClass": "ju88",
+            "dx": 0,
+            "dy": 70,
             "angle": 3.141592653589793
           },
           {
@@ -3448,7 +3623,7 @@ var WeaponVisuals = (() => {
             "name": "Scorta 2",
             "planeClass": "bf109",
             "dx": 0,
-            "dy": 0,
+            "dy": -70,
             "angle": 3.141592653589793
           }
         ]
@@ -4110,7 +4285,7 @@ var WeaponVisuals = (() => {
         : '';
       document.getElementById('briefingObjective').textContent = missionData.objective.label + secText;
       document.getElementById('briefingTacticalTip').textContent = missionData.tacticalTip || '';
-      MissionRuntime.briefing(missionData);
+
 
       MissionBriefing.render(missionData, PLANE_CLASSES, document.getElementById('briefingAircraftList'), document.getElementById('briefingAircraftHeader'), drawBiplane);
 
@@ -5935,6 +6110,7 @@ function planEnemyTurnsTeam() {
       audio.playClick(640);
       document.getElementById('briefingModal').classList.add('hidden');
       document.getElementById('briefingModal').classList.remove('flex');
+      MissionRuntime.announce();
     });
     document.getElementById('restartGameBtn').addEventListener('click', () => {
       audio.playClick(600);
@@ -5991,7 +6167,7 @@ TutorialCoach.connect(document.getElementById('gameCanvas'), document.getElement
 MissionRuntime.connect();
 MissileRuntime.connect();
 </script>
-<script>var CHAPTERS=[{"id":"battaglia-inghilterra","firstMission":"aurora-canale","missions":["aurora-canale","capitolo1-allarme","aurora-porto","capitolo1-blitz"],"title":"I cieli d'Inghilterra","period":"ATTO I · 1940–1941 · EUROPA OCCIDENTALE","story":"L'estate del 1940 porta la guerra nei cieli sopra il Canale. Mentre la Battaglia d'Inghilterra infuria, le squadriglie britanniche intercettano incursioni dirette verso la costa e le città."}];
+<script>var CHAPTERS=[{"id":"battaglia-inghilterra","firstMission":"aurora-canale","missions":["aurora-canale","capitolo1-allarme","aurora-porto","capitolo1-corridoio","capitolo1-blitz"],"title":"I cieli d'Inghilterra","period":"ATTO I · 1940–1941 · EUROPA OCCIDENTALE","story":"L'estate del 1940 porta la guerra nei cieli sopra il Canale. Mentre la Battaglia d'Inghilterra infuria, le squadriglie britanniche intercettano incursioni dirette verso la costa e le città."}];
 /* Presentazione narrativa e scheda operativa restano due momenti distinti. */
 var ChapterIntro=(()=>{
   let current=null;

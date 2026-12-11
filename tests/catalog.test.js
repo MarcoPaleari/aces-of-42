@@ -26,5 +26,5 @@ test('all campaign Ju 88s, including reinforcements, use one balanced catalog en
  assert.ok(bombers.length>=6);assert.ok(bombers.every(p=>p.planeClass==='ju88'));
  assert.equal(aircraft.bomber_port,undefined);
  const bomber=aircraft.ju88;assert.equal(bomber.maxSpeed,180);
- assert.equal(bomber.weapons[1].range,145);assert.equal(bomber.weapons[1].halfAngle,Math.PI/2);
+ assert.equal(bomber.weapons[1].range,145);assert.equal(bomber.weapons[1].halfAngle,Math.PI/2*.9);
 });

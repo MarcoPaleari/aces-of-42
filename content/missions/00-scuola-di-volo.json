@@ -10,8 +10,9 @@
   },
   "story": "Impara a dare un ordine di volo e osserva la risoluzione simultanea delle rotte.",
   "objective": {
-    "type": "eliminate_all",
-    "label": "Intercetta l'aereo di addestramento"
+    "type": "engage_air",
+    "minTurns": 2,
+    "label": "Pianifica il volo e ingaggia il bersaglio"
   },
   "tacticalTip": "Segui le indicazioni sulla mappa. Puoi provare le rotte senza limiti di tempo.",
   "islands": [],

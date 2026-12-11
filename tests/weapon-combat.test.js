@@ -37,3 +37,10 @@ test('switching targets replaces the old tracer for the same station',()=>{
 test('a no-fire manoeuvre disables only stations configured to obey it',()=>{
   const {c,state,shooter,rear,air}=setup(),a=air('a',30,0),b=air('b',-30,0);shooter.ability={noFire:true};shooter.weaponStats.weapons.push(rear);state.planes.push(a,b);c.WeaponCombat.resolve();assert.equal(a.hp,100);assert.equal(b.hp,90);
 });
+
+test('an actual air shot records an engagement',()=>{
+ const {c,state,air}=setup();state.turn=3;state.planes.push(air('enemy',30,0));c.WeaponCombat.resolve();assert.equal(state.lastAirEngagementTurn,3);
+});
+test('ground fire alone is not an air engagement',()=>{
+ const {c,state}=setup();state.groundUnits=[{id:'base',x:30,y:0,team:'enemy',alive:true,hp:100}];c.WeaponCombat.resolve();assert.equal(state.lastAirEngagementTurn,undefined);
+});

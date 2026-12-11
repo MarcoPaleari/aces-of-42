@@ -22,3 +22,10 @@ test('port bombers are slower and have weaker, shorter-range defenses than fight
   assert.ok(bomber.weapons.every(w=>w.airDamage<aircraft.spitfire.weapons[0].airDamage));
   assert.ok(bomber.weapons[1].halfAngle<Math.PI);
 });
+
+test('the first act adds a larger interception and retains the Blitz as finale',()=>{
+ const interception=campaign.find(m=>m.id==='capitolo1-corridoio'),blitz=campaign.find(m=>m.id==='capitolo1-blitz');
+ assert.equal(interception.playerFleet.length,3);assert.equal(interception.enemyFleet.length,5);
+ assert.equal(blitz.playerFleet.length,3);assert.equal(blitz.enemyFleet.length,4);
+ assert.ok(blitz.objective.requiredIds.includes('b5'));assert.equal(campaign.indexOf(blitz),campaign.indexOf(interception)+1);
+});

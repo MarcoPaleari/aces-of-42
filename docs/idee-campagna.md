@@ -7,5 +7,5 @@ Sono idee da sviluppare, non missioni già implementate: turni, condizioni di vi
 
 ## Scuola di volo
 
-- La missione deve completarsi al primo ingaggio dopo due turni e lasciare al giocatore la possibilità di proseguire il combattimento quando restano avversari. La condizione di ingaggio è da implementare.
+- La missione si completa al primo colpo aria-aria dopo due turni completi e consente di proseguire quando restano avversari.
 - Se tutti gli aerei nemici sono già stati distrutti e non sono previste altre ondate nemiche, non chiedere se continuare: mostra direttamente il risultato.

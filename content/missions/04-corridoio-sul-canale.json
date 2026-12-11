@@ -1,0 +1,107 @@
+{
+  "id": "capitolo1-corridoio",
+  "title": "4. Corridoio sul Canale",
+  "sectorTag": "ATTO I • 1941 • CANALE",
+  "biome": "ocean",
+  "cumulativeStars": true,
+  "abilityLimits": {
+    "spitfire": [
+      "tight_turn"
+    ]
+  },
+  "enemyAbilityLimits": {
+    "bf109": [],
+    "ju88": []
+  },
+  "story": "Un’incursione attraversa il Canale sotto scorta. Le nostre pattuglie hanno pochi minuti per spezzare la formazione prima che raggiunga la costa.",
+  "objective": {
+    "type": "eliminate_all",
+    "label": "Intercetta la formazione nemica"
+  },
+  "stars": [
+    {
+      "type": "max_losses",
+      "max": 1,
+      "label": "Al massimo un caccia alleato perduto"
+    },
+    {
+      "type": "max_turn",
+      "max": 9,
+      "label": "Concludi entro il turno 9"
+    }
+  ],
+  "tacticalTip": "Coordina i caccia: separa la scorta dai bombardieri.",
+  "islands": [],
+  "windStreams": [],
+  "groundUnits": [],
+  "playerFleet": [
+    {
+      "id": "p1",
+      "name": "Caccia 1",
+      "planeClass": "spitfire",
+      "dx": -550,
+      "dy": -180,
+      "angle": 0
+    },
+    {
+      "id": "p2",
+      "name": "Caccia 2",
+      "planeClass": "spitfire",
+      "dx": -550,
+      "dy": 0,
+      "angle": 0
+    },
+    {
+      "id": "p3",
+      "name": "Caccia 3",
+      "planeClass": "spitfire",
+      "dx": -550,
+      "dy": 180,
+      "angle": 0
+    }
+  ],
+  "enemyFleet": [
+    {
+      "id": "e1",
+      "name": "Scorta 1",
+      "planeClass": "bf109",
+      "dx": 450,
+      "dy": -220,
+      "angle": 3.141592653589793
+    },
+    {
+      "id": "e2",
+      "name": "Scorta 2",
+      "planeClass": "bf109",
+      "dx": 450,
+      "dy": 0,
+      "angle": 3.141592653589793
+    },
+    {
+      "id": "e3",
+      "name": "Scorta 3",
+      "planeClass": "bf109",
+      "dx": 450,
+      "dy": 220,
+      "angle": 3.141592653589793
+    },
+    {
+      "id": "b1",
+      "name": "Bombardiere 1",
+      "planeClass": "ju88",
+      "dx": 620,
+      "dy": -110,
+      "angle": 3.141592653589793
+    },
+    {
+      "id": "b2",
+      "name": "Bombardiere 2",
+      "planeClass": "ju88",
+      "dx": 620,
+      "dy": 110,
+      "angle": 3.141592653589793
+    }
+  ],
+  "gridRotation": 15,
+  "aircraftStyle": "chart"
+}

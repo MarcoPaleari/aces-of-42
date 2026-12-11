@@ -6,7 +6,8 @@ test('each historical aircraft has independent data and unchanged combat charact
  const {aircraft}=loadContent(),baseline=JSON.parse(readFileSync('tests/fixtures/aircraft-baseline.json','utf8'));
  for(const [id,expected] of Object.entries(baseline)){
   const p=aircraft[id];assert.ok(p,`missing ${id}`);assert.equal(p.key,id);
-  for(const key of ['maxHp','minSpeed','maxSpeed','maxTurnAngle','weapons'])assert.deepEqual(p[key],expected[key],`${id}: ${key}`);
+  for(const key of ['maxHp','minSpeed','maxSpeed','maxTurnAngle'])assert.deepEqual(p[key],expected[key],`${id}: ${key}`);
+  const narrowed=expected.weapons.map(w=>({...w,halfAngle:w.halfAngle<Math.PI?w.halfAngle*.9:w.halfAngle}));assert.deepEqual(p.weapons,narrowed,`${id}: armi`);
   assert.ok(!('enemyStats' in p));assert.ok(!p.weapons.some(w=>'enemy' in w));
  }
 });

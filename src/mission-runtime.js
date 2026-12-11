@@ -1,18 +1,49 @@
 /* Ciclo di missione, messaggi di rinforzo e risultato persistente. */
 var MissionRuntime = (() => {
-  const direction=w=>({west:'ovest',east:'est',north:'nord',south:'sud'})[Reinforcements.edge(w,MAP_WIDTH,MAP_HEIGHT)];
   const desc=c=>c.label||({max_losses:`Perdite massime: ${c.max}`,max_turn:`Entro il turno ${c.max}`,structure_health:`Struttura almeno al ${c.minPercent}%`}[c.type]||c.type);
-  function briefing(m){
-    const lines=(m.reinforcements||[]).map(w=>`${w.team==='player'?'Alleati':'Nemici'}: turno ${w.turn}, da ${direction(w)}`);
-    const extra=lines;if(extra.length)document.getElementById('briefingObjective').textContent+='\n\n'+extra.join('\n');
+  let radioQueue=[],announced=new Set();
+  function directionFor(w){
+    const side=Reinforcements.edge(w,MAP_WIDTH,MAP_HEIGHT);
+    if(side==='east'||side==='west'){
+      const prefix=w.y<MAP_HEIGHT/3?'nord-':w.y>MAP_HEIGHT*2/3?'sud-':'';
+      return prefix+(side==='east'?'est':'ovest');
+    }
+    const prefix=side==='north'?'nord':'sud';
+    return prefix+(w.x<MAP_WIDTH/3?'-ovest':w.x>MAP_WIDTH*2/3?'-est':'');
+  }
+  function radioText(w){
+    const n=w.fleet.length,units=`${n} ${n===1?'velivolo':'velivoli'}`,from=directionFor(w);
+    return w.team==='player'?`Qui rinforzi: ${units} in arrivo da ${from}. Tenete duro!`:`Radar: rilevati ${units} nemici da ${from}. Arrivo imminente.`;
+  }
+  function showRadio(){
+    const modal=document.getElementById('radioModal');
+    if(!radioQueue.length){modal.hidden=true;return;}
+    const wave=radioQueue[0],message=radioText(wave);
+    document.getElementById('radioTitle').textContent=wave.team==='player'?'TRASMISSIONE ALLEATA':'ALLARME RADAR';
+    document.getElementById('radioMessage').textContent=message;modal.hidden=false;
+    document.getElementById('radioContinue').focus?.();
+    if(typeof audio!=='undefined'&&audio.enabled){
+      audio.playClick?.(720);
+      if(typeof speechSynthesis!=='undefined'&&typeof SpeechSynthesisUtterance!=='undefined'){
+        const speech=new SpeechSynthesisUtterance(message);speech.lang='it-IT';speech.rate=.96;
+        try{speechSynthesis.speak(speech);}catch{}
+      }
+    }
+  }
+  function announce(){
+    for(const wave of Reinforcements.preview(state.pendingReinforcements||[],state.turn)){
+      if(!announced.has(wave)){announced.add(wave);radioQueue.push(wave);}
+    }
+    if(radioQueue.length&&document.getElementById('radioModal').hidden)showRadio();
+    else if(!radioQueue.length)document.getElementById('radioModal').hidden=true;
   }
   function markers(){
     if(state.phase!=='planning')return;
-    for(const w of state.pendingReinforcements||[]){
+    for(const w of Reinforcements.preview(state.pendingReinforcements||[],state.turn)){
       const side=Reinforcements.edge(w,MAP_WIDTH,MAP_HEIGHT),anchor=Reinforcements.entry(w,{},MAP_WIDTH,MAP_HEIGHT);
       ctx.save();ctx.translate(anchor.x,anchor.y);ctx.scale(1/state.camera.zoom,1/state.camera.zoom);ctx.strokeStyle=w.team==='player'?'#65d6a5':'#ff9991';ctx.fillStyle=ctx.strokeStyle;ctx.lineWidth=2;
       ctx.beginPath();ctx.arc(0,0,24,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.moveTo(-12,0);ctx.lineTo(12,0);ctx.moveTo(0,-12);ctx.lineTo(0,12);ctx.stroke();
-      ctx.textAlign=side==='west'?'left':side==='east'?'right':'center';ctx.font='bold 13px Inter, sans-serif';ctx.fillText(`${w.team==='player'?'ALLEATI':'NEMICI'} · T${w.turn} · ${direction(w).toUpperCase()}`,0,-34);ctx.restore();
+      ctx.textAlign=side==='west'?'left':side==='east'?'right':'center';ctx.font='bold 13px Inter, sans-serif';ctx.fillText(`${w.team==='player'?'ALLEATI':'NEMICI'} · ${directionFor(w).toUpperCase()}`,0,-34);ctx.restore();
       if(w.turn===state.turn+1){
         for(const plane of w.fleet){
           const point=Reinforcements.entry(w,plane,MAP_WIDTH,MAP_HEIGHT),scale=Math.max(1,.75/state.camera.zoom);
@@ -25,14 +56,14 @@ var MissionRuntime = (() => {
   function radar(x,y,w,h){
     if(state.phase!=='planning')return;
     ctx.save();ctx.font='bold 9px Inter,sans-serif';ctx.textAlign='center';
-    for(const wave of state.pendingReinforcements||[]){
+    for(const wave of Reinforcements.preview(state.pendingReinforcements||[],state.turn)){
       const entry=Reinforcements.entry(wave,{},MAP_WIDTH,MAP_HEIGHT),px=x+entry.x/MAP_WIDTH*w,py=y+entry.y/MAP_HEIGHT*h;
       ctx.strokeStyle=wave.team==='player'?'#65d6a5':'#ff9991';ctx.fillStyle=ctx.strokeStyle;ctx.lineWidth=1.5;
-      ctx.beginPath();ctx.rect(px-4,py-4,8,8);ctx.stroke();ctx.fillText('T'+wave.turn,px,py-6);
+      ctx.beginPath();ctx.rect(px-4,py-4,8,8);ctx.stroke();ctx.fillText(wave.team==='player'?'A':'N',px,py-6);
     }
     ctx.restore();
   }
-  function init(m){state.currentMissionData=m;state.victoryLocked=false;state.victoryStars=0;state.continuingVictory=false;const b=document.getElementById('finishAfterVictory');if(b)b.hidden=true;}
+  function init(m){radioQueue=[];announced=new Set();document.getElementById('radioModal').hidden=true;state.lastAirEngagementTurn=0;state.currentMissionData=m;state.victoryLocked=false;state.victoryStars=0;state.continuingVictory=false;const b=document.getElementById('finishAfterVictory');if(b)b.hidden=true;}
   function saveBest(){
     const id=state.currentMissionData?.id;if(!id)return;
     try {const key='aces.missionStars.v1',data=JSON.parse(localStorage.getItem(key)||'{}');data[id]=Math.max(data[id]||0,state.victoryStars);localStorage.setItem(key,JSON.stringify(data));const select=document.getElementById('missionSelect'),value=select.value;populateMissionDropdown();select.value=value;}catch{}
@@ -55,7 +86,8 @@ var MissionRuntime = (() => {
     state.planes.forEach(p=>{if(!p.alive)return;p.activeAbilityId=null;p.customPlanned=false;const c=getPlaneStats(p),d=(c.minSpeed+c.maxSpeed)*.5;p.plan=computeFlightPlan(p,p.x+Math.cos(p.angle)*d,p.y+Math.sin(p.angle)*d);});
     if(!state.planes.some(p=>p.id===state.selectedPlaneId&&p.alive))state.selectedPlaneId=state.planes.find(p=>p.alive&&p.team==='player')?.id||null;
     planEnemyTurns();updateHUD();document.getElementById('finishAfterVictory').hidden=!state.continuingVictory;
-    if(!arrivals){const upcoming=Reinforcements.preview(state.pendingReinforcements||[],state.turn);showToast(upcoming.length?'Rinforzi nel prossimo turno: controlla il radar':(state.selectedPlaneId?`Turno ${state.turn}: pianifica le rotte`:'Attendi i rinforzi alleati: premi ESEGUI'));}
+    const upcoming=Reinforcements.preview(state.pendingReinforcements||[],state.turn);
+    if(upcoming.length)announce();else if(!arrivals)showToast(state.selectedPlaneId?`Turno ${state.turn}: pianifica le rotte`:'Attendi i rinforzi alleati: premi ESEGUI');
   }
   function finish(){
     if(state.victoryLocked){
@@ -74,6 +106,7 @@ var MissionRuntime = (() => {
     advance();
   }
   function connect(){
+    document.getElementById('radioContinue').addEventListener('click',()=>{if(typeof speechSynthesis!=='undefined')speechSynthesis.cancel();radioQueue.shift();showRadio();});
     document.getElementById('continueVictory').addEventListener('click',()=>{
       document.getElementById('gameOverModal').classList.add('hidden');document.getElementById('gameOverModal').classList.remove('flex');
       state.continuingVictory=true;
@@ -83,5 +116,5 @@ var MissionRuntime = (() => {
     document.getElementById('finishVictory').addEventListener('click',()=>result(false));
     document.getElementById('finishAfterVictory').addEventListener('click',()=>result(false));
   }
-  return {init,briefing,markers,radar,finish,connect,best};
+  return {init,markers,radar,finish,connect,best,announce,radioText};
 })();

@@ -9,6 +9,7 @@ var WeaponCombat = (() => {
       const shots=Weapons.select(shooter,stations,state.planes,state.groundUnits,hasClearLineOfSight);
       for(const shot of shots){
         const target=shot.target,w=shot.weapon;if(!shooter.alive||!target.alive)continue;
+        if(shot.kind==='air')state.lastAirEngagementTurn=state.turn;
         const spread=(Math.random()-.5)*(shot.kind==='air'?14:16),a=Math.atan2(target.y-shot.origin.y,target.x-shot.origin.x);
         const hx=target.x+Math.cos(a+Math.PI/2)*spread,hy=target.y+Math.sin(a+Math.PI/2)*spread;
         const key=shooter.id+':'+w.id;

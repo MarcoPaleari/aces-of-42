@@ -7,6 +7,11 @@ var MissionRules = (() => {
     const structure=ground.find(g=>g.id===o.targetId);
     if((o.type==='protect_ground'||o.type==='protect_targets')&&(!structure||!structure.alive))return 'defeat';
     if(!allies.length)return pending(s,'player')?null:'defeat';
+    if(o.type==='engage_air'){
+      const afterTwo=s.lastAirEngagementTurn>o.minTurns;
+      const noTargets=!enemies.length&&!pending(s,'enemy')&&s.lastAirEngagementTurn>0&&s.turn>=o.minTurns;
+      return afterTwo||noTargets?'victory':null;
+    }
     if(o.type==='protect_targets')return o.requiredIds.every(id=>planes.some(p=>p.id===id&&!p.alive))?'victory':null;
     if(o.type==='destroy_ground')return structure&&!structure.alive?'victory':null;
     if(o.type==='assassinate_boss'){
