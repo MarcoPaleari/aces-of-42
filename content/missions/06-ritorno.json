@@ -3,7 +3,7 @@
   "title": "II-2. Ritorno alla base",
   "sectorTag": "ATTO II • 1942 • MEDITERRANEO",
   "biome": "ocean",
-  "story": "La formazione rientra inseguita. Porta almeno un velivolo all’uscita a ovest; i rinforzi sono in volo.",
+  "story": "Inseguiti sul mare, scegli se attraversare l’isola o aggirarla. Porta almeno un velivolo all’uscita a ovest.",
   "objective": {
     "type": "pursuit",
     "label": "Porta almeno un velivolo all’uscita a ovest",
@@ -26,13 +26,13 @@
     ],
     "rendezvous": {
       "x": 170,
-      "y": 960,
+      "y": 1280,
       "radius": 90
     }
   },
   "axisBriefing": {
     "label": "Abbatti tutti i velivoli prima che raggiungano l’uscita",
-    "story": "La formazione avversaria fugge verso ovest. Intercettala prima che raggiunga l’uscita.",
+    "story": "Intercetta la formazione in fuga. I caccia a sud possono tagliare le rotte intorno all’isola.",
     "stars": [
       {
         "type": "max_losses",
@@ -41,8 +41,8 @@
       },
       {
         "type": "max_turn",
-        "max": 9,
-        "label": "Concludi entro il turno 9"
+        "max": 14,
+        "label": "Concludi entro il turno 14"
       }
     ],
     "lessons": [
@@ -60,8 +60,8 @@
     },
     {
       "type": "max_turn",
-      "max": 9,
-      "label": "Concludi entro il turno 9"
+      "max": 14,
+      "label": "Concludi entro il turno 14"
     }
   ],
   "playerFleet": [
@@ -69,25 +69,25 @@
       "id": "p1",
       "name": "P1",
       "planeClass": "spitfire",
-      "dx": 560,
+      "dx": 1030,
       "dy": -160,
-      "angle": 3.403392
+      "angle": 3.141592653589793
     },
     {
       "id": "p2",
       "name": "P2",
       "planeClass": "hurricane",
-      "dx": 560,
-      "dy": 40,
-      "angle": 3.403392
+      "dx": 1030,
+      "dy": 10,
+      "angle": 3.141592653589793
     },
     {
       "id": "p3",
       "name": "P3",
       "planeClass": "mosquito",
-      "dx": 630,
-      "dy": -60,
-      "angle": 3.403392
+      "dx": 1120,
+      "dy": 170,
+      "angle": 3.141592653589793
     }
   ],
   "enemyFleet": [
@@ -95,49 +95,49 @@
       "id": "e1",
       "name": "E1",
       "planeClass": "bf109",
-      "dx": 960,
-      "dy": -260,
-      "angle": 3.403392
+      "dx": 1600,
+      "dy": -250,
+      "angle": 3.141592653589793
     },
     {
       "id": "e2",
       "name": "E2",
       "planeClass": "bf110",
-      "dx": 1100,
-      "dy": -110,
-      "angle": 3.403392
+      "dx": 1640,
+      "dy": -40,
+      "angle": 3.141592653589793
     },
     {
       "id": "e3",
       "name": "E3",
       "planeClass": "bf109",
-      "dx": 980,
-      "dy": 40,
-      "angle": 3.403392
+      "dx": 1580,
+      "dy": 170,
+      "angle": 3.141592653589793
     },
     {
       "id": "e4",
       "name": "E4",
       "planeClass": "bf109",
-      "dx": 1120,
-      "dy": 190,
-      "angle": 3.403392
+      "dx": 530,
+      "dy": 1110,
+      "angle": -2.05
     },
     {
       "id": "e5",
       "name": "E5",
       "planeClass": "bf110",
-      "dx": 1090,
-      "dy": 340,
-      "angle": 3.403392
+      "dx": 780,
+      "dy": 1100,
+      "angle": -2.15
     }
   ],
   "groundUnits": [],
   "terrainLayout": null,
   "islands": [
     {
-      "x": 1210,
-      "y": 890,
+      "x": 1850,
+      "y": 1280,
       "baseR": 340,
       "peakScale": 0.05,
       "seed": 2.1,
@@ -145,8 +145,8 @@
       "hasAirfield": false
     },
     {
-      "x": 1100,
-      "y": 740,
+      "x": 1740,
+      "y": 1130,
       "baseR": 160,
       "peakScale": 0.55,
       "seed": 4.2,
@@ -154,8 +154,8 @@
       "landRidge": true
     },
     {
-      "x": 1310,
-      "y": 1040,
+      "x": 1950,
+      "y": 1430,
       "baseR": 150,
       "peakScale": 0.55,
       "seed": 7.1,
@@ -170,7 +170,7 @@
       "turn": 10,
       "edge": "west",
       "x": 0,
-      "y": 960,
+      "y": 1280,
       "fleet": [
         {
           "id": "p5",
@@ -221,5 +221,9 @@
       "title": "MANOVRA DIFENSIVA",
       "text": "L’assetto evasivo riduce i danni subiti; il looping protegge ma impedisce di sparare."
     }
-  ]
+  ],
+  "mapSize": {
+    "width": 3840,
+    "height": 2560
+  }
 }

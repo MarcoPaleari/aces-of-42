@@ -55,15 +55,17 @@ if(!Array.isArray(missions)||!missions.length)throw Error('La campagna è vuota'
 const ids=new Set();
 const missionIds=new Set();
 for(const m of missions){
+  const mapWidth=m.mapSize?.width??2560,mapHeight=m.mapSize?.height??1920;
+  if(!Number.isFinite(mapWidth)||!Number.isFinite(mapHeight)||mapWidth<800||mapHeight<800)throw Error(`Dimensioni mappa non valide: ${m.title}`);
   if(!m.title||!m.objective?.label||!Array.isArray(m.playerFleet)||!m.playerFleet.length||!Array.isArray(m.enemyFleet)||!m.enemyFleet.length)throw Error(`Missione incompleta: ${m.title}`);
   if(m.id){if(missionIds.has(m.id))throw Error(`ID missione duplicato: ${m.id}`);missionIds.add(m.id);}
   ids.clear();for(const unit of [...m.playerFleet,...m.enemyFleet,...(m.groundUnits||[])]){if(!unit.id||ids.has(unit.id))throw Error(`ID duplicato nella missione ${m.title}: ${unit.id}`);ids.add(unit.id);if(unit.planeClass&&!runtimeClasses[unit.planeClass])throw Error(`Aereo sconosciuto: ${unit.planeClass}`);}
   for(const wave of m.reinforcements||[]){
-    if(!Number.isInteger(wave.turn)||wave.turn<2||!['player','enemy'].includes(wave.team)||!Number.isFinite(wave.x)||!Number.isFinite(wave.y)||wave.x<0||wave.x>2560||wave.y<0||wave.y>1920||(wave.edge!==undefined&&!['west','east','north','south'].includes(wave.edge))||!Array.isArray(wave.fleet)||!wave.fleet.length)throw Error(`Rinforzi non validi: ${m.title}`);
-    const side=reinforcementRules.edge(wave,2560,1920);
+    if(!Number.isInteger(wave.turn)||wave.turn<2||!['player','enemy'].includes(wave.team)||!Number.isFinite(wave.x)||!Number.isFinite(wave.y)||wave.x<0||wave.x>mapWidth||wave.y<0||wave.y>mapHeight||(wave.edge!==undefined&&!['west','east','north','south'].includes(wave.edge))||!Array.isArray(wave.fleet)||!wave.fleet.length)throw Error(`Rinforzi non validi: ${m.title}`);
+    const side=reinforcementRules.edge(wave,mapWidth,mapHeight);
     for(const unit of wave.fleet){
       const offset=side==='west'||side==='east'?wave.y+unit.dy:wave.x+unit.dx;
-      const limit=side==='west'||side==='east'?1920:2560;
+      const limit=side==='west'||side==='east'?mapHeight:mapWidth;
       if(!unit.id||ids.has(unit.id)||!runtimeClasses[unit.planeClass]||!Number.isFinite(unit.dx)||!Number.isFinite(unit.dy)||!Number.isFinite(unit.angle)||offset<40||offset>limit-40||!reinforcementRules.pointsInward(side,unit.angle))throw Error(`Aereo rinforzo non valido o non diretto verso l'interno: ${unit.id||m.title}`);
       ids.add(unit.id);
     }
@@ -224,7 +226,10 @@ replaceRequired(`    window.onload = function () {
 replaceRequired('      <!-- Selettore Difficoltà -->', `      <select id="frontSelect" hidden aria-label="Fronte" class="bg-stone-900/90 text-amber-200 border border-amber-700/70 rounded-xl px-2 py-1 text-xs"><option value="allied">Alleati</option><option value="axis">Asse</option></select>
       <!-- Selettore Difficoltà -->`);
 html=html.replace('</style>',`#frontSelect[hidden]{display:none!important}</style>`);
-replaceRequired("      const missionData = state.currentMissionKey === 'procedural'\n        ? generateProceduralMission()\n        : (CAMPAIGN_MISSIONS[parseInt(state.currentMissionKey, 10)] || CAMPAIGN_MISSIONS[0]);", "      const rawMission = state.currentMissionKey === 'procedural' ? generateProceduralMission() : (CAMPAIGN_MISSIONS[parseInt(state.currentMissionKey, 10)] || CAMPAIGN_MISSIONS[0]);\n      const frontSelect=document.getElementById('frontSelect');\n      const missionData=MissionPerspective.apply(rawMission,frontSelect.value);");
+replaceRequired("      const missionData = state.currentMissionKey === 'procedural'\n        ? generateProceduralMission()\n        : (CAMPAIGN_MISSIONS[parseInt(state.currentMissionKey, 10)] || CAMPAIGN_MISSIONS[0]);", "      const rawMission = state.currentMissionKey === 'procedural' ? (MAP_WIDTH=2560,MAP_HEIGHT=1920,generateProceduralMission()) : (CAMPAIGN_MISSIONS[parseInt(state.currentMissionKey, 10)] || CAMPAIGN_MISSIONS[0]);\n      const frontSelect=document.getElementById('frontSelect');\n      const missionData=MissionPerspective.apply(rawMission,frontSelect.value);");
+replaceRequired('    const MAP_WIDTH = 2560;', '    let MAP_WIDTH = 2560;');
+replaceRequired('    const MAP_HEIGHT = 1920;', '    let MAP_HEIGHT = 1920;');
+replaceRequired('      const missionData=MissionPerspective.apply(rawMission,frontSelect.value);', '      const missionData=MissionPerspective.apply(rawMission,frontSelect.value);\n      MAP_WIDTH=missionData.mapSize?.width??2560;MAP_HEIGHT=missionData.mapSize?.height??1920;');
 replaceRequired("      showMissionBriefing(missionData);\n    });\n    document.getElementById('closeHelpBtn')", "      showMissionBriefing(state.currentMissionData || missionData);\n    });\n    document.getElementById('closeHelpBtn')");
 replaceRequired('      initCartographicWorld(missionData);', '      initCartographicWorld(missionData);\n      state.pendingReinforcements = (missionData.reinforcements || []).map(w => ({...w, fleet:w.fleet.map(p=>({...p}))}));');
 replaceRequired('      initCartographicWorld(missionData);', '      initCartographicWorld(missionData);\n      MissionRuntime.init(missionData);\n      MissileRuntime.init(missionData);');

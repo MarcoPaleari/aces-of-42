@@ -26,3 +26,11 @@ test('a failed initialization can be retried without reloading',()=>{
  nodes.chooseAllied.onclick();assert.match(nodes.campaignStartError.textContent,/test failure/);assert.notEqual(nodes.campaignFrontModal?.hidden,true);
  vm.runInContext('initGame=this.savedInit',context);nodes.chooseAllied.onclick();assert.equal(nodes.campaignFrontModal.hidden,true);
 });
+
+test('switching missions applies map dimensions and restores the default size',()=>{
+ const {nodes,context}=startGame();nodes.chooseAllied.onclick();
+ vm.runInContext("initGame(String(CAMPAIGN_MISSIONS.findIndex(m=>m.id==='atto2-ritorno')))",context);
+ assert.equal(vm.runInContext('MAP_WIDTH',context),3840);assert.equal(vm.runInContext('MAP_HEIGHT',context),2560);
+ vm.runInContext("initGame('procedural')",context);assert.equal(vm.runInContext('MAP_WIDTH',context),2560);assert.equal(vm.runInContext('MAP_HEIGHT',context),1920);
+ vm.runInContext("initGame('0')",context);assert.equal(vm.runInContext('MAP_WIDTH',context),2560);assert.equal(vm.runInContext('MAP_HEIGHT',context),1920);
+});

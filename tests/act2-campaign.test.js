@@ -20,7 +20,7 @@ test('the same world event has opposite outcomes on the two fronts',()=>{
  }
 });
 test('initial aircraft start within map and outside terrain collision peaks',()=>{
- for(const m of missions){const islands=(m.islands||[]).map(h=>({...h,peakPoly:c.poly(h)}));for(const p of [...m.playerFleet,...m.enemyFleet]){const pt={x:1280+p.dx,y:960+p.dy};assert.ok(pt.x>40&&pt.x<2520&&pt.y>40&&pt.y<1880,`${m.id} ${p.id} map`);const path={p0:pt,p1:pt,p2:pt,p3:pt};assert.equal(c.TerrainCollision.contact(path,islands),null,`${m.id} ${p.id} terrain`);}}
+ for(const m of missions){const islands=(m.islands||[]).map(h=>({...h,peakPoly:c.poly(h)}));for(const p of [...m.playerFleet,...m.enemyFleet]){const width=m.mapSize?.width??2560,height=m.mapSize?.height??1920,pt={x:width/2+p.dx,y:height/2+p.dy};assert.ok(pt.x>40&&pt.x<width-40&&pt.y>40&&pt.y<height-40,`${m.id} ${p.id} map`);const path={p0:pt,p1:pt,p2:pt,p3:pt};assert.equal(c.TerrainCollision.contact(path,islands),null,`${m.id} ${p.id} terrain`);}}
 });
 test('convoy route stays offshore and ends at the harbour',()=>{
  const m=missions.find(x=>x.id==='atto2-convoglio');for(const g of m.groundUnits.filter(g=>g.motion)){for(let i=0;i<=30;i++){const t=i/30,x=g.x+(g.motion.x-g.x)*t,y=g.y+(g.motion.y-g.y)*t;assert.ok(x>c.TacticalPresentation.shoreX(y,m.terrainLayout),`${g.id} at ${t}`);}}
@@ -29,13 +29,13 @@ test('convoy route stays offshore and ends at the harbour',()=>{
 test('convoy arrival produces opposite results for the same event',()=>{
  const m=missions.find(x=>x.id==='atto2-convoglio');for(const front of ['allied','axis']){const s=make(m,front);s.groundUnits.find(g=>g.id==='petroliera').arrived=true;assert.equal(c.MissionRules.outcome(s),front==='allied'?'victory':'defeat');}
 });
-test('the pursuit island contains a flyable passage between its ridges',()=>{
+test('pursuit offers open routes north and south of the island',()=>{
  const m=missions.find(x=>x.id==='atto2-ritorno'),islands=m.islands.map(h=>({...h,peakPoly:c.poly(h)}));
- const p0={x:780,y:930},p3={x:1650,y:930},path={p0,p1:{x:1070,y:930},p2:{x:1360,y:930},p3};
- assert.equal(c.TerrainCollision.contact(path,islands),null);
+ for(const y of [700,1850]){const p0={x:2800,y},p3={x:900,y},path={p0,p1:{x:2200,y},p2:{x:1500,y},p3};assert.equal(c.TerrainCollision.contact(path,islands),null);}
 });
-test('pursuit exit is a distant objective and pursuers start close enough to pressure the flight',()=>{
- const m=missions.find(x=>x.id==='atto2-ritorno'),z=m.objective.rendezvous;
- assert.ok(z.x+z.radius<350);assert.ok(m.playerFleet.every(p=>Math.hypot(p.dx+1280-z.x,p.dy+960-z.y)>1400));
- assert.ok(m.enemyFleet.some(p=>p.dx+1280<2300));
+test('enlarged pursuit places the exit far west and interceptors south',()=>{
+ const m=missions.find(x=>x.id==='atto2-ritorno'),z=m.objective.rendezvous,{width,height}=m.mapSize;
+ assert.ok(width>2560&&height>1920);assert.ok(z.x+z.radius<350);
+ assert.ok(m.playerFleet.every(p=>Math.hypot(p.dx+width/2-z.x,p.dy+height/2-z.y)>2600));
+ assert.ok(m.enemyFleet.filter(p=>p.dy+height/2>height*.85&&Math.sin(p.angle)<0).length>=2);
 });
