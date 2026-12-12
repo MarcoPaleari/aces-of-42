@@ -78,6 +78,7 @@ var MissionRuntime = (() => {
     state.phase=choice?'victory_choice':'gameover';
     showGameOverModal(true,state.planes.filter(p=>p.team==='player'&&p.alive).length);
     document.getElementById('gameOverTitle').textContent=choice?'Obiettivo completato!':'Vittoria confermata';
+    if(state.currentObjective?.type==='pursuit'&&state.currentObjective.rendezvous&&state.currentObjective.runnerTeam==='player')document.getElementById('gameOverTitle').textContent=choice?'Uscita raggiunta!':'Fuga riuscita';
     if(state.currentObjective?.type==='convoy'&&state.groundUnits?.find(g=>g.id===state.currentObjective.targetId)?.arrived)document.getElementById('gameOverTitle').textContent='La petroliera è arrivata in porto';
     document.getElementById('gameOverDesc').textContent=`${'★'.repeat(state.victoryStars)}${'☆'.repeat(3-state.victoryStars)} · Stelle fissate al successo.${choice?' Concludi oppure continua a combattere.':''}`;
     controls(choice);document.getElementById('finishAfterVictory').hidden=true;updateHUD();
@@ -99,7 +100,7 @@ var MissionRuntime = (() => {
       advance();return;
     }
     const outcome=MissionRules.outcome(state);
-    if(outcome==='defeat'){state.phase='gameover';showGameOverModal(false,state.planes.filter(p=>p.team==='player'&&p.alive).length);controls(false);updateHUD();return;}
+    if(outcome==='defeat'){state.phase='gameover';showGameOverModal(false,state.planes.filter(p=>p.team==='player'&&p.alive).length);if(state.currentObjective?.type==='pursuit'&&state.currentObjective.runnerTeam==='enemy'&&state.planes.some(p=>p.alive&&p.reachedRendezvous))document.getElementById('gameOverTitle').textContent='Il nemico ha raggiunto l’uscita';controls(false);updateHUD();return;}
     if(outcome==='victory'){
       state.victoryLocked=true;state.victoryStars=MissionRules.stars(state,state.currentMissionData?.stars||[],state.currentMissionData?.cumulativeStars===true);saveBest();
       const remaining=state.planes.some(p=>p.team==='enemy'&&p.alive)||(state.pendingReinforcements||[]).some(w=>w.team==='enemy'&&w.fleet?.length);

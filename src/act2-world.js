@@ -33,7 +33,7 @@ var Act2World=(()=>{
     ctx.beginPath();ctx.arc(d.x,d.y,d.arrivalRadius||8,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.font='bold 16px sans-serif';ctx.fillStyle='#f2e3b4';ctx.textAlign='center';ctx.fillText('PORTO',d.x,d.y-40);
    }
   }
-  if(o?.type==='pursuit'&&o.rendezvous){const z=o.rendezvous;ctx.beginPath();ctx.arc(z.x,z.y,z.radius,0,Math.PI*2);ctx.setLineDash([12,8]);ctx.strokeStyle='#e3c88a';ctx.lineWidth=3;ctx.stroke();ctx.setLineDash([]);ctx.font='bold 20px sans-serif';ctx.fillStyle='#f2e3b4';ctx.textAlign='center';ctx.fillText('PUNTO DI RITROVO',z.x,z.y-z.radius-12);}
+  if(o?.type==='pursuit'&&o.rendezvous){const z=o.rendezvous;ctx.beginPath();ctx.arc(z.x,z.y,z.radius,0,Math.PI*2);ctx.setLineDash([12,8]);ctx.strokeStyle='#e3c88a';ctx.lineWidth=3;ctx.stroke();ctx.setLineDash([]);ctx.font='bold 20px sans-serif';ctx.fillStyle='#f2e3b4';ctx.textAlign='center';ctx.fillText('USCITA',z.x,z.y-z.radius-12);}
   if(o?.type==='escape'&&o.exit){ctx.beginPath();ctx.arc(o.exit.x,o.exit.y,o.exit.radius,0,Math.PI*2);ctx.setLineDash([12,8]);ctx.strokeStyle='#e3c88a';ctx.lineWidth=3;ctx.stroke();ctx.setLineDash([]);ctx.font='bold 16px sans-serif';ctx.fillStyle='#f2e3b4';ctx.textAlign='center';ctx.fillText('USCITA',o.exit.x,o.exit.y-o.exit.radius-12);}
   ctx.restore();
  }

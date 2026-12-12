@@ -325,6 +325,36 @@ var PlanningControls = (() => {
   return {pickPlanningTarget, availablePlayerAbilities};
 })();
 
+/* Carta tattica ridotta: usa la stessa costa e lo stesso profilo delle isole. */
+var MiniMap=(()=>{
+ function viewport(left,top,right,bottom,width,height){
+  const clamp=(v,max)=>Math.max(0,Math.min(max,v));
+  const x1=clamp(left,width),y1=clamp(top,height),x2=clamp(right,width),y2=clamp(bottom,height);
+  return {x:x1/width,y:y1/height,w:Math.max(0,x2-x1)/width,h:Math.max(0,y2-y1)/height};
+ }
+ function draw(ctx,rect,world,shoreX){
+  const {x,y,w,h}=rect,{width,height,layout,islands,objective,groundUnits=[]}=world;
+  const px=v=>x+v/width*w,py=v=>y+v/height*h;
+  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.fillStyle='#779f9d';ctx.fillRect(x,y,w,h);
+  if(layout?.type==='inland_plain'||layout?.type==='river_bridge'){ctx.fillStyle='#a5af8b';ctx.fillRect(x,y,w,h);}
+  if(layout?.type==='coast_left'||layout?.type==='coast_right'){
+   const left=layout.type==='coast_left',edge=left?x:x+w;ctx.beginPath();ctx.moveTo(edge,y);
+   for(let yy=0;yy<=height;yy+=60){const coast=left?shoreX(yy,layout):(layout.coastX||1560)+Math.sin(yy*.006+1.2)*48+Math.cos(yy*.014)*22;ctx.lineTo(px(coast),py(yy));}
+   ctx.lineTo(edge,y+h);ctx.closePath();ctx.fillStyle='#a5af8b';ctx.fill();ctx.strokeStyle='#6b7058';ctx.lineWidth=1;ctx.stroke();
+  }
+  for(const island of islands||[]){
+   ctx.beginPath();
+   if(island.landRidge&&island.peakPoly?.length){island.peakPoly.forEach((p,i)=>i?ctx.lineTo(px(p.x),py(p.y)):ctx.moveTo(px(p.x),py(p.y)));}
+   else for(let i=0;i<=24;i++){const a=i/24*Math.PI*2,seed=island.seed||0,r=island.baseR*(1+.16*Math.sin(a*3+seed)+.09*Math.cos(a*5-seed*1.7));const xx=px(island.x+Math.cos(a)*r),yy=py(island.y+Math.sin(a)*r*.84);if(i)ctx.lineTo(xx,yy);else ctx.moveTo(xx,yy);}
+   ctx.closePath();ctx.fillStyle=island.landRidge?'#747c60':'#b8b094';ctx.fill();ctx.strokeStyle='#626c58';ctx.lineWidth=.7;ctx.stroke();
+  }
+  for(const g of groundUnits){if(!g.alive)continue;ctx.fillStyle=g.team==='player'?'#dcebd0':'#edb0a5';ctx.fillRect(px(g.x)-2,py(g.y)-2,4,4);}
+  if(objective?.type==='pursuit'&&objective.rendezvous){const z=objective.rendezvous;ctx.strokeStyle='#ffe17c';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(px(z.x),py(z.y),Math.max(3,z.radius/width*w),0,Math.PI*2);ctx.stroke();}
+  ctx.restore();
+ }
+ return {draw,viewport};
+})();
+
 /* Fuoco concentrato indipendente dalla manovra, con ricarica propria. */
 var AbilityState=(()=>{
  function combined(plane,abilities){
@@ -1085,7 +1115,7 @@ var MissionRules = (() => {
     }
     if(o.type==='pursuit'){
       if(!idsAlive(o.runnerIds))return result(other(o.runnerTeam));
-      if(o.rendezvous){if((o.runnerIds||[]).some(id=>planes.some(p=>p.id===id&&p.alive&&p.reachedRendezvous))&&idsAlive(o.reliefIds))return result(o.runnerTeam);if(!allies.length&&!pending(s,'player'))return 'defeat';return null;}
+      if(o.rendezvous){if((o.runnerIds||[]).some(id=>planes.some(p=>p.id===id&&p.alive&&p.reachedRendezvous)))return result(o.runnerTeam);if(!allies.length&&!pending(s,'player'))return 'defeat';return null;}
       if(idsAlive(o.reliefIds)||(!idsAlive(o.pursuerIds)&&!(s.pendingReinforcements||[]).some(w=>w.team===other(o.runnerTeam))))return result(o.runnerTeam);
     }
     if(o.type==='convoy'){
@@ -1185,7 +1215,7 @@ var Act2World=(()=>{
     ctx.beginPath();ctx.arc(d.x,d.y,d.arrivalRadius||8,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.font='bold 16px sans-serif';ctx.fillStyle='#f2e3b4';ctx.textAlign='center';ctx.fillText('PORTO',d.x,d.y-40);
    }
   }
-  if(o?.type==='pursuit'&&o.rendezvous){const z=o.rendezvous;ctx.beginPath();ctx.arc(z.x,z.y,z.radius,0,Math.PI*2);ctx.setLineDash([12,8]);ctx.strokeStyle='#e3c88a';ctx.lineWidth=3;ctx.stroke();ctx.setLineDash([]);ctx.font='bold 20px sans-serif';ctx.fillStyle='#f2e3b4';ctx.textAlign='center';ctx.fillText('PUNTO DI RITROVO',z.x,z.y-z.radius-12);}
+  if(o?.type==='pursuit'&&o.rendezvous){const z=o.rendezvous;ctx.beginPath();ctx.arc(z.x,z.y,z.radius,0,Math.PI*2);ctx.setLineDash([12,8]);ctx.strokeStyle='#e3c88a';ctx.lineWidth=3;ctx.stroke();ctx.setLineDash([]);ctx.font='bold 20px sans-serif';ctx.fillStyle='#f2e3b4';ctx.textAlign='center';ctx.fillText('USCITA',z.x,z.y-z.radius-12);}
   if(o?.type==='escape'&&o.exit){ctx.beginPath();ctx.arc(o.exit.x,o.exit.y,o.exit.radius,0,Math.PI*2);ctx.setLineDash([12,8]);ctx.strokeStyle='#e3c88a';ctx.lineWidth=3;ctx.stroke();ctx.setLineDash([]);ctx.font='bold 16px sans-serif';ctx.fillStyle='#f2e3b4';ctx.textAlign='center';ctx.fillText('USCITA',o.exit.x,o.exit.y-o.exit.radius-12);}
   ctx.restore();
  }
@@ -1272,6 +1302,7 @@ var MissionRuntime = (() => {
     state.phase=choice?'victory_choice':'gameover';
     showGameOverModal(true,state.planes.filter(p=>p.team==='player'&&p.alive).length);
     document.getElementById('gameOverTitle').textContent=choice?'Obiettivo completato!':'Vittoria confermata';
+    if(state.currentObjective?.type==='pursuit'&&state.currentObjective.rendezvous&&state.currentObjective.runnerTeam==='player')document.getElementById('gameOverTitle').textContent=choice?'Uscita raggiunta!':'Fuga riuscita';
     if(state.currentObjective?.type==='convoy'&&state.groundUnits?.find(g=>g.id===state.currentObjective.targetId)?.arrived)document.getElementById('gameOverTitle').textContent='La petroliera è arrivata in porto';
     document.getElementById('gameOverDesc').textContent=`${'★'.repeat(state.victoryStars)}${'☆'.repeat(3-state.victoryStars)} · Stelle fissate al successo.${choice?' Concludi oppure continua a combattere.':''}`;
     controls(choice);document.getElementById('finishAfterVictory').hidden=true;updateHUD();
@@ -1293,7 +1324,7 @@ var MissionRuntime = (() => {
       advance();return;
     }
     const outcome=MissionRules.outcome(state);
-    if(outcome==='defeat'){state.phase='gameover';showGameOverModal(false,state.planes.filter(p=>p.team==='player'&&p.alive).length);controls(false);updateHUD();return;}
+    if(outcome==='defeat'){state.phase='gameover';showGameOverModal(false,state.planes.filter(p=>p.team==='player'&&p.alive).length);if(state.currentObjective?.type==='pursuit'&&state.currentObjective.runnerTeam==='enemy'&&state.planes.some(p=>p.alive&&p.reachedRendezvous))document.getElementById('gameOverTitle').textContent='Il nemico ha raggiunto l’uscita';controls(false);updateHUD();return;}
     if(outcome==='victory'){
       state.victoryLocked=true;state.victoryStars=MissionRules.stars(state,state.currentMissionData?.stars||[],state.currentMissionData?.cumulativeStars===true);saveBest();
       const remaining=state.planes.some(p=>p.team==='enemy'&&p.alive)||(state.pendingReinforcements||[]).some(w=>w.team==='enemy'&&w.fleet?.length);
@@ -4395,10 +4426,10 @@ var WeaponVisuals = (() => {
     "title": "II-2. Ritorno alla base",
     "sectorTag": "ATTO II • 1942 • MEDITERRANEO",
     "biome": "ocean",
-    "story": "Tre velivoli rientrano inseguiti. Raggiungi il punto di ritrovo a ovest e ricongiungiti ai rinforzi.",
+    "story": "La formazione rientra inseguita. Porta almeno un velivolo all’uscita a ovest; i rinforzi sono in volo.",
     "objective": {
       "type": "pursuit",
-      "label": "Raggiungi il punto di ritrovo a ovest e ricongiungiti ai rinforzi",
+      "label": "Porta almeno un velivolo all’uscita a ovest",
       "runnerTeam": "player",
       "runnerIds": [
         "p1",
@@ -4417,14 +4448,14 @@ var WeaponVisuals = (() => {
         "p6"
       ],
       "rendezvous": {
-        "x": 430,
+        "x": 170,
         "y": 960,
-        "radius": 270
+        "radius": 90
       }
     },
     "axisBriefing": {
-      "label": "Abbatti tutti i velivoli in fuga prima del ricongiungimento",
-      "story": "La pattuglia avversaria cerca riparo tra le creste. Intercettala prima che arrivi aiuto.",
+      "label": "Abbatti tutti i velivoli prima che raggiungano l’uscita",
+      "story": "La formazione avversaria fugge verso ovest. Intercettala prima che raggiunga l’uscita.",
       "stars": [
         {
           "type": "max_losses",
@@ -4487,7 +4518,7 @@ var WeaponVisuals = (() => {
         "id": "e1",
         "name": "E1",
         "planeClass": "bf109",
-        "dx": 1060,
+        "dx": 960,
         "dy": -260,
         "angle": 3.403392
       },
@@ -4503,7 +4534,7 @@ var WeaponVisuals = (() => {
         "id": "e3",
         "name": "E3",
         "planeClass": "bf109",
-        "dx": 1080,
+        "dx": 980,
         "dy": 40,
         "angle": 3.403392
       },
@@ -4601,7 +4632,8 @@ var WeaponVisuals = (() => {
     },
     "enemyAbilityLimits": {
       "bf109": [
-        "overdrive"
+        "overdrive",
+        "turbo"
       ],
       "bf110": [
         "gas"
@@ -7312,15 +7344,7 @@ function planEnemyTurnsTeam() {
       ctx.fill();
       ctx.stroke();
 
-      state.islands.forEach(isl => {
-        const ix = x + (isl.x / MAP_WIDTH) * w;
-        const iy = y + (isl.y / MAP_HEIGHT) * h;
-        const ir = Math.max(3, (isl.baseR / MAP_WIDTH) * w);
-        ctx.fillStyle = 'rgba(184, 176, 148, 0.72)';
-        ctx.beginPath();
-        ctx.arc(ix, iy, ir, 0, Math.PI * 2);
-        ctx.fill();
-      });
+      MiniMap.draw(ctx,{x,y,w,h},{width:MAP_WIDTH,height:MAP_HEIGHT,layout:state.terrainLayout,islands:state.islands,objective:state.currentObjective,groundUnits:state.groundUnits},TacticalPresentation.shoreX);
 
       state.planes.forEach(p => {
         if (!p.alive) return;
@@ -7335,10 +7359,8 @@ function planEnemyTurnsTeam() {
       MissionRuntime.radar(x, y, w, h);
       const topLeft = screenToWorld(0, 0);
       const botRight = screenToWorld(canvas.width, canvas.height);
-      const vx = x + clamp(topLeft.x / MAP_WIDTH, 0, 1) * w;
-      const vy = y + clamp(topLeft.y / MAP_HEIGHT, 0, 1) * h;
-      const vw = clamp((botRight.x - topLeft.x) / MAP_WIDTH, 0.08, 1) * w;
-      const vh = clamp((botRight.y - topLeft.y) / MAP_HEIGHT, 0.08, 1) * h;
+      const visible=MiniMap.viewport(topLeft.x,topLeft.y,botRight.x,botRight.y,MAP_WIDTH,MAP_HEIGHT);
+      const vx=x+visible.x*w,vy=y+visible.y*h,vw=visible.w*w,vh=visible.h*h;
 
       ctx.strokeStyle = 'rgba(251, 191, 36, 0.85)';
       ctx.lineWidth = 1.2;

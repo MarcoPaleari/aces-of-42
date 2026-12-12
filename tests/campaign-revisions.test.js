@@ -19,7 +19,7 @@ test('front selection occurs only on entering the game',()=>{
 test('campaign revisions add coastal defences, space, and a delayed pursuit',()=>{
  const get=id=>campaign.find(m=>m.id===id);
  for(const id of ['atto2-malta','atto2-convoglio','atto2-torch','atto2-fuga']){const m=get(id),flak=m.groundUnits.find(g=>g.structure==='flak');assert.ok(flak,id);assert.ok(flak.x<c.TacticalPresentation.shoreX(flak.y,m.terrainLayout),id+' flak on land');}
- const chase=get('atto2-ritorno');assert.equal(chase.playerFleet.length,3);assert.equal(chase.reinforcements[0].turn,10);assert.ok(chase.playerFleet.every(p=>p.dx+1280>1800));assert.ok(chase.enemyFleet.every(p=>p.dx+1280>2300));
+ const chase=get('atto2-ritorno');assert.equal(chase.playerFleet.length,3);assert.equal(chase.reinforcements[0].turn,10);assert.ok(chase.playerFleet.every(p=>p.dx+1280>1800));assert.ok(chase.enemyFleet.every(p=>p.dx+1280>2200));
  const convoy=get('atto2-convoglio');assert.ok(convoy.groundUnits.filter(g=>g.motion).every(g=>g.motion.speed===120));assert.ok(convoy.playerFleet.every(p=>p.angle < -2));
  const finale=get('atto2-fuga');assert.equal(finale.objective.type,'raid');assert.ok(finale.playerFleet.some(p=>p.planeClass==='p47'));assert.ok(finale.reinforcements.some(w=>w.team==='enemy'));
 });

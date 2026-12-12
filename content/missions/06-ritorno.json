@@ -3,10 +3,10 @@
   "title": "II-2. Ritorno alla base",
   "sectorTag": "ATTO II • 1942 • MEDITERRANEO",
   "biome": "ocean",
-  "story": "Tre velivoli rientrano inseguiti. Raggiungi il punto di ritrovo a ovest e ricongiungiti ai rinforzi.",
+  "story": "La formazione rientra inseguita. Porta almeno un velivolo all’uscita a ovest; i rinforzi sono in volo.",
   "objective": {
     "type": "pursuit",
-    "label": "Raggiungi il punto di ritrovo a ovest e ricongiungiti ai rinforzi",
+    "label": "Porta almeno un velivolo all’uscita a ovest",
     "runnerTeam": "player",
     "runnerIds": [
       "p1",
@@ -25,14 +25,14 @@
       "p6"
     ],
     "rendezvous": {
-      "x": 430,
+      "x": 170,
       "y": 960,
-      "radius": 270
+      "radius": 90
     }
   },
   "axisBriefing": {
-    "label": "Abbatti tutti i velivoli in fuga prima del ricongiungimento",
-    "story": "La pattuglia avversaria cerca riparo tra le creste. Intercettala prima che arrivi aiuto.",
+    "label": "Abbatti tutti i velivoli prima che raggiungano l’uscita",
+    "story": "La formazione avversaria fugge verso ovest. Intercettala prima che raggiunga l’uscita.",
     "stars": [
       {
         "type": "max_losses",
@@ -95,7 +95,7 @@
       "id": "e1",
       "name": "E1",
       "planeClass": "bf109",
-      "dx": 1060,
+      "dx": 960,
       "dy": -260,
       "angle": 3.403392
     },
@@ -111,7 +111,7 @@
       "id": "e3",
       "name": "E3",
       "planeClass": "bf109",
-      "dx": 1080,
+      "dx": 980,
       "dy": 40,
       "angle": 3.403392
     },
@@ -209,7 +209,8 @@
   },
   "enemyAbilityLimits": {
     "bf109": [
-      "overdrive"
+      "overdrive",
+      "turbo"
     ],
     "bf110": [
       "gas"

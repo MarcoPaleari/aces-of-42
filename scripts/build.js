@@ -13,6 +13,7 @@ const missions=[...campaign,...trials];
 const abilityCatalog=JSON.parse(await readFile('content/abilities.json','utf8'));
 const music=await readFile('src/campaign-music.js','utf8');
 const planning=await readFile('src/planning.js','utf8');
+const minimap=await readFile('src/minimap.js','utf8');
 const abilityState=await readFile('src/ability-state.js','utf8');
 const presentation=await readFile('src/presentation.js','utf8');
 const briefing=await readFile('src/briefing.js','utf8');
@@ -192,7 +193,7 @@ replaceRequired('        ctx.fillText(ab.icon, bx, by + 2 / zoom);', '        ct
 replaceRequired('        ctx.fillText(isCooling ? `${cd}t` : ab.shortLabel, bx, by + 15);', '        ctx.fillText(isCooling ? `${cd}t` : display.label, bx, by + 15 / zoom);');
 replaceRequired("      if (state.pointer.mode === 'drag-handle' && state.phase === 'planning') {\n        const sel = getSelectedPlane();", "      if (state.pointer.mode === 'drag-handle' && state.phase === 'planning') {\n        if (dist(e.clientX, e.clientY, state.pointer.startX, state.pointer.startY) < 8 && !state.pointer.dragSnapshotTaken) return;\n        const sel = getSelectedPlane();");
 replaceRequired("    window.addEventListener('resize', resizeCanvas);", "    window.addEventListener('resize', () => { resizeCanvas(); if (state.planes.length) centerCameraOnAction(); });");
-replaceRequired('  <script>\n    // --- AUDIO PROCEDURALE ---',`  <script>\n${planning}\n${abilityState}\n${presentation}\n${briefing}\nTacticalPresentation.loadSprites(${JSON.stringify(sprites)});\n${tutorial}\n${tactics}\n${boundary}\n${terrain}\n${reinforcements}\n${rules}\n${perspective}\n${act2world}\n${missionRuntime}\n${bombs}\n${missiles}\n${missileRuntime}\n  </script>\n  <script>\n    // --- AUDIO PROCEDURALE ---`);
+replaceRequired('  <script>\n    // --- AUDIO PROCEDURALE ---',`  <script>\n${planning}\n${minimap}\n${abilityState}\n${presentation}\n${briefing}\nTacticalPresentation.loadSprites(${JSON.stringify(sprites)});\n${tutorial}\n${tactics}\n${boundary}\n${terrain}\n${reinforcements}\n${rules}\n${perspective}\n${act2world}\n${missionRuntime}\n${bombs}\n${missiles}\n${missileRuntime}\n  </script>\n  <script>\n    // --- AUDIO PROCEDURALE ---`);
 replaceRequired('  <!-- Modale Briefing Pre-Missione -->', `  <section id="radioModal" hidden role="dialog" aria-modal="true" aria-labelledby="radioTitle" aria-describedby="radioMessage">
     <div class="radio-card"><div class="radio-signal" aria-hidden="true">◉ · · ·</div><p class="radio-eyebrow">COMUNICAZIONE RADIO</p><h2 id="radioTitle"></h2><p id="radioMessage"></p><button id="radioContinue" class="brass-btn">RICEVUTO</button></div>
   </section>
@@ -219,6 +220,15 @@ replaceRequired("            spawnFloatingText(p.x, p.y - 28, `BARREL ROLL 🌀`
 replaceRequired('      state.tracers = [];\n\n      state.planes.forEach(p => {', '      state.tracers = [];\n      MissileRuntime.launch();\n\n      state.planes.forEach(p => {');
 replaceRequired('        if (s % 3 === 0) {\n          resolveCombatStep();', '        Act2World.step(TURN_DURATION / SUBSTEPS, 1 / SUBSTEPS);\n        MissileRuntime.step(TURN_DURATION / SUBSTEPS);\n        Bombs.step();\n        if (s % 3 === 0) {\n          resolveCombatStep();');
 replaceRequired('      drawCartographicMap();\n      drawPlanningOverlays();', '      drawCartographicMap();\n      Act2World.draw();\n      MissionRuntime.markers();\n      drawPlanningOverlays();\n      MissileRuntime.draw();\n      Bombs.draw();');
+const radarIslandsStart=html.indexOf('      state.islands.forEach(isl => {',html.indexOf('    function drawMiniRadar()'));
+const radarPlanesStart=html.indexOf('      state.planes.forEach(p => {',radarIslandsStart);
+if(radarIslandsStart<0||radarPlanesStart<0)throw Error('Carta della minimappa non trovata');
+html=html.slice(0,radarIslandsStart)+`      MiniMap.draw(ctx,{x,y,w,h},{width:MAP_WIDTH,height:MAP_HEIGHT,layout:state.terrainLayout,islands:state.islands,objective:state.currentObjective,groundUnits:state.groundUnits},TacticalPresentation.shoreX);\n\n`+html.slice(radarPlanesStart);
+replaceRequired(`      const vx = x + clamp(topLeft.x / MAP_WIDTH, 0, 1) * w;
+      const vy = y + clamp(topLeft.y / MAP_HEIGHT, 0, 1) * h;
+      const vw = clamp((botRight.x - topLeft.x) / MAP_WIDTH, 0.08, 1) * w;
+      const vh = clamp((botRight.y - topLeft.y) / MAP_HEIGHT, 0.08, 1) * h;`, `      const visible=MiniMap.viewport(topLeft.x,topLeft.y,botRight.x,botRight.y,MAP_WIDTH,MAP_HEIGHT);
+      const vx=x+visible.x*w,vy=y+visible.y*h,vw=visible.w*w,vh=visible.h*h;`);
 replaceRequired('      const topLeft = screenToWorld(0, 0);', '      MissionRuntime.radar(x, y, w, h);\n      const topLeft = screenToWorld(0, 0);');
 replaceRequired('      const inspectedEnemy = state.planes.find(p => p.id === state.inspectedEnemyId && p.alive);', '      MissileRuntime.update();\n      const inspectedEnemy = state.planes.find(p => p.id === state.inspectedEnemyId && p.alive);');
 replaceRequired('    function finishTurnSimulation() {', `    function deployReinforcements() {

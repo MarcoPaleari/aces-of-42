@@ -16,7 +16,7 @@ var MissionRules = (() => {
     }
     if(o.type==='pursuit'){
       if(!idsAlive(o.runnerIds))return result(other(o.runnerTeam));
-      if(o.rendezvous){if((o.runnerIds||[]).some(id=>planes.some(p=>p.id===id&&p.alive&&p.reachedRendezvous))&&idsAlive(o.reliefIds))return result(o.runnerTeam);if(!allies.length&&!pending(s,'player'))return 'defeat';return null;}
+      if(o.rendezvous){if((o.runnerIds||[]).some(id=>planes.some(p=>p.id===id&&p.alive&&p.reachedRendezvous)))return result(o.runnerTeam);if(!allies.length&&!pending(s,'player'))return 'defeat';return null;}
       if(idsAlive(o.reliefIds)||(!idsAlive(o.pursuerIds)&&!(s.pendingReinforcements||[]).some(w=>w.team===other(o.runnerTeam))))return result(o.runnerTeam);
     }
     if(o.type==='convoy'){

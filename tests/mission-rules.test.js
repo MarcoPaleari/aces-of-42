@@ -32,8 +32,9 @@ test('pursuit finishes when relief enters or all runners are lost',()=>{
  const s=base();s.currentObjective={type:'pursuit',runnerTeam:'player',runnerIds:['p'],pursuerIds:['escort'],reliefIds:['p2']};assert.equal(R.outcome(s),null);
  s.planes.push({id:'p2',team:'player',alive:true});assert.equal(R.outcome(s),'victory');s.planes[0].alive=false;assert.equal(R.outcome(s),'defeat');
 });
-test('rendezvous requires both an aircraft in the western zone and reinforcements',()=>{
- const s=base();s.currentObjective={type:'pursuit',runnerTeam:'player',runnerIds:['p'],pursuerIds:['e'],reliefIds:['p2'],rendezvous:{x:400,y:960,radius:270}};
+test('a fleeing aircraft reaching the exit wins without waiting for relief',()=>{
+ const s=base();s.currentObjective={type:'pursuit',runnerTeam:'player',runnerIds:['p'],pursuerIds:['e'],reliefIds:['p2'],rendezvous:{x:170,y:960,radius:90}};
  s.planes.push({id:'p2',team:'player',alive:true});assert.equal(R.outcome(s),null);
  s.planes.find(p=>p.id==='p').reachedRendezvous=true;assert.equal(R.outcome(s),'victory');
+ s.currentObjective.runnerTeam='enemy';assert.equal(R.outcome(s),'defeat');
 });

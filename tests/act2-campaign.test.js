@@ -34,3 +34,8 @@ test('the pursuit island contains a flyable passage between its ridges',()=>{
  const p0={x:780,y:930},p3={x:1650,y:930},path={p0,p1:{x:1070,y:930},p2:{x:1360,y:930},p3};
  assert.equal(c.TerrainCollision.contact(path,islands),null);
 });
+test('pursuit exit is a distant objective and pursuers start close enough to pressure the flight',()=>{
+ const m=missions.find(x=>x.id==='atto2-ritorno'),z=m.objective.rendezvous;
+ assert.ok(z.x+z.radius<350);assert.ok(m.playerFleet.every(p=>Math.hypot(p.dx+1280-z.x,p.dy+960-z.y)>1400));
+ assert.ok(m.enemyFleet.some(p=>p.dx+1280<2300));
+});
