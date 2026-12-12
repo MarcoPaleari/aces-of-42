@@ -200,12 +200,27 @@ replaceRequired('  <!-- Modale Briefing Pre-Missione -->', `  <section id="radio
   <!-- Modale Briefing Pre-Missione -->`);
 replaceRequired("      document.getElementById('briefingModal').classList.remove('flex');\n    });", "      document.getElementById('briefingModal').classList.remove('flex');\n      MissionRuntime.announce();\n    });");
 html=html.replace('</style>',`#radioModal[hidden]{display:none!important}#radioModal{position:fixed;inset:0;z-index:75;display:grid;place-items:center;padding:24px;background:rgba(9,17,17,.75)}.radio-card{width:min(100%,430px);padding:26px;text-align:center;background:linear-gradient(145deg,#34453d,#1b2622);border:2px solid #c5aa6f;border-radius:16px;box-shadow:0 12px 40px #000b;color:#f5e8ca}.radio-signal{color:#e4c57f;font-size:26px;letter-spacing:5px}.radio-eyebrow{font:700 11px system-ui;letter-spacing:.18em;color:#d9bd80}.radio-card h2{font:700 24px Georgia,serif;color:#f2d89e;margin:12px 0}.radio-card #radioMessage{font:18px/1.5 Georgia,serif}.radio-card button{margin-top:22px;padding:12px 28px;min-height:48px;font-weight:700}</style>`);
-replaceRequired('  <!-- Modale Briefing Pre-Missione -->', `  <section id="campaignFrontModal" role="dialog" aria-modal="true" aria-labelledby="campaignFrontTitle"><div class="radio-card"><p class="radio-eyebrow">ACES OF ’42 · CAMPAGNA</p><h2 id="campaignFrontTitle">SCEGLI IL TUO FRONTE</h2><p>Guiderai questo schieramento per tutta la campagna.</p><div class="front-choices"><button id="chooseAllied" class="brass-btn">ALLEATI</button><button id="chooseAxis" class="brass-btn">ASSE</button></div></div></section>
+replaceRequired('  <!-- Modale Briefing Pre-Missione -->', `  <section id="campaignFrontModal" role="dialog" aria-modal="true" aria-labelledby="campaignFrontTitle"><div class="radio-card"><p class="radio-eyebrow">ACES OF ’42 · CAMPAGNA</p><h2 id="campaignFrontTitle">SCEGLI IL TUO FRONTE</h2><p>Guiderai questo schieramento per tutta la campagna.</p><p id="campaignStartError" role="alert"></p><div class="front-choices"><button id="chooseAllied" class="brass-btn">ALLEATI</button><button id="chooseAxis" class="brass-btn">ASSE</button></div></div></section>
   <!-- Modale Briefing Pre-Missione -->`);
 html=html.replace('</style>',`#campaignFrontModal[hidden]{display:none!important}#campaignFrontModal{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:24px;background:rgba(9,17,17,.83)}.front-choices{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:24px}.front-choices button{padding:14px 24px;min-width:135px}</style>`);
-replaceRequired('      requestAnimationFrame(gameLoop);\n    };', `      requestAnimationFrame(gameLoop);
-      for(const [id,front] of [['chooseAllied','allied'],['chooseAxis','axis']])document.getElementById(id).addEventListener('click',()=>{document.getElementById('frontSelect').value=front;document.getElementById('campaignFrontModal').hidden=true;populateMissionDropdown();initGame();},{once:true});
-    };`);
+replaceRequired(`    window.onload = function () {
+      populateMissionDropdown();
+      initGame();
+      requestAnimationFrame(gameLoop);
+    };`, `    let campaignStarted = false;
+    for (const [id,front] of [['chooseAllied','allied'],['chooseAxis','axis']]) {
+      document.getElementById(id).addEventListener('click', () => {
+        if(campaignStarted)return;
+        document.getElementById('frontSelect').value=front;
+        try {
+          populateMissionDropdown();initGame();
+          campaignStarted=true;document.getElementById('campaignFrontModal').hidden=true;
+          requestAnimationFrame(gameLoop);
+        } catch(error) {
+          document.getElementById('campaignStartError').textContent='Impossibile avviare: '+(error?.message||'errore inatteso');
+        }
+      });
+    }`);
 replaceRequired('      <!-- Selettore Difficoltà -->', `      <select id="frontSelect" hidden aria-label="Fronte" class="bg-stone-900/90 text-amber-200 border border-amber-700/70 rounded-xl px-2 py-1 text-xs"><option value="allied">Alleati</option><option value="axis">Asse</option></select>
       <!-- Selettore Difficoltà -->`);
 html=html.replace('</style>',`#frontSelect[hidden]{display:none!important}</style>`);
@@ -393,11 +408,12 @@ html=html.slice(0,finishStart)+'    function finishTurnSimulation() { MissionRun
 replaceRequired('        opt.textContent = m.title;', "        const best = MissionRuntime.best(m);\n        opt.textContent = m.title + (best ? ' · ' + '★'.repeat(best) : '');");
 replaceRequired('      const hasNextMission = !isNaN(currentIdx) && currentIdx < CAMPAIGN_MISSIONS.length - 1;', '      const hasNextMission = !isNaN(currentIdx) && currentIdx < CAMPAIGN_MISSIONS.length - 1 && (CAMPAIGN_MISSIONS[currentIdx].isTestScenario || !CAMPAIGN_MISSIONS[currentIdx + 1].isTestScenario);');
 replaceRequired('      <div class="flex items-center gap-2">\n        <button id="restartGameBtn"', `      <div id="victoryChoice" hidden style="margin-bottom:12px;display:flex;gap:8px">
-        <button id="finishVictory" class="brass-btn flex-1 py-3 rounded-xl font-bold text-xs">CONCLUDI</button>
         <button id="continueVictory" class="flex-1 py-3 rounded-xl bg-stone-800 border border-amber-700 font-bold text-xs">CONTINUA A COMBATTERE</button>
       </div>
       <div class="flex items-center gap-2">
         <button id="restartGameBtn"`);
+replaceRequired('      <p id="gameOverDesc"', '      <div id="victoryStars" class="victory-stars" hidden aria-label="Stelle ottenute"></div>\n      <p id="gameOverDesc"');
+html=html.replace('</style>',`#victoryStars[hidden]{display:none!important}.victory-stars{display:flex;justify-content:center;align-items:center;gap:5px;margin:12px 0;color:#e8bc54;font-size:clamp(48px,12vw,76px);line-height:1;text-shadow:0 3px 0 #7b4e17,0 5px 16px #db9f4590}.victory-stars .empty{color:#55504b;text-shadow:0 2px 0 #201b17}.victory-stars span:nth-child(2){transform:translateY(-8px) scale(1.12)}</style>`);
 replaceRequired('>Velivoli Rientrati</div>', '>Velivoli Rimasti</div>');
 replaceRequired('  <footer class="fixed bottom-0', `  <button id="missileButton" hidden style="position:fixed;top:150px;left:12px;z-index:25;max-width:210px;padding:10px;background:#28352d;color:#ffe7a7;border:1px solid #bea36d;border-radius:10px;font-weight:bold"></button>
   <button id="finishAfterVictory" hidden style="position:fixed;top:235px;left:12px;z-index:25;padding:10px;background:#28352d;color:#ffe7a7;border:1px solid #bea36d;border-radius:10px;font-weight:bold">CONCLUDI VITTORIA</button>

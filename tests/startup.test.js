@@ -15,9 +15,14 @@ function startGame(){
  const context={console,document,window:{addEventListener:noop,devicePixelRatio:1,innerWidth:800,innerHeight:600},Image:class{},Audio:class{addEventListener(){}},localStorage:{getItem:()=>null,setItem:noop},requestAnimationFrame:noop,setTimeout:noop,performance:{now:()=>0},Math};
  context.window.document=document;vm.createContext(context);
  const html=readFileSync('gioco.html','utf8');for(const match of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))if(match[1].trim())vm.runInContext(match[1],context);
- context.window.onload();return {nodes,context};
+ return {nodes,context};
 }
-for(const [button,front] of [['chooseAllied','allied'],['chooseAxis','axis']])test(`game loads and ${front} selection starts training`,()=>{
+for(const [button,front] of [['chooseAllied','allied'],['chooseAxis','axis']])test(`game starts with ${front} before the window load event`,()=>{
  const {nodes,context}=startGame();assert.equal(typeof nodes[button].onclick,'function');nodes[button].onclick();assert.equal(nodes.frontSelect.value,front);assert.equal(nodes.campaignFrontModal.hidden,true);
  assert.equal(vm.runInContext('state.currentMissionData.front',context),front);assert.equal(nodes.briefingModal.hidden,false);
+});
+test('a failed initialization can be retried without reloading',()=>{
+ const {nodes,context}=startGame();vm.runInContext('this.savedInit=initGame; initGame=()=>{throw new Error("test failure")}',context);
+ nodes.chooseAllied.onclick();assert.match(nodes.campaignStartError.textContent,/test failure/);assert.notEqual(nodes.campaignFrontModal?.hidden,true);
+ vm.runInContext('initGame=this.savedInit',context);nodes.chooseAllied.onclick();assert.equal(nodes.campaignFrontModal.hidden,true);
 });

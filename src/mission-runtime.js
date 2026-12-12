@@ -70,8 +70,8 @@ var MissionRuntime = (() => {
   }
   function best(m){try{const front=document.getElementById('frontSelect')?.value;const id=front==='axis'&&m.axisBriefing?m.id+':axis':m.id;return JSON.parse(localStorage.getItem('aces.missionStars.v1')||'{}')[id]||0;}catch{return 0;}}
   function controls(choice){
-    document.getElementById('restartGameBtn').hidden=choice;
-    document.getElementById('nextMissionBtn').hidden=choice;
+    document.getElementById('restartGameBtn').hidden=false;
+    document.getElementById('nextMissionBtn').hidden=false;
     document.getElementById('victoryChoice').hidden=!choice;
   }
   function result(choice){
@@ -80,7 +80,8 @@ var MissionRuntime = (() => {
     document.getElementById('gameOverTitle').textContent=choice?'Obiettivo completato!':'Vittoria confermata';
     if(state.currentObjective?.type==='pursuit'&&state.currentObjective.rendezvous&&state.currentObjective.runnerTeam==='player')document.getElementById('gameOverTitle').textContent=choice?'Uscita raggiunta!':'Fuga riuscita';
     if(state.currentObjective?.type==='convoy'&&state.groundUnits?.find(g=>g.id===state.currentObjective.targetId)?.arrived)document.getElementById('gameOverTitle').textContent='La petroliera è arrivata in porto';
-    document.getElementById('gameOverDesc').textContent=`${'★'.repeat(state.victoryStars)}${'☆'.repeat(3-state.victoryStars)} · Stelle fissate al successo.${choice?' Concludi oppure continua a combattere.':''}`;
+    const stars=document.getElementById('victoryStars');stars.hidden=false;stars.setAttribute('aria-label',`${state.victoryStars} stelle su 3`);stars.innerHTML=Array.from({length:3},(_,i)=>`<span class="${i<state.victoryStars?'earned':'empty'}" aria-hidden="true">★</span>`).join('');
+    document.getElementById('gameOverDesc').textContent=choice?'Scegli la prossima missione oppure continua a combattere.':'Obiettivo completato.';
     controls(choice);document.getElementById('finishAfterVictory').hidden=true;updateHUD();
   }
   function advance(){
@@ -100,7 +101,7 @@ var MissionRuntime = (() => {
       advance();return;
     }
     const outcome=MissionRules.outcome(state);
-    if(outcome==='defeat'){state.phase='gameover';showGameOverModal(false,state.planes.filter(p=>p.team==='player'&&p.alive).length);if(state.currentObjective?.type==='pursuit'&&state.currentObjective.runnerTeam==='enemy'&&state.planes.some(p=>p.alive&&p.reachedRendezvous))document.getElementById('gameOverTitle').textContent='Il nemico ha raggiunto l’uscita';controls(false);updateHUD();return;}
+    if(outcome==='defeat'){document.getElementById('victoryStars').hidden=true;state.phase='gameover';showGameOverModal(false,state.planes.filter(p=>p.team==='player'&&p.alive).length);if(state.currentObjective?.type==='pursuit'&&state.currentObjective.runnerTeam==='enemy'&&state.planes.some(p=>p.alive&&p.reachedRendezvous))document.getElementById('gameOverTitle').textContent='Il nemico ha raggiunto l’uscita';controls(false);updateHUD();return;}
     if(outcome==='victory'){
       state.victoryLocked=true;state.victoryStars=MissionRules.stars(state,state.currentMissionData?.stars||[],state.currentMissionData?.cumulativeStars===true);saveBest();
       const remaining=state.planes.some(p=>p.team==='enemy'&&p.alive)||(state.pendingReinforcements||[]).some(w=>w.team==='enemy'&&w.fleet?.length);
@@ -117,8 +118,7 @@ var MissionRuntime = (() => {
       if(!enemies&&!future){result(false);return;}
       if(state.victoryAtStart){state.victoryAtStart=false;state.phase='planning';document.getElementById('finishAfterVictory').hidden=false;updateHUD();return;}advance();
     });
-    document.getElementById('finishVictory').addEventListener('click',()=>result(false));
-    document.getElementById('finishAfterVictory').addEventListener('click',()=>result(false));
+    document.getElementById('finishAfterVictory').addEventListener('click',()=>{const next=document.getElementById('nextMissionBtn');if(!next.classList.contains('hidden'))next.click();else result(false);});
   }
   return {init,markers,radar,finish,connect,best,announce,radioText};
 })();

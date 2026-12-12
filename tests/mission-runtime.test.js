@@ -5,7 +5,7 @@ import vm from 'node:vm';
 const code=readFileSync('src/mission-runtime.js','utf8');
 function setup(){
   const saved={},nodes={};
-  const element=id=>nodes[id]??=( {hidden:false,textContent:'',value:'0',classList:{add(){},remove(){}},addEventListener(k,f){this[k]=f;}} );
+  const element=id=>nodes[id]??=( {hidden:false,textContent:'',innerHTML:'',value:'0',setAttribute(){},classList:{add(){},remove(){},contains(){return false}},addEventListener(k,f){this[k]=f;}} );
   const state={phase:'simulating',turn:1,planes:[{id:'p',team:'player',alive:true},{id:'e',team:'enemy',alive:true}],pendingReinforcements:[],currentMissionData:{id:'test',stars:[]},camera:{zoom:1}};
   const c={state,document:{getElementById:element},localStorage:{getItem:k=>saved[k]||null,setItem:(k,v)=>saved[k]=v},MissionRules:{outcome:()=> 'victory',stars:()=>2},showGameOverModal(){},updateHUD(){},populateMissionDropdown(){},deployReinforcements:()=>false,planEnemyTurns(){},showToast(){},getPlaneStats:()=>({minSpeed:1,maxSpeed:1}),computeFlightPlan:()=>({}),Math};
   c.MAP_WIDTH=2560;c.MAP_HEIGHT=1920;
@@ -89,4 +89,11 @@ test('continuing a completed pursuit advances only once even if its condition re
  const {c,state,element}=setup();state.currentObjective={type:'pursuit'};c.MissionRules.outcome=()=> 'victory';
  c.MissionRuntime.finish();element('continueVictory').click();assert.equal(state.turn,2);
  state.phase='simulating';c.MissionRuntime.finish();assert.equal(state.turn,3);assert.equal(state.phase,'planning');
+});
+test('victory shows large stars and allows next mission without another confirmation',()=>{
+ const {c,state,element}=setup();c.MissionRuntime.finish();assert.equal(element('victoryStars').hidden,false);assert.equal((element('victoryStars').innerHTML.match(/class="earned"/g)||[]).length,2);assert.equal((element('victoryStars').innerHTML.match(/class="empty"/g)||[]).length,1);assert.equal(element('nextMissionBtn').hidden,false);assert.equal(element('victoryChoice').hidden,false);
+ let selected=0;element('nextMissionBtn').click=()=>{selected++};element('continueVictory').click();element('finishAfterVictory').click();assert.equal(selected,1);
+});
+test('a failed mission hides previously earned stars',()=>{
+ const {c,element}=setup();c.MissionRuntime.finish();c.MissionRules.outcome=()=> 'defeat';c.state.victoryLocked=false;c.MissionRuntime.finish();assert.equal(element('victoryStars').hidden,true);
 });
