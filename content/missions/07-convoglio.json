@@ -92,7 +92,7 @@
     {
       "id": "b3",
       "name": "B3",
-      "planeClass": "he111",
+      "planeClass": "ju88",
       "dx": 600,
       "dy": -850,
       "angle": 1.85
@@ -225,9 +225,7 @@
       "overdrive"
     ],
     "mosquito": [
-      "looping",
-      "evade",
-      "turbo"
+      "looping"
     ]
   },
   "enemyAbilityLimits": {
@@ -240,9 +238,6 @@
     "ju88": [
       "repair",
       "evade"
-    ],
-    "he111": [
-      "repair"
     ]
   }
 }

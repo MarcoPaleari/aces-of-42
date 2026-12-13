@@ -73,3 +73,10 @@ test('terrain diagram uses the map flak symbol rather than a separate illustrati
  const source=readFileSync('src/briefing.js','utf8');
  assert.match(source,/visualType:'chart_flak'/);
 });
+test('enemy ability illustration uses the actual enemy aircraft',()=>{
+ const calls=[];const paint=new Proxy({}, {get:(o,k)=>k in o?o[k]:(()=>{}),set:(o,k,v)=>(o[k]=v,true)});
+ const node=type=>({children:[],textContent:'',className:'',appendChild(v){this.children.push(v)},replaceChildren(){this.children=[]},setAttribute(){},getContext(){return type==='canvas'?paint:null}});
+ c.document={createElement:node};const m={playerFleet:[{planeClass:'spitfire'}],enemyFleet:[{planeClass:'bf110'}],lessons:[{title:'SCIA TOSSICA',planeClass:'bf110',side:'enemy'}]};
+ c.MissionBriefing.render(m,{spitfire:{},bf110:{}},node('div'),node('h2'),plane=>calls.push(plane));
+ assert.ok(calls.some(p=>p.id==='lesson-preview'&&p.planeClass==='bf110'&&p.team==='enemy'));
+});

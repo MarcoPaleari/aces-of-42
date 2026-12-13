@@ -74,7 +74,7 @@
     {
       "id": "p4",
       "name": "P4",
-      "planeClass": "p47",
+      "planeClass": "p40",
       "dx": -810,
       "dy": 340,
       "angle": -0.3
@@ -108,7 +108,7 @@
     {
       "id": "b3",
       "name": "B3",
-      "planeClass": "he111",
+      "planeClass": "ju88",
       "dx": 1070,
       "dy": 40,
       "angle": 3.141592653589793
@@ -213,7 +213,7 @@
         {
           "id": "b4",
           "name": "Bombardiere",
-          "planeClass": "he111",
+          "planeClass": "ju88",
           "dx": 0,
           "dy": -100,
           "angle": 3.141592653589793
@@ -263,7 +263,7 @@
         {
           "id": "b6",
           "name": "Bombardiere",
-          "planeClass": "he111",
+          "planeClass": "ju88",
           "dx": 0,
           "dy": -100,
           "angle": 3.141592653589793
@@ -291,14 +291,9 @@
     ],
     "mosquito": [
       "looping",
-      "evade",
       "turbo"
     ],
     "p40": [
-      "overdrive",
-      "turbo"
-    ],
-    "p47": [
       "overdrive",
       "turbo"
     ]
@@ -314,15 +309,14 @@
     "ju88": [
       "repair",
       "evade"
-    ],
-    "he111": [
-      "repair"
     ]
   },
   "lessons": [
     {
-      "title": "P-47 THUNDERBOLT",
-      "text": "Un caccia pesante, resistente e potente. Combina Turbo e Salva con i pulsanti accanto alla rotta per intercettare la formazione."
+      "title": "SPINTA DEL MOSQUITO",
+      "text": "Il Mosquito può usare la spinta per intercettare o allontanarsi rapidamente.",
+      "planeClass": "mosquito",
+      "side": "player"
     }
   ]
 }

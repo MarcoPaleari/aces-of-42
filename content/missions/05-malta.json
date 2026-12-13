@@ -3,7 +3,7 @@
   "title": "II-1. L’isola sotto attacco",
   "sectorTag": "ATTO II • 1942 • MEDITERRANEO",
   "biome": "ocean",
-  "story": "Malta resiste. Difendi la pista e spezza l’attacco prima che i bombardieri raggiungano la costa.",
+  "story": "I bombardieri puntano alla pista di Malta. La loro scorta lascia una scia pericolosa: apri un varco e fermali.",
   "objective": {
     "type": "raid",
     "label": "Difendi la pista e ferma i bombardieri",
@@ -16,7 +16,7 @@
   },
   "axisBriefing": {
     "label": "Distruggi la pista con i bombardieri",
-    "story": "La formazione è in rotta verso Malta. Apri un varco nella difesa e proteggi i bombardieri.",
+    "story": "I bombardieri sono diretti alla pista di Malta. Usa la scorta per proteggere la formazione dagli intercettori.",
     "stars": [
       {
         "type": "max_losses",
@@ -31,8 +31,10 @@
     ],
     "lessons": [
       {
-        "title": "SPINTA MOTORE",
-        "text": "Il turbo aumenta la velocità e riduce leggermente la virata."
+        "title": "SCIA TOSSICA",
+        "text": "Seleziona il Bf 110 e tocca GS: la scia danneggia gli inseguitori.",
+        "planeClass": "bf110",
+        "side": "player"
       }
     ]
   },
@@ -68,7 +70,7 @@
     {
       "id": "p3",
       "name": "P3",
-      "planeClass": "mosquito",
+      "planeClass": "hurricane",
       "dx": -970,
       "dy": 280,
       "angle": -0.872665
@@ -110,7 +112,7 @@
     {
       "id": "e3",
       "name": "E3",
-      "planeClass": "bf109",
+      "planeClass": "bf110",
       "dx": 220,
       "dy": -410,
       "angle": 2.70526
@@ -152,7 +154,6 @@
   "reinforcements": [],
   "gridRotation": 15,
   "aircraftStyle": "chart",
-  "tacticalTip": "Seleziona un aereo con GAS e tocca GS vicino alla destinazione: lascia una nube che danneggia i nemici.",
   "abilityLimits": {
     "spitfire": [
       "tight_turn",
@@ -160,9 +161,6 @@
     ],
     "hurricane": [
       "overdrive"
-    ],
-    "mosquito": [
-      "looping"
     ]
   },
   "enemyAbilityLimits": {
@@ -173,12 +171,17 @@
     "ju88": [
       "repair",
       "evade"
+    ],
+    "bf110": [
+      "gas"
     ]
   },
   "lessons": [
     {
-      "title": "LOOPING DIFENSIVO",
-      "text": "Il looping riduce i danni subiti e impedisce il fuoco; dopo l’uso si ricarica."
+      "title": "SCIA TOSSICA",
+      "text": "Il Bf 110 lascia una nube pericolosa dietro di sé: aggirala per non subirne i danni.",
+      "planeClass": "bf110",
+      "side": "enemy"
     }
   ]
 }

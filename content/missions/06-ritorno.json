@@ -44,12 +44,6 @@
         "max": 14,
         "label": "Concludi entro il turno 14"
       }
-    ],
-    "lessons": [
-      {
-        "title": "SCIA FUMOGENA",
-        "text": "Seleziona il Bf 110 e tocca Gas: lascia una nube pericolosa dietro di sé. Evita anche le scie nemiche."
-      }
     ]
   },
   "stars": [
@@ -102,7 +96,7 @@
     {
       "id": "e2",
       "name": "E2",
-      "planeClass": "bf110",
+      "planeClass": "bf109",
       "dx": 1640,
       "dy": -40,
       "angle": 3.141592653589793
@@ -126,7 +120,7 @@
     {
       "id": "e5",
       "name": "E5",
-      "planeClass": "bf110",
+      "planeClass": "bf109",
       "dx": 780,
       "dy": 1100,
       "angle": -2.15
@@ -202,24 +196,21 @@
       "overdrive"
     ],
     "mosquito": [
-      "looping",
-      "evade",
-      "turbo"
+      "looping"
     ]
   },
   "enemyAbilityLimits": {
     "bf109": [
       "overdrive",
       "turbo"
-    ],
-    "bf110": [
-      "gas"
     ]
   },
   "lessons": [
     {
-      "title": "MANOVRA DIFENSIVA",
-      "text": "L’assetto evasivo riduce i danni subiti; il looping protegge ma impedisce di sparare."
+      "title": "LOOPING DIFENSIVO",
+      "text": "Il Mosquito riduce i danni con il looping ma non può sparare durante la manovra.",
+      "planeClass": "mosquito",
+      "side": "player"
     }
   ],
   "mapSize": {
