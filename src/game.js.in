@@ -523,37 +523,16 @@
       }));
     }
 
-    function populateMissionDropdown() {
-      const sel = document.getElementById('missionSelect');
-      if (!sel) return;
-      sel.innerHTML = '';
-      CAMPAIGN_MISSIONS.forEach((m, idx) => {
-        const opt = document.createElement('option');
-        opt.value = String(idx);
-        const best = MissionRuntime.best(m);
-        opt.textContent = m.title + (best ? ' · ' + '★'.repeat(best) : '');
-        sel.appendChild(opt);
-      });
-      const procOpt = document.createElement('option');
-      procOpt.value = 'procedural';
-      procOpt.textContent = '∞ Settore Casuale 🎲';
-      sel.appendChild(procOpt);
-    }
 
-    function initGame(missionKeyOverride = null) {
+    function initGame(missionKeyOverride = null, front = document.getElementById('frontSelect').value) {
       resetReplay();
       if (missionKeyOverride !== null) {
         state.currentMissionKey = missionKeyOverride;
       }
 
-      const selEl = document.getElementById('missionSelect');
-      if (selEl && selEl.value !== String(state.currentMissionKey)) {
-        selEl.value = String(state.currentMissionKey);
-      }
-
       const rawMission = state.currentMissionKey === 'procedural' ? (MAP_WIDTH=2560,MAP_HEIGHT=1920,generateProceduralMission()) : (CAMPAIGN_MISSIONS[parseInt(state.currentMissionKey, 10)] || CAMPAIGN_MISSIONS[0]);
-      const frontSelect=document.getElementById('frontSelect');
-      const missionData=MissionPerspective.apply(rawMission,frontSelect.value);
+      const missionData=MissionPerspective.apply(rawMission,front);
+      document.getElementById('chapterIntro').hidden=true;
       document.body.classList.toggle('painted-chart',missionData.visualTheme==='painted');
       MAP_WIDTH=missionData.mapSize?.width??2560;MAP_HEIGHT=missionData.mapSize?.height??1920;
 
@@ -2232,6 +2211,7 @@
     // --- LOOP PRINCIPALE ---
     let lastTimestamp = 0;
     function gameLoop(timestamp) {
+      if (!document.getElementById('campaignFrontModal').hidden) { requestAnimationFrame(gameLoop); return; }
       const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000 || 0.016);
       lastTimestamp = timestamp;
 
@@ -2386,7 +2366,7 @@
       const modal = document.getElementById('gameOverModal');
       const totalAllies = state.planes.filter(p => p.team === 'player').length;
       const currentIdx = parseInt(state.currentMissionKey, 10);
-      const hasNextMission = !isNaN(currentIdx) && currentIdx < CAMPAIGN_MISSIONS.length - 1 && (CAMPAIGN_MISSIONS[currentIdx].isTestScenario || !CAMPAIGN_MISSIONS[currentIdx + 1].isTestScenario);
+      const hasNextMission = CampaignMenu.hasNext(currentIdx);
 
       const secondaryNote = (isVictory && state.secondaryObjective)
         ? (state.portIntelLeaked
@@ -2410,7 +2390,7 @@
       if (nextBtn) {
         if (isVictory && hasNextMission) {
           nextBtn.classList.remove('hidden');
-          nextBtn.textContent = `Missione ${currentIdx + 2} ▶`;
+          nextBtn.textContent = 'Successiva ▶';
         } else if (isVictory && state.currentMissionKey === 'procedural') {
           nextBtn.classList.remove('hidden');
           nextBtn.textContent = 'Nuovo Settore ▶';
@@ -2482,11 +2462,6 @@
       centerCameraOnAction();
     });
 
-    document.getElementById('missionSelect').addEventListener('change', (e) => {
-      audio.playClick(560);
-      initGame(e.target.value);
-    });
-
     document.getElementById('mobileMenuBtn').addEventListener('click',()=>{const panel=document.getElementById('quickControls'),open=panel.classList.toggle('mobile-open');document.getElementById('mobileMenuBtn').setAttribute('aria-expanded',String(open));});
     document.getElementById('difficultySelect').addEventListener('change', () => {
       if (state.phase === 'planning') {
@@ -2544,31 +2519,13 @@
     });
     document.getElementById('restartGameBtn').addEventListener('click', () => {
       audio.playClick(600);
-      initGame();
+      initGame(null,state.currentMissionData.front);
     });
 
     document.getElementById('nextMissionBtn').addEventListener('click', () => {
+      if (!state.victoryLocked) return;
       audio.playClick(680);
-      const currentIdx = parseInt(state.currentMissionKey, 10);
-      if (!isNaN(currentIdx) && currentIdx < CAMPAIGN_MISSIONS.length - 1) {
-        initGame(String(currentIdx + 1));
-      } else {
-        initGame('procedural');
-      }
+      const idx = Number(state.currentMissionKey);
+      if (state.currentMissionKey === 'procedural') initGame(null,state.currentMissionData.front);
+      else if (CampaignMenu.hasNext(idx)) initGame(String(idx + 1),state.currentMissionData.front);
     });
-
-    // --- AVVIO INIZIALE ---
-    let campaignStarted = false;
-    for (const [id,front] of [['chooseAllied','allied'],['chooseAxis','axis']]) {
-      document.getElementById(id).addEventListener('click', () => {
-        if(campaignStarted)return;
-        document.getElementById('frontSelect').value=front;
-        try {
-          populateMissionDropdown();initGame();
-          campaignStarted=true;document.getElementById('campaignFrontModal').hidden=true;
-          requestAnimationFrame(gameLoop);
-        } catch(error) {
-          document.getElementById('campaignStartError').textContent='Impossibile avviare: '+(error?.message||'errore inatteso');
-        }
-      });
-    }

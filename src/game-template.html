@@ -15,6 +15,71 @@
     @media (orientation:landscape) and (max-height:549px) {
       .painted-chart footer > div { margin-right:0; }
     }
+    .mission-link,#campaignOptions summary,#campaignBack{
+      padding:9px 13px;border:1px solid #c5aa6f88;border-radius:6px;color:#ffe1a0;
+      font:600 13px Inter,sans-serif;cursor:pointer;background:#10292b
+    }
+    #campaignFrontModal{
+      position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;
+      overflow:auto;overscroll-behavior:contain;touch-action:pan-y;color:#f8efd9;
+      background:radial-gradient(ellipse at 50% 0,#294647,transparent 85%),#0c1a1d;
+      padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(30px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))
+    }
+    .campaign-sheet{max-width:1070px;margin:auto}
+    .campaign-nav,.campaign-log,#campaignActs h2{display:flex;align-items:center;gap:14px}
+    .campaign-nav{margin:0 0 14px}
+    .campaign-nav h1{margin-right:auto;font:900 clamp(18px,3vw,30px) Cinzel,Georgia,serif;letter-spacing:.04em}
+    #campaignOptions{position:relative;z-index:2}
+    #campaignOptions summary{list-style:none}
+    #campaignOptions summary::-webkit-details-marker{display:none}
+    .campaign-options{position:absolute;right:0;top:calc(100% + 6px);width:min(310px,88vw);padding:16px;background:#142b2e;border:1px solid #ad9361;border-radius:8px;box-shadow:0 16px 40px #0009;max-height:calc(100dvh - 92px);overflow:auto;touch-action:pan-y}
+    .campaign-options label{display:flex;justify-content:space-between;align-items:center}
+    #frontSelect{padding:10px;background:#091d20;border:1px solid #988359;border-radius:4px;color:#ffdc91}
+    .campaign-options p{font-size:12px;color:#bdcdca;margin:10px 0 20px}
+    #campaignTrials button{width:100%;text-align:left;padding:11px 0;border-top:1px solid #ffffff26;font-size:13px}
+    .campaign-banner{position:relative;isolation:isolate;border:1px solid #bca577;border-radius:10px;overflow:hidden;background:#102226}
+    #campaignArt,.campaign-banner:before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%;z-index:-2}
+    .campaign-banner:before{content:'';background:linear-gradient(90deg,#0c2123 0%,#10292ce6 25%,#10292c11 75%);z-index:-1}
+    .campaign-banner>div{padding:clamp(20px,3vw,36px)}
+    #campaignStatus,#campaignActs h2 span,.campaign-options h2,.mission-grid small{
+      font:700 11px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#dfc48d
+    }
+    #campaignTarget{font:700 clamp(25px,3.4vw,40px)/1.12 Georgia,serif;margin:8px 0 20px;text-shadow:0 2px 6px #0009}
+    #campaignPlay{font-weight:750;color:#20281e;background:linear-gradient(#ffe1a2,#e7b864);padding:12px 21px;border-radius:5px;box-shadow:0 3px 8px #0005}
+    #campaignStartError{color:#ffb6a4}
+    .campaign-log{justify-content:space-between;color:#e3ddc8;font-size:14px;border-bottom:1px solid #e6d6a838}
+    #campaignSchool{min-height:48px}
+    .campaign-stars,#campaignTotals{color:#f8ce78}
+    .campaign-stars{letter-spacing:2px;font-size:17px}
+    #campaignActs h2{margin:20px 0 10px}
+    #campaignActs h2 strong{font:600 21px Georgia,serif}
+    .mission-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+    .mission-grid button{display:flex;flex-direction:column;align-items:start;text-align:left;gap:7px;padding:14px;border-radius:7px;border:1px solid #9db8ac66;background:linear-gradient(135deg,#324e4c,#1c3435)}
+    .mission-grid b{font:600 17px/1.16 Georgia,serif;margin-bottom:auto}
+    .mission-grid button[aria-current]{border-color:#e8c27d;box-shadow:inset 0 3px #e8c27d}
+    .mission-grid button:disabled{background:#11242777;border-color:#94b1b128;color:#a6b6b5}
+    .mission-grid :disabled :is(small,span){color:#849a99}
+    #campaignFrontModal button:enabled:hover,#campaignOptions summary:hover{filter:brightness(1.2);border-color:#edcd8c}
+    #campaignFrontModal :focus-visible{outline:2px solid ivory;outline-offset:3px}
+    @media(max-width:410px){
+      .campaign-nav{flex-wrap:wrap}
+      #campaignOptions{margin-left:auto}
+      #resultActions{flex-wrap:wrap}
+      #resultMissions{flex-basis:100%}
+      #campaignFrontModal .campaign-log{font-size:11px}
+    }
+    @media(max-width:760px){
+      .campaign-nav,.campaign-log,#campaignActs h2{gap:7px}
+      #campaignOptions summary,#campaignBack{padding:11px 8px;font-size:12px}
+      .campaign-log{font-size:12px;flex-wrap:wrap}
+      .campaign-stars{font-size:15px}
+      #campaignActs h2 strong{font-size:18px}
+      .mission-grid{grid-template-columns:repeat(2,1fr);gap:8px}
+      .mission-grid button{padding:12px}
+      .mission-grid button:last-child:nth-child(odd){grid-column:span 2}
+      .campaign-banner:before{background:linear-gradient(90deg,#081e22f5,#081e2255)}
+      #campaignTarget{max-width:80%}
+    }
   </style>
   <style>
     * {
@@ -85,7 +150,7 @@
     .safe-bottom {
       padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
     }
-  @media(max-width:600px){.mobile-menu-button{display:block;position:absolute;top:68px;left:12px;width:42px;height:42px;border-radius:12px;pointer-events:auto;color:#f5e8ca;font-size:20px}#quickControls{display:none;position:absolute;top:116px;left:12px;padding:8px;background:#1f2420;border:1px solid #ba9454;border-radius:12px;z-index:25}#quickControls.mobile-open{display:flex}}@media(min-width:601px){.mobile-menu-button{display:none}}#radioModal[hidden]{display:none!important}#radioModal{position:fixed;inset:0;z-index:75;display:grid;place-items:center;padding:24px;background:rgba(9,17,17,.75)}.radio-card{width:min(100%,430px);padding:26px;text-align:center;background:linear-gradient(145deg,#34453d,#1b2622);border:2px solid #c5aa6f;border-radius:16px;box-shadow:0 12px 40px #000b;color:#f5e8ca}.radio-signal{color:#e4c57f;font-size:26px;letter-spacing:5px}.radio-eyebrow{font:700 11px system-ui;letter-spacing:.18em;color:#d9bd80}.radio-card h2{font:700 24px Georgia,serif;color:#f2d89e;margin:12px 0}.radio-card #radioMessage{font:18px/1.5 Georgia,serif}.radio-card button{margin-top:22px;padding:12px 28px;min-height:48px;font-weight:700}#campaignFrontModal[hidden]{display:none!important}#campaignFrontModal{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:24px;background:rgba(9,17,17,.83)}.front-choices{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:24px}.front-choices button{padding:14px 24px;min-width:135px}#frontSelect[hidden]{display:none!important}#victoryStars[hidden]{display:none!important}.victory-stars{display:flex;justify-content:center;align-items:center;gap:5px;margin:12px 0;color:#e8bc54;font-size:clamp(48px,12vw,76px);line-height:1;text-shadow:0 3px 0 #7b4e17,0 5px 16px #db9f4590}.victory-stars .empty{color:#55504b;text-shadow:0 2px 0 #201b17}.victory-stars span:nth-child(2){transform:translateY(-8px) scale(1.12)} .briefing-guide{margin:14px 0;padding:12px;border:1px solid #827657;border-radius:10px;background:#1a2622;color:#f6edda}.briefing-guide h3{font-weight:bold;font-size:13px;color:#edcf83;margin-bottom:8px}.briefing-guide p{font-size:14px;line-height:1.45;margin-top:8px}.briefing-guide-canvas{display:block;width:100%;height:auto;border-radius:6px}.briefing-force{margin:8px 0;padding:10px;border:1px solid #7e795e;border-radius:10px;background:#1a2622}.briefing-force.enemy{background:#2a2420}.briefing-force h3{font-size:12px;letter-spacing:.08em;color:#e8d9ae;margin-bottom:8px}.briefing-force-row{display:flex;gap:10px;align-items:center;margin:4px 0;color:#f6edda;font-size:14px}.briefing-force-row p{font-size:13px;line-height:1.4;color:#d8d0bb}.briefing-quantity{color:#e5c985}.briefing-force-icon{width:110px;flex:none;color:#b9c9a8}.briefing-plane{display:block;width:110px;height:102px}.briefing-force.enemy .briefing-force-icon{color:#d8a996} @media (max-width: 600px) {
+  @media(max-width:600px){.mobile-menu-button{display:block;position:absolute;top:68px;left:12px;width:42px;height:42px;border-radius:12px;pointer-events:auto;color:#f5e8ca;font-size:20px}#quickControls{display:none;position:absolute;top:116px;left:12px;padding:8px;background:#1f2420;border:1px solid #ba9454;border-radius:12px;z-index:25}#quickControls.mobile-open{display:flex}}@media(min-width:601px){.mobile-menu-button{display:none}}#radioModal[hidden]{display:none!important}#radioModal{position:fixed;inset:0;z-index:75;display:grid;place-items:center;padding:24px;background:rgba(9,17,17,.75)}.radio-card{width:min(100%,430px);padding:26px;text-align:center;background:linear-gradient(145deg,#34453d,#1b2622);border:2px solid #c5aa6f;border-radius:16px;box-shadow:0 12px 40px #000b;color:#f5e8ca}.radio-signal{color:#e4c57f;font-size:26px;letter-spacing:5px}.radio-eyebrow{font:700 11px system-ui;letter-spacing:.18em;color:#d9bd80}.radio-card h2{font:700 24px Georgia,serif;color:#f2d89e;margin:12px 0}.radio-card #radioMessage{font:18px/1.5 Georgia,serif}.radio-card button{margin-top:22px;padding:12px 28px;min-height:48px;font-weight:700}#campaignFrontModal[hidden]{display:none!important}#victoryStars[hidden]{display:none!important}.victory-stars{display:flex;justify-content:center;align-items:center;gap:5px;margin:12px 0;color:#e8bc54;font-size:clamp(48px,12vw,76px);line-height:1;text-shadow:0 3px 0 #7b4e17,0 5px 16px #db9f4590}.victory-stars .empty{color:#55504b;text-shadow:0 2px 0 #201b17}.victory-stars span:nth-child(2){transform:translateY(-8px) scale(1.12)} .briefing-guide{margin:14px 0;padding:12px;border:1px solid #827657;border-radius:10px;background:#1a2622;color:#f6edda}.briefing-guide h3{font-weight:bold;font-size:13px;color:#edcf83;margin-bottom:8px}.briefing-guide p{font-size:14px;line-height:1.45;margin-top:8px}.briefing-guide-canvas{display:block;width:100%;height:auto;border-radius:6px}.briefing-force{margin:8px 0;padding:10px;border:1px solid #7e795e;border-radius:10px;background:#1a2622}.briefing-force.enemy{background:#2a2420}.briefing-force h3{font-size:12px;letter-spacing:.08em;color:#e8d9ae;margin-bottom:8px}.briefing-force-row{display:flex;gap:10px;align-items:center;margin:4px 0;color:#f6edda;font-size:14px}.briefing-force-row p{font-size:13px;line-height:1.4;color:#d8d0bb}.briefing-quantity{color:#e5c985}.briefing-force-icon{width:110px;flex:none;color:#b9c9a8}.briefing-plane{display:block;width:110px;height:102px}.briefing-force.enemy .briefing-force-icon{color:#d8a996} @media (max-width: 600px) {
       header.safe-top { flex-wrap: wrap; }
       header.safe-top > div:first-child { width: 100%; justify-content: space-between; }
       header.safe-top > div:last-child { margin-left: auto; }
@@ -137,11 +202,7 @@
       </div>
 
       <!-- Selettore Missione / Campagna -->
-      <select id="missionSelect" aria-label="Seleziona Missione" class="bg-stone-900/90 text-amber-200 border border-amber-700/70 rounded-xl px-2 py-1 text-xs font-semibold focus:outline-none max-w-[145px] sm:max-w-[220px]">
-        <!-- Popolato dinamicamente con le missioni della campagna -->
-      </select>
-
-      <select id="frontSelect" hidden aria-label="Fronte" class="bg-stone-900/90 text-amber-200 border border-amber-700/70 rounded-xl px-2 py-1 text-xs"><option value="allied">Alleati</option><option value="axis">Asse</option></select>
+      <button id="openMissions" class="mission-link">Missioni</button>
       <!-- Selettore Difficoltà -->
       <select id="difficultySelect" aria-label="Difficoltà IA" class="bg-stone-900/90 text-amber-200 border border-amber-700/70 rounded-xl px-2 py-1 text-xs font-semibold focus:outline-none hidden sm:block">
         <option value="cadetto">Recluta (Rotte IA visibili)</option>
@@ -254,9 +315,39 @@
   <section id="radioModal" hidden role="dialog" aria-modal="true" aria-labelledby="radioTitle" aria-describedby="radioMessage">
     <div class="radio-card"><div class="radio-signal" aria-hidden="true">◉ · · ·</div><p class="radio-eyebrow">COMUNICAZIONE RADIO</p><h2 id="radioTitle"></h2><p id="radioMessage"></p><button id="radioContinue" class="brass-btn">RICEVUTO</button></div>
   </section>
-  <section id="campaignFrontModal" role="dialog" aria-modal="true" aria-labelledby="campaignFrontTitle"><div class="radio-card"><p class="radio-eyebrow">ACES OF ’42 · CAMPAGNA</p><h2 id="campaignFrontTitle">SCEGLI IL TUO FRONTE</h2><p>Guiderai questo schieramento per tutta la campagna.</p><p id="campaignStartError" role="alert"></p><div class="front-choices"><button id="chooseAllied" class="brass-btn">ALLEATI</button><button id="chooseAxis" class="brass-btn">ASSE</button></div></div></section>
+  <dialog id="campaignFrontModal" hidden aria-labelledby="campaignFrontTitle">
+    <div class="campaign-sheet">
+      <div class="campaign-nav">
+        <h1 id="campaignFrontTitle">Aces of ’42</h1>
+        <button id="campaignBack" hidden>← Torna</button>
+        <details id="campaignOptions">
+          <summary>Menu · <span id="frontName"></span> ▾</summary>
+          <div class="campaign-options">
+            <label>Fazione <select id="frontSelect"><option value="allied">Alleati</option><option value="axis">Asse</option></select></label>
+            <p>Le missioni sbloccate valgono per entrambi i fronti. Le stelle sono separate.</p>
+            <h2>Laboratorio</h2>
+            <div id="campaignTrials"></div>
+          </div>
+        </details>
+      </div>
+      <div class="campaign-banner">
+        <img id="campaignArt" alt="">
+        <div>
+          <p id="campaignStatus"></p>
+          <h2 id="campaignTarget"></h2>
+          <button id="campaignPlay"></button>
+        </div>
+      </div>
+      <p id="campaignStartError" role="alert"></p>
+      <div class="campaign-log">
+        <button id="campaignSchool"></button>
+        <span id="campaignTotals"></span>
+      </div>
+      <div id="campaignActs"></div>
+    </div>
+  </dialog>
   <section id="chapterIntro" hidden role="dialog" aria-modal="true" aria-labelledby="chapterTitle">
-    <div class="chapter-card"><p id="chapterPeriod" class="chapter-period"></p><h1 id="chapterTitle"></h1><div class="chapter-rule" aria-hidden="true">◆</div><p id="chapterStory" class="chapter-story"></p><button id="chapterContinue" class="brass-btn">CONTINUA →</button></div>
+    <div class="chapter-card"><p id="chapterPeriod" class="chapter-period"></p><h1 id="chapterTitle"></h1><div class="chapter-rule" aria-hidden="true">◆</div><p id="chapterStory" class="chapter-story"></p><button id="introMissions" class="mission-link">Missioni</button> <button id="chapterContinue" class="brass-btn">CONTINUA →</button></div>
   </section>
   <!-- Modale Briefing Pre-Missione -->
   <div id="briefingModal" class="fixed inset-0 z-40 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
@@ -268,7 +359,7 @@
           </span>
           <h2 id="briefingTitle" class="font-steampunk text-lg sm:text-xl font-black text-amber-200">1. Scogliere di Dover</h2>
         </div>
-        <span class="text-2xl">🗺️</span>
+        <button id="briefingMissions" class="mission-link">Missioni</button>
       </div>
 
       <img id="chapterOneArt" hidden alt="Illustrazione: caccia sopra il Canale e bombardieri in lontananza" src="data:image/png;base64,@@CHAPTER_ART@@" style="display:block;width:100%;height:100px;object-fit:cover;border-radius:10px;margin-bottom:12px" />
@@ -317,7 +408,8 @@
       <div id="victoryChoice" hidden style="margin-bottom:12px;display:flex;gap:8px">
         <button id="continueVictory" class="flex-1 py-3 rounded-xl bg-stone-800 border border-amber-700 font-bold text-xs">CONTINUA A COMBATTERE</button>
       </div>
-      <div class="flex items-center gap-2">
+      <div id="resultActions" class="flex items-center gap-2">
+        <button id="resultMissions" class="mission-link">Missioni</button>
         <button id="restartGameBtn" class="flex-1 py-3 rounded-2xl bg-stone-800 border border-amber-700/60 text-amber-200 font-steampunk font-bold uppercase tracking-wider text-xs">
           Ripeti ↺
         </button>
@@ -364,6 +456,8 @@ MissileRuntime.connect();
 </script>
 <script>var CHAPTERS=@@CHAPTERS@@;
 @@MODULE:chapter-intro.js@@
-ChapterIntro.connect();</script>
+ChapterIntro.connect();
+@@MODULE:campaign-menu.js@@
+CampaignMenu.open();</script>
 </body>
 </html>

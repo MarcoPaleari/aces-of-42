@@ -64,11 +64,25 @@ var MissionRuntime = (() => {
     ctx.restore();
   }
   function init(m){radioQueue=[];announced=new Set();document.getElementById('radioModal').hidden=true;state.lastAirEngagementTurn=0;state.gasClouds=[];state.victoryAtStart=false;state.currentMissionData=m;state.victoryLocked=false;state.victoryStars=0;state.continuingVictory=false;const b=document.getElementById('finishAfterVictory');if(b)b.hidden=true;}
-  function saveBest(){
-    const id=state.currentMissionData?.progressId||state.currentMissionData?.id;if(!id)return;
-    try {const key='aces.missionStars.v1',data=JSON.parse(localStorage.getItem(key)||'{}');data[id]=Math.max(data[id]||0,state.victoryStars);localStorage.setItem(key,JSON.stringify(data));const select=document.getElementById('missionSelect'),value=select.value;populateMissionDropdown();select.value=value;}catch{}
+  const scoreKey='aces.missionStars.v1', sessionScores={};
+  function scores(){
+    try { return JSON.parse(localStorage.getItem(scoreKey)) || {}; }
+    catch { return {}; }
   }
-  function best(m){try{const front=document.getElementById('frontSelect')?.value;const id=front==='axis'&&m.axisBriefing?m.id+':axis':m.id;return JSON.parse(localStorage.getItem('aces.missionStars.v1')||'{}')[id]||0;}catch{return 0;}}
+  function score(data,id){
+    const value=data[id];
+    return Math.max(sessionScores[id]||0, Number.isInteger(value)&&value>=1&&value<=3 ? value : 0);
+  }
+  function saveBest(){
+    const id=state.currentMissionData?.progressId||state.currentMissionData?.id;
+    if(!id)return;
+    const data=scores();
+    sessionScores[id]=Math.max(score(data,id),state.victoryStars);
+    try { localStorage.setItem(scoreKey,JSON.stringify({...data,...sessionScores})); } catch {}
+  }
+  function best(m,front=document.getElementById('frontSelect')?.value){
+    return score(scores(),front==='axis'&&m.axisBriefing ? m.id+':axis' : m.id);
+  }
   function controls(choice){
     document.getElementById('restartGameBtn').hidden=false;
     document.getElementById('nextMissionBtn').hidden=false;

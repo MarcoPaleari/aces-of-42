@@ -13,8 +13,8 @@ test('the first act attack reverses the ground objective and waits for later bom
  assert.equal(a.objective.type,'raid');assert.equal(a.objective.attackerTeam,'player');assert.equal(c.MissionRules.outcome(s),null);
  s.groundUnits.find(g=>g.id==='citta').alive=false;assert.equal(c.MissionRules.outcome(s),'victory');
 });
-test('front selection occurs only on entering the game',()=>{
- const game=readFileSync('gioco.html','utf8');assert.ok(game.includes('id="campaignFrontModal"'));assert.ok(game.includes('id="chooseAllied"'));assert.ok(game.includes('id="chooseAxis"'));assert.ok(!game.includes('id="briefingFrontSelect"'));assert.ok(!game.includes('id="chapterFrontSelect"'));
+test('front selection belongs to the campaign menu',()=>{
+ const game=readFileSync('gioco.html','utf8');assert.ok(game.includes('id="campaignFrontModal"'));assert.ok(game.includes('id="campaignPlay"'));assert.ok(game.includes('id="frontSelect"'));assert.ok(game.includes('id="campaignStartError"'));assert.ok(!game.includes('id="briefingFrontSelect"'));assert.ok(!game.includes('id="chapterFrontSelect"'));
 });
 test('campaign revisions add coastal defences, space, and a delayed pursuit',()=>{
  const get=id=>campaign.find(m=>m.id===id);

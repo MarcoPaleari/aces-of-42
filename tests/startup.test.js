@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
-function startGame(){
+function startGame(saved={}){
  const nodes={},noop=()=>{};let next=0;
  function node(id){
   if(nodes[id])return nodes[id];
@@ -12,23 +12,24 @@ function startGame(){
    getContext:()=>new Proxy({measureText:()=>({width:20}),canvas:{width:800,height:600}},{get:(obj,key)=>key in obj?obj[key]:noop,set:(obj,key,val)=>(obj[key]=val,true)})};
  }
  const document={getElementById:node,createElement:()=>node('created'+next++),querySelector:selector=>({getBoundingClientRect:()=>selector==='header'?{bottom:60}:{top:context.window.innerHeight-130}}),querySelectorAll:()=>[],addEventListener:noop,body:node('body')};
- const context={console,document,getComputedStyle:()=>({getPropertyValue:()=>''}),window:{addEventListener(event,callback){this['on'+event]=callback},devicePixelRatio:1,innerWidth:800,innerHeight:600},Image:class{},Audio:class{addEventListener(){}},localStorage:{getItem:()=>null,setItem:noop},requestAnimationFrame:noop,setTimeout:noop,performance:{now:()=>0},Math};
+ const context={console,document,getComputedStyle:()=>({getPropertyValue:()=>''}),window:{addEventListener(event,callback){this['on'+event]=callback},devicePixelRatio:1,innerWidth:800,innerHeight:600},Image:class{},Audio:class{addEventListener(){}},localStorage:{getItem:key=>Object.hasOwn(saved,key)?saved[key]:null,setItem:(key,value)=>{saved[key]=String(value)},removeItem:key=>{delete saved[key]}},requestAnimationFrame:noop,setTimeout:noop,performance:{now:()=>0},Math};
  context.window.document=document;vm.createContext(context);
  const html=readFileSync('gioco.html','utf8');for(const match of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))if(match[1].trim())vm.runInContext(match[1],context);
  return {nodes,context};
 }
-for(const [button,front] of [['chooseAllied','allied'],['chooseAxis','axis']])test(`game starts with ${front} before the window load event`,()=>{
- const {nodes,context}=startGame();assert.equal(typeof nodes[button].onclick,'function');nodes[button].onclick();assert.equal(nodes.frontSelect.value,front);assert.equal(nodes.campaignFrontModal.hidden,true);
+function play(nodes,front='allied'){if(front==='axis'){nodes.frontSelect.value='axis';nodes.frontSelect.onchange();}nodes.campaignPlay.onclick();}
+for(const front of ['allied','axis'])test(`game starts with ${front} before the window load event`,()=>{
+ const {nodes,context}=startGame();assert.equal(typeof nodes.campaignPlay.onclick,'function');play(nodes,front);assert.equal(nodes.frontSelect.value,front);assert.equal(nodes.campaignFrontModal.hidden,true);
  assert.equal(vm.runInContext('state.currentMissionData.front',context),front);assert.equal(nodes.briefingModal.hidden,false);
 });
 test('a failed initialization can be retried without reloading',()=>{
  const {nodes,context}=startGame();vm.runInContext('this.savedInit=initGame; initGame=()=>{throw new Error("test failure")}',context);
- nodes.chooseAllied.onclick();assert.match(nodes.campaignStartError.textContent,/test failure/);assert.notEqual(nodes.campaignFrontModal?.hidden,true);
- vm.runInContext('initGame=this.savedInit',context);nodes.chooseAllied.onclick();assert.equal(nodes.campaignFrontModal.hidden,true);
+ play(nodes);assert.match(nodes.campaignStartError.textContent,/test failure/);assert.notEqual(nodes.campaignFrontModal?.hidden,true);
+ vm.runInContext('initGame=this.savedInit',context);play(nodes);assert.equal(nodes.campaignFrontModal.hidden,true);
 });
 
 test('switching missions applies map dimensions and restores the default size',()=>{
- const {nodes,context}=startGame();nodes.chooseAllied.onclick();
+ const {nodes,context}=startGame();play(nodes);
  vm.runInContext("initGame(String(CAMPAIGN_MISSIONS.findIndex(m=>m.id==='atto2-ritorno')))",context);
  assert.equal(vm.runInContext('MAP_WIDTH',context),3840);assert.equal(vm.runInContext('MAP_HEIGHT',context),2560);
  vm.runInContext("initGame('procedural')",context);assert.equal(vm.runInContext('MAP_WIDTH',context),2560);assert.equal(vm.runInContext('MAP_HEIGHT',context),1920);
@@ -38,7 +39,7 @@ test('switching missions applies map dimensions and restores the default size',(
 for(const front of ['allied','axis']) test(`large mission keeps ${front} aircraft and handle visible on mission change and rotation`,()=>{
  const {nodes,context}=startGame();
  context.window.innerWidth=390;context.window.innerHeight=844;context.window.onresize();
- nodes[front==='allied'?'chooseAllied':'chooseAxis'].onclick();
+ play(nodes,front);
  const check=()=>{
   const points=vm.runInContext('(()=>{const p=getSelectedPlane();return [worldToScreen(p.x,p.y),worldToScreen(p.plan.endX,p.plan.endY)]})()',context);
   for(const p of points){assert.ok(p.x>=29.99 && p.x<=context.window.innerWidth-29.99,`x=${p.x}`);assert.ok(p.y>=89.99 && p.y<=context.window.innerHeight-159.99,`y=${p.y}`)}
@@ -49,4 +50,52 @@ for(const front of ['allied','axis']) test(`large mission keeps ${front} aircraf
  vm.runInContext("initGame(String(CAMPAIGN_MISSIONS.findIndex(m=>m.id==='atto2-fuga')))",context);check();
  context.window.innerWidth=844;context.window.innerHeight=390;context.window.onresize();check();
  context.window.innerWidth=390;context.window.innerHeight=844;context.window.onresize();check();
+});
+
+const starsKey='aces.missionStars.v1';
+test('campaign menu defaults to allies and enforces persisted shared unlocks',()=>{
+ const saved={}, {nodes,context}=startGame(saved);
+ const run=code=>vm.runInContext(code,context);
+ const first=run('CAMPAIGN_MISSIONS[0].id');
+ assert.equal(nodes.frontSelect.value,'allied');
+ run('CampaignMenu.open()');
+ run("CampaignMenu.launch('1')");
+ assert.notEqual(run('state.currentMissionKey'),'1');
+ for(const front of ['allied','axis'])for(const scoreFront of ['allied','axis'])for(const stars of [1,2,3]){
+  saved[starsKey]=JSON.stringify({[first+(scoreFront==='axis'?':axis':'')]:stars});
+  nodes.frontSelect.value=front;nodes.frontSelect.onchange();
+  run('CampaignMenu.open()');run("CampaignMenu.launch('0')");
+  assert.equal(run('state.currentMissionKey'),'0');
+  run('CampaignMenu.open()');run("CampaignMenu.launch('1')");
+  assert.equal(run('state.currentMissionKey'),'1',`${stars} stars on ${scoreFront} unlock ${front}`);
+ }
+});
+test('the last won scenario remains playable after reopening the campaign',()=>{
+ const saved={}, {context}=startGame(saved),run=code=>vm.runInContext(code,context);
+ const first=run('CAMPAIGN_MISSIONS[0].id'),second=run('CAMPAIGN_MISSIONS[1].id');
+ saved[starsKey]=JSON.stringify({[first]:1,[second+':axis']:2});
+ run('CampaignMenu.open()');run("CampaignMenu.launch('1')");
+ assert.equal(run('state.currentMissionKey'),'1');
+});
+
+test('legacy saves with gaps unlock through the next mission but cannot skip it',()=>{
+ const {context,nodes}=startGame({[starsKey]:JSON.stringify({'atto2-ritorno:axis':2})});
+ const run=code=>vm.runInContext(code,context);
+ run("CampaignMenu.launch('9')");
+ assert.equal(nodes.campaignFrontModal.hidden,false);
+ nodes.campaignPlay.onclick();
+ assert.equal(run('state.currentMissionData.id'),'atto2-convoglio');
+ assert.equal(run('CampaignMenu.hasNext(8)'),false);
+ run("CampaignMenu.open();CampaignMenu.launch('2')");
+ assert.equal(run('state.currentMissionKey'),'2');
+});
+test('a completed campaign allows replay without advancing into the laboratory',()=>{
+ const scores=vm.runInContext('Object.fromEntries(CAMPAIGN_MISSIONS.filter(m=>!m.isTestScenario).map(m=>[m.id,2]))',startGame().context);
+ const saved={[starsKey]:JSON.stringify(scores)};
+ const {context,nodes}=startGame(saved);
+ assert.match(nodes.campaignPlay.textContent,/Rigioca/);
+ nodes.campaignPlay.onclick();
+ assert.equal(vm.runInContext('state.currentMissionKey',context),'1');
+ assert.equal(vm.runInContext('CampaignMenu.hasNext(10)',context),false);
+ assert.deepEqual(JSON.parse(saved[starsKey]),{...scores});
 });
