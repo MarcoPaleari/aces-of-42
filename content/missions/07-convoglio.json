@@ -8,7 +8,7 @@
   "mapImage": {
     "src": "content/grafica/malta/carta.webp",
     "showGrid": false,
-    "bounds": { "x": -320, "y": -468, "width": 4000, "height": 2400 }
+    "bounds": { "x": 0, "y": 0, "width": 2560, "height": 1920 }
   },
   "story": "Dalla cabina distingui tre scie bianche. In mezzo, la petroliera. Un fruscio in cuffia, poi la voce della torre. «Li vediamo anche noi. Portateli a casa.»",
   "objective": {

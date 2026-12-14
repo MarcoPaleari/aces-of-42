@@ -1,0 +1,46 @@
+<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Malta · Prove cartografiche</title>
+<style>
+*{box-sizing:border-box}body{background:#172d31;color:#f5eedb;font:15px system-ui;margin:0;padding:2vw 2.6vw}header,nav,section,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,footer{justify-content:space-between}small,b{font:bold 11px system-ui;letter-spacing:2px;color:#dac394}h1{font:normal 34px Georgia;margin:5px 0 0}nav{gap:0}button{background:none;color:inherit;padding:10px 15px;border:1px solid #536563;cursor:pointer;font:inherit}button.on,button:hover{background:#e8dbbc;color:#142d32}label{cursor:pointer;margin-left:18px}input{accent-color:#dec699}main{display:grid;grid-template-columns:repeat(3,1fr);gap:1.35vw;margin:22px 0 16px}article{min-width:0;background:#233b3d;border:1px solid #536563}section{padding:15px}b{border:1px solid #a79872;text-align:center;padding:6px 8px}h2{font:normal 23px Georgia;margin:0}p,footer{color:#bbccc7;font-size:14px}p{margin:0;padding:13px 15px;line-height:1.5}canvas{width:100%;display:block;cursor:zoom-in;aspect-ratio:4/5}main.single{display:block}main.single canvas{height:64vh;aspect-ratio:auto;cursor:pointer}footer button{padding:6px 12px} @media(max-width:850px){main{grid-template-columns:1fr}nav{row-gap:12px}body{padding:18px}h1{font-size:28px}button{padding:8px}label{margin-left:8px}}
+</style>
+<header><div><small>ACES OF ’42 &nbsp; / &nbsp; MALTA &nbsp; • &nbsp; II-3</small><h1>Malta · La città portuale</h1></div><nav><button class="on">Città alta</button><button>Porto</button><button>Carta intera</button><label><input id="units" type="checkbox" checked> Pedine</label></nav></header>
+<main></main><footer><span><a style="color:#dac394" href="./index.html">Apri il gioco</a> · Tocca la mappa o usa le frecce per passare da una versione all’altra.</span><button hidden id="back">Mostra la carta A</button></footer>
+<script>
+const assets={
+ nave:'content/grafica/nave.svg',
+ spitfire:'content/grafica/malta/spitfire.webp',
+ hurricane:'content/grafica/malta/hurricane.webp',
+ ju88:'content/grafica/malta/ju88.webp'
+},imgs={},main=document.querySelector('main'),nav=[...document.querySelectorAll('nav button')],names=['Carta A originale','Planimetria del porto'],desc=['Prima proposta','Piazza, vicoli e bastioni sul promontorio. Magazzini e corti lungo le banchine.'];
+let view=0,focusMap=1;
+const W=2560,H=1920,pi=Math.PI;
+const maps=[new Image(),new Image()];
+maps[0].src='content/grafica/malta/carta-a.webp';
+maps[1].src='content/grafica/malta/carta.webp';
+function render(){
+if(maps.some(m=>!m.naturalWidth))return;
+main.className=focusMap<0?'':'single';back.hidden=false;back.textContent=focusMap?'Mostra la carta A':'Mostra la nuova pianta';
+nav.forEach((b,i)=>b.className=i===view?'on':'');
+document.querySelectorAll('article').forEach((el,k)=>{
+el.hidden=focusMap>=0&&focusMap!==k;if(el.hidden)return;
+let a=el.querySelector('canvas');
+a.style.height=innerWidth<850?a.clientWidth*[.57,1.3,.75][view]+'px':'';
+let s=Math.min(2,devicePixelRatio*1.5);a.width=a.clientWidth*s;a.height=a.clientHeight*s;
+let c=a.getContext('2d'),w=a.width,h=a.height;
+let z=view==2?Math.min(w/W,h/H):Math.min(w/(view?820:720),h/(view?1070:400));
+let x=view!=2?0:Math.min(0,Math.max(w-W*z,w/2-(view==2?1280:1180)*z)),y=view!=2?0:Math.min(0,Math.max(h-H*z,h/2-(view==2?960:980)*z));
+if(w>W*z)x=(w-W*z)/2;if(h>H*z)y=(h-H*z)/2;
+c.setTransform(z,0,0,z,x,y);c.imageSmoothingQuality='high';c.drawImage(maps[k],0,0);c.beginPath();c.rect(0,0,W,H);c.clip();
+function sprite(name,x,y,width,angle){
+let im=imgs[name],height=width*im.height/im.width;c.save();c.translate(x,y);c.rotate(angle*pi/180);if(name!='nave'){c.shadowColor='#172e32aa';c.shadowOffsetX=16*z;c.shadowOffsetY=28*z;c.shadowBlur=6*z}
+c.drawImage(im,-width/2,-height/2,width,height);c.restore()}
+if(units.checked){
+for(let [x,y,w,r] of (view==2?[[1620,1350,138,209],[1440,1260,108,209],[1800,1440,108,209]]:[[405,463,108,194],[584,548,138,210],[766,658,108,210]]))sprite('nave',x,y,w,r);
+sprite('spitfire',525,346,121,-32);sprite('hurricane',372,845,122,-52);sprite('ju88',1040,686,161,155);sprite('spitfire',1540,1080,121,209)
+}
+})}
+function focusOn(i){focusMap=i;render()}
+names.forEach((n,i)=>{let el=document.createElement('article');el.innerHTML='<section><b>'+(['A','A+'][i])+'</b><h2>'+n+'</h2></section><canvas tabindex="0" aria-label="'+n+'"></canvas><p>'+desc[i]+'</p>';main.append(el);let a=el.querySelector('canvas');a.onclick=()=>focusOn(1-focusMap);a.onkeydown=e=>{if(e.key==='Enter')a.click()}});
+nav.forEach((b,i)=>b.onclick=()=>{view=i;render()});units.onchange=render;back.onclick=()=>focusOn(1-focusMap);window.onresize=render;
+window.onkeydown=e=>{if(e.key==='Escape')focusOn(1);if(e.key=='ArrowRight'||e.key=='ArrowLeft')focusOn(1-focusMap)};
+Promise.all(maps.map(m=>m.decode()).concat(Object.entries(assets).map(([name,url])=>{let im=imgs[name]=new Image();im.src=url;return im.decode()}))).then(render)
+</script></html>

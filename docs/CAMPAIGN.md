@@ -20,7 +20,9 @@ Il piano comprende **20 missioni in quattro atti**, cinque per atto. Sono giocab
 | 4. Nuove insegne | Proteggere lo sbarco | Distruggere la zona di sbarco |
 | 5. Tempesta sul porto | Difendere il porto eliminando i bombardieri | Distruggere il porto |
 
-Per gli atti III e IV sono proposti rispettivamente Italia ed Europa continentale. Restano da confermare i teatri e progettare le dieci missioni.
+Le [dieci schede degli atti III e IV](atti-iii-iv.md) propongono Italia ed Europa continentale. Sono in progettazione. La numerazione di campagna va da 11 a 20, senza contare la Scuola di volo.
+
+Per II-3 si possono [confrontare la carta A e la planimetria giocabile](../malta.html). La costa, le profondità e la città sono interpretazioni grafiche. La carta occupa le stesse coordinate del mondo di gioco, da (0, 0) a (2560, 1920).
 
 ## Punti da collaudare
 
