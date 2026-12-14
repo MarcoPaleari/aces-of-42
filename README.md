@@ -1,6 +1,6 @@
 # Aces of '42 — Cieli d'Europa
 
-Gioco tattico a turni ispirato a SteamBirds. Questa versione usa il motore e la grafica del prototipo originale, senza modificarne il file. Le missioni della campagna si trovano in `content/missions/`.
+Gioco tattico a turni ispirato a SteamBirds. Questa versione usa il motore e la grafica del prototipo originale, senza modificarne il file. La struttura e lo stato della campagna, con l’obiettivo effettivo delle missioni, sono riepilogati nella [fonte unica della campagna](docs/CAMPAIGN.md); le configurazioni si trovano in `content/missions/`.
 
 ## Giocare
 
@@ -18,7 +18,7 @@ La previsione è approssimata: valuta posizioni e opportunità di tiro, ma non s
 
 ## Modificare le missioni
 
-Modifica `content/missions/` per le missioni, `content/aircraft/` per i velivoli, `content/structures/` per il vocabolario delle strutture e `content/abilities.json` per i bonus. I cinque scenari sperimentali, incluso quello con missili, sono in `content/scenari-prova.json` e nel selettore hanno il prefisso «Prova»; non fanno parte del primo capitolo della campagna. Esegui `npm run build` con Node.js 20 o successivo. Lo script valida i riferimenti e genera `gioco.html` e `index.html`; usa il file originale come riferimento del motore e non lo modifica. Dopo ogni modifica esegui `npm test`. Il formato è descritto in [docs/missioni.md](docs/missioni.md).
+Modifica `content/missions/` per le missioni, `content/aircraft/` per i velivoli, `content/structures/` per il vocabolario delle strutture e `content/abilities.json` per i bonus. Il gioco contiene dieci missioni di campagna giocabili in due atti e consente di scegliere entrambe le prospettive; la Scuola di volo è separata. I cinque scenari sperimentali, incluso quello con missili, sono in `content/scenari-prova.json` e nel selettore hanno il prefisso «Prova»: appartengono al laboratorio, non alla campagna. Il traguardo deciso è di venti missioni in quattro atti, cinque per atto, oltre all’addestramento; gli atti III e IV sono ancora proposte. Consulta [docs/CAMPAIGN.md](docs/CAMPAIGN.md) per indice, stato e punti da collaudare. Esegui `npm run build` con Node.js 20 o successivo. Lo script valida i riferimenti e genera `gioco.html` e `index.html`; usa il file originale come riferimento del motore e non lo modifica. Dopo ogni modifica esegui `npm test`. Il formato è descritto in [docs/missioni.md](docs/missioni.md).
 
 Per ospitare il gioco online pubblica `index.html` su un hosting statico. `npm run serve` è facoltativo e serve soltanto per provarlo in locale; per giocare aprendo `gioco.html` non occorre.
 
@@ -32,7 +32,7 @@ Le istruzioni di lavoro per Codex e altri agenti sono in [AGENTS.md](AGENTS.md).
 
 ## Stato
 
-La campagna contiene un addestramento e quattro missioni del primo capitolo, episodi di fantasia ispirati alla Battaglia d'Inghilterra e al Blitz. Il bilanciamento richiede prove di gioco; i capitoli successivi restano da realizzare. La carta, le strutture e i bonus hanno ricevuto una prima revisione grafica; velivoli e altre risorse restano da affinare. Verifiche e limiti sono descritti in [docs/test.md](docs/test.md).
+Lo stato della campagna e i collaudi narrativi ancora da fare sono in [docs/CAMPAIGN.md](docs/CAMPAIGN.md). Verifiche tecniche e limiti sono descritti in [docs/test.md](docs/test.md); gli scenari di laboratorio restano distinti dalle missioni di campagna.
 
 Strutture, aerei e mappe possono usare immagini configurabili, incorporate nella build per l’uso offline: vedi [Immagini delle strutture](docs/missioni.md#immagini-delle-strutture) e [Immagini degli aerei e delle mappe](docs/missioni.md#immagini-degli-aerei-e-delle-mappe).
 

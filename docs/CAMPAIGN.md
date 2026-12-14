@@ -1,0 +1,33 @@
+# Campagna di Aces of ’42
+
+Il piano comprende **20 missioni in quattro atti**, cinque per atto. Sono giocabili le prime dieci, con prospettive Alleati e Asse. La Scuola di volo è separata. I cinque scenari «Prova» appartengono al laboratorio.
+
+## Atti e obiettivi attuali
+
+| I · I cieli d’Inghilterra (1940–1941) | Alleati | Asse |
+|---|---|---|
+| 1. Pattuglia sul Canale | Eliminare i caccia nemici | Eliminare i caccia nemici |
+| 2. Allarme sulla costa | Salvare la base eliminando i bombardieri | Distruggere la base |
+| 3. Il porto tra i rilievi | Salvare il deposito eliminando i bombardieri | Distruggere la base costiera |
+| 4. Corridoio sul Canale | Eliminare tutta la formazione nemica | Eliminare tutta la formazione nemica |
+| 5. La notte del Blitz | Salvare la città eliminando i bombardieri delle due ondate | Distruggere la città |
+
+| II · Mediterraneo (1942) | Alleati | Asse |
+|---|---|---|
+| 1. L’isola sotto attacco | Difendere la pista di Malta | Distruggere la pista |
+| 2. Ritorno alla base | Portare almeno un velivolo all’uscita ovest | Fermare tutti i fuggitivi prima dell’uscita |
+| 3. La rotta dei rifornimenti | Salvare la petroliera fino all’arrivo o eliminare gli attaccanti | Affondare la petroliera prima dell’arrivo |
+| 4. Nuove insegne | Proteggere lo sbarco | Distruggere la zona di sbarco |
+| 5. Tempesta sul porto | Difendere il porto eliminando i bombardieri | Distruggere il porto |
+
+Per gli atti III e IV sono proposti rispettivamente Italia ed Europa continentale. Restano da confermare i teatri e progettare le dieci missioni.
+
+## Punti da collaudare
+
+- **I-4**. Il briefing parla di fermare l’incursione prima della costa. La regola `eliminate_all` richiede di eliminare tutti gli avversari e non verifica il passaggio della costa. Allineare racconto e condizione di vittoria.
+- **II-3**. Con i dati di partenza di `d9ad654`, la simulazione isolata porta la petroliera in porto al turno 12. Il premio alleato per la rapidità richiede la conclusione entro il turno 9. Verificare in partita la vittoria anticipata e decidere se premiare anche la scorta fino all’arrivo.
+- Per entrambe le prospettive verificare in partita gli esiti, i rinforzi e le stelle. La presenza nel selettore conferma la disponibilità, il bilanciamento resta da provare.
+
+## Riferimenti
+
+Vedi [missioni](../content/missions/), [capitoli](../content/capitoli.json), [regole di vittoria](../src/mission-rules.js) e [scenari di prova](../content/scenari-prova.json). Le [schede dell’Atto II](atto-ii.md) contengono anche proposte di sviluppo. Le priorità sono nel [piano di lavoro](ROADMAP.md).
