@@ -11,8 +11,8 @@ function startGame(){
    querySelector(selector){return node(id+selector);},getBoundingClientRect:()=>({width:800,height:600,left:0,top:0}),
    getContext:()=>new Proxy({measureText:()=>({width:20}),canvas:{width:800,height:600}},{get:(obj,key)=>key in obj?obj[key]:noop,set:(obj,key,val)=>(obj[key]=val,true)})};
  }
- const document={getElementById:node,createElement:()=>node('created'+next++),querySelectorAll:()=>[],addEventListener:noop,body:node('body')};
- const context={console,document,window:{addEventListener:noop,devicePixelRatio:1,innerWidth:800,innerHeight:600},Image:class{},Audio:class{addEventListener(){}},localStorage:{getItem:()=>null,setItem:noop},requestAnimationFrame:noop,setTimeout:noop,performance:{now:()=>0},Math};
+ const document={getElementById:node,createElement:()=>node('created'+next++),querySelector:selector=>({getBoundingClientRect:()=>selector==='header'?{bottom:60}:{top:context.window.innerHeight-130}}),querySelectorAll:()=>[],addEventListener:noop,body:node('body')};
+ const context={console,document,getComputedStyle:()=>({getPropertyValue:()=>''}),window:{addEventListener(event,callback){this['on'+event]=callback},devicePixelRatio:1,innerWidth:800,innerHeight:600},Image:class{},Audio:class{addEventListener(){}},localStorage:{getItem:()=>null,setItem:noop},requestAnimationFrame:noop,setTimeout:noop,performance:{now:()=>0},Math};
  context.window.document=document;vm.createContext(context);
  const html=readFileSync('gioco.html','utf8');for(const match of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))if(match[1].trim())vm.runInContext(match[1],context);
  return {nodes,context};
@@ -33,4 +33,20 @@ test('switching missions applies map dimensions and restores the default size',(
  assert.equal(vm.runInContext('MAP_WIDTH',context),3840);assert.equal(vm.runInContext('MAP_HEIGHT',context),2560);
  vm.runInContext("initGame('procedural')",context);assert.equal(vm.runInContext('MAP_WIDTH',context),2560);assert.equal(vm.runInContext('MAP_HEIGHT',context),1920);
  vm.runInContext("initGame('0')",context);assert.equal(vm.runInContext('MAP_WIDTH',context),2560);assert.equal(vm.runInContext('MAP_HEIGHT',context),1920);
+});
+
+for(const front of ['allied','axis']) test(`large mission keeps ${front} aircraft and handle visible on mission change and rotation`,()=>{
+ const {nodes,context}=startGame();
+ context.window.innerWidth=390;context.window.innerHeight=844;context.window.onresize();
+ nodes[front==='allied'?'chooseAllied':'chooseAxis'].onclick();
+ const check=()=>{
+  const points=vm.runInContext('(()=>{const p=getSelectedPlane();return [worldToScreen(p.x,p.y),worldToScreen(p.plan.endX,p.plan.endY)]})()',context);
+  for(const p of points){assert.ok(p.x>=29.99 && p.x<=context.window.innerWidth-29.99,`x=${p.x}`);assert.ok(p.y>=89.99 && p.y<=context.window.innerHeight-159.99,`y=${p.y}`)}
+  if(context.window.innerWidth<context.window.innerHeight) assert.ok(points[0].x>=49.99 && points[0].x<=context.window.innerWidth-49.99);
+  const radar=vm.runInContext('miniRadarRect()',context);
+  for(const p of points) assert.ok(p.x<=radar.x-47.99 || p.x>=radar.x+radar.w+47.99 || p.y<=radar.y-47.99 || p.y>=radar.y+radar.h+47.99,`radar overlap: ${JSON.stringify(p)}`);
+ };
+ vm.runInContext("initGame(String(CAMPAIGN_MISSIONS.findIndex(m=>m.id==='atto2-fuga')))",context);check();
+ context.window.innerWidth=844;context.window.innerHeight=390;context.window.onresize();check();
+ context.window.innerWidth=390;context.window.innerHeight=844;context.window.onresize();check();
 });

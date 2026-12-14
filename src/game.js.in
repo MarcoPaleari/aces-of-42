@@ -599,8 +599,8 @@
 
       state.selectedPlaneId = state.planes.find(p => p.team === 'player').id;
       planEnemyTurns();
-      centerCameraOnAction();
       updateHUD();
+      centerCameraOnAction();
       document.getElementById('gameOverModal').classList.add('hidden');
       document.getElementById('gameOverModal').classList.remove('flex');
       TutorialCoach.startMission(missionData);
@@ -1025,6 +1025,55 @@
       const zoomX = canvas.width / spanX;
       const zoomY = canvas.height / spanY;
       state.camera.zoom = clamp(Math.min(zoomX, zoomY), 0.42, 1.05);
+
+      // Keep the selected aircraft and its route handle clear of the HUD when
+      // the minimum zoom cannot fit the entire battle in the available space.
+      const selected = getSelectedPlane();
+      if (!selected || !selected.plan) return;
+      const header = document.querySelector('header').getBoundingClientRect();
+      const footer = document.querySelector('footer').getBoundingClientRect();
+      const margin = 30;
+      const top = Math.min(canvas.height / 2, header.bottom + margin);
+      const bottom = Math.max(top, footer.top - margin);
+      const adjust = (a, b, low, high) => {
+        const min = Math.min(a, b), max = Math.max(a, b);
+        if (max - min > high - low) return (min + max - low - high) / 2;
+        if (min < low) return min - low;
+        if (max > high) return max - high;
+        return 0;
+      };
+      const plane = worldToScreen(selected.x, selected.y);
+      const handle = worldToScreen(selected.plan.endX, selected.plan.endY);
+      state.camera.x += adjust(plane.x, handle.x, margin, canvas.width - margin) / state.camera.zoom;
+      state.camera.y += adjust(plane.y, handle.y, top, bottom) / state.camera.zoom;
+
+      // The aircraft can be wider than its route handle, especially in portrait.
+      const planeMargin = canvas.width < canvas.height ? 50 : margin;
+      let p = worldToScreen(selected.x, selected.y);
+      let h = worldToScreen(selected.plan.endX, selected.plan.endY);
+      const left = Math.max(planeMargin - p.x, margin - h.x);
+      const right = Math.min(canvas.width - planeMargin - p.x, canvas.width - margin - h.x);
+      if (left <= right) state.camera.x -= clamp(0, left, right) / state.camera.zoom;
+
+      p = worldToScreen(selected.x, selected.y);
+      h = worldToScreen(selected.plan.endX, selected.plan.endY);
+      const radar = miniRadarRect();
+      const pad = 48; // Include the aircraft label and health bar below the radar.
+      const overlaps = q => q.x > radar.x - pad && q.x < radar.x + radar.w + pad && q.y > radar.y - pad && q.y < radar.y + radar.h + pad;
+      if (overlaps(p) || overlaps(h)) {
+        const candidates = [];
+        for (const q of [p, h]) {
+          candidates.push({x: radar.x - pad - q.x, y: 0}, {x: radar.x + radar.w + pad - q.x, y: 0},
+            {x: 0, y: radar.y - pad - q.y}, {x: 0, y: radar.y + radar.h + pad - q.y});
+        }
+        const fits = d => {
+          const a = {x:p.x+d.x, y:p.y+d.y}, b = {x:h.x+d.x, y:h.y+d.y};
+          return a.x >= planeMargin && a.x <= canvas.width-planeMargin && b.x >= margin && b.x <= canvas.width-margin &&
+            a.y >= top && a.y <= bottom && b.y >= top && b.y <= bottom && !overlaps(a) && !overlaps(b);
+        };
+        const move = candidates.filter(fits).sort((a,b) => Math.hypot(a.x,a.y)-Math.hypot(b.x,b.y))[0];
+        if (move) { state.camera.x -= move.x / state.camera.zoom; state.camera.y -= move.y / state.camera.zoom; }
+      }
     }
 
     // --- INPUT TOUCH & MOUSE ---
@@ -1746,12 +1795,16 @@
       }
     }
 
-    function drawMiniRadar() {
+    function miniRadarRect() {
       const w = canvas.width < 520 ? 116 : 152;
       const h = Math.round(w * (MAP_HEIGHT / MAP_WIDTH));
       const x = canvas.width - w - 12;
       const y = Math.max(66, (parseInt(getComputedStyle(document.documentElement).getPropertyValue('--sat')) || 0) + 64);
-      state.radarRect = { x, y, w, h };
+      return { x, y, w, h };
+    }
+
+    function drawMiniRadar() {
+      const {x, y, w, h} = state.radarRect = miniRadarRect();
 
       ctx.save();
       ctx.fillStyle = 'rgba(24, 20, 16, 0.88)';
@@ -1963,9 +2016,12 @@
       const gap = 52 / zoom;
       const anchor = worldToScreen(plane.plan.endX, plane.plan.endY);
       const halfWidth = (abilities.length - 1) * 26;
-      const centerX = clamp(anchor.x, 25 + halfWidth, canvas.width - 25 - halfWidth);
-      const above = anchor.y >= 95;
+      const radar = state.radarRect;
+      const above = anchor.y >= radar.y + 85;
       const centerY = clamp(anchor.y + (above ? -62 : 62), 25, canvas.height - 25);
+      const besideRadar = centerY - 25 < radar.y + radar.h && centerY + 25 > radar.y;
+      const rightEdge = besideRadar && radar.x >= 50 + halfWidth * 2 ? radar.x : canvas.width;
+      const centerX = clamp(anchor.x, 25 + halfWidth, rightEdge - 25 - halfWidth);
       const center = screenToWorld(centerX, centerY);
 
       ctx.save();
