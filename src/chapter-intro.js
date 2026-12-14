@@ -6,9 +6,11 @@ var ChapterIntro=(()=>{
     if(!current)return;
     el('chapterTitle').textContent=narrative.title;
     el('chapterPeriod').textContent=narrative.period;
+    el('chapterHistory').hidden=!narrative.history;
+    el('chapterHistory').textContent=narrative.history||'';
     el('chapterStory').textContent=narrative.story;
     el('briefingModal').hidden=true;el('briefingModal').classList.add('hidden');el('briefingModal').classList.remove('flex');
-    el('chapterIntro').hidden=false;el('chapterContinue').focus?.();
+    el('chapterIntro').hidden=false;el('chapterContinue').focus?.({preventScroll:true});el('chapterIntro').scrollTop=0;
   }
   function close(){
     el('chapterIntro').hidden=true;
@@ -21,7 +23,7 @@ var ChapterIntro=(()=>{
     if(current&&mission.front==='axis'&&current.axisStory)current={...current,story:current.axisStory};
     el('chapterReplay').hidden=!current;
     if(current&&current.firstMission===mission.id)open();
-    else if(current&&mission.story)open({title:mission.title,period:mission.sectorTag||current.period,story:mission.story});
+    else if(current&&mission.story)open({title:mission.title,period:mission.sectorTag||current.period,history:mission.history,story:mission.story});
     else showBriefing();
   }
   function connect(){el('chapterContinue').addEventListener('click',close);el('chapterReplay').addEventListener('click',()=>open());}

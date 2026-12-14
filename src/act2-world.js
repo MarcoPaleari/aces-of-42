@@ -1,8 +1,21 @@
-/* Movimento das navi, uscita dal settore e nube evasiva. */
+/* Movimento delle navi, uscita dal settore e nube evasiva. */
 var Act2World=(()=>{
+ // L’ingresso in porto decide l’esito. L’accostata prosegue nei fotogrammi del replay.
+ function dock(g,dt){
+  const berth=g.motion.berth;
+  if(!berth||g.docked)return;
+  const start=g.dockStart??={x:g.x,y:g.y};
+  const t=g.dockProgress=Math.min(1,(g.dockProgress||0)+dt/berth.duration);
+  const u=1-t,{a,b}=berth;
+  for(const k of ['x','y'])g[k]=u*u*u*start[k]+3*u*u*t*a[k]+3*u*t*t*b[k]+t*t*t*berth[k];
+  const tangent=k=>u*u*(a[k]-start[k])+2*u*t*(b[k]-a[k])+t*t*(berth[k]-b[k]);
+  g.heading=Math.atan2(tangent('y'),tangent('x'));
+  g.docked=t===1;
+ }
  function step(seconds,turnFraction){
   for(const g of state.groundUnits||[]){
-   if(!g.alive||g.arrived||!g.motion)continue;
+   if(!g.alive||!g.motion)continue;
+   if(g.arrived){dock(g,turnFraction);continue;}
    const {x,y,speed,arrivalRadius=8}=g.motion,dx=x-g.x,dy=y-g.y,d=Math.hypot(dx,dy),travel=Math.min(d,speed*turnFraction);
    if(d>0){g.x+=dx/d*travel;g.y+=dy/d*travel;}if(Math.hypot(x-g.x,y-g.y)<=arrivalRadius)g.arrived=true;
   }

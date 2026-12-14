@@ -166,6 +166,8 @@
     .chapter-card{width:min(100%,520px);padding:16px 0;text-align:center;color:#fff4d8;text-shadow:0 2px 4px #17201c,0 0 12px #17201c;font-family:Georgia,serif}
     #chapterFrontControl{display:block;color:#f2d89e;font:700 13px system-ui,sans-serif;margin-bottom:16px}#chapterFrontSelect{background:#26372e;border:1px solid #c5aa6f;border-radius:8px;color:#f5e8ca;padding:8px;margin-left:8px}.chapter-card h1{font-size:clamp(32px,8vw,52px);line-height:1.04;font-weight:bold;color:#fff0c8;margin:16px 0}
     .chapter-period{font:700 11px/1.5 system-ui,sans-serif;letter-spacing:.13em;color:#f8e5b3}.chapter-rule{color:#f3dcaa;border-bottom:1px solid #eed9ad;line-height:0;margin:24px 0 26px}
+    #chapterHistory{white-space:pre-line;font:clamp(16px,2vw,18px)/1.45 Georgia,serif}
+    #chapterHistory:not([hidden]) + .chapter-story{border-top:1px solid #d5bc7b80;padding-top:14px;margin-top:16px;color:#ffe0a2;font-style:italic}
     .chapter-story{font-size:clamp(16px,4.4vw,19px);line-height:1.55}.chapter-card button{margin-top:24px;padding:14px 18px;font:700 12px system-ui,sans-serif;letter-spacing:.06em;min-height:48px}
     #chapterReplay{display:block;color:#d9c99f;text-decoration:underline;font-size:12px;padding:10px 0;min-height:44px}.chapter-context{font-size:12px;color:#d9c99f;margin-bottom:12px}.chapter-context summary{cursor:pointer;min-height:32px}#chapterOneArt{display:none!important}#briefingModal>div{touch-action:pan-y}
     #replayTurnBtn,#replayResultBtn,#replayClose { padding:10px 12px; border:1px solid #c5aa6f; border-radius:10px; background:#283b32; color:#f5e8ca; font-weight:700; font-size:12px; }
@@ -308,7 +310,7 @@
         <li><strong class="text-violet-300">4. Caccia-Ricognitore Snello (Mosquito vs Bf 110):</strong> Il Mosquito è un bimotore leggero e affusolato in legno con cono ampio e <span class="text-violet-300 font-semibold">🌀 Barrel Roll</span> (-75% danni).</li>
         <li><strong class="text-sky-300">5. Nebbia di Guerra & Zone Radio:</strong> A difficoltà <em>Veterano</em> e <em>Asso</em> le rotte future del nemico sono segrete (visibili solo in <em>Recluta</em>). Nelle missioni costiere proteggi anche le zone radio dei porti!</li>
       </ul>
-      <div class="mt-4 border-t border-amber-800/60 pt-3"><label for="musicControl" class="text-xs font-bold text-amber-200">Colonna sonora</label><select id="musicControl" class="ml-2 bg-stone-900 text-amber-100 rounded-lg p-2 text-xs"><option value="shuffle">Automatica</option><option value="0">Heroic Age</option><option value="1">Evil March</option><option value="2">Malta</option><option value="off">Disattivata</option></select><label for="musicVolume" class="text-xs ml-2">Volume</label><input id="musicVolume" aria-label="Volume musica" type="range" min="0" max="100" value="35" class="w-20 align-middle"><p class="text-xs mt-2">Musiche: Kevin MacLeod · <a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p></div><button id="startPlayingBtn" class="brass-btn w-full mt-5 py-3 rounded-2xl font-steampunk font-bold uppercase tracking-wider text-sm">Torna ai Comandi</button>
+      <div class="mt-4 border-t border-amber-800/60 pt-3"><label for="musicControl" class="text-xs font-bold text-amber-200">Colonna sonora</label><select id="musicControl" class="ml-2 bg-stone-900 text-amber-100 rounded-lg p-2 text-xs"><option value="shuffle">Alterna i brani</option><option value="0">Heroic Age</option><option value="1">Evil March</option><option value="off">Disattivata</option></select><label for="musicVolume" class="text-xs ml-2">Volume</label><input id="musicVolume" aria-label="Volume musica" type="range" min="0" max="100" value="35" class="w-20 align-middle"><p class="text-xs mt-2">Musiche: Kevin MacLeod · <a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p></div><button id="startPlayingBtn" class="brass-btn w-full mt-5 py-3 rounded-2xl font-steampunk font-bold uppercase tracking-wider text-sm">Torna ai Comandi</button>
     </div>
   </div>
 
@@ -347,7 +349,7 @@
     </div>
   </dialog>
   <section id="chapterIntro" hidden role="dialog" aria-modal="true" aria-labelledby="chapterTitle">
-    <div class="chapter-card"><p id="chapterPeriod" class="chapter-period"></p><h1 id="chapterTitle"></h1><div class="chapter-rule" aria-hidden="true">◆</div><p id="chapterStory" class="chapter-story"></p><button id="introMissions" class="mission-link">Missioni</button> <button id="chapterContinue" class="brass-btn">CONTINUA →</button></div>
+    <div class="chapter-card"><p id="chapterPeriod" class="chapter-period"></p><h1 id="chapterTitle"></h1><div class="chapter-rule" aria-hidden="true">◆</div><p id="chapterHistory" hidden></p><p id="chapterStory" class="chapter-story"></p><button id="introMissions" class="mission-link">Missioni</button> <button id="chapterContinue" class="brass-btn">CONTINUA →</button></div>
   </section>
   <!-- Modale Briefing Pre-Missione -->
   <div id="briefingModal" class="fixed inset-0 z-40 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">

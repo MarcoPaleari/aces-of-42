@@ -608,7 +608,7 @@
 
       initCartographicWorld(missionData);
       MissionRuntime.init(missionData);
-      CampaignMusic.forMission(missionData.musicTrack);
+      CampaignMusic.forMission();
       MissileRuntime.init(missionData);
       state.pendingReinforcements = (missionData.reinforcements || []).map(w => ({...w, fleet:w.fleet.map(p=>({...p}))}));
 
@@ -1760,6 +1760,7 @@
           ctx.restore();continue;
         }
         TacticalPresentation.groundSymbol(ctx, g);
+        if(g.arrived && g.motion?.berth){ctx.restore();continue;}
         ctx.translate(g.x, g.y);
         if (state.currentMissionData?.visualTheme === 'painted' && g.motion) {
           const target=g.id===state.currentObjective.targetId;

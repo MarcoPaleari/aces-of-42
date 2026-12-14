@@ -317,7 +317,7 @@ var TacticalPresentation = (() => {
     ctx.save();ctx.translate(unit.x,unit.y);
     const configuredImage=structureImage(unit);
     if(configuredImage){
-      const spec=unit.image;ctx.rotate((spec.rotation||0)*Math.PI/180);
+      const spec=unit.image;ctx.rotate(unit.heading ?? (spec.rotation||0)*Math.PI/180);
       if(unit.motion && !unit.arrived){
         const stern=-spec.width*.42, end=stern-spec.width;
         const foam=ctx.createLinearGradient(stern,0,end,0);

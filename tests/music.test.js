@@ -23,10 +23,11 @@ test('remembers the mute preference and does not play when off',()=>{
   assert.equal(x.audio.plays,0);assert.equal(x.audio.pauses,1);
 });
 
-test('mission score loops in automatic mode and respects manual tracks and silence',()=>{
- const x=setup();
- x.music.forMission(2);assert.match(x.audio.src,/malta.mp3$/);assert.equal(x.audio.loop,true);
- x.music.forMission();assert.doesNotMatch(x.audio.src,/malta.mp3$/);
- const y=setup({'aces.music':'1'});y.music.forMission(2);assert.match(y.audio.src,/evil-march.mp3$/);
- const z=setup({'aces.music':'off'});z.music.forMission(2);assert.equal(z.audio.plays,0);
+test('old Malta preference returns to the original playlist and manual settings remain valid',()=>{
+ const x=setup({'aces.music':'2'});
+ x.music.forMission();assert.match(x.audio.src,/(heroic-age|evil-march).mp3$/);
+ const first=x.audio.src;x.audio.listeners.ended();assert.notEqual(x.audio.src,first);
+ assert.match(x.audio.src,/(heroic-age|evil-march).mp3$/);
+ const y=setup({'aces.music':'1'});y.music.forMission();assert.match(y.audio.src,/evil-march.mp3$/);
+ const z=setup({'aces.music':'off'});z.music.forMission();assert.equal(z.audio.plays,0);
 });

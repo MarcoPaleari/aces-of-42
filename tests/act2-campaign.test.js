@@ -50,3 +50,39 @@ test('Malta puts the tanker between two merchants and rewards the ships independ
  tanker.hp=0.69*tanker.maxHp;assert.equal(c.MissionRules.stars(s,m.stars),1);
  tanker.arrived=true;assert.equal(c.MissionRules.outcome(s),'victory');
 });
+
+test('Malta ships enter port, turn and settle at separate berths by the last replay frame',()=>{
+ const m=missions.find(x=>x.id==='atto2-convoglio'),state=make(m,'allied');
+ const world={state};vm.runInNewContext(readFileSync('src/act2-world.js','utf8'),world);
+ const ships=state.groundUnits.filter(g=>g.motion);
+ for(let i=1;i<=13*60;i++){
+   world.Act2World.step(2.2/60,1/60);
+   if(i===12*60)assert.equal(c.MissionRules.outcome(state),null);
+   for(const g of ships)if(g.docked)assert.ok(g.arrived);
+   // Separating axes of the two rotated ship images, including during docking.
+   const angle=g=>g.heading??g.image.rotation*Math.PI/180;
+   const radius=(g,a)=>(g.image.width*Math.abs(Math.cos(angle(g)-a))+g.image.height*Math.abs(Math.sin(angle(g)-a)))/2;
+   for(const [j,g] of ships.entries())for(const h of ships.slice(j+1)){
+     const axes=[angle(g),angle(h)].flatMap(a=>[a,a+Math.PI/2]);
+     assert.ok(axes.some(a=>Math.abs((g.x-h.x)*Math.cos(a)+(g.y-h.y)*Math.sin(a))>radius(g,a)+radius(h,a)),g.id+' / '+h.id+' step '+i);
+   }
+ }
+ assert.equal(c.MissionRules.outcome(state),'victory');
+ for(const g of ships){
+   const {x,y,b}=g.motion.berth;
+   assert.equal(g.docked,true,g.id);
+   assert.deepEqual([g.x,g.y,g.heading],[x,y,Math.atan2(y-b.y,x-b.x)]);
+   assert.ok(ships.every(h=>h===g||Math.hypot(x-h.x,y-h.y)>120));
+ }
+});
+
+test('Malta has one allied port defence on either side in both perspectives',()=>{
+ const m=missions.find(x=>x.id==='atto2-convoglio');
+ for(const front of ['allied','axis']){
+   const {groundUnits}=make(m,front),port=groundUnits.find(g=>g.id==='porto');
+   const posts=groundUnits.filter(g=>g.structure==='flak');
+   assert.equal(posts.length,2);
+   assert.ok(posts.every(g=>g.team===port.team&&g.x<c.TacticalPresentation.shoreX(g.y,m.terrainLayout)));
+   assert.ok(posts.some(g=>g.y<port.y)&&posts.some(g=>g.y>port.y));
+ }
+});

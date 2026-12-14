@@ -31,3 +31,7 @@ Per gli atti III e IV sono proposti rispettivamente Italia ed Europa continental
 ## Riferimenti
 
 Vedi [missioni](../content/missions/), [capitoli](../content/capitoli.json), [regole di vittoria](../src/mission-rules.js) e [scenari di prova](../content/scenari-prova.json). Le [schede dell’Atto II](atto-ii.md) contengono anche proposte di sviluppo. Le priorità sono nel [piano di lavoro](ROADMAP.md).
+
+### Fonti per l’introduzione di II-3
+
+Il testo distingue il convoglio storico dalle tre navi della missione di fantasia. Heritage Malta documenta [le privazioni e le quattordici navi di Pedestal](https://heritagemalta.mt/app/uploads/2022/11/WWII-Publication.pdf) e [l’arrivo di cinque navi nel Porto Grande](https://heritagemalta.mt/news/commemoration-of-the-george-cross-award-and-santa-marija-convoy-at-the-national-war-museum/). Il [diario della Royal Navy](https://cd.royalnavy.mod.uk/-/media/rnweb/locations-and-operations/navy-historical-branch/pdfs/1942/war_diary_naval_1942_08---day-16-to-day-31.pdf#page=82) registra l’arrivo a rimorchio della Ohio il 15 agosto 1942.

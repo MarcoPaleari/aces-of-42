@@ -1917,6 +1917,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     .chapter-card{width:min(100%,520px);padding:16px 0;text-align:center;color:#fff4d8;text-shadow:0 2px 4px #17201c,0 0 12px #17201c;font-family:Georgia,serif}
     #chapterFrontControl{display:block;color:#f2d89e;font:700 13px system-ui,sans-serif;margin-bottom:16px}#chapterFrontSelect{background:#26372e;border:1px solid #c5aa6f;border-radius:8px;color:#f5e8ca;padding:8px;margin-left:8px}.chapter-card h1{font-size:clamp(32px,8vw,52px);line-height:1.04;font-weight:bold;color:#fff0c8;margin:16px 0}
     .chapter-period{font:700 11px/1.5 system-ui,sans-serif;letter-spacing:.13em;color:#f8e5b3}.chapter-rule{color:#f3dcaa;border-bottom:1px solid #eed9ad;line-height:0;margin:24px 0 26px}
+    #chapterHistory{white-space:pre-line;font:clamp(16px,2vw,18px)/1.45 Georgia,serif}
+    #chapterHistory:not([hidden]) + .chapter-story{border-top:1px solid #d5bc7b80;padding-top:14px;margin-top:16px;color:#ffe0a2;font-style:italic}
     .chapter-story{font-size:clamp(16px,4.4vw,19px);line-height:1.55}.chapter-card button{margin-top:24px;padding:14px 18px;font:700 12px system-ui,sans-serif;letter-spacing:.06em;min-height:48px}
     #chapterReplay{display:block;color:#d9c99f;text-decoration:underline;font-size:12px;padding:10px 0;min-height:44px}.chapter-context{font-size:12px;color:#d9c99f;margin-bottom:12px}.chapter-context summary{cursor:pointer;min-height:32px}#chapterOneArt{display:none!important}#briefingModal>div{touch-action:pan-y}
     #replayTurnBtn,#replayResultBtn,#replayClose { padding:10px 12px; border:1px solid #c5aa6f; border-radius:10px; background:#283b32; color:#f5e8ca; font-weight:700; font-size:12px; }
@@ -2059,7 +2061,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <li><strong class="text-violet-300">4. Caccia-Ricognitore Snello (Mosquito vs Bf 110):</strong> Il Mosquito è un bimotore leggero e affusolato in legno con cono ampio e <span class="text-violet-300 font-semibold">🌀 Barrel Roll</span> (-75% danni).</li>
         <li><strong class="text-sky-300">5. Nebbia di Guerra & Zone Radio:</strong> A difficoltà <em>Veterano</em> e <em>Asso</em> le rotte future del nemico sono segrete (visibili solo in <em>Recluta</em>). Nelle missioni costiere proteggi anche le zone radio dei porti!</li>
       </ul>
-      <div class="mt-4 border-t border-amber-800/60 pt-3"><label for="musicControl" class="text-xs font-bold text-amber-200">Colonna sonora</label><select id="musicControl" class="ml-2 bg-stone-900 text-amber-100 rounded-lg p-2 text-xs"><option value="shuffle">Automatica</option><option value="0">Heroic Age</option><option value="1">Evil March</option><option value="2">Malta</option><option value="off">Disattivata</option></select><label for="musicVolume" class="text-xs ml-2">Volume</label><input id="musicVolume" aria-label="Volume musica" type="range" min="0" max="100" value="35" class="w-20 align-middle"><p class="text-xs mt-2">Musiche: Kevin MacLeod · <a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p></div><button id="startPlayingBtn" class="brass-btn w-full mt-5 py-3 rounded-2xl font-steampunk font-bold uppercase tracking-wider text-sm">Torna ai Comandi</button>
+      <div class="mt-4 border-t border-amber-800/60 pt-3"><label for="musicControl" class="text-xs font-bold text-amber-200">Colonna sonora</label><select id="musicControl" class="ml-2 bg-stone-900 text-amber-100 rounded-lg p-2 text-xs"><option value="shuffle">Alterna i brani</option><option value="0">Heroic Age</option><option value="1">Evil March</option><option value="off">Disattivata</option></select><label for="musicVolume" class="text-xs ml-2">Volume</label><input id="musicVolume" aria-label="Volume musica" type="range" min="0" max="100" value="35" class="w-20 align-middle"><p class="text-xs mt-2">Musiche: Kevin MacLeod · <a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p></div><button id="startPlayingBtn" class="brass-btn w-full mt-5 py-3 rounded-2xl font-steampunk font-bold uppercase tracking-wider text-sm">Torna ai Comandi</button>
     </div>
   </div>
 
@@ -2098,7 +2100,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
   </dialog>
   <section id="chapterIntro" hidden role="dialog" aria-modal="true" aria-labelledby="chapterTitle">
-    <div class="chapter-card"><p id="chapterPeriod" class="chapter-period"></p><h1 id="chapterTitle"></h1><div class="chapter-rule" aria-hidden="true">◆</div><p id="chapterStory" class="chapter-story"></p><button id="introMissions" class="mission-link">Missioni</button> <button id="chapterContinue" class="brass-btn">CONTINUA →</button></div>
+    <div class="chapter-card"><p id="chapterPeriod" class="chapter-period"></p><h1 id="chapterTitle"></h1><div class="chapter-rule" aria-hidden="true">◆</div><p id="chapterHistory" hidden></p><p id="chapterStory" class="chapter-story"></p><button id="introMissions" class="mission-link">Missioni</button> <button id="chapterContinue" class="brass-btn">CONTINUA →</button></div>
   </section>
   <!-- Modale Briefing Pre-Missione -->
   <div id="briefingModal" class="fixed inset-0 z-40 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
@@ -2588,7 +2590,7 @@ var TacticalPresentation = (() => {
     ctx.save();ctx.translate(unit.x,unit.y);
     const configuredImage=structureImage(unit);
     if(configuredImage){
-      const spec=unit.image;ctx.rotate((spec.rotation||0)*Math.PI/180);
+      const spec=unit.image;ctx.rotate(unit.heading ?? (spec.rotation||0)*Math.PI/180);
       if(unit.motion && !unit.arrived){
         const stern=-spec.width*.42, end=stern-spec.width;
         const foam=ctx.createLinearGradient(stern,0,end,0);
@@ -3111,11 +3113,24 @@ var MissionPerspective=(()=>{
  return {apply};
 })();
 
-/* Movimento das navi, uscita dal settore e nube evasiva. */
+/* Movimento delle navi, uscita dal settore e nube evasiva. */
 var Act2World=(()=>{
+ // L’ingresso in porto decide l’esito. L’accostata prosegue nei fotogrammi del replay.
+ function dock(g,dt){
+  const berth=g.motion.berth;
+  if(!berth||g.docked)return;
+  const start=g.dockStart??={x:g.x,y:g.y};
+  const t=g.dockProgress=Math.min(1,(g.dockProgress||0)+dt/berth.duration);
+  const u=1-t,{a,b}=berth;
+  for(const k of ['x','y'])g[k]=u*u*u*start[k]+3*u*u*t*a[k]+3*u*t*t*b[k]+t*t*t*berth[k];
+  const tangent=k=>u*u*(a[k]-start[k])+2*u*t*(b[k]-a[k])+t*t*(berth[k]-b[k]);
+  g.heading=Math.atan2(tangent('y'),tangent('x'));
+  g.docked=t===1;
+ }
  function step(seconds,turnFraction){
   for(const g of state.groundUnits||[]){
-   if(!g.alive||g.arrived||!g.motion)continue;
+   if(!g.alive||!g.motion)continue;
+   if(g.arrived){dock(g,turnFraction);continue;}
    const {x,y,speed,arrivalRadius=8}=g.motion,dx=x-g.x,dy=y-g.y,d=Math.hypot(dx,dy),travel=Math.min(d,speed*turnFraction);
    if(d>0){g.x+=dx/d*travel;g.y+=dy/d*travel;}if(Math.hypot(x-g.x,y-g.y)<=arrivalRadius)g.arrived=true;
   }
@@ -6698,7 +6713,7 @@ var WeaponVisuals = (() => {
         "height": 110
       }
     },
-    "story": "A Malta, i meccanici hanno già allineato i caccia sulla pista. Ora aspettano il carburante. Dal mare arrivano tre scie bianche. Quella di mezzo è la petroliera.\n\nLa torre rompe il silenzio. «Li vediamo. Portateli a casa.»",
+    "story": "Dalla cabina distingui tre scie bianche. In mezzo, la petroliera. Un fruscio in cuffia, poi la voce della torre. «Li vediamo anche noi. Portateli a casa.»",
     "objective": {
       "type": "convoy",
       "label": "Porta la petroliera in porto o elimina tutti gli attaccanti prima di perderla.",
@@ -6707,7 +6722,7 @@ var WeaponVisuals = (() => {
     },
     "axisBriefing": {
       "label": "Affonda la petroliera prima del porto",
-      "story": "Il mare riflette il sole e cancella l’orizzonte. Per qualche secondo, sotto le ali, non si vede nulla. Poi il navigatore batte un dito sul vetro.\n\nTre scie. In mezzo, la petroliera che può rimettere in volo i caccia di Malta.",
+      "story": "Il riflesso del sole cancella l’orizzonte. Il navigatore ti tocca la spalla e indica tre scie bianche. Al centro c’è la petroliera. Oltre le sue ciminiere, nella foschia, si intravedono i bastioni della Valletta.",
       "stars": [
         {
           "type": "max_losses",
@@ -6849,7 +6864,20 @@ var WeaponVisuals = (() => {
           "x": 355,
           "y": 510,
           "speed": 120,
-          "arrivalRadius": 30
+          "arrivalRadius": 30,
+          "berth": {
+            "a": {
+              "x": 328,
+              "y": 500
+            },
+            "b": {
+              "x": 266,
+              "y": 499
+            },
+            "x": 186,
+            "y": 499,
+            "duration": 0.56
+          }
         }
       },
       {
@@ -6862,7 +6890,7 @@ var WeaponVisuals = (() => {
           "src": "content/grafica/nave.svg",
           "width": 120,
           "height": 45,
-          "rotation": -139
+          "rotation": -142
         },
         "id": "mercantile1",
         "name": "Mercantile",
@@ -6871,10 +6899,23 @@ var WeaponVisuals = (() => {
         "x": 1440,
         "y": 1260,
         "motion": {
-          "x": 455,
-          "y": 400,
+          "x": 434,
+          "y": 478,
           "speed": 120,
-          "arrivalRadius": 30
+          "arrivalRadius": 30,
+          "berth": {
+            "a": {
+              "x": 358,
+              "y": 470
+            },
+            "b": {
+              "x": 285,
+              "y": 508
+            },
+            "x": 285,
+            "y": 397,
+            "duration": 0.85
+          }
         }
       },
       {
@@ -6899,7 +6940,20 @@ var WeaponVisuals = (() => {
           "x": 605,
           "y": 612,
           "speed": 120,
-          "arrivalRadius": 30
+          "arrivalRadius": 30,
+          "berth": {
+            "a": {
+              "x": 485,
+              "y": 655
+            },
+            "b": {
+              "x": 332,
+              "y": 560
+            },
+            "x": 291,
+            "y": 601,
+            "duration": 1.12
+          }
         }
       },
       {
@@ -6912,7 +6966,7 @@ var WeaponVisuals = (() => {
         "name": "Porto",
         "team": "player",
         "structure": "port",
-        "x": 165,
+        "x": 52,
         "y": 500
       },
       {
@@ -6927,6 +6981,19 @@ var WeaponVisuals = (() => {
         "structure": "flak",
         "x": 285,
         "y": 738
+      },
+      {
+        "unitType": "flak",
+        "visualType": "chart_flak",
+        "hp": 85,
+        "range": 185,
+        "damage": 1.25,
+        "id": "flak-porto-nord",
+        "name": "Contraerea nord",
+        "team": "player",
+        "structure": "flak",
+        "x": 385,
+        "y": 166
       }
     ],
     "terrainLayout": {
@@ -6977,8 +7044,7 @@ var WeaponVisuals = (() => {
         "evade"
       ]
     },
-    "tacticalTip": "La scia centrale è quella della petroliera. Arrivo previsto al turno 13.",
-    "musicTrack": 2,
+    "tacticalTip": "La petroliera è al centro. Arrivo previsto al turno 13. Ogni nave è al sicuro appena entra in porto.",
     "turnSound": "flyby",
     "radio": [
       {
@@ -6991,7 +7057,8 @@ var WeaponVisuals = (() => {
         "call": "TORRE DI MALTA",
         "text": "Qui Malta. Il porto è libero. Dalla torre distinguiamo già la vostra scia."
       }
-    ]
+    ],
+    "history": "Nelle case di Malta il pane è razionato. Sulle piste, ogni volo consuma un po’ del carburante che resta sull’isola. Nell’agosto del 1942, quattordici navi mercantili attraversano lo stretto di Gibilterra dirette a Malta. È l’operazione Pedestal.\n\nSoltanto cinque raggiungeranno il Porto Grande. L’ultima, la petroliera Ohio, entrerà a rimorchio il 15 agosto, festa di Santa Marija. È il nome con cui i maltesi ricordano quel convoglio."
   },
   {
     "id": "atto2-torch",
@@ -8096,7 +8163,7 @@ var WeaponVisuals = (() => {
 
       initCartographicWorld(missionData);
       MissionRuntime.init(missionData);
-      CampaignMusic.forMission(missionData.musicTrack);
+      CampaignMusic.forMission();
       MissileRuntime.init(missionData);
       state.pendingReinforcements = (missionData.reinforcements || []).map(w => ({...w, fleet:w.fleet.map(p=>({...p}))}));
 
@@ -9432,6 +9499,7 @@ const TurnSimulation = (() => {
           ctx.restore();continue;
         }
         TacticalPresentation.groundSymbol(ctx, g);
+        if(g.arrived && g.motion?.berth){ctx.restore();continue;}
         ctx.translate(g.x, g.y);
         if (state.currentMissionData?.visualTheme === 'painted' && g.motion) {
           const target=g.id===state.currentObjective.targetId;
@@ -10266,23 +10334,22 @@ const TurnSimulation = (() => {
 /* MP3 locali: l'audio parte solo dopo un gesto dell'utente, anche su iOS. */
 var CampaignMusic=(() => {
   const control=document.getElementById('musicControl'), volume=document.getElementById('musicVolume');
-  const tracks=['assets/music/heroic-age.mp3','assets/music/evil-march.mp3','assets/music/malta.mp3'];
+  const tracks=['assets/music/heroic-age.mp3','assets/music/evil-march.mp3'];
   const audio=new Audio(); audio.preload='none';
-  let track=-1, started=false, theme=null, restoreTimer, ducked=false;
+  let track=-1, started=false, restoreTimer, ducked=false;
   const read=(key,fallback)=>{try{return localStorage.getItem(key)??fallback;}catch{return fallback;}};
   const save=(key,value)=>{try{localStorage.setItem(key,value);}catch{}};
   const initial=read('aces.music','shuffle');
-  control.value=['off','0','1','2','shuffle'].includes(initial)?initial:'shuffle';
+  control.value=['off','0','1','shuffle'].includes(initial)?initial:'shuffle';
   volume.value=read('aces.musicVolume','35');
   function setVolume(){audio.volume=Math.max(0,Math.min(1,Number(volume.value)/100*(ducked ? .28 : 1)));}
   function play(next=false){
     if(control.value==='off'){audio.pause();return;}
     const automatic=control.value==='shuffle';
-    let chosen=automatic ? theme : Number(control.value);
-    if(chosen===null){
-      chosen=track<0||track===2 ? Math.floor(Math.random()*2) : (next?(track+1)%2:track);
-    }
-    audio.loop=!automatic || theme!==null;
+    const chosen=automatic
+      ? (track<0 ? Math.floor(Math.random()*tracks.length) : next ? (track+1)%tracks.length : track)
+      : Number(control.value);
+    audio.loop=!automatic;
     if(chosen!==track){track=chosen;audio.src=tracks[track];}
     setVolume();
     const promise=audio.play();if(promise?.catch)promise.catch(()=>{});
@@ -10294,8 +10361,7 @@ var CampaignMusic=(() => {
     if(started||event.target.closest('#musicControl, #musicVolume, #campaignFrontModal'))return;
     started=true;play();
   },{once:false});
-  function forMission(index){
-    theme=Number.isInteger(index)&&tracks[index]?index:null;
+  function forMission(){
     started=true;
     play();
   }
@@ -10320,9 +10386,11 @@ var ChapterIntro=(()=>{
     if(!current)return;
     el('chapterTitle').textContent=narrative.title;
     el('chapterPeriod').textContent=narrative.period;
+    el('chapterHistory').hidden=!narrative.history;
+    el('chapterHistory').textContent=narrative.history||'';
     el('chapterStory').textContent=narrative.story;
     el('briefingModal').hidden=true;el('briefingModal').classList.add('hidden');el('briefingModal').classList.remove('flex');
-    el('chapterIntro').hidden=false;el('chapterContinue').focus?.();
+    el('chapterIntro').hidden=false;el('chapterContinue').focus?.({preventScroll:true});el('chapterIntro').scrollTop=0;
   }
   function close(){
     el('chapterIntro').hidden=true;
@@ -10335,7 +10403,7 @@ var ChapterIntro=(()=>{
     if(current&&mission.front==='axis'&&current.axisStory)current={...current,story:current.axisStory};
     el('chapterReplay').hidden=!current;
     if(current&&current.firstMission===mission.id)open();
-    else if(current&&mission.story)open({title:mission.title,period:mission.sectorTag||current.period,story:mission.story});
+    else if(current&&mission.story)open({title:mission.title,period:mission.sectorTag||current.period,history:mission.history,story:mission.story});
     else showBriefing();
   }
   function connect(){el('chapterContinue').addEventListener('click',close);el('chapterReplay').addEventListener('click',()=>open());}

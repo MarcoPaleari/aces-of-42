@@ -17,7 +17,7 @@
     "bf109": { "src": "content/grafica/malta/bf109.webp", "width": 101, "height": 101 },
     "bf110": { "src": "content/grafica/malta/bf110.webp", "width": 110, "height": 110 }
   },
-  "story": "A Malta, i meccanici hanno già allineato i caccia sulla pista. Ora aspettano il carburante. Dal mare arrivano tre scie bianche. Quella di mezzo è la petroliera.\n\nLa torre rompe il silenzio. «Li vediamo. Portateli a casa.»",
+  "story": "Dalla cabina distingui tre scie bianche. In mezzo, la petroliera. Un fruscio in cuffia, poi la voce della torre. «Li vediamo anche noi. Portateli a casa.»",
   "objective": {
     "type": "convoy",
     "label": "Porta la petroliera in porto o elimina tutti gli attaccanti prima di perderla.",
@@ -26,7 +26,7 @@
   },
   "axisBriefing": {
     "label": "Affonda la petroliera prima del porto",
-    "story": "Il mare riflette il sole e cancella l’orizzonte. Per qualche secondo, sotto le ali, non si vede nulla. Poi il navigatore batte un dito sul vetro.\n\nTre scie. In mezzo, la petroliera che può rimettere in volo i caccia di Malta.",
+    "story": "Il riflesso del sole cancella l’orizzonte. Il navigatore ti tocca la spalla e indica tre scie bianche. Al centro c’è la petroliera. Oltre le sue ciminiere, nella foschia, si intravedono i bastioni della Valletta.",
     "stars": [
       {
         "type": "max_losses",
@@ -158,7 +158,20 @@
         "x": 355,
         "y": 510,
         "speed": 120,
-        "arrivalRadius": 30
+        "arrivalRadius": 30,
+        "berth": {
+          "a": {
+            "x": 328,
+            "y": 500
+          },
+          "b": {
+            "x": 266,
+            "y": 499
+          },
+          "x": 186,
+          "y": 499,
+          "duration": 0.56
+        }
       },
       "image": {
         "src": "content/grafica/nave.svg",
@@ -175,16 +188,29 @@
       "x": 1440,
       "y": 1260,
       "motion": {
-        "x": 455,
-        "y": 400,
+        "x": 434,
+        "y": 478,
         "speed": 120,
-        "arrivalRadius": 30
+        "arrivalRadius": 30,
+        "berth": {
+          "a": {
+            "x": 358,
+            "y": 470
+          },
+          "b": {
+            "x": 285,
+            "y": 508
+          },
+          "x": 285,
+          "y": 397,
+          "duration": 0.85
+        }
       },
       "image": {
         "src": "content/grafica/nave.svg",
         "width": 120,
         "height": 45,
-        "rotation": -139
+        "rotation": -142
       }
     },
     {
@@ -198,7 +224,20 @@
         "x": 605,
         "y": 612,
         "speed": 120,
-        "arrivalRadius": 30
+        "arrivalRadius": 30,
+        "berth": {
+          "a": {
+            "x": 485,
+            "y": 655
+          },
+          "b": {
+            "x": 332,
+            "y": 560
+          },
+          "x": 291,
+          "y": 601,
+          "duration": 1.12
+        }
       },
       "image": {
         "src": "content/grafica/nave.svg",
@@ -212,7 +251,7 @@
       "name": "Porto",
       "team": "player",
       "structure": "port",
-      "x": 165,
+      "x": 52,
       "y": 500
     },
     {
@@ -222,6 +261,14 @@
       "structure": "flak",
       "x": 285,
       "y": 738
+    },
+    {
+      "id": "flak-porto-nord",
+      "name": "Contraerea nord",
+      "team": "player",
+      "structure": "flak",
+      "x": 385,
+      "y": 166
     }
   ],
   "terrainLayout": {
@@ -272,8 +319,7 @@
       "evade"
     ]
   },
-  "tacticalTip": "La scia centrale è quella della petroliera. Arrivo previsto al turno 13.",
-  "musicTrack": 2,
+  "tacticalTip": "La petroliera è al centro. Arrivo previsto al turno 13. Ogni nave è al sicuro appena entra in porto.",
   "turnSound": "flyby",
   "radio": [
     {
@@ -286,5 +332,6 @@
       "call": "TORRE DI MALTA",
       "text": "Qui Malta. Il porto è libero. Dalla torre distinguiamo già la vostra scia."
     }
-  ]
+  ],
+  "history": "Nelle case di Malta il pane è razionato. Sulle piste, ogni volo consuma un po’ del carburante che resta sull’isola. Nell’agosto del 1942, quattordici navi mercantili attraversano lo stretto di Gibilterra dirette a Malta. È l’operazione Pedestal.\n\nSoltanto cinque raggiungeranno il Porto Grande. L’ultima, la petroliera Ohio, entrerà a rimorchio il 15 agosto, festa di Santa Marija. È il nome con cui i maltesi ricordano quel convoglio."
 }
