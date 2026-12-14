@@ -4,7 +4,7 @@ Gioco arcade tattico a turni ispirato a SteamBirds. Consulta il [piano di lavoro
 
 ## Giocare
 
-Apri **`gioco.html`** nel browser. Non è necessario avviare un server per caricare le missioni: il file generato le contiene già. Come il prototipo originale, la pagina utilizza Tailwind e font caricati dalla rete: senza connessione la presentazione potrebbe non funzionare correttamente. Per un'esperienza su iPhone apri il file o un sito che lo ospita in Safari; la compatibilità su dispositivo fisico va ancora verificata.
+Apri **`gioco.html`** nel browser, anche senza connessione: missioni, immagini, stili e font sono incorporati. Per un'esperienza su iPhone apri il file o un sito che lo ospita in Safari; la compatibilità su dispositivo fisico va ancora verificata.
 
 Il bordo della mappa è pericoloso: pianifica per tempo la virata. Una rotta che tocca il bordo viene segnalata e l'aereo viene perso se il turno viene eseguito. Il gioco non modifica la traiettoria per evitare l'impatto.
 
@@ -21,6 +21,14 @@ La previsione è approssimata: valuta posizioni e opportunità di tiro, ma non s
 Modifica `content/missions/` per le missioni, `content/aircraft/` per i velivoli, `content/structures/` per il vocabolario delle strutture e `content/abilities.json` per i bonus. Il gioco contiene dieci missioni di campagna giocabili in due atti e consente di scegliere entrambe le prospettive; la Scuola di volo è separata. I cinque scenari sperimentali, incluso quello con missili, sono in `content/scenari-prova.json` e nel selettore hanno il prefisso «Prova»: appartengono al laboratorio, non alla campagna. Il traguardo deciso è di venti missioni in quattro atti, cinque per atto, oltre all’addestramento; gli atti III e IV sono ancora proposte. Consulta [docs/CAMPAIGN.md](docs/CAMPAIGN.md) per indice, stato e punti da collaudare. Esegui `npm run build` con Node.js 20 o successivo. La build valida i riferimenti e genera `gioco.html` e `index.html` dai sorgenti del progetto. Il prototipo originale resta un riferimento storico e non viene letto. Il template `src/game-template.html` include il programma principale `src/game.js.in`. I segnaposto `@@MODULE:nome.js@@` indicano dove inserire ciascun modulo JavaScript di `src/`. Dopo ogni modifica esegui `npm test`. Il formato è descritto in [docs/missioni.md](docs/missioni.md).
 
 Per ospitare il gioco online pubblica `index.html` su un hosting statico. `npm run serve` è facoltativo e serve soltanto per provarlo in locale; per giocare aprendo `gioco.html` non occorre.
+
+Per distribuire il gioco servono `gioco.html` (oppure `index.html`) e, per la musica, `assets/music/evil-march.mp3` e `assets/music/heroic-age.mp3`, mantenendo questi percorsi relativi. I crediti musicali sono in [assets/music/README.md](assets/music/README.md). Le licenze di Tailwind e dei font sono incluse nel file HTML.
+
+### Stili e font
+
+La build incorpora `src/tailwind.css` e i WOFF2 in `src/fonts/`, senza scaricare dipendenze. Gli stili sono compilati con Tailwind CSS 3.4.17 (licenza [MIT](src/TAILWIND-LICENSE.txt)); Cinzel e Inter provengono da Google Fonts e sono distribuiti con licenza SIL Open Font License 1.1 ([Cinzel](src/fonts/CINZEL-OFL.txt), [Inter](src/fonts/INTER-OFL.txt)). `src/fonts/fonts.css` conserva gli intervalli Unicode e i riferimenti ai file originali; la build li sostituisce con dati incorporati.
+
+Quando cambiano le classi Tailwind nel template o nei sorgenti JavaScript, rigenera `src/tailwind.css` dalla radice con `npx --yes tailwindcss@3.4.17 -i src/tailwind-input.css -o src/tailwind.css --content './src/**/*.{html,js,in}'`, quindi esegui `npm test` e includi il CSS aggiornato. Questo comando di manutenzione può richiedere la rete per acquisire Tailwind; `npm run build` e `npm test` non la richiedono. Le classi generate dinamicamente devono comparire intere nei sorgenti, affinché Tailwind le rilevi.
 
 ## Repository e pubblicazione
 
