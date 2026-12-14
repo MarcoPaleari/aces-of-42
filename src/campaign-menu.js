@@ -22,6 +22,7 @@ var CampaignMenu=(()=>{
     return !!(m && next && m.isTestScenario===next.isTestScenario && progression().available(next));
   }
   function close(){
+    el('helpMusicSlot').appendChild(el('musicPanel'));
     options.open=false;
     modal.close?.();
     modal.hidden=true;
@@ -89,6 +90,7 @@ var CampaignMenu=(()=>{
     }
   }
   function open(){
+    el('campaignMusicSlot').appendChild(el('musicPanel'));
     el('campaignStartError').textContent='';
     el('campaignBack').hidden=!started;
     el('quickControls').classList.remove('mobile-open');

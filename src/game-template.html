@@ -25,6 +25,13 @@
       background:radial-gradient(ellipse at 50% 0,#294647,transparent 85%),#0c1a1d;
       padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(30px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))
     }
+    #musicPanel{font:13px Inter,sans-serif;color:#f8efd9;border-top:1px solid #bca57766;margin:16px 0;padding-top:12px}
+    #musicPanel label{display:flex;align-items:center;justify-content:space-between;font-weight:600;gap:14px}
+    #musicControl{width:100%;margin:8px 0;padding:10px 6px;border-radius:4px;background:#10292b;color:#ffdc91;border:1px solid #988359}
+    #musicVolume{flex:1;min-width:0;accent-color:#e4c57f;height:32px}
+    #musicNow{color:#e4c57f;font-size:12px}
+    #musicPanel p{color:#bdcdca;font-size:11px;margin:6px 0}
+    #musicPanel a{text-decoration:underline}
     .campaign-sheet{max-width:1070px;margin:auto}
     .campaign-nav,.campaign-log,#campaignActs h2{display:flex;align-items:center;gap:14px}
     .campaign-nav{margin:0 0 14px}
@@ -310,7 +317,20 @@
         <li><strong class="text-violet-300">4. Caccia-Ricognitore Snello (Mosquito vs Bf 110):</strong> Il Mosquito è un bimotore leggero e affusolato in legno con cono ampio e <span class="text-violet-300 font-semibold">🌀 Barrel Roll</span> (-75% danni).</li>
         <li><strong class="text-sky-300">5. Nebbia di Guerra & Zone Radio:</strong> A difficoltà <em>Veterano</em> e <em>Asso</em> le rotte future del nemico sono segrete (visibili solo in <em>Recluta</em>). Nelle missioni costiere proteggi anche le zone radio dei porti!</li>
       </ul>
-      <div class="mt-4 border-t border-amber-800/60 pt-3"><label for="musicControl" class="text-xs font-bold text-amber-200">Colonna sonora</label><select id="musicControl" class="ml-2 bg-stone-900 text-amber-100 rounded-lg p-2 text-xs"><option value="shuffle">Alterna i brani</option><option value="0">Heroic Age</option><option value="1">Evil March</option><option value="off">Disattivata</option></select><label for="musicVolume" class="text-xs ml-2">Volume</label><input id="musicVolume" aria-label="Volume musica" type="range" min="0" max="100" value="35" class="w-20 align-middle"><p class="text-xs mt-2">Musiche: Kevin MacLeod · <a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p></div><button id="startPlayingBtn" class="brass-btn w-full mt-5 py-3 rounded-2xl font-steampunk font-bold uppercase tracking-wider text-sm">Torna ai Comandi</button>
+      <div id="helpMusicSlot">
+        <div id="musicPanel">
+          <label for="musicControl">Colonna sonora</label>
+          <select id="musicControl">
+            <option value="auto">Automatica · Segui la missione</option>
+            <option value="shuffle">Alterna tutti i brani</option>
+            <option value="off">Disattivata</option>
+          </select>
+          <div id="musicNow" aria-live="polite"></div>
+          <label>Volume <input id="musicVolume" aria-label="Volume musica" type="range" min="0" max="100" value="35"></label>
+          <p>Musiche di <a href="https://incompetech.com" target="_blank" rel="noopener">Kevin MacLeod</a> · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a></p>
+        </div>
+      </div>
+      <button id="startPlayingBtn" class="brass-btn w-full mt-5 py-3 rounded-2xl font-steampunk font-bold uppercase tracking-wider text-sm">Torna ai Comandi</button>
     </div>
   </div>
 
@@ -327,6 +347,7 @@
           <div class="campaign-options">
             <label>Fazione <select id="frontSelect"><option value="allied">Alleati</option><option value="axis">Asse</option></select></label>
             <p>Le missioni sbloccate valgono per entrambi i fronti. Le stelle sono separate.</p>
+            <div id="campaignMusicSlot"></div>
             <h2>Laboratorio</h2>
             <div id="campaignTrials"></div>
           </div>

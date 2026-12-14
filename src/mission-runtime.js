@@ -23,10 +23,8 @@ var MissionRuntime = (() => {
     document.getElementById('radioTitle').textContent=wave.call || (wave.team==='player'?(state.currentMissionData?.front==='axis'?'TRASMISSIONE ASSE':'TRASMISSIONE ALLEATA'):'ALLARME RADAR');
     document.getElementById('radioMessage').textContent=message;modal.hidden=false;
     document.getElementById('radioContinue').focus?.();
-    if(typeof audio!=='undefined'&&audio.enabled){
-      if(typeof CampaignMusic!=='undefined')CampaignMusic.radio();
-      audio.playRadio?.();
-    }
+    if(typeof CampaignMusic!=='undefined')CampaignMusic.radio(wave.team==='enemy');
+    if(typeof audio!=='undefined'&&audio.enabled)audio.playRadio?.();
   }
   function reports(){
     const m=state.currentMissionData;
@@ -109,6 +107,7 @@ var MissionRuntime = (() => {
     if(!state.planes.some(p=>p.id===state.selectedPlaneId&&p.alive))state.selectedPlaneId=state.planes.find(p=>p.alive&&p.team==='player')?.id||null;
     planEnemyTurns();updateHUD();document.getElementById('finishAfterVictory').hidden=!state.continuingVictory;
     if(!state.victoryLocked&&state.currentObjective?.type==='pursuit'){const reached=MissionRules.outcome(state);if(reached){state.victoryAtStart=reached==='victory';finish();return;}}
+    if(typeof CampaignMusic!=='undefined')CampaignMusic.turn(state);
     const upcoming=Reinforcements.preview(state.pendingReinforcements||[],state.turn);
     if(upcoming.length||(!state.victoryLocked&&reports().some(c=>c.turn===state.turn)))announce();else if(!arrivals)showToast(state.selectedPlaneId?`Turno ${state.turn}: pianifica le rotte`:(state.currentObjective?.type==='convoy'?'Segui il convoglio: premi ESEGUI':'Attendi i rinforzi: premi ESEGUI'));
   }

@@ -2424,6 +2424,7 @@
     }
 
     function showGameOverModal(isVictory, survivorsCount, customFailReason = null) {
+      CampaignMusic.result(isVictory);
       const modal = document.getElementById('gameOverModal');
       const totalAllies = state.planes.filter(p => p.team === 'player').length;
       const currentIdx = parseInt(state.currentMissionKey, 10);

@@ -1776,6 +1776,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       background:radial-gradient(ellipse at 50% 0,#294647,transparent 85%),#0c1a1d;
       padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(30px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))
     }
+    #musicPanel{font:13px Inter,sans-serif;color:#f8efd9;border-top:1px solid #bca57766;margin:16px 0;padding-top:12px}
+    #musicPanel label{display:flex;align-items:center;justify-content:space-between;font-weight:600;gap:14px}
+    #musicControl{width:100%;margin:8px 0;padding:10px 6px;border-radius:4px;background:#10292b;color:#ffdc91;border:1px solid #988359}
+    #musicVolume{flex:1;min-width:0;accent-color:#e4c57f;height:32px}
+    #musicNow{color:#e4c57f;font-size:12px}
+    #musicPanel p{color:#bdcdca;font-size:11px;margin:6px 0}
+    #musicPanel a{text-decoration:underline}
     .campaign-sheet{max-width:1070px;margin:auto}
     .campaign-nav,.campaign-log,#campaignActs h2{display:flex;align-items:center;gap:14px}
     .campaign-nav{margin:0 0 14px}
@@ -2061,7 +2068,20 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <li><strong class="text-violet-300">4. Caccia-Ricognitore Snello (Mosquito vs Bf 110):</strong> Il Mosquito è un bimotore leggero e affusolato in legno con cono ampio e <span class="text-violet-300 font-semibold">🌀 Barrel Roll</span> (-75% danni).</li>
         <li><strong class="text-sky-300">5. Nebbia di Guerra & Zone Radio:</strong> A difficoltà <em>Veterano</em> e <em>Asso</em> le rotte future del nemico sono segrete (visibili solo in <em>Recluta</em>). Nelle missioni costiere proteggi anche le zone radio dei porti!</li>
       </ul>
-      <div class="mt-4 border-t border-amber-800/60 pt-3"><label for="musicControl" class="text-xs font-bold text-amber-200">Colonna sonora</label><select id="musicControl" class="ml-2 bg-stone-900 text-amber-100 rounded-lg p-2 text-xs"><option value="shuffle">Alterna i brani</option><option value="0">Heroic Age</option><option value="1">Evil March</option><option value="off">Disattivata</option></select><label for="musicVolume" class="text-xs ml-2">Volume</label><input id="musicVolume" aria-label="Volume musica" type="range" min="0" max="100" value="35" class="w-20 align-middle"><p class="text-xs mt-2">Musiche: Kevin MacLeod · <a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p></div><button id="startPlayingBtn" class="brass-btn w-full mt-5 py-3 rounded-2xl font-steampunk font-bold uppercase tracking-wider text-sm">Torna ai Comandi</button>
+      <div id="helpMusicSlot">
+        <div id="musicPanel">
+          <label for="musicControl">Colonna sonora</label>
+          <select id="musicControl">
+            <option value="auto">Automatica · Segui la missione</option>
+            <option value="shuffle">Alterna tutti i brani</option>
+            <option value="off">Disattivata</option>
+          </select>
+          <div id="musicNow" aria-live="polite"></div>
+          <label>Volume <input id="musicVolume" aria-label="Volume musica" type="range" min="0" max="100" value="35"></label>
+          <p>Musiche di <a href="https://incompetech.com" target="_blank" rel="noopener">Kevin MacLeod</a> · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a></p>
+        </div>
+      </div>
+      <button id="startPlayingBtn" class="brass-btn w-full mt-5 py-3 rounded-2xl font-steampunk font-bold uppercase tracking-wider text-sm">Torna ai Comandi</button>
     </div>
   </div>
 
@@ -2078,6 +2098,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <div class="campaign-options">
             <label>Fazione <select id="frontSelect"><option value="allied">Alleati</option><option value="axis">Asse</option></select></label>
             <p>Le missioni sbloccate valgono per entrambi i fronti. Le stelle sono separate.</p>
+            <div id="campaignMusicSlot"></div>
             <h2>Laboratorio</h2>
             <div id="campaignTrials"></div>
           </div>
@@ -3194,10 +3215,8 @@ var MissionRuntime = (() => {
     document.getElementById('radioTitle').textContent=wave.call || (wave.team==='player'?(state.currentMissionData?.front==='axis'?'TRASMISSIONE ASSE':'TRASMISSIONE ALLEATA'):'ALLARME RADAR');
     document.getElementById('radioMessage').textContent=message;modal.hidden=false;
     document.getElementById('radioContinue').focus?.();
-    if(typeof audio!=='undefined'&&audio.enabled){
-      if(typeof CampaignMusic!=='undefined')CampaignMusic.radio();
-      audio.playRadio?.();
-    }
+    if(typeof CampaignMusic!=='undefined')CampaignMusic.radio(wave.team==='enemy');
+    if(typeof audio!=='undefined'&&audio.enabled)audio.playRadio?.();
   }
   function reports(){
     const m=state.currentMissionData;
@@ -3280,6 +3299,7 @@ var MissionRuntime = (() => {
     if(!state.planes.some(p=>p.id===state.selectedPlaneId&&p.alive))state.selectedPlaneId=state.planes.find(p=>p.alive&&p.team==='player')?.id||null;
     planEnemyTurns();updateHUD();document.getElementById('finishAfterVictory').hidden=!state.continuingVictory;
     if(!state.victoryLocked&&state.currentObjective?.type==='pursuit'){const reached=MissionRules.outcome(state);if(reached){state.victoryAtStart=reached==='victory';finish();return;}}
+    if(typeof CampaignMusic!=='undefined')CampaignMusic.turn(state);
     const upcoming=Reinforcements.preview(state.pendingReinforcements||[],state.turn);
     if(upcoming.length||(!state.victoryLocked&&reports().some(c=>c.turn===state.turn)))announce();else if(!arrivals)showToast(state.selectedPlaneId?`Turno ${state.turn}: pianifica le rotte`:(state.currentObjective?.type==='convoy'?'Segui il convoglio: premi ESEGUI':'Attendi i rinforzi: premi ESEGUI'));
   }
@@ -10163,6 +10183,7 @@ const TurnSimulation = (() => {
     }
 
     function showGameOverModal(isVictory, survivorsCount, customFailReason = null) {
+      CampaignMusic.result(isVictory);
       const modal = document.getElementById('gameOverModal');
       const totalAllies = state.planes.filter(p => p.team === 'player').length;
       const currentIdx = parseInt(state.currentMissionKey, 10);
@@ -10331,46 +10352,106 @@ const TurnSimulation = (() => {
     });
   </script>
 <script>
-/* MP3 locali: l'audio parte solo dopo un gesto dell'utente, anche su iOS. */
-var CampaignMusic=(() => {
-  const control=document.getElementById('musicControl'), volume=document.getElementById('musicVolume');
-  const tracks=['assets/music/heroic-age.mp3','assets/music/evil-march.mp3'];
-  const audio=new Audio(); audio.preload='none';
-  let track=-1, started=false, restoreTimer, ducked=false;
+/* Colonna sonora locale. Le preferenze 0 e 1 restano compatibili con le versioni precedenti. */
+var CampaignMusic=(()=>{
+  const el=id=>document.getElementById(id);
+  const control=el('musicControl'),volume=el('musicVolume'),now=el('musicNow');
+  // La compensazione di volume è applicata solo durante la riproduzione.
+  const tracks=[
+    {id:'prelude',title:'Impact Prelude',mood:'Attesa',gain:.91},
+    {id:'andante',title:'Impact Andante',mood:'Riflessione',gain:.9},
+    {id:'1',title:'Evil March',mood:'Minaccia',gain:.57},
+    {id:'movement',title:'Movement Proposition',mood:'Azione',gain:.5},
+    {id:'0',title:'Heroic Age',mood:'Trionfo',gain:.52},
+    {id:'mourning',title:'Mourning Song',mood:'Lutto',gain:1}
+  ];
+  for(const t of tracks){
+    t.label=t.title+' · '+t.mood;
+    const opt=document.createElement('option');
+    opt.value=t.id;opt.textContent=t.label;control.appendChild(opt);
+  }
   const read=(key,fallback)=>{try{return localStorage.getItem(key)??fallback;}catch{return fallback;}};
   const save=(key,value)=>{try{localStorage.setItem(key,value);}catch{}};
-  const initial=read('aces.music','shuffle');
-  control.value=['off','0','1','shuffle'].includes(initial)?initial:'shuffle';
+  const initial=read('aces.music','auto');
+  control.value=['off','shuffle',...tracks.map(t=>t.id)].includes(initial)?initial:'auto';
   volume.value=read('aces.musicVolume','35');
-  function setVolume(){audio.volume=Math.max(0,Math.min(1,Number(volume.value)/100*(ducked ? .28 : 1)));}
-  function play(next=false){
-    if(control.value==='off'){audio.pause();return;}
-    const automatic=control.value==='shuffle';
-    const chosen=automatic
-      ? (track<0 ? Math.floor(Math.random()*tracks.length) : next ? (track+1)%tracks.length : track)
-      : Number(control.value);
-    audio.loop=!automatic;
-    if(chosen!==track){track=chosen;audio.src=tracks[track];}
-    setVolume();
-    const promise=audio.play();if(promise?.catch)promise.catch(()=>{});
+  const audio=new Audio();
+  audio.preload='none';
+  let current=null,stage='andante',playlist=0,level=1,ducked=false,restoreTimer,revision=0,retry=false;
+  function mix(){
+    audio.volume=Math.max(0,Math.min(1,Number(volume.value)/100*level*(current?.gain??1)*(ducked ? .28 : 1)));
   }
-  control.addEventListener('change',()=>{save('aces.music',control.value);started=true;play();});
-  volume.addEventListener('input',()=>{setVolume();save('aces.musicVolume',volume.value);});
-  audio.addEventListener('ended',()=>{if(control.value==='shuffle')play(true);else if(control.value!=='off'){audio.currentTime=0;play();}});
-  document.addEventListener('pointerdown',event=>{
-    if(started||event.target.closest('#musicControl, #musicVolume, #campaignFrontModal'))return;
-    started=true;play();
-  },{once:false});
+  function fade(to,duration,token,done){
+    const from=level,start=performance.now();
+    function frame(time){
+      if(token!==revision)return;
+      const t=Math.max(0,Math.min(1,(time-start)/duration));
+      level=from+(to-from)*t;
+      mix();
+      if(t<1)requestAnimationFrame(frame);
+      else done?.();
+    }
+    requestAnimationFrame(frame);
+  }
+  function play(){
+    retry=false;
+    const token=revision;
+    audio.play()?.catch(()=>{
+      if(token!==revision)return;
+      retry=true;
+      now.textContent='Audio in pausa · Tocca per riprovare';
+    });
+    now.textContent=current.label;
+  }
+  function select(){
+    const mode=control.value;
+    const token=++revision;
+    if(mode==='off'){
+      retry=false;audio.pause();now.textContent='Musica disattivata';return;
+    }
+    const next=mode==='shuffle'?tracks[playlist]:tracks.find(t=>t.id===(mode==='auto'?stage:mode));
+    audio.loop=mode!=='shuffle';
+    function start(){
+      if(current!==next){
+        current=next;
+        audio.src='assets/music/'+next.title.toLowerCase().replaceAll(' ','-')+'.mp3';
+      }
+      level=0;mix();play();fade(1,950,token);
+    }
+    if(!current||audio.paused||audio.ended||retry)start();
+    else if(current!==next)fade(0,550,token,start);
+    else fade(1,350,token);
+  }
+  function cue(id){
+    if(stage===id)return;
+    stage=id;
+    if(control.value==='auto')select();
+  }
   function forMission(){
-    started=true;
-    play();
+    stage='andante';
+    select();
   }
-  function radio(){
+  function turn(s){
+    // Valuta solo a turno concluso. Il replay e gli ordini non riavviano il brano.
+    if(stage==='movement')return;
+    if(s.lastAirEngagementTurn>0 || [...s.planes,...s.groundUnits].some(u=>u.hp<u.maxHp))cue('movement');
+    else if(stage!=='1')cue('prelude');
+  }
+  function radio(alert){
+    if(alert && (stage==='andante'||stage==='prelude'))cue('1');
     clearTimeout(restoreTimer);
-    ducked=true;setVolume();
-    restoreTimer=setTimeout(()=>{ducked=false;setVolume();},950);
+    ducked=true;mix();
+    restoreTimer=setTimeout(()=>{ducked=false;mix();},950);
   }
-  return {forMission,radio};
+  control.addEventListener('change',()=>{save('aces.music',control.value);select();});
+  volume.addEventListener('input',()=>{mix();save('aces.musicVolume',volume.value);});
+  audio.addEventListener('ended',()=>{
+    if(control.value!=='shuffle')return;
+    playlist=(playlist+1)%tracks.length;
+    select();
+  });
+  document.addEventListener('pointerdown',()=>{if(retry)play();});
+  return {forMission,turn,radio,result:won=>cue(won?'0':'mourning')};
 })();
 
 TutorialCoach.connect(document.getElementById('gameCanvas'), document.getElementById('executeTurnBtn'));
@@ -10435,6 +10516,7 @@ var CampaignMenu=(()=>{
     return !!(m && next && m.isTestScenario===next.isTestScenario && progression().available(next));
   }
   function close(){
+    el('helpMusicSlot').appendChild(el('musicPanel'));
     options.open=false;
     modal.close?.();
     modal.hidden=true;
@@ -10502,6 +10584,7 @@ var CampaignMenu=(()=>{
     }
   }
   function open(){
+    el('campaignMusicSlot').appendChild(el('musicPanel'));
     el('campaignStartError').textContent='';
     el('campaignBack').hidden=!started;
     el('quickControls').classList.remove('mobile-open');
