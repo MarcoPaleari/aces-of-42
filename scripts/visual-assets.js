@@ -23,9 +23,22 @@ export function compileVisualImages(structures,missions,aircraft){
     if(plane.image!==undefined){if(!plane.image||typeof plane.image!=='object'||Array.isArray(plane.image))throw Error(`Immagine aereo non valida: ${name}`);extra.push({image:plane.image});}
   }
   for(const mission of missions){
+    if(mission.aircraftImages!==undefined){
+      const images=mission.aircraftImages;
+      if(!images||typeof images!=='object'||Array.isArray(images))throw Error(`Immagini aerei missione non valide: ${mission.title}`);
+      for(const [name,image] of Object.entries(images)){
+        if(!Object.hasOwn(aircraft,name))throw Error(`Modello aereo sconosciuto: ${name}`);
+        if(!image||typeof image!=='object'||Array.isArray(image))throw Error(`Immagine aereo non valida: ${name}`);
+        extra.push({image});
+      }
+    }
     if(mission.mapImage!=null){
       const image=mission.mapImage;
       if(typeof image!=='object'||Array.isArray(image)||(image.showGrid!==undefined&&typeof image.showGrid!=='boolean'))throw Error(`Immagine mappa non valida: ${mission.title}`);
+      if(image.bounds!==undefined){
+        const b=image.bounds;
+        if(!b||typeof b!=='object'||Array.isArray(b)||!Number.isFinite(b.x)||!Number.isFinite(b.y)||!Number.isFinite(b.width)||b.width<=0||!Number.isFinite(b.height)||b.height<=0)throw Error(`Limiti immagine mappa non validi: ${mission.title}`);
+      }
       extra.push({image:{src:image.src,width:1,height:1}});
     }
   }

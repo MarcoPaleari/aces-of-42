@@ -6,6 +6,8 @@ La [campagna](CAMPAIGN.md) racconta la guerra dal punto di vista della squadrigl
 
 ## Stato verificato
 
+- **2A e primo intervento grafico su II-3**. Scelta la carta nautica illustrata con miniature dipinte, ombre staccate e nuvole leggere in movimento. La prima applicazione giocabile è «La rotta dei rifornimenti». Il resto della fase 2B, inclusi racconto, musica e bilanciamento, rimane da sviluppare.
+
 - **1A–1C**. Build indipendente dal prototipo, correzione della camera per II-5 e stili e font incorporati. Chrome ha completato il primo turno da file con rete disattivata e riprodotto un MP3 locale. Restano da verificare i dispositivi fisici.
 - **1D, parziale**. Il ciclo a 60 passi e gli eventi del movimento sono separati. Il replay visivo conserva 61 fotogrammi dell’ultimo turno, compreso quello iniziale. In Chrome sono stati verificati rallentatore, ripristino degli ordini e del risultato, conteggio delle scritture dei progressi e cancellazione al riavvio. Per completare la separazione restano le dipendenze dalla scena dei moduli richiamati durante il turno e l’isolamento della casualità fra simulazione ed effetti visivi. Il replay funziona senza ricalcolare l’esito.
 

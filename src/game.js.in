@@ -554,6 +554,7 @@
       const rawMission = state.currentMissionKey === 'procedural' ? (MAP_WIDTH=2560,MAP_HEIGHT=1920,generateProceduralMission()) : (CAMPAIGN_MISSIONS[parseInt(state.currentMissionKey, 10)] || CAMPAIGN_MISSIONS[0]);
       const frontSelect=document.getElementById('frontSelect');
       const missionData=MissionPerspective.apply(rawMission,frontSelect.value);
+      document.body.classList.toggle('painted-chart',missionData.visualTheme==='painted');
       MAP_WIDTH=missionData.mapSize?.width??2560;MAP_HEIGHT=missionData.mapSize?.height??1920;
 
       if (missionData.recommendedDiff) {
@@ -984,11 +985,28 @@
       const zoomX = canvas.width / spanX;
       const zoomY = canvas.height / spanY;
       state.camera.zoom = clamp(Math.min(zoomX, zoomY), 0.42, 1.05);
-
       // Keep the selected aircraft and its route handle clear of the HUD when
       // the minimum zoom cannot fit the entire battle in the available space.
       const selected = getSelectedPlane();
       if (!selected || !selected.plan) return;
+      if (state.currentMissionData?.visualTheme === 'painted') {
+        // Su schermi larghi mostra anche il porto. In verticale segui la formazione.
+        if (canvas.width < canvas.height || canvas.height < 550) {
+          const nearby = alive.filter(p=>p.team===selected.team && dist(p.x,p.y,selected.x,selected.y)<420);
+          state.camera.zoom = canvas.width>canvas.height ? .5 : .64;
+          for (const [axis,size,limit] of [['x',canvas.width,MAP_WIDTH],['y',canvas.height,MAP_HEIGHT]]) {
+            const positions=nearby.map(p=>p[axis]);
+            const middle=(Math.min(...positions)+Math.max(...positions))/2;
+            const half=Math.min(limit/2,size/(2*state.camera.zoom));
+            const pad=axis==='y' ? Math.min(228,half/2) : 0;
+            state.camera[axis]=clamp(middle,half-pad,limit-half);
+          }
+        } else {
+          state.camera.x = MAP_WIDTH/2;
+          state.camera.y = MAP_HEIGHT*.42;
+          state.camera.zoom = clamp(Math.min(canvas.width/MAP_WIDTH, (canvas.height-104)/(MAP_HEIGHT*.87)),.36,1.05);
+        }
+      }
       const header = document.querySelector('header').getBoundingClientRect();
       const footer = document.querySelector('footer').getBoundingClientRect();
       const margin = 30;
@@ -1431,6 +1449,13 @@
     }
 
     function drawCartographicMap() {
+      // Carta oltre il bordo giocabile, con margini scuriti.
+      const bounds=state.currentMissionData?.mapImage?.bounds;
+      if (bounds) {
+        ctx.save();ctx.globalAlpha=.52;
+        TacticalPresentation.drawMapImage(ctx, state.currentMissionData?.mapImage, MAP_WIDTH, MAP_HEIGHT);
+        ctx.restore();
+      }
       ctx.save(); ctx.beginPath(); ctx.rect(0, 0, MAP_WIDTH, MAP_HEIGHT); ctx.clip();
       // Superficie cartografica WWII con tonalità desaturate e naturali
       const seaGrad = ctx.createRadialGradient(MAP_WIDTH * 0.5, MAP_HEIGHT * 0.5, 120, MAP_WIDTH * 0.5, MAP_HEIGHT * 0.5, MAP_WIDTH * 0.72);
@@ -1524,7 +1549,7 @@
         if (state.currentMissionData?.visualTheme === 'night') TacticalPresentation.nightCity(ctx, MAP_WIDTH, MAP_HEIGHT, state.terrainLayout?.nightMap);
       }
       if (!customMap || state.currentMissionData?.mapImage?.showGrid !== false) TacticalPresentation.trainingChart(ctx, MAP_WIDTH, MAP_HEIGHT, state.currentMissionData?.gridRotation || 0);
-      TacticalPresentation.harborChart(ctx, state.groundUnits.find(g => g.visualType === 'chart_port' && g.alive), state.terrainLayout);
+      if (!customMap || !bounds) TacticalPresentation.harborChart(ctx, state.groundUnits.find(g => g.visualType === 'chart_port' && g.alive), state.terrainLayout);
       state.islands.forEach(island => island.landRidge ? TacticalPresentation.landRidge(ctx, island, state.currentMissionData?.gridRotation || 0) : drawCartographicIsland(island));
       drawPortZones();
       state.windStreams.forEach(drawWindStream);
@@ -1687,8 +1712,40 @@
           );
         }
 
+        if (state.currentMissionData?.visualTheme === 'painted' && g.visualType === 'chart_port') {
+          ctx.translate(g.x,g.y);
+          const scale = 1/state.camera.zoom;
+          ctx.scale(scale,scale);
+          ctx.fillStyle='#102f30';ctx.strokeStyle='#ffdc84';ctx.lineWidth=2;
+          ctx.beginPath();ctx.arc(0,0,17,0,Math.PI*2);ctx.fill();ctx.stroke();
+          ctx.beginPath();ctx.arc(0,-8,3,0,Math.PI*2);ctx.moveTo(0,-5);ctx.lineTo(0,10);
+          ctx.moveTo(-6,-2);ctx.lineTo(6,-2);ctx.moveTo(-11,2);ctx.quadraticCurveTo(0,18,11,2);ctx.stroke();
+          ctx.restore();continue;
+        }
         TacticalPresentation.groundSymbol(ctx, g);
         ctx.translate(g.x, g.y);
+        if (state.currentMissionData?.visualTheme === 'painted' && g.motion) {
+          const target=g.id===state.currentObjective.targetId;
+          const scale=1/state.camera.zoom;
+          ctx.scale(scale,scale);
+          if (!target) {
+            ctx.fillStyle='#102832';ctx.fillRect(-12,19,24,3);
+            ctx.fillStyle=isAlly?'#60d4ed':'#ff967a';ctx.fillRect(-12,19,24*g.hp/g.maxHp,3);
+            ctx.restore();continue;
+          }
+          const side=worldToScreen(g.x,g.y).x+210<canvas.width ? 1 : -1;
+          const dx=side*(side===1?128:85);
+          ctx.strokeStyle='#ffe4a0';ctx.lineWidth=1;
+          ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(dx,0);ctx.stroke();
+          ctx.translate(dx,0);ctx.textAlign=side===1?'left':'right';
+          ctx.font='bold 13px Inter';
+          ctx.strokeStyle='#152a30';ctx.lineWidth=3;ctx.lineJoin='round';
+          ctx.strokeText(g.name,side*4,2);
+          ctx.fillStyle='#ffe4a0';ctx.fillText(g.name,side*4,2);
+          ctx.fillStyle='#102832';ctx.fillRect(side*4,6,side*42,4);
+          ctx.fillStyle=isAlly?'#60d4ed':'#ff967a';ctx.fillRect(side*4,6,side*42*g.hp/g.maxHp,4);
+          ctx.restore();continue;
+        }
         const barW = 42;
         const hpRatio = clamp(g.hp / g.maxHp, 0, 1);
         ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
@@ -1774,7 +1831,7 @@
       ctx.fill();
       ctx.stroke();
 
-      MiniMap.draw(ctx,{x,y,w,h},{width:MAP_WIDTH,height:MAP_HEIGHT,layout:state.terrainLayout,islands:state.islands,objective:state.currentObjective,groundUnits:state.groundUnits},TacticalPresentation.shoreX);
+      MiniMap.draw(ctx,{x,y,w,h},{width:MAP_WIDTH,height:MAP_HEIGHT,layout:state.terrainLayout,islands:state.islands,objective:state.currentObjective,groundUnits:state.groundUnits,mapImage:state.currentMissionData?.mapImage},TacticalPresentation.shoreX);
 
       state.planes.forEach(p => {
         if (!p.alive) return;
@@ -1798,31 +1855,41 @@
       ctx.restore();
     }
 
+    function miniatureFor(plane) {
+      return state.currentMissionData?.aircraftImages?.[plane.planeClass];
+    }
+    function miniatureScale() {
+      const zoom=state.camera.zoom;
+      return Math.max(1,clamp(zoom*1.65,.6,.88)/zoom);
+    }
+
     function drawBiplane(plane, x, y, angle, isGhost, drawCtx = ctx) {
       const cls = PLANE_CLASSES[plane.planeClass] || PLANE_CLASSES.spitfire;
       const selected = plane.id === state.selectedPlaneId && !isGhost;
       const inspected = plane.id === state.inspectedEnemyId && !isGhost;
       const activeAb = getActiveAbilityObj(plane);
-      if (!isGhost) {
+      const miniature=miniatureFor(plane);
+      if (!isGhost && !miniature) {
         drawCtx.save(); drawCtx.translate(x + 14, y + 18); drawCtx.rotate(angle);
         drawCtx.scale(.86,.86); drawCtx.fillStyle='rgba(15,23,42,.24)';
         drawCtx.beginPath(); drawCtx.ellipse(0,0,22,26,0,0,Math.PI*2); drawCtx.fill(); drawCtx.restore();
       }
       drawCtx.save(); drawCtx.translate(x,y); drawCtx.rotate(angle);
-      if (!isGhost) { const iconScale=Math.max(1,.75/state.camera.zoom); drawCtx.scale(iconScale,iconScale); }
+      if (!isGhost) { const iconScale=miniature ? miniatureScale() : Math.max(1,.75/state.camera.zoom); drawCtx.scale(iconScale,iconScale); }
       if (isGhost && !plane.isBriefing) drawCtx.globalAlpha=.45;
       if (selected || inspected) {
         drawCtx.strokeStyle=selected?'rgba(251,191,36,.9)':'rgba(251,113,133,.9)'; drawCtx.lineWidth=2.6;
-        drawCtx.beginPath(); drawCtx.arc(0,0,33,0,Math.PI*2); drawCtx.stroke();
+        drawCtx.beginPath(); drawCtx.arc(0,0,miniature ? miniature.width*.42 : 33,0,Math.PI*2); drawCtx.stroke();
       }
       if (activeAb && activeAb.dmgTakenMult) {
         drawCtx.strokeStyle='rgba(196,181,253,.85)';drawCtx.lineWidth=2.5;drawCtx.setLineDash([6,4]);
         drawCtx.beginPath();drawCtx.arc(0,0,35,0,Math.PI*2);drawCtx.stroke();drawCtx.setLineDash([]);
       }
       if (activeAb && ['evade','looping'].includes(activeAb.id) && state.phase==='simulating') drawCtx.scale(1,.75+.25*Math.abs(Math.cos(state.propellerPhase*.1)));
-      if (!TacticalPresentation.drawConfiguredAircraft(drawCtx,cls.image)) {
+      const painted=miniature && TacticalPresentation.drawConfiguredAircraft(drawCtx,miniature);
+      if (!painted && !TacticalPresentation.drawConfiguredAircraft(drawCtx,cls.image)) {
         drawCtx.strokeStyle='#eee1b6';drawCtx.lineWidth=2;drawCtx.beginPath();drawCtx.arc(0,0,9,0,Math.PI*2);drawCtx.stroke();
-      } else if (!plane.isBriefing && state.phase==='simulating') {
+      } else if (!painted && !plane.isBriefing && state.phase==='simulating') {
         drawCtx.strokeStyle='rgba(232,223,191,.9)';drawCtx.lineWidth=1.5;
         for (const prop of cls.propellers || []) {
           const span=prop.radius*(.3+.7*Math.abs(Math.sin(state.propellerPhase)));
@@ -1976,12 +2043,17 @@
       const anchor = worldToScreen(plane.plan.endX, plane.plan.endY);
       const halfWidth = (abilities.length - 1) * 26;
       const radar = state.radarRect;
-      const above = anchor.y >= radar.y + 85;
+      const down = miniatureFor(plane) && anchor.y > worldToScreen(plane.x,plane.y).y+28;
+      const above = !down && anchor.y >= radar.y + 85;
       const centerY = clamp(anchor.y + (above ? -62 : 62), 25, canvas.height - 25);
       const besideRadar = centerY - 25 < radar.y + radar.h && centerY + 25 > radar.y;
       const rightEdge = besideRadar && radar.x >= 50 + halfWidth * 2 ? radar.x : canvas.width;
       const centerX = clamp(anchor.x, 25 + halfWidth, rightEdge - 25 - halfWidth);
-      const center = screenToWorld(centerX, centerY);
+      const beside = down && centerY>canvas.height-110;
+      const room = 56+halfWidth;
+      const center = beside
+        ? screenToWorld(anchor.x+(anchor.x>canvas.width/2 ? -room : room), anchor.y)
+        : screenToWorld(centerX, centerY);
 
       ctx.save();
       abilities.forEach((ab, idx) => {
@@ -2032,6 +2104,10 @@
 
       drawCartographicMap();
       Act2World.draw();
+      for (const plane of state.planes) {
+        const image=miniatureFor(plane);
+        if (image && plane.alive) TacticalPresentation.aircraftShadow(ctx,image,plane.x,plane.y,plane.angle,miniatureScale());
+      }
       MissionRuntime.markers();
       drawPlanningOverlays();
       MissileRuntime.draw();
@@ -2055,11 +2131,24 @@
         const shortTag = plane.team === 'player' ? cls.label : (cls.label);
         drawBiplane(plane, plane.x, plane.y, plane.angle, false);
 
-        const markerScale = Math.max(1, 0.75 / state.camera.zoom);
+        const painted = miniatureFor(plane);
+        const markerScale = Math.max(1, (painted ? .94 : .75) / state.camera.zoom);
         const barW = 46 * markerScale;
         const barH = 5.5 * markerScale;
         const bx = plane.x - barW * 0.5;
-        const by = plane.y - 42 * markerScale;
+        const labelBelow = painted && worldToScreen(plane.x,plane.y).y < 145;
+        const crowded = painted && state.groundUnits.find(g=>g.motion && g.alive &&
+          Math.abs(plane.x-g.x)*state.camera.zoom<48 && plane.y>g.y && (plane.y-g.y)*state.camera.zoom<65);
+        const offset = painted ? painted.width*.38*miniatureScale()+5*markerScale : 42*markerScale;
+        const by = plane.y + (labelBelow ? offset+13*markerScale : -offset);
+        const beside = labelBelow && plane.id===state.selectedPlaneId && state.phase==='planning' && plane.plan &&
+          Math.abs(plane.plan.endY-by)*state.camera.zoom<22;
+        if (crowded || beside) {
+          ctx.save();
+          const sx=worldToScreen(plane.x,plane.y).x;
+          const left=sx>112 && (beside || plane.x<crowded.x || sx>canvas.width-112);
+          ctx.translate((left?-1:1)*72*markerScale,plane.y-by+10*markerScale);
+        }
         ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
         ctx.fillRect(bx - 1, by - 1, barW + 2, barH + 2);
         const hpRatio = clamp(plane.hp / plane.maxHp, 0, 1);
@@ -2071,12 +2160,30 @@
         ctx.font = `700 ${11 * markerScale}px Inter, sans-serif`;
         ctx.textAlign = 'center';
         ctx.fillStyle = plane.team === 'player' ? '#ecfdf5' : '#fecdd3';
-        ctx.fillText(`${plane.name} [${shortTag}]`, plane.x, by - 5);
+        const label=`${plane.name} [${shortTag}]`;
+        if (painted) {
+          ctx.save();ctx.lineJoin='round';ctx.lineWidth=3*markerScale;ctx.strokeStyle='#102832';
+          ctx.strokeText(label,plane.x,by-5);ctx.restore();
+        }
+        ctx.fillText(label, plane.x, by - 5);
+        if (crowded || beside) ctx.restore();
       });
 
       if(state.phase==='planning'){
         const selected=state.planes.find(p=>p.alive&&p.team==='player'&&p.id===state.selectedPlaneId);
-        if(selected?.plan){const p=selected.plan;ctx.save();ctx.beginPath();ctx.arc(p.endX,p.endY,15,0,Math.PI*2);ctx.fillStyle='#fbbf24';ctx.fill();ctx.strokeStyle='#1c1917';ctx.lineWidth=2;ctx.stroke();ctx.translate(p.endX,p.endY);ctx.rotate(p.endAngle);ctx.fillStyle='#1c1917';ctx.beginPath();ctx.moveTo(6,0);ctx.lineTo(-4,-4);ctx.lineTo(-2,0);ctx.lineTo(-4,4);ctx.closePath();ctx.fill();ctx.restore();}
+        if(selected?.plan){
+          const p=selected.plan;
+          ctx.save();ctx.translate(p.endX,p.endY);
+          if (miniatureFor(selected)) {
+            const size=Math.max(1,.83/state.camera.zoom);
+            ctx.scale(size,size);
+          }
+          ctx.beginPath();ctx.arc(0,0,15,0,Math.PI*2);ctx.fillStyle='#fbbf24';ctx.fill();
+          ctx.strokeStyle='#1c1917';ctx.lineWidth=2;ctx.stroke();
+          ctx.rotate(p.endAngle);ctx.fillStyle='#1c1917';ctx.beginPath();
+          ctx.moveTo(6,0);ctx.lineTo(-4,-4);ctx.lineTo(-2,0);ctx.lineTo(-4,4);
+          ctx.closePath();ctx.fill();ctx.restore();
+        }
         drawRadialAbilityMenu();
       }
       state.particles.forEach(pt => {
@@ -2091,6 +2198,14 @@
 
       state.clouds.forEach(c => {
         if (state.currentMissionData?.visualTheme === 'night') { TacticalPresentation.nightCloud(ctx, c, MAP_WIDTH, MAP_HEIGHT); return; }
+        if (state.currentMissionData?.visualTheme === 'painted') {
+          ctx.save();ctx.translate(c.x,c.y);ctx.scale(1.65,1);
+          const haze=ctx.createRadialGradient(0,0,0,0,0,c.radius);
+          haze.addColorStop(0,`rgba(246,250,242,${c.alpha*2.7})`);
+          haze.addColorStop(1,'rgba(246,250,242,0)');
+          ctx.fillStyle=haze;ctx.fillRect(-c.radius,-c.radius,c.radius*2,c.radius*2);
+          ctx.restore();return;
+        }
         ctx.fillStyle = `rgba(255, 255, 255, ${c.alpha})`;
         ctx.beginPath();
         ctx.arc(c.x, c.y, c.radius, 0, Math.PI * 2);

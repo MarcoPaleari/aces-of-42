@@ -286,7 +286,28 @@ var TacticalPresentation = (() => {
   }
   function drawMapImage(ctx,spec,width,height){
     const image=configuredImage(spec);if(!image)return false;
-    ctx.drawImage(image,0,0,width,height);return true;
+    const b=spec.bounds || {x:0,y:0,width,height};
+    ctx.drawImage(image,b.x,b.y,b.width,b.height);return true;
+  }
+  // Una maschera per modello. L'ombra rimane a sud-est anche in virata.
+  const shadows=new WeakMap();
+  function aircraftShadow(ctx,spec,x,y,angle,scale){
+    const image=configuredImage(spec);if(!image)return;
+    let mask=shadows.get(image);
+    if(!mask){
+      mask=document.createElement('canvas');
+      mask.width=image.naturalWidth;mask.height=image.naturalHeight;
+      const ink=mask.getContext('2d');
+      ink.filter='blur(5px)';
+      ink.drawImage(image,0,0);
+      ink.globalCompositeOperation='source-in';
+      ink.fillStyle='#061820';ink.fillRect(0,0,mask.width,mask.height);
+      shadows.set(image,mask);
+    }
+    ctx.save();ctx.translate(x+15*scale,y+24*scale);
+    ctx.rotate(angle+(spec.rotation||0)*Math.PI/180);
+    ctx.scale(scale*.95,scale*.95);ctx.globalAlpha=.46;
+    ctx.drawImage(mask,-spec.width/2,-spec.height/2,spec.width,spec.height);ctx.restore();
   }
   function structureImage(unit){
     return configuredImage(unit.image);
@@ -391,5 +412,5 @@ var TacticalPresentation = (() => {
     }
     ctx.restore();
   }
-  return {abilityDisplay,chartLabel,loadSprites,chartTexture,terrainElevation,contourSegments,shoreX,harborGeometry,harborChart,coastalContours,landRidge,nightLayout,nightCity,nightCloud,trainingChart,chartDeskDetails,groundSymbol,drawConfiguredAircraft,drawMapImage,onImageReady};
+  return {abilityDisplay,chartLabel,loadSprites,chartTexture,terrainElevation,contourSegments,shoreX,harborGeometry,harborChart,coastalContours,landRidge,nightLayout,nightCity,nightCloud,trainingChart,chartDeskDetails,groundSymbol,drawConfiguredAircraft,aircraftShadow,drawMapImage,onImageReady};
 })();

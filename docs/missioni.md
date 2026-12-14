@@ -137,6 +137,10 @@ Il Bf 109 e gli altri velivoli hanno ciascuno il proprio file e possono avere im
 
 Le dimensioni sono in unità di gioco e `rotation`, facoltativa, è in gradi. Le immagini sono centrate sul velivolo; a rotazione zero la prua deve puntare verso destra. Possono essere ad alta risoluzione e trasparenti: larghezza e altezza qui specificate regolano la dimensione nel gioco, non la risoluzione del file. La stessa immagine è usata nel briefing e durante la partita.
 
+Una missione può sostituire le immagini dei modelli tramite `aircraftImages`, un oggetto indicizzato per ID del modello, ad esempio `"aircraftImages": {"spitfire": {"src": "content/grafica/malta/spitfire.webp", "width": 101, "height": 101}}`. Ogni immagine segue le stesse regole di `image`, inclusa la rotazione facoltativa. La build rifiuta gli ID di modelli sconosciuti.
+
+La missione [La rotta dei rifornimenti](../content/missions/07-convoglio.json) usa `"visualTheme": "painted"` per i pannelli verde petrolio, le sfumature delle nuvole, l'inquadratura e le etichette del convoglio. Le miniature sono viste dall'alto prerenderizzate su fondo trasparente, con il muso a destra. Il gioco ricava l'ombra dalla sagoma e la proietta in una direzione costante. La carta è un'interpretazione illustrata di Malta.
+
 Per una mappa disegnata, nel file della missione aggiungi:
 
 ```json
@@ -144,6 +148,8 @@ Per una mappa disegnata, nel file della missione aggiungi:
 ```
 
 L'immagine copre l'intera area della mappa; preparala con le stesse proporzioni della mappa configurata (4:3 per quella predefinita). `showGrid` è facoltativo e vale `true` per impostazione predefinita; con `false` nasconde la griglia e la rosa generate dal motore. Un'immagine di mappa sostituisce il disegno geografico procedurale, mentre strutture, rilievi interattivi, rotte e indicatori sono livelli separati. La geometria di costa e rilievi configurata nella missione continua a determinare le regole: occorre allinearla alla carta illustrata.
+
+Facoltativamente, `mapImage.bounds` definisce l'area illustrata in coordinate del mondo, ad esempio `"bounds": {"x": -100, "y": -100, "width": 2760, "height": 2120}`. `x` e `y` devono essere finiti e possono essere negativi; `width` e `height` devono essere finiti e positivi. L'area può estendersi oltre il mondo di gioco. Senza `bounds`, l'immagine copre l'intera mappa come descritto sopra.
 
 Per tutti questi elementi la build valida e incorpora immagini PNG, JPEG, WebP o SVG da `content/`, mantenendo possibile aprire `gioco.html` offline. Le immagini mancanti sono segnalate durante la build. Se una struttura o mappa non viene caricata, si usa la grafica procedurale; per un aereo viene mostrato un semplice indicatore. Gli SVG provvisori dei velivoli sono in `content/grafica/aerei/` e possono essere sostituiti con PNG o altri asset senza cambiare il motore.
 

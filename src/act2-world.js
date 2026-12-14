@@ -29,8 +29,9 @@ var Act2World=(()=>{
   if(o?.type==='convoy'){
    const ship=(state.groundUnits||[]).find(g=>g.id===o.targetId);
    if(ship?.motion&&!ship.arrived&&ship.alive){
-    const d=ship.motion;ctx.beginPath();ctx.setLineDash([10,8]);ctx.moveTo(ship.x,ship.y);ctx.lineTo(d.x,d.y);ctx.strokeStyle='rgba(236,221,174,.6)';ctx.lineWidth=2;ctx.stroke();
-    ctx.beginPath();ctx.arc(d.x,d.y,d.arrivalRadius||8,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.font='bold 16px sans-serif';ctx.fillStyle='#f2e3b4';ctx.textAlign='center';ctx.fillText('PORTO',d.x,d.y-40);
+    const scale=state.currentMissionData?.visualTheme==='painted'?1/state.camera.zoom:1;
+    const d=ship.motion;ctx.beginPath();ctx.setLineDash([8*scale,7*scale]);ctx.moveTo(ship.x,ship.y);ctx.lineTo(d.x,d.y);ctx.strokeStyle='rgba(255,235,184,.8)';ctx.lineWidth=1.8*scale;ctx.stroke();
+    ctx.beginPath();ctx.arc(d.x,d.y,d.arrivalRadius||8,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.font='bold '+Math.max(16,12*scale)+'px Inter, sans-serif';ctx.fillStyle='#f2e3b4';ctx.textAlign='center';ctx.fillText('PORTO',d.x,d.y-40-7*scale);
    }
   }
   if(o?.type==='pursuit'&&o.rendezvous){const z=o.rendezvous;ctx.beginPath();ctx.arc(z.x,z.y,z.radius,0,Math.PI*2);ctx.setLineDash([12,8]);ctx.strokeStyle='#e3c88a';ctx.lineWidth=3;ctx.stroke();ctx.setLineDash([]);ctx.font='bold 20px sans-serif';ctx.fillStyle='#f2e3b4';ctx.textAlign='center';ctx.fillText('USCITA',z.x,z.y-z.radius-12);}

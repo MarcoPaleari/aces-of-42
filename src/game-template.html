@@ -9,6 +9,14 @@
   <style>@@TAILWIND@@</style>
   <style>@@FONTS@@</style>
   <style>
+    .painted-chart :is(header,footer) .brass-panel,
+    .painted-chart header select { background:#102e30f5; border-color:#c4a769; border-radius:5px; }
+    .painted-chart #executeTurnBtn { background:#f0c77d; color:#15292b; border-radius:4px; letter-spacing:.09em; }
+    @media (orientation:landscape) and (max-height:549px) {
+      .painted-chart footer > div { margin-right:0; }
+    }
+  </style>
+  <style>
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;

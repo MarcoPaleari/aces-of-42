@@ -10,7 +10,12 @@ var MiniMap=(()=>{
   const px=v=>x+v/width*w,py=v=>y+v/height*h;
   ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.fillStyle='#779f9d';ctx.fillRect(x,y,w,h);
   if(layout?.type==='inland_plain'||layout?.type==='river_bridge'){ctx.fillStyle='#a5af8b';ctx.fillRect(x,y,w,h);}
-  if(layout?.type==='coast_left'||layout?.type==='coast_right'){
+  let painted=false;
+  if(world.mapImage?.bounds){
+   ctx.save();ctx.translate(x,y);ctx.scale(w/width,h/height);
+   painted=TacticalPresentation.drawMapImage(ctx,world.mapImage,width,height);ctx.restore();
+  }
+  if(!painted && (layout?.type==='coast_left'||layout?.type==='coast_right')){
    const left=layout.type==='coast_left',edge=left?x:x+w;ctx.beginPath();ctx.moveTo(edge,y);
    for(let yy=0;yy<=height;yy+=60){const coast=left?shoreX(yy,layout):(layout.coastX||1560)+Math.sin(yy*.006+1.2)*48+Math.cos(yy*.014)*22;ctx.lineTo(px(coast),py(yy));}
    ctx.lineTo(edge,y+h);ctx.closePath();ctx.fillStyle='#a5af8b';ctx.fill();ctx.strokeStyle='#6b7058';ctx.lineWidth=1;ctx.stroke();
