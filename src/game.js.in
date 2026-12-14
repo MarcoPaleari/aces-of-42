@@ -880,6 +880,7 @@
         bombStep: () => Bombs.step(), combatStep: () => resolveCombatStep(),
         afterStep: current => replayFrames.push(TurnReplay.capture(current))
       });
+      if (currStep>prevStep && state.simProgress<1) CampaignMusic.observe(state);
       if (state.simProgress >= 1) finishTurnSimulation();
     }
 
@@ -2577,6 +2578,7 @@
       audio.playClick(640);
       document.getElementById('briefingModal').classList.add('hidden');
       document.getElementById('briefingModal').classList.remove('flex');
+      CampaignMusic.launch(state);
       MissionRuntime.announce();
     });
     document.getElementById('restartGameBtn').addEventListener('click', () => {

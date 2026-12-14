@@ -12,7 +12,7 @@ Da **Menu** puoi passare dagli Alleati (predefiniti) all’Asse e accedere al La
 
 Il bordo della mappa è pericoloso: pianifica per tempo la virata. Una rotta che tocca il bordo viene segnalata e l'aereo viene perso se il turno viene eseguito. Il gioco non modifica la traiettoria per evitare l'impatto.
 
-Inizia dalla **Scuola di volo** e segui le indicazioni sulla mappa. Tocca un aereo per selezionarlo e pianifica la rotta trascinando il mirino. I bonus disponibili compaiono accanto alla destinazione della rotta; toccali per attivarli o disattivarli. Premi **Esegui** per risolvere simultaneamente le mosse. Il pulsante `?` apre la guida e le opzioni della colonna sonora. La modalità automatica accompagna il briefing con «Impact Andante» e i primi turni con «Impact Prelude». Un allarme prima del contatto introduce «Evil March». Al primo scontro o danno entra «Movement Proposition». «Heroic Age» celebra la vittoria e «Mourning Song» accompagna la sconfitta. Dal Menu o dalla guida puoi anche scegliere un brano, alternarli tutti o disattivare la musica. Le trasmissioni sono scritte e segnalate da un breve fruscio e due bip. Il comando audio di gioco silenzia gli effetti. Per l'apertura locale conserva la cartella `assets` accanto a `gioco.html`. I crediti sono in [assets/music/README.md](assets/music/README.md).
+Inizia dalla **Scuola di volo** e segui le indicazioni sulla mappa. Tocca un aereo per selezionarlo e pianifica la rotta trascinando il mirino. I bonus disponibili compaiono accanto alla destinazione della rotta; toccali per attivarli o disattivarli. Premi **Esegui** per risolvere simultaneamente le mosse. Il pulsante `?` apre la guida e le opzioni della colonna sonora. Al lancio della missione, la musica del briefing sfuma in quella di attesa. La modalità automatica usa estratti alternati e reagisce agli allarmi e ai contatti. Se un’unità alleata subisce danni che la portano al 35% di integrità o meno, la tensione sale. Due turni tranquilli riportano all’attesa. Vittoria e sconfitta hanno un finale di circa cinque secondi, senza ripetizioni. Dal Menu o dalla guida puoi anche ascoltare un brano intero, alternarli tutti o disattivare la musica. Le trasmissioni sono scritte e segnalate da un breve fruscio e due bip. Il comando audio di gioco silenzia gli effetti. Per l'apertura locale conserva la cartella `assets` accanto a `gioco.html`. I crediti sono in [assets/music/README.md](assets/music/README.md).
 
 ## IA nemica
 
@@ -26,7 +26,7 @@ Modifica `content/missions/` per le missioni, `content/aircraft/` per i velivoli
 
 Per ospitare il gioco online pubblica `index.html` su un hosting statico. `npm run serve` è facoltativo e serve soltanto per provarlo in locale; per giocare aprendo `gioco.html` non occorre.
 
-Per distribuire il gioco servono `gioco.html` (oppure `index.html`) e la cartella `assets/music/` con i sei MP3 della colonna sonora. Il vecchio `malta.mp3` è escluso. I crediti musicali sono in [assets/music/README.md](assets/music/README.md). Le licenze di Tailwind e dei font sono incluse nel file HTML.
+Per distribuire il gioco servono `gioco.html` (oppure `index.html`) e la cartella `assets/music/` con i dodici MP3 della colonna sonora. Il vecchio `malta.mp3` è escluso. I crediti musicali sono in [assets/music/README.md](assets/music/README.md). Le licenze di Tailwind e dei font sono incluse nel file HTML.
 
 ### Stili e font
 
