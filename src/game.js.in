@@ -1,0 +1,2387 @@
+    // --- AUDIO PROCEDURALE ---
+    class SteampunkAudio {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+      }
+
+      init() {
+        if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) {
+          this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playClick(freq = 520) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.65, now + 0.06);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.06);
+      }
+
+      playGunshot() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(190 + Math.random() * 80, now);
+        osc.frequency.exponentialRampToValueAtTime(55, now + 0.045);
+        gain.gain.setValueAtTime(0.05, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.045);
+      }
+
+      playExplosion() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const bufferSize = this.ctx.sampleRate * 0.45;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 1.8);
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(340, now);
+        filter.frequency.exponentialRampToValueAtTime(45, now + 0.45);
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.28, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        noise.start(now);
+      }
+    }
+
+    const audio = new SteampunkAudio();
+
+    // --- COSTANTI & CONFIGURAZIONE ---
+    let MAP_WIDTH = 2560;
+    let MAP_HEIGHT = 1920;
+    const TURN_DURATION = 2.2;
+    const SUBSTEPS = 60;
+    const TOUCH_HANDLE_OFFSET_Y = -44;
+
+    // Definizione delle 5 classi distinte di aeromobili WWII (Alleati vs Luftwaffe)
+    // Ogni abilità ha cooldown INDIPENDENTE e trade-off tattici (pro & contro)
+    const PLANE_CLASSES = @@CLASSES@@;
+
+    function getPlaneStats(plane) {
+      const base = PLANE_CLASSES[plane.planeClass] || PLANE_CLASSES.spitfire;
+      const stats = { ...base };
+      const activeAb = getActiveAbilityObj(plane);
+      if (activeAb && activeAb.coneMult) {
+        stats.gunHalfAngle *= activeAb.coneMult;
+      }
+      return stats;
+    }
+
+    function getActiveAbilityObj(plane) {
+      if (!plane) return null;
+      const base = PLANE_CLASSES[plane.planeClass] || PLANE_CLASSES.spitfire;
+      return AbilityState.combined(plane,base.abilities);
+    }
+
+    // --- MATEMATICA VETTORIALE, CURVE & COPERTURA OROGRAFICA ---
+    function clamp(val, min, max) {
+      return Math.max(min, Math.min(max, val));
+    }
+
+    function normalizeAngle(a) {
+      while (a > Math.PI) a -= Math.PI * 2;
+      while (a < -Math.PI) a += Math.PI * 2;
+      return a;
+    }
+
+    function lerpAngle(a, b, t) {
+      const diff = normalizeAngle(b - a);
+      return a + diff * t;
+    }
+
+    function dist(x1, y1, x2, y2) {
+      return Math.hypot(x2 - x1, y2 - y1);
+    }
+
+    // --- GEOMETRIA RILIEVI & COPERTURA OROGRAFICA ---
+    function getIslandPeakPolygon(island) {
+      const pts = [];
+      const sides = 14;
+      const scale = island.peakScale || 0.52;
+      for (let i = 0; i < sides; i++) {
+        const ang = (i / sides) * Math.PI * 2;
+        const wobble = 1 + 0.16 * Math.sin(ang * 3 + island.seed) + 0.09 * Math.cos(ang * 5 - island.seed * 1.7);
+        const r = island.baseR * scale * wobble;
+        pts.push({
+          x: island.x + Math.cos(ang) * r,
+          y: island.y + Math.sin(ang) * r * 0.84
+        });
+      }
+      return pts;
+    }
+
+    function segmentsIntersect(ax, ay, bx, by, cx, cy, dx, dy) {
+      const ccw = (p1x, p1y, p2x, p2y, p3x, p3y) =>
+        (p3y - p1y) * (p2x - p1x) > (p2y - p1y) * (p3x - p1x);
+      return (ccw(ax, ay, cx, cy, dx, dy) !== ccw(bx, by, cx, cy, dx, dy)) &&
+             (ccw(ax, ay, bx, by, cx, cy) !== ccw(ax, ay, bx, by, dx, dy));
+    }
+
+    function isPointInPolygon(px, py, poly) {
+      let inside = false;
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const xi = poly[i].x, yi = poly[i].y;
+        const xj = poly[j].x, yj = poly[j].y;
+        const intersect = ((yi > py) !== (yj > py)) &&
+          (px < (xj - xi) * (py - yi) / ((yj - yi) || 1e-9) + xi);
+        if (intersect) inside = !inside;
+      }
+      return inside;
+    }
+
+    function getSegmentIntersectionPoint(ax, ay, bx, by, cx, cy, dx, dy) {
+      const denom = (by - ay) * (dx - cx) - (bx - ax) * (dy - cy);
+      if (Math.abs(denom) < 1e-9) return null;
+      const ua = ((bx - ax) * (cy - ay) - (by - ay) * (cx - ax)) / denom;
+      const ub = ((dx - cx) * (cy - ay) - (dy - cy) * (cx - ax)) / denom;
+      if (ua >= 0 && ua <= 1 && ub >= 0 && ub <= 1) {
+        return {
+          x: cx + ua * (dx - cx),
+          y: cy + ua * (dy - cy),
+          t: ub
+        };
+      }
+      return null;
+    }
+
+    function getTerrainImpactPoint(x1, y1, x2, y2) {
+      if (!state.islands || state.islands.length === 0) return null;
+      let closestHit = null;
+      let minT = Infinity;
+
+      for (const isl of state.islands) {
+        const poly = isl.peakPoly || getIslandPeakPolygon(isl);
+        if (isPointInPolygon(x2, y2, poly)) {
+          return { x: x2, y: y2 };
+        }
+        for (let i = 0; i < poly.length; i++) {
+          const pA = poly[i];
+          const pB = poly[(i + 1) % poly.length];
+          const hit = getSegmentIntersectionPoint(x1, y1, x2, y2, pA.x, pA.y, pB.x, pB.y);
+          if (hit && hit.t < minT) {
+            minT = hit.t;
+            closestHit = { x: hit.x, y: hit.y };
+          }
+        }
+      }
+      return closestHit;
+    }
+
+    function hasClearLineOfSight(x1, y1, x2, y2) {
+      return getTerrainImpactPoint(x1, y1, x2, y2) === null;
+    }
+
+    function getRayBlockedDistance(x1, y1, angle, maxRange) {
+      const x2 = x1 + Math.cos(angle) * maxRange;
+      const y2 = y1 + Math.sin(angle) * maxRange;
+      const hit = getTerrainImpactPoint(x1, y1, x2, y2);
+      return hit ? dist(x1, y1, hit.x, hit.y) : maxRange;
+    }
+
+    function cubicBezier(p0, p1, p2, p3, t) {
+      const u = 1 - t;
+      const tt = t * t;
+      const uu = u * u;
+      const uuu = uu * u;
+      const ttt = tt * t;
+      return {
+        x: uuu * p0.x + 3 * uu * t * p1.x + 3 * u * tt * p2.x + ttt * p3.x,
+        y: uuu * p0.y + 3 * uu * t * p1.y + 3 * u * tt * p2.y + ttt * p3.y
+      };
+    }
+
+    function cubicBezierTangent(p0, p1, p2, p3, t) {
+      const u = 1 - t;
+      const dx = 3 * u * u * (p1.x - p0.x) + 6 * u * t * (p2.x - p1.x) + 3 * t * t * (p3.x - p2.x);
+      const dy = 3 * u * u * (p1.y - p0.y) + 6 * u * t * (p2.y - p1.y) + 3 * t * t * (p3.y - p2.y);
+      return Math.atan2(dy, dx);
+    }
+
+    function getWindAt(x, y) {
+      let wx = 0, wy = 0;
+      for (const w of state.windStreams) {
+        const d = dist(x, y, w.x, w.y);
+        if (d < w.radius) {
+          const factor = 1 - (d / w.radius) * 0.4;
+          wx += Math.cos(w.angle) * w.strength * factor;
+          wy += Math.sin(w.angle) * w.strength * factor;
+        }
+      }
+      return { wx, wy };
+    }
+
+    /**
+     * Calcola la traiettoria curva dell'aereo applicando i vincoli della sua classe,
+     * i trade-off dell'abilità attiva (velocità/sterzata/acrobazie) e le correnti aeree.
+     */
+    function computeRawFlightPlan(plane, rawTargetX, rawTargetY) {
+      const cls = getPlaneStats(plane);
+      const activeAb = getActiveAbilityObj(plane);
+
+      // Manovra acrobatica speciale: Mezzo Giro della Morte (Immelmann) -> inverte la prua di 180° avanzando leggermente
+      if (plane.activeAbilityId === 'immelmann') {
+        const endAngle = normalizeAngle(plane.angle + Math.PI);
+        const advance = cls.minSpeed * 0.55;
+        const endX = plane.x + Math.cos(plane.angle) * advance;
+        const endY = plane.y + Math.sin(plane.angle) * advance;
+        const perp = plane.angle + Math.PI * 0.5;
+        const loopW = 75;
+        return {
+          p0: { x: plane.x, y: plane.y },
+          p1: { x: plane.x + Math.cos(plane.angle) * 110 + Math.cos(perp) * loopW, y: plane.y + Math.sin(plane.angle) * 110 + Math.sin(perp) * loopW },
+          p2: { x: endX + Math.cos(plane.angle) * 110 - Math.cos(perp) * loopW, y: endY + Math.sin(plane.angle) * 110 - Math.sin(perp) * loopW },
+          p3: { x: endX, y: endY },
+          endX, endY,
+          endAngle,
+          travelDist: advance,
+          windBoost: false
+        };
+      }
+
+      // Manovra acrobatica speciale: Giro della Morte Completo (Looping) -> compie un cerchio completo mantenendo la prua
+      if (plane.activeAbilityId === 'looping') {
+        const endAngle = plane.angle;
+        const drift = 45;
+        const endX = plane.x + Math.cos(plane.angle) * drift;
+        const endY = plane.y + Math.sin(plane.angle) * drift;
+        const perp = plane.angle - Math.PI * 0.5;
+        return {
+          p0: { x: plane.x, y: plane.y },
+          p1: { x: plane.x + Math.cos(plane.angle) * 145 + Math.cos(perp) * 115, y: plane.y + Math.sin(plane.angle) * 145 + Math.sin(perp) * 115 },
+          p2: { x: plane.x - Math.cos(plane.angle) * 115 + Math.cos(perp) * 115, y: plane.y - Math.sin(plane.angle) * 115 + Math.sin(perp) * 115 },
+          p3: { x: endX, y: endY },
+          endX, endY,
+          endAngle,
+          travelDist: drift,
+          windBoost: false
+        };
+      }
+
+      const dx = rawTargetX - plane.x;
+      const dy = rawTargetY - plane.y;
+      let desiredAngle = Math.atan2(dy, dx);
+      let angleDiff = normalizeAngle(desiredAngle - plane.angle);
+
+      const turnMult = (activeAb && activeAb.turnMult) ? activeAb.turnMult : 1.0;
+      const speedMult = (activeAb && activeAb.speedMult) ? activeAb.speedMult : 1.0;
+
+      const effectiveMaxTurn = cls.maxTurnAngle * turnMult;
+      angleDiff = clamp(angleDiff, -effectiveMaxTurn, effectiveMaxTurn);
+      const endAngle = normalizeAngle(plane.angle + angleDiff);
+
+      const minD = cls.minSpeed * speedMult;
+      const maxD = cls.maxSpeed * speedMult;
+      const rawDist = Math.hypot(dx, dy);
+      const travelDist = clamp(rawDist, minD, maxD);
+
+      const midX = plane.x + Math.cos(plane.angle + angleDiff * 0.5) * travelDist * 0.5;
+      const midY = plane.y + Math.sin(plane.angle + angleDiff * 0.5) * travelDist * 0.5;
+      const wind = getWindAt(midX, midY);
+
+      const endX = plane.x + Math.cos(plane.angle + angleDiff * 0.55) * travelDist + wind.wx;
+      const endY = plane.y + Math.sin(plane.angle + angleDiff * 0.55) * travelDist + wind.wy;
+
+      const handleDist = travelDist * 0.42;
+      const p0 = { x: plane.x, y: plane.y };
+      const p1 = {
+        x: plane.x + Math.cos(plane.angle) * handleDist,
+        y: plane.y + Math.sin(plane.angle) * handleDist
+      };
+      const p2 = {
+        x: endX - Math.cos(endAngle) * handleDist,
+        y: endY - Math.sin(endAngle) * handleDist
+      };
+      const p3 = { x: endX, y: endY };
+
+      return {
+        p0, p1, p2, p3,
+        endX, endY,
+        endAngle,
+        travelDist,
+        windBoost: Math.hypot(wind.wx, wind.wy) > 6
+      };
+    }
+
+    function computeFlightPlan(plane, rawTargetX, rawTargetY) {
+      const requested = computeRawFlightPlan(plane, rawTargetX, rawTargetY);
+      requested.boundaryHit = FlightBoundary.contact(requested, MAP_WIDTH, MAP_HEIGHT);
+      requested.terrainHit = TerrainCollision.contact(requested, state.islands);
+      return requested;
+    }
+
+    // --- STATO GLOBALE DEL GIOCO ---
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const state = {
+      phase: 'planning', // 'planning' | 'simulating' | 'gameover'
+      turn: 1,
+      simProgress: 0,
+      selectedPlaneId: null,
+      inspectedEnemyId: null,
+      radialMenuPlaneId: null,
+      radialBubbles: [],
+      lastTapTime: 0,
+      lastTapPlaneId: null,
+      longPressTimer: null,
+      currentMissionKey: '0',
+      currentBiome: 'ocean',
+      terrainLayout: null, // 'coast_left' | 'coast_right' | 'river_bridge' | 'inland_plain' | null (mare aperto)
+      currentObjective: { type: 'eliminate_all', targetId: null, label: "Obiettivo: Distruggi l'intera squadriglia nemica" },
+      secondaryObjective: null,
+      portIntelLeaked: false,
+      seenAircraftClasses: new Set(),
+      seenEnemyClasses: new Set(),
+      futureDecisionTimerSeconds: null, // Segnaposto architetturale per futuro timer opzionale di pianificazione
+      undoStack: [],
+      planes: [],
+      groundUnits: [],
+      portZones: [],
+      islands: [],
+      windStreams: [],
+      tracers: [],
+      particles: [],
+      floatingTexts: [],
+      clouds: [],
+      camera: { x: MAP_WIDTH / 2, y: MAP_HEIGHT / 2, zoom: 0.72 },
+      pointer: {
+        isDown: false,
+        mode: null,
+        startX: 0,
+        startY: 0,
+        lastX: 0,
+        lastY: 0,
+        pinchDist: 0,
+        dragSnapshotTaken: false
+      },
+      screenShake: 0,
+      propellerPhase: 0,
+      radarRect: { x: 0, y: 0, w: 148, h: 112 }
+    };
+
+    // Campagna Narrativa Coerente: 20 Missioni dal 1940 al 1945 (Alleati vs Luftwaffe)
+    const CAMPAIGN_MISSIONS = @@MISSIONS@@;
+
+    /**
+     * Generatore Procedurale di Scenari Alternativi:
+     * crea biomi, rilievi non sovrapposti, correnti e squadriglie miste sempre diverse.
+     */
+    function generateProceduralMission() {
+      const biomes = ['ocean', 'desert', 'arctic'];
+      const biome = biomes[Math.floor(Math.random() * biomes.length)];
+      const namesPool = ['Settore Alfa', 'Baia Nord', 'Quota 410', 'Passo Est', 'Capo Ventoso', 'Isola Faro', 'Cima Bruma'];
+
+      const islands = [];
+      const targetIslands = 4 + Math.floor(Math.random() * 2);
+      for (let attempt = 0; attempt < 40 && islands.length < targetIslands; attempt++) {
+        const baseR = 135 + Math.random() * 75;
+        const x = 420 + Math.random() * (MAP_WIDTH - 840);
+        const y = 380 + Math.random() * (MAP_HEIGHT - 760);
+        const tooClose = islands.some(isl => dist(x, y, isl.x, isl.y) < (isl.baseR + baseR + 180));
+        if (!tooClose) {
+          islands.push({
+            x, y, baseR,
+            seed: Math.random() * 20,
+            name: namesPool[islands.length % namesPool.length],
+            hasAirfield: Math.random() > 0.55,
+            runwayAngle: (Math.random() - 0.5) * 2
+          });
+        }
+      }
+
+      const windStreams = [
+        {
+          x: MAP_WIDTH * (0.35 + Math.random() * 0.3),
+          y: MAP_HEIGHT * (0.3 + Math.random() * 0.4),
+          radius: 250,
+          angle: (Math.random() - 0.5) * Math.PI * 2,
+          strength: 46,
+          label: 'Corrente Quota'
+        }
+      ];
+
+      const pickClass = team => { const keys = team === 'enemy' ? ['bf109','ju88','bf110'] : ['spitfire','b25','mosquito']; return keys[Math.floor(Math.random() * keys.length)]; };
+
+      const playerFleet = [
+        { id: 'p1', name: 'Spitfire 1', planeClass: pickClass('player'), dx: -390, dy: -175, angle: 0.06 },
+        { id: 'p2', name: 'Alleato 2', planeClass: pickClass('player'), dx: -440, dy: 0, angle: 0 },
+        { id: 'p3', name: 'Alleato 3', planeClass: pickClass('player'), dx: -390, dy: 175, angle: -0.06 }
+      ];
+
+      const enemyFleet = [
+        { id: 'e1', name: 'Luftwaffe 1', planeClass: pickClass('enemy'), dx: 390, dy: -175, angle: Math.PI - 0.06 },
+        { id: 'e2', name: 'Luftwaffe 2', planeClass: pickClass('enemy'), dx: 440, dy: 0, angle: Math.PI },
+        { id: 'e3', name: 'Luftwaffe 3', planeClass: pickClass('enemy'), dx: 390, dy: 175, angle: Math.PI + 0.06 }
+      ];
+
+      return {
+        title: 'Settore Operativo Casuale',
+        sectorTag: '1942-1944 • Teatro Europeo',
+        biome,
+        terrainLayout: biome === 'desert' ? { type: 'inland_plain', landName: 'Settore Continentale' } : null,
+        objective: { type: 'eliminate_all', label: 'Obiettivo: Conquista la supremazia aerea nel settore' },
+        tacticalTip: 'Consiglio Tattico: Usa i rilievi montuosi per spezzare le linee di tiro e coordina gli attacchi incrociati.',
+        islands,
+        windStreams,
+        playerFleet,
+        enemyFleet
+      };
+    }
+
+    function createPlane(id, name, team, planeClass, x, y, angle, isBoss = false) {
+      const baseCls = PLANE_CLASSES[planeClass] || PLANE_CLASSES.spitfire;
+      const stats = baseCls;
+      const bossMult = isBoss ? 1.45 : 1.0;
+      const plane = {
+        id,
+        name,
+        team,
+        planeClass: baseCls.key,
+        isBoss,
+        x,
+        y,
+        angle,
+        hp: Math.round(stats.maxHp * bossMult),
+        maxHp: Math.round(stats.maxHp * bossMult),
+        alive: true,
+        activeAbilityId: null,
+        abilityCooldowns: {},
+        customPlanned: false,
+        startedInCover: false,
+        plan: null
+      };
+      const defaultDist = (stats.minSpeed + stats.maxSpeed) * 0.5;
+      const tx = x + Math.cos(angle) * defaultDist;
+      const ty = y + Math.sin(angle) * defaultDist;
+      plane.plan = computeFlightPlan(plane, tx, ty);
+      MissileRuntime.equip(plane);
+      return plane;
+    }
+
+    function initCartographicWorld(missionData) {
+      state.abilityLimits = missionData.abilityLimits || null;
+      state.abilityPresentation = missionData.abilityPresentation || null;
+      state.enemyAbilityLimits = missionData.enemyAbilityLimits || (missionData.tutorial ? {bf109:[]} : null);
+      state.currentBiome = missionData.biome || 'ocean';
+      state.terrainLayout = missionData.terrainLayout || null;
+      state.currentObjective = missionData.objective || {
+        type: 'eliminate_all',
+        targetId: null,
+        label: "Obiettivo: Distruggi l'intera squadriglia nemica"
+      };
+      state.secondaryObjective = missionData.secondaryObjectiveText || null;
+      state.portIntelLeaked = false;
+      state.inspectedEnemyId = null;
+      state.radialMenuPlaneId = null;
+      state.radialBubbles = [];
+      state.islands = (missionData.islands || []).map(isl => {
+        const islandObj = { ...isl };
+        islandObj.peakPoly = getIslandPeakPolygon(islandObj);
+        return islandObj;
+      });
+      state.portZones = (missionData.portZones || []).map(pz => ({ ...pz }));
+      state.windStreams = (missionData.windStreams || []).map(w => ({ ...w }));
+      state.groundUnits = (missionData.groundUnits || []).map(g => ({
+        ...g,
+        maxHp: g.hp,
+        alive: true
+      }));
+    }
+
+    function populateMissionDropdown() {
+      const sel = document.getElementById('missionSelect');
+      if (!sel) return;
+      sel.innerHTML = '';
+      CAMPAIGN_MISSIONS.forEach((m, idx) => {
+        const opt = document.createElement('option');
+        opt.value = String(idx);
+        const best = MissionRuntime.best(m);
+        opt.textContent = m.title + (best ? ' · ' + '★'.repeat(best) : '');
+        sel.appendChild(opt);
+      });
+      const procOpt = document.createElement('option');
+      procOpt.value = 'procedural';
+      procOpt.textContent = '∞ Settore Casuale 🎲';
+      sel.appendChild(procOpt);
+    }
+
+    function initGame(missionKeyOverride = null) {
+      if (missionKeyOverride !== null) {
+        state.currentMissionKey = missionKeyOverride;
+      }
+
+      const selEl = document.getElementById('missionSelect');
+      if (selEl && selEl.value !== String(state.currentMissionKey)) {
+        selEl.value = String(state.currentMissionKey);
+      }
+
+      const rawMission = state.currentMissionKey === 'procedural' ? (MAP_WIDTH=2560,MAP_HEIGHT=1920,generateProceduralMission()) : (CAMPAIGN_MISSIONS[parseInt(state.currentMissionKey, 10)] || CAMPAIGN_MISSIONS[0]);
+      const frontSelect=document.getElementById('frontSelect');
+      const missionData=MissionPerspective.apply(rawMission,frontSelect.value);
+      MAP_WIDTH=missionData.mapSize?.width??2560;MAP_HEIGHT=missionData.mapSize?.height??1920;
+
+      if (missionData.recommendedDiff) {
+        const diffEl = document.getElementById('difficultySelect');
+        if (diffEl) diffEl.value = missionData.recommendedDiff;
+      }
+
+      state.phase = 'planning';
+      state.turn = 1;
+      state.simProgress = 0;
+      state.tracers = [];
+      state.particles = [];
+      state.floatingTexts = [];
+      state.undoStack = [];
+      state.screenShake = 0;
+
+      initCartographicWorld(missionData);
+      MissionRuntime.init(missionData);
+      MissileRuntime.init(missionData);
+      state.pendingReinforcements = (missionData.reinforcements || []).map(w => ({...w, fleet:w.fleet.map(p=>({...p}))}));
+
+      state.clouds = [];
+      for (let i = 0; i < 5; i++) {
+        state.clouds.push({
+          x: Math.random() * MAP_WIDTH,
+          y: Math.random() * MAP_HEIGHT,
+          radius: 90 + Math.random() * 140,
+          speed: 4 + Math.random() * 6,
+          alpha: state.currentBiome === 'desert' ? 0.035 : 0.045
+        });
+      }
+
+      const cx = MAP_WIDTH * 0.5;
+      const cy = MAP_HEIGHT * 0.5;
+
+      state.planes = [
+        ...missionData.playerFleet.map(p => createPlane(p.id, p.name, 'player', p.planeClass, cx + p.dx, cy + p.dy, p.angle, !!p.isBoss)),
+        ...missionData.enemyFleet.map(e => {
+          state.seenEnemyClasses.add(e.planeClass);
+          return createPlane(e.id, e.name, 'enemy', e.planeClass, cx + e.dx, cy + e.dy, e.angle, !!e.isBoss);
+        })
+      ];
+
+      state.selectedPlaneId = state.planes.find(p => p.team === 'player').id;
+      planEnemyTurns();
+      centerCameraOnAction();
+      updateHUD();
+      document.getElementById('gameOverModal').classList.add('hidden');
+      document.getElementById('gameOverModal').classList.remove('flex');
+      TutorialCoach.startMission(missionData);
+      showMissionBriefing(missionData);
+      ChapterIntro.start(missionData);
+    }
+
+    /**
+     * Mostra la schermata di Briefing Pre-Missione con obiettivi e presentazione
+     * dettagliata dei velivoli (evidenziando quelli che compaiono per la prima volta).
+     */
+    function showMissionBriefing(missionData) {
+      const modal = document.getElementById('briefingModal');
+      document.getElementById('briefingTitle').textContent = missionData.title;
+      document.getElementById('briefingSectorBadge').textContent = missionData.sectorTag || '1942 • Europa';
+      const chapterArt = document.getElementById('chapterOneArt'); chapterArt.style.display = missionData.sectorTag?.startsWith('ATTO I •') ? 'block' : 'none';
+      const storyEl = document.getElementById('briefingStory');
+      if (storyEl) storyEl.textContent = missionData.tutorial ? (missionData.story || '') : '';
+      const secText = missionData.secondaryObjectiveText
+        ? `\n⚠️ ${missionData.secondaryObjectiveText}`
+        : '';
+      document.getElementById('briefingObjective').textContent = missionData.objective.label + secText;
+      document.getElementById('briefingTacticalTip').textContent = missionData.tacticalTip || '';
+
+
+      MissionBriefing.render(missionData, PLANE_CLASSES, document.getElementById('briefingAircraftList'), document.getElementById('briefingAircraftHeader'), drawBiplane);
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    // --- GESTIONE UNDO & RESET DELLE ROTTE ---
+    function pushUndoSnapshot(plane) {
+      if (!plane) return;
+      state.undoStack.push({
+        planeId: plane.id,
+        endX: plane.plan.endX,
+        endY: plane.plan.endY,
+        activeAbilityId: plane.activeAbilityId,
+        fireAbilityId: plane.fireAbilityId,
+        customPlanned: plane.customPlanned
+      });
+      if (state.undoStack.length > 30) state.undoStack.shift();
+      updateHUD();
+    }
+
+    function undoLastAction() {
+      if (state.phase !== 'planning' || state.undoStack.length === 0) return;
+      const snap = state.undoStack.pop();
+      const plane = state.planes.find(p => p.id === snap.planeId && p.alive);
+      if (plane) {
+        state.selectedPlaneId = plane.id;
+        plane.activeAbilityId = snap.activeAbilityId;
+        plane.fireAbilityId = snap.fireAbilityId;
+        plane.customPlanned = snap.customPlanned;
+        plane.plan = computeFlightPlan(plane, snap.endX, snap.endY);
+        audio.playClick(410);
+        showToast(`Annullata modifica per ${plane.name}`);
+      }
+      updateHUD();
+    }
+
+    function resetSelectedPlaneRoute() {
+      if (state.phase !== 'planning') return;
+      const plane = getSelectedPlane();
+      if (!plane || !plane.alive) return;
+      pushUndoSnapshot(plane);
+      const cls = getPlaneStats(plane);
+      plane.activeAbilityId = null;
+      plane.fireAbilityId = null;
+      plane.customPlanned = false;
+      const defaultDist = (cls.minSpeed + cls.maxSpeed) * 0.5;
+      const tx = plane.x + Math.cos(plane.angle) * defaultDist;
+      const ty = plane.y + Math.sin(plane.angle) * defaultDist;
+      plane.plan = computeFlightPlan(plane, tx, ty);
+      audio.playClick(380);
+      showToast(`Rotta ripristinata: ${plane.name}`);
+      updateHUD();
+    }
+
+    // --- INTELLIGENZA ARTIFICIALE TATTICA (Multi-Classe) ---
+    function planEnemyTurnsLegacy() {
+      const difficulty = document.getElementById('difficultySelect').value;
+      const enemies = state.planes.filter(p => p.alive && p.team === 'enemy');
+      const players = state.planes.filter(p => p.alive && p.team === 'player');
+
+      if (players.length === 0) return;
+
+      const plannedCompanions = [];
+      enemies.forEach(enemy => {
+        enemy.activeAbilityId = null;
+        const cls = getPlaneStats(enemy);
+        let bestPlan = null;
+        let bestScore = -Infinity;
+        let bestAbilityId = null;
+
+        const turnSteps = [-1, -0.68, -0.34, 0, 0.34, 0.68, 1];
+        const speedMults = [0, 0.5, 0.78, 1.0];
+
+        const abilityOptions = TacticalAI.abilityOptions(cls.abilities || [], enemy.abilityCooldowns, state.enemyAbilityLimits, enemy.planeClass);
+
+        for (const abId of abilityOptions) {
+          for (const tStep of turnSteps) {
+            for (const sMult of speedMults) {
+              const ability = (cls.abilities || []).find(a => a.id === abId) || null;
+              const candAngle = enemy.angle + tStep * cls.maxTurnAngle * (ability?.turnMult || 1);
+              const candDist = cls.minSpeed + (cls.maxSpeed - cls.minSpeed) * sMult;
+              const tx = enemy.x + Math.cos(candAngle) * candDist;
+              const ty = enemy.y + Math.sin(candAngle) * candDist;
+
+              enemy.activeAbilityId = abId;
+              const plan = computeFlightPlan(enemy, tx, ty);
+              let score = TacticalAI.formationScore(plan, plannedCompanions, MAP_WIDTH, MAP_HEIGHT);
+              if (plan.boundaryHit !== null || plan.terrainHit !== null) score -= 1000000;
+
+              const margin = 240;
+              if (plan.endX < margin || plan.endX > MAP_WIDTH - margin || plan.endY < margin || plan.endY > MAP_HEIGHT - margin) {
+                score -= 260;
+              }
+
+              // Se c'è una zona porto da ricognire (Missione 2), il ricognitore nemico cerca di avvicinarsi
+              if (state.portZones.length > 0 && enemy.planeClass === 'scout') {
+                const pz = state.portZones[0];
+                score -= dist(plan.endX, plan.endY, pz.x, pz.y) * 0.14;
+              }
+
+              const candidateStats=getPlaneStats(enemy);
+              const weapons=Weapons.effective(candidateStats,enemy.team,ability);
+              const projected={...enemy,x:plan.endX,y:plan.endY,angle:plan.endAngle,weaponTargets:{...(enemy.weaponTargets||{})}};
+              const predictedPlayers=players.map(player=>{const safe={};for(const key of Object.keys(player))if(key!=='plan')safe[key]=player[key];safe.activeAbilityId=null;const ps=getPlaneStats(safe),step=(ps.minSpeed+ps.maxSpeed)*.5;return {...safe,x:safe.x+Math.cos(safe.angle)*step,y:safe.y+Math.sin(safe.angle)*step,weaponTargets:{}};});
+              let bestTargetScore=-Infinity,shot=false,threat=false;
+              for(const predicted of predictedPlayers){
+                const ps=getPlaneStats(predicted);
+                const attacks=Weapons.select({...projected,weaponTargets:{...(enemy.weaponTargets||{})}},weapons,predictedPlayers,[],hasClearLineOfSight).filter(a=>a.target.id===predicted.id);
+                const risks=Weapons.select({...predicted,weaponTargets:{}},Weapons.effective(ps,predicted.team,null),[projected],[],hasClearLineOfSight);
+                const d=dist(plan.endX,plan.endY,predicted.x,predicted.y);
+                bestTargetScore=Math.max(bestTargetScore,-d*.09+attacks.reduce((n,a)=>n+(a.weapon.abilityDamage?130:65),0));
+                shot ||= attacks.some(a=>a.weapon.abilityDamage);threat ||= risks.length>0;
+              }
+              score+=bestTargetScore+TacticalAI.abilityScore(ability,enemy,{shot,threat});
+              if(threat)score-=difficulty==='barone'?135:70;
+              if((enemy.planeClass==='bomber'||candidateStats.renderClass==='bomber')&&['protect_ground','protect_targets'].includes(state.currentObjective?.type)){
+                const target=state.groundUnits.find(g=>g.alive&&g.team==='player'&&g.id===state.currentObjective.targetId);
+                if(target){const distance=dist(plan.endX,plan.endY,target.x,target.y);if(candidateStats.bombRadius>0){let closest=Infinity;for(let i=0;i<=12;i++){const p=cubicBezier(plan.p0,plan.p1,plan.p2,plan.p3,i/12);closest=Math.min(closest,dist(p.x,p.y,target.x,target.y));}score-=distance*.6;if(closest<=candidateStats.bombRadius)score+=350;}else{score-=distance*.12;if(Weapons.select({...projected,weaponTargets:{...(enemy.weaponTargets||{})}},weapons,predictedPlayers,[target],hasClearLineOfSight).some(a=>a.kind==='ground'))score+=140;}}
+              }
+
+              if (difficulty === 'cadetto') {
+                score += (Math.random() - 0.5) * 95;
+              } else if (difficulty === 'asso') {
+                score += (Math.random() - 0.5) * 24;
+              }
+
+              if (score > bestScore) {
+                bestScore = score;
+                bestPlan = plan;
+                bestAbilityId = abId;
+              }
+            }
+          }
+        }
+
+        enemy.activeAbilityId = bestAbilityId;
+        enemy.plan = bestPlan;
+        plannedCompanions.push(enemy);
+      });
+    }
+
+@@MODULE:team-ai.js@@
+    function planEnemyTurns() { planEnemyTurnsTeam(); }
+    // --- RISOLUZIONE SIMULTANEA DEL TURNO ---
+    function startTurnSimulation() {
+      if (state.phase !== 'planning') return;
+      audio.playClick(640);
+      state.radialMenuPlaneId = null;
+      state.radialBubbles = [];
+      state.inspectedEnemyId = null;
+      state.phase = 'simulating';
+      state.simProgress = 0;
+      state.undoStack = [];
+      state.tracers = [];
+      MissileRuntime.launch();
+
+      state.planes.forEach(p => {
+        if (!p.alive) return;
+        const cls = PLANE_CLASSES[p.planeClass];
+        const opponents = state.planes.filter(o => o.alive && o.team !== p.team);
+        p.startedInCover = opponents.length > 0 && opponents.every(o => !hasClearLineOfSight(o.x, o.y, p.x, p.y));
+
+        if(p.fireAbilityId){const fire=(cls.abilities||[]).find(a=>a.id===p.fireAbilityId);if(fire)p.abilityCooldowns[fire.id]=fire.cooldown;}
+        // Decrementa solo i cooldown delle abilità NON usate in questo turno
+        for (const k of Object.keys(p.abilityCooldowns)) {
+          if (p.abilityCooldowns[k] > 0 && k !== p.activeAbilityId && k !== p.fireAbilityId) {
+            p.abilityCooldowns[k]--;
+          }
+        }
+
+        if (p.activeAbilityId) {
+          const abObj = (cls.abilities || []).find(a => a.id === p.activeAbilityId);
+          p.abilityCooldowns[p.activeAbilityId] = abObj ? abObj.cooldown : 2;
+          if (p.activeAbilityId === 'repair') {
+            const healed = Math.min(30, p.maxHp - p.hp);
+            p.hp += healed;
+            if (healed > 0) spawnFloatingText(p.x, p.y - 28, `+${healed} HP 🔧`, '#34d399');
+          } else if (p.activeAbilityId === 'evade') {
+            spawnFloatingText(p.x, p.y - 28, `${abObj?.shortLabel || 'DIFESA'} ATTIVA`, '#c4b5fd');
+          } else if (p.activeAbilityId === 'immelmann') {
+            spawnFloatingText(p.x, p.y - 28, `MEZZO GIRO IMMELMANN 🔄`, '#38bdf8');
+          } else if (p.activeAbilityId === 'looping') {
+            spawnFloatingText(p.x, p.y - 28, `GIRO DELLA MORTE 🔁`, '#f472b6');
+          } else if (p.activeAbilityId === 'turbo') {
+            spawnFloatingText(p.x, p.y - 28, `SPINTA TURBO ⚡`, '#38bdf8');
+          } else if (p.activeAbilityId === 'overdrive') {
+            spawnFloatingText(p.x, p.y - 28, `SALVA CONCENTRATA 🎯`, '#fb923c');
+          } else if (p.activeAbilityId === 'tight_turn') {
+            spawnFloatingText(p.x, p.y - 28, `VIRATA STRETTA ↪️`, '#fde047');
+          }
+        }
+      });
+
+      updateHUD();
+    }
+
+    function stepSimulation(dt) {
+      const prevStep = Math.floor(state.simProgress * SUBSTEPS);
+      state.simProgress = Math.min(1, state.simProgress + dt / TURN_DURATION);
+      const currStep = Math.floor(state.simProgress * SUBSTEPS);
+
+      for (let s = prevStep + 1; s <= currStep; s++) {
+        const t = s / SUBSTEPS;
+
+        state.planes.forEach(p => {
+          if (!p.alive || !p.plan) return;
+          const terrainT = p.plan.terrainHit?.t ?? null;
+          const hit = p.plan.boundaryHit === null ? terrainT : (terrainT === null ? p.plan.boundaryHit : Math.min(p.plan.boundaryHit, terrainT));
+          const pos = cubicBezier(p.plan.p0, p.plan.p1, p.plan.p2, p.plan.p3, hit !== null && t >= hit ? hit : t);
+          if (hit !== null && t >= hit) {
+            p.x = pos.x; p.y = pos.y; p.hp = 0; p.alive = false;
+            triggerExplosion(p.x, p.y);
+            const label = terrainT !== null && terrainT <= hit ? ' · IMPATTO SUL RILIEVO' : ' · FUORI MAPPA';
+            spawnFloatingText(p.x, p.y - 24, p.name + label, '#f87171');
+            return;
+          }
+          const ang = cubicBezierTangent(p.plan.p0, p.plan.p1, p.plan.p2, p.plan.p3, t);
+          p.x = pos.x;
+          p.y = pos.y;
+          p.angle = ang;
+
+          // Controllo obiettivo secondario: ricognizione nemica nella zona radio del porto
+          if (p.team === 'enemy' && !state.portIntelLeaked && state.portZones.length > 0) {
+            for (const pz of state.portZones) {
+              if (dist(p.x, p.y, pz.x, pz.y) <= pz.radius) {
+                state.portIntelLeaked = true;
+                spawnFloatingText(p.x, p.y - 34, `📡 SEGNALE RADIO NEMICO DAL PORTO!`, '#fb7185');
+                showToast('⚠️ Un aereo nemico ha violato il perimetro radio del porto!');
+              }
+            }
+          }
+
+          if (p.hp < p.maxHp * 0.5 && s % 4 === 0) {
+            state.particles.push({
+              x: p.x - Math.cos(p.angle) * 18,
+              y: p.y - Math.sin(p.angle) * 18,
+              vx: (Math.random() - 0.5) * 18,
+              vy: (Math.random() - 0.5) * 18,
+              radius: 4 + Math.random() * 5,
+              life: 0.9,
+              maxLife: 0.9,
+              color: p.hp < p.maxHp * 0.25 ? 'rgba(30, 30, 30, 0.65)' : 'rgba(130, 130, 130, 0.45)'
+            });
+          }
+        });
+
+        Act2World.step(TURN_DURATION / SUBSTEPS, 1 / SUBSTEPS);
+        MissileRuntime.step(TURN_DURATION / SUBSTEPS);
+        Bombs.step();
+        if (s % 3 === 0) {
+          resolveCombatStep();
+        }
+      }
+
+      if (state.simProgress >= 1) {
+        finishTurnSimulation();
+      }
+    }
+
+    function applyDamage(target, amount, hitX, hitY) {
+      const activeAb = getActiveAbilityObj(target);
+      const dmgTakenMult = (activeAb && activeAb.dmgTakenMult) ? activeAb.dmgTakenMult : 1.0;
+      const finalDmg = amount * dmgTakenMult;
+      target.hp -= finalDmg;
+
+      state.particles.push({
+        x: hitX,
+        y: hitY,
+        vx: (Math.random() - 0.5) * 45,
+        vy: (Math.random() - 0.5) * 45,
+        radius: 3 + Math.random() * 3,
+        life: 0.22,
+        maxLife: 0.22,
+        color: '#fbbf24'
+      });
+
+      if (target.hp <= 0 && target.alive) {
+        target.hp = 0;
+        target.alive = false;
+        triggerExplosion(target.x, target.y);
+        spawnFloatingText(target.x, target.y - 24, `${target.name} ABBATTUTO!`, '#f87171');
+      }
+    }
+
+    function resolveCombatStep() {
+      const alivePlanes = state.planes.filter(p => p.alive);
+      const aliveGround = state.groundUnits.filter(g => g.alive);
+
+      // 1. Fuoco contraereo delle batterie Flak al suolo (bersaglio singolo più vicino)
+      for (const flak of aliveGround) {
+        if (flak.unitType !== 'flak' || flak.range <= 0) continue;
+        let closestAir = null;
+        let minAirDist = flak.range;
+        for (const target of alivePlanes) {
+          if (flak.team === target.team || !target.alive) continue;
+          const d = dist(flak.x, flak.y, target.x, target.y);
+          if (d <= minAirDist && !getTerrainImpactPoint(flak.x, flak.y, target.x, target.y)) {
+            minAirDist = d;
+            closestAir = target;
+          }
+        }
+        if (closestAir) {
+          const hitX = closestAir.x + (Math.random() - 0.5) * 16;
+          const hitY = closestAir.y + (Math.random() - 0.5) * 16;
+          state.tracers.push({
+            x1: flak.x,
+            y1: flak.y,
+            x2: hitX,
+            y2: hitY,
+            life: 0.13,
+            maxLife: 0.13,
+            color: flak.team === 'player' ? '#38bdf8' : '#fb7185'
+          });
+          applyDamage(closestAir, flak.damage, hitX, hitY);
+        }
+      }
+
+      WeaponCombat.resolve();
+    }
+
+    function triggerExplosion(x, y) {
+      audio.playExplosion();
+      state.screenShake = 14;
+      for (let i = 0; i < 28; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 25 + Math.random() * 140;
+        const colors = ['#fef08a', '#f97316', '#ef4444', '#292524'];
+        state.particles.push({
+          x,
+          y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          radius: 6 + Math.random() * 12,
+          life: 0.6 + Math.random() * 0.5,
+          maxLife: 1.1,
+          color: colors[i % colors.length]
+        });
+      }
+    }
+
+    function spawnFloatingText(x, y, text, color) {
+      state.floatingTexts.push({ x, y, text, color, life: 1.5, maxLife: 1.5 });
+    }
+
+    function deployReinforcements() {
+      const {due,pending}=Reinforcements.takeDue(state.pendingReinforcements || [],state.turn);
+      state.pendingReinforcements=pending;
+      for (const wave of due) {
+        for(const p of wave.fleet) {
+          if(wave.team==='enemy')state.seenEnemyClasses.add(p.planeClass);
+          const point=Reinforcements.entry(wave,p,MAP_WIDTH,MAP_HEIGHT);
+          state.planes.push(createPlane(p.id,p.name || p.id,wave.team,p.planeClass,point.x,point.y,p.angle,!!p.isBoss));
+        }
+      }
+      if(due.length){
+        const wave=due[due.length-1];
+        const point=Reinforcements.entry(wave,{},MAP_WIDTH,MAP_HEIGHT);
+        state.camera.x=point.x;state.camera.y=point.y;
+        showToast(due.map(w=>w.message || (w.team==='player'?'Rinforzi alleati in arrivo!':'Rinforzi nemici in arrivo!')).join(' · '));
+      }
+      return due.length>0;
+    }
+
+    function finishTurnSimulation() { MissionRuntime.finish(); }
+
+    // --- GESTIONE TELECAMERA & COORDINATE ---
+    function screenToWorld(sx, sy) {
+      return {
+        x: (sx - canvas.width * 0.5) / state.camera.zoom + state.camera.x,
+        y: (sy - canvas.height * 0.5) / state.camera.zoom + state.camera.y
+      };
+    }
+
+    function worldToScreen(wx, wy) {
+      return {
+        x: (wx - state.camera.x) * state.camera.zoom + canvas.width * 0.5,
+        y: (wy - state.camera.y) * state.camera.zoom + canvas.height * 0.5
+      };
+    }
+
+    function centerCameraOnAction() {
+      const alive = state.planes.filter(p => p.alive);
+      if (alive.length === 0) return;
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      alive.forEach(p => {
+        minX = Math.min(minX, p.x);
+        maxX = Math.max(maxX, p.x);
+        minY = Math.min(minY, p.y);
+        maxY = Math.max(maxY, p.y);
+      });
+      state.camera.x = (minX + maxX) * 0.5;
+      state.camera.y = (minY + maxY) * 0.5;
+
+      const spanX = Math.max(680, maxX - minX + 460);
+      const spanY = Math.max(540, maxY - minY + 460);
+      const zoomX = canvas.width / spanX;
+      const zoomY = canvas.height / spanY;
+      state.camera.zoom = clamp(Math.min(zoomX, zoomY), 0.42, 1.05);
+    }
+
+    // --- INPUT TOUCH & MOUSE ---
+    function getSelectedPlane() {
+      return state.planes.find(p => p.id === state.selectedPlaneId && p.alive);
+    }
+
+    function findTouchedHandleOrPlane(wx, wy) {
+      return PlanningControls.pickPlanningTarget(state.planes, wx, wy, state.camera.zoom);
+    }
+
+    function checkRadarClick(sx, sy) {
+      const r = state.radarRect;
+      if (sx >= r.x && sx <= r.x + r.w && sy >= r.y && sy <= r.y + r.h) {
+        const normX = (sx - r.x) / r.w;
+        const normY = (sy - r.y) / r.h;
+        state.camera.x = clamp(normX * MAP_WIDTH, 200, MAP_WIDTH - 200);
+        state.camera.y = clamp(normY * MAP_HEIGHT, 200, MAP_HEIGHT - 200);
+        return true;
+      }
+      return false;
+    }
+
+    function openRadialAbilityMenu(plane) {
+      if (!plane || !plane.alive || plane.team !== 'player' || state.phase !== 'planning') return;
+      state.selectedPlaneId = plane.id;
+      state.radialMenuPlaneId = plane.id;
+      audio.playClick(680);
+      updateHUD();
+    }
+
+    function checkRadialBubbleClick(wx, wy) {
+      if (state.radialBubbles.length === 0) return false;
+      state.radialMenuPlaneId = state.selectedPlaneId;
+      const plane = state.planes.find(p => p.id === state.radialMenuPlaneId && p.alive);
+      if (!plane) {
+        state.radialMenuPlaneId = null;
+        return false;
+      }
+
+      for (const b of state.radialBubbles) {
+        if (dist(wx, wy, b.x, b.y) <= b.r * 1.2) {
+          const cd = plane.abilityCooldowns[b.ability.id] || 0;
+          if (cd > 0) {
+            showToast(`${b.ability.name} in ricarica (${cd} turni)`);
+            audio.playClick(300);
+          } else {
+            pushUndoSnapshot(plane);
+            if(!AbilityState.toggle(plane,b.ability,PLANE_CLASSES[plane.planeClass].abilities)){showToast('Questa manovra impedisce di sparare');return true;}
+            plane.customPlanned = true;
+            plane.plan = computeFlightPlan(plane, plane.plan.endX, plane.plan.endY);
+            audio.playClick(plane.activeAbilityId ? 760 : 440);
+            showToast(plane.activeAbilityId || plane.fireAbilityId
+              ? `${b.ability.icon} ${b.ability.name}: ${b.ability.desc}`
+              : 'Bonus disattivato');
+          }
+          state.radialMenuPlaneId = null;
+          updateHUD();
+          return true;
+        }
+      }
+      return false;
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      audio.init();
+      canvas.setPointerCapture(e.pointerId);
+      state.pointer.isDown = true;
+      state.pointer.startX = e.clientX;
+      state.pointer.startY = e.clientY;
+      state.pointer.lastX = e.clientX;
+      state.pointer.lastY = e.clientY;
+      state.pointer.dragSnapshotTaken = false;
+      clearTimeout(state.longPressTimer);
+
+      if (checkRadarClick(e.clientX, e.clientY)) {
+        state.pointer.mode = 'radar';
+        return;
+      }
+
+      if (state.phase === 'planning') {
+        const worldPos = screenToWorld(e.clientX, e.clientY);
+        if (MissileRuntime.selectAt(worldPos.x, worldPos.y)) { state.pointer.mode = 'missile-pick'; return; }
+
+        // 1. Controlla prima se l'utente ha toccato uno dei pallini del menu radiale aperto
+        if (checkRadialBubbleClick(worldPos.x, worldPos.y)) {
+          state.pointer.mode = 'radial-pick';
+          return;
+        }
+
+        const hit = findTouchedHandleOrPlane(worldPos.x, worldPos.y);
+        if (hit && hit.type === 'enemy') {
+          state.radialMenuPlaneId = null;
+          state.inspectedEnemyId = (state.inspectedEnemyId === hit.plane.id) ? null : hit.plane.id;
+          audio.playClick(500);
+          updateHUD();
+          return;
+        }
+
+        if (hit) {
+          state.inspectedEnemyId = null;
+          const now = performance.now();
+          // Doppio tap / doppio clic sull'aereo apre il menu radiale dei pallini bonus
+          if (hit.type === 'plane' && state.lastTapPlaneId === hit.plane.id && (now - state.lastTapTime) < 380) {
+            openRadialAbilityMenu(hit.plane);
+            state.pointer.mode = 'radial-pick';
+            state.lastTapTime = 0;
+            return;
+          }
+
+          state.lastTapTime = now;
+          state.lastTapPlaneId = hit.plane.id;
+          state.selectedPlaneId = hit.plane.id;
+          state.radialMenuPlaneId = null;
+          state.pointer.mode = 'drag-handle';
+          audio.playClick(580);
+          updateHUD();
+
+          // Pressione prolungata (450ms) senza trascinare apre anch'essa i pallini bonus
+          if (hit.type === 'plane') {
+            state.longPressTimer = setTimeout(() => {
+              if (state.pointer.isDown && !state.pointer.dragSnapshotTaken) {
+                openRadialAbilityMenu(hit.plane);
+                state.pointer.mode = 'radial-pick';
+              }
+            }, 450);
+          }
+          return;
+        } else {
+          state.radialMenuPlaneId = null;
+          state.inspectedEnemyId = null;
+          updateHUD();
+        }
+      }
+
+      state.pointer.mode = 'pan';
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!state.pointer.isDown) return;
+
+      if (dist(e.clientX, e.clientY, state.pointer.startX, state.pointer.startY) > 10) {
+        clearTimeout(state.longPressTimer);
+      }
+
+      if (state.pointer.mode === 'radar') {
+        checkRadarClick(e.clientX, e.clientY);
+        return;
+      }
+
+      if (state.pointer.mode === 'drag-handle' && state.phase === 'planning') {
+        if (dist(e.clientX, e.clientY, state.pointer.startX, state.pointer.startY) < 8 && !state.pointer.dragSnapshotTaken) return;
+        const sel = getSelectedPlane();
+        if (!sel) return;
+
+        if (!state.pointer.dragSnapshotTaken) {
+          pushUndoSnapshot(sel);
+          state.pointer.dragSnapshotTaken = true;
+        }
+
+        const offsetScreenY = e.pointerType === 'touch' ? TOUCH_HANDLE_OFFSET_Y : 0;
+        const targetWorld = screenToWorld(e.clientX, e.clientY + offsetScreenY);
+        sel.plan = computeFlightPlan(sel, targetWorld.x, targetWorld.y);
+        sel.customPlanned = true;
+        updateHUD();
+      } else if (state.pointer.mode === 'pan') {
+        const dx = (e.clientX - state.pointer.lastX) / state.camera.zoom;
+        const dy = (e.clientY - state.pointer.lastY) / state.camera.zoom;
+        state.camera.x = clamp(state.camera.x - dx, 120, MAP_WIDTH - 120);
+        state.camera.y = clamp(state.camera.y - dy, 120, MAP_HEIGHT - 120);
+      }
+
+      state.pointer.lastX = e.clientX;
+      state.pointer.lastY = e.clientY;
+    });
+
+    canvas.addEventListener('pointerup', () => {
+      clearTimeout(state.longPressTimer);
+      state.pointer.isDown = false;
+      state.pointer.mode = null;
+      state.pointer.dragSnapshotTaken = false;
+    });
+
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9;
+      state.camera.zoom = clamp(state.camera.zoom * zoomFactor, 0.36, 1.55);
+    }, { passive: false });
+
+    canvas.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 2) {
+        state.pointer.mode = 'pinch';
+        state.pointer.pinchDist = dist(
+          e.touches[0].clientX, e.touches[0].clientY,
+          e.touches[1].clientX, e.touches[1].clientY
+        );
+      }
+    }, { passive: true });
+
+    canvas.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 2 && state.pointer.pinchDist > 0) {
+        const newDist = dist(
+          e.touches[0].clientX, e.touches[0].clientY,
+          e.touches[1].clientX, e.touches[1].clientY
+        );
+        const scale = newDist / state.pointer.pinchDist;
+        state.camera.zoom = clamp(state.camera.zoom * scale, 0.36, 1.55);
+        state.pointer.pinchDist = newDist;
+      }
+    }, { passive: true });
+
+    // --- RENDERING DELLA MAPPA CARTOGRAFICA & AEROMOBILI ---
+    function drawFiringCone(x, y, angle, range, halfAngle, fillStyle, strokeStyle) {
+      const rays = 18;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      for (let i = 0; i <= rays; i++) {
+        const a = (angle - halfAngle) + (i / rays) * (halfAngle * 2);
+        const blockedDist = getRayBlockedDistance(x, y, a, range);
+        ctx.lineTo(x + Math.cos(a) * blockedDist, y + Math.sin(a) * blockedDist);
+      }
+      ctx.closePath();
+      ctx.fillStyle = fillStyle;
+      ctx.fill();
+      if (strokeStyle) {
+        ctx.strokeStyle = strokeStyle;
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawTurretRing(x, y, range, fillStyle, strokeStyle) {
+      const rays = 36;
+      ctx.save();
+      ctx.beginPath();
+      for (let i = 0; i <= rays; i++) {
+        const a = (i / rays) * Math.PI * 2;
+        const blockedDist = getRayBlockedDistance(x, y, a, range);
+        const px = x + Math.cos(a) * blockedDist;
+        const py = y + Math.sin(a) * blockedDist;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fillStyle = fillStyle;
+      ctx.fill();
+      ctx.strokeStyle = strokeStyle;
+      ctx.lineWidth = 2 / state.camera.zoom;
+      ctx.setLineDash([6 / state.camera.zoom, 4 / state.camera.zoom]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
+
+    function drawCartographicIsland(island) {
+      ctx.save();
+
+      // Palette cartografica WWII desaturata e morbida (meno contrastata e più riposante)
+      let layers;
+      if (state.currentBiome === 'desert') {
+        layers = [
+          { scale: 1.16, fill: 'rgba(146, 128, 96, 0.16)', stroke: 'rgba(120, 102, 74, 0.35)', dash: [6, 6] },
+          { scale: 1.0,  fill: '#b5a282', stroke: '#6e5d44', dash: [] },
+          { scale: 0.68, fill: '#9c896a', stroke: '#574834', dash: [4, 4] }
+        ];
+      } else if (state.currentBiome === 'arctic') {
+        layers = [
+          { scale: 1.16, fill: 'rgba(148, 179, 198, 0.22)', stroke: 'rgba(186, 210, 224, 0.45)', dash: [6, 6] },
+          { scale: 1.0,  fill: '#cbd5e1', stroke: '#64748b', dash: [] },
+          { scale: 0.68, fill: '#b0becf', stroke: '#475569', dash: [4, 4] }
+        ];
+      } else {
+        layers = [
+          { scale: 1.16, fill: 'rgba(94, 148, 171, 0.22)', stroke: 'rgba(165, 200, 214, 0.38)', dash: [6, 6] },
+          { scale: 1.0,  fill: '#b8b094', stroke: '#6b634b', dash: [] },
+          { scale: 0.68, fill: '#9b9679', stroke: '#544f3b', dash: [4, 4] }
+        ];
+      }
+
+      // 1. Disegna i livelli costieri e collinari organici centrati sull'isola
+      ctx.save();
+      ctx.translate(island.x, island.y);
+      layers.forEach((layer, idx) => {
+        ctx.beginPath();
+        const points = 24;
+        for (let i = 0; i <= points; i++) {
+          const ang = (i / points) * Math.PI * 2;
+          const wobble = 1 + 0.16 * Math.sin(ang * 3 + island.seed) + 0.09 * Math.cos(ang * 5 - island.seed * 1.7);
+          const r = island.baseR * layer.scale * wobble;
+          const px = Math.cos(ang) * r;
+          const py = Math.sin(ang) * r * 0.84;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fillStyle = layer.fill;
+        ctx.fill();
+        ctx.setLineDash(layer.dash);
+        ctx.strokeStyle = layer.stroke;
+        ctx.lineWidth = idx === 1 ? 2 : 1.2;
+        ctx.stroke();
+        ctx.setLineDash([]);
+      });
+      ctx.restore();
+
+      // 2. Disegna la cresta montuosa centrale esattamente lungo i vertici poligonali della copertura
+      const poly = island.peakPoly || getIslandPeakPolygon(island);
+      ctx.beginPath();
+      poly.forEach((pt, idx) => {
+        if (idx === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      });
+      ctx.closePath();
+      ctx.fillStyle = state.currentBiome === 'arctic' ? '#8b9bb0' : '#736a54';
+      ctx.fill();
+      ctx.strokeStyle = '#d6b87c';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+
+      ctx.font = '700 10px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(245, 236, 214, 0.82)';
+      ctx.fillText('▲ RILIEVO', island.x, island.y + 4);
+
+      if (island.hasAirfield) {
+        ctx.save();
+        ctx.translate(island.x, island.y);
+        ctx.rotate(island.runwayAngle);
+        ctx.fillStyle = '#44403c';
+        ctx.strokeStyle = '#d6b87c';
+        ctx.lineWidth = 1.3;
+        ctx.fillRect(-54, -9, 108, 18);
+        ctx.strokeRect(-54, -9, 108, 18);
+
+        ctx.strokeStyle = '#e7e5e4';
+        ctx.setLineDash([7, 7]);
+        ctx.beginPath();
+        ctx.moveTo(-44, 0);
+        ctx.lineTo(44, 0);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+      }
+
+      ctx.font = '700 13px Cinzel, serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(54, 43, 28, 0.78)';
+      TacticalPresentation.chartLabel(ctx, island.name.toUpperCase(), island.x, island.y + island.baseR + 22, state.currentMissionData?.gridRotation || 0);
+
+      ctx.restore();
+    }
+
+    function drawWindStream(wind) {
+      ctx.save();
+      ctx.translate(wind.x, wind.y);
+
+      const grad = ctx.createRadialGradient(0, 0, 10, 0, 0, wind.radius);
+      grad.addColorStop(0, 'rgba(224, 242, 254, 0.14)');
+      grad.addColorStop(1, 'rgba(224, 242, 254, 0.0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(0, 0, wind.radius, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(186, 230, 253, 0.25)';
+      ctx.setLineDash([8, 8]);
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(0, 0, wind.radius, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.rotate(wind.angle);
+      const offset = ((performance.now() * 0.06) % 60) - 30;
+      ctx.strokeStyle = 'rgba(240, 249, 255, 0.45)';
+      ctx.lineWidth = 2;
+      [-70, 0, 70].forEach(yOff => {
+        for (let xOff = -110 + offset; xOff <= 90; xOff += 60) {
+          ctx.beginPath();
+          ctx.moveTo(xOff - 10, yOff - 7);
+          ctx.lineTo(xOff + 4, yOff);
+          ctx.lineTo(xOff - 10, yOff + 7);
+          ctx.stroke();
+        }
+      });
+
+      ctx.rotate(-wind.angle);
+      ctx.font = '600 11px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(224, 242, 254, 0.65)';
+      ctx.fillText(`≈ ${wind.label}`, 0, wind.radius - 14);
+
+      ctx.restore();
+    }
+
+    function drawCartographicMap() {
+      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, MAP_WIDTH, MAP_HEIGHT); ctx.clip();
+      // Superficie cartografica WWII con tonalità desaturate e naturali
+      const seaGrad = ctx.createRadialGradient(MAP_WIDTH * 0.5, MAP_HEIGHT * 0.5, 120, MAP_WIDTH * 0.5, MAP_HEIGHT * 0.5, MAP_WIDTH * 0.72);
+      if (state.currentBiome === 'desert') {
+        seaGrad.addColorStop(0, '#c7b899');
+        seaGrad.addColorStop(0.6, '#b09f7e');
+        seaGrad.addColorStop(1, '#8f7e60');
+      } else if (state.currentBiome === 'arctic') {
+        seaGrad.addColorStop(0, '#7ea4b8');
+        seaGrad.addColorStop(0.6, '#5c859c');
+        seaGrad.addColorStop(1, '#3e6278');
+      } else {
+        seaGrad.addColorStop(0, '#85a5a3');
+        seaGrad.addColorStop(0.6, '#668d92');
+        seaGrad.addColorStop(1, '#456c76');
+      }
+      ctx.fillStyle = seaGrad;
+      ctx.fillRect(0, 0, MAP_WIDTH, MAP_HEIGHT);
+
+      // Patina cartografica opaca tipo carta militare stampata
+      ctx.fillStyle = state.currentBiome === 'arctic' ? 'rgba(226, 236, 242, 0.12)' : 'rgba(235, 224, 198, 0.15)';
+      ctx.fillRect(0, 0, MAP_WIDTH, MAP_HEIGHT);
+
+      // Griglia di navigazione con coordinate (A-H, 1-6)
+      const cols = 8;
+      const rows = 6;
+      const stepX = MAP_WIDTH / cols;
+      const stepY = MAP_HEIGHT / rows;
+
+      ctx.lineWidth = 1;
+      for (let c = 0; c <= cols; c++) {
+        const x = c * stepX;
+        ctx.strokeStyle = 'transparent';
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, MAP_HEIGHT);
+        ctx.stroke();
+
+        if (c < cols) {
+          ctx.font = '700 14px Cinzel, serif';
+          ctx.fillStyle = 'rgba(255, 248, 220, 0.35)';
+          ctx.textAlign = 'center';
+          ctx.fillText(String.fromCharCode(65 + c), x + stepX * 0.5, 28);
+          ctx.fillText(String.fromCharCode(65 + c), x + stepX * 0.5, MAP_HEIGHT - 14);
+        }
+      }
+
+      for (let r = 0; r <= rows; r++) {
+        const y = r * stepY;
+        ctx.strokeStyle = 'transparent';
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(MAP_WIDTH, y);
+        ctx.stroke();
+
+        if (r < rows) {
+          ctx.font = '700 14px Cinzel, serif';
+          ctx.fillStyle = 'rgba(255, 248, 220, 0.35)';
+          ctx.textAlign = 'left';
+          ctx.fillText(`${r + 1}`, 14, y + stepY * 0.5 + 5);
+        }
+      }
+
+      // La rosa dei venti viene disegnata sulla carta.
+      if (false) {
+      ctx.save();
+      ctx.translate(MAP_WIDTH * 0.5, MAP_HEIGHT * 0.5);
+      ctx.strokeStyle = 'rgba(222, 209, 171, 0.07)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, 240, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0, 0, 252, 0, Math.PI * 2);
+      ctx.stroke();
+      for (let i = 0; i < 16; i++) {
+        const a = (i / 16) * Math.PI * 2;
+        const len = i % 4 === 0 ? 252 : 244;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * 232, Math.sin(a) * 232);
+        ctx.lineTo(Math.cos(a) * len, Math.sin(a) * len);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      }
+      const customMap = TacticalPresentation.drawMapImage(ctx, state.currentMissionData?.mapImage, MAP_WIDTH, MAP_HEIGHT);
+      if (!customMap) {
+        drawTerrainLayout();
+        TacticalPresentation.coastalContours(ctx, MAP_WIDTH, MAP_HEIGHT, state.terrainLayout, state.islands);
+        if (state.currentMissionData?.visualTheme === 'night') TacticalPresentation.nightCity(ctx, MAP_WIDTH, MAP_HEIGHT, state.terrainLayout?.nightMap);
+      }
+      if (!customMap || state.currentMissionData?.mapImage?.showGrid !== false) TacticalPresentation.trainingChart(ctx, MAP_WIDTH, MAP_HEIGHT, state.currentMissionData?.gridRotation || 0);
+      TacticalPresentation.harborChart(ctx, state.groundUnits.find(g => g.visualType === 'chart_port' && g.alive), state.terrainLayout);
+      state.islands.forEach(island => island.landRidge ? TacticalPresentation.landRidge(ctx, island, state.currentMissionData?.gridRotation || 0) : drawCartographicIsland(island));
+      drawPortZones();
+      state.windStreams.forEach(drawWindStream);
+      if (!customMap) TacticalPresentation.chartDeskDetails(ctx, MAP_WIDTH, MAP_HEIGHT, state.currentMissionKey, state.currentMissionData?.gridRotation || 0);
+      drawGroundUnits();
+
+      ctx.restore(); // fine ritaglio carta
+      // Cornice cartografica perimetrale
+      ctx.strokeStyle = 'rgba(235, 196, 122, 0.65)';
+      ctx.lineWidth = 10;
+      ctx.strokeRect(18, 18, MAP_WIDTH - 36, MAP_HEIGHT - 36);
+      ctx.strokeStyle = 'rgba(40, 28, 14, 0.8)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(24, 24, MAP_WIDTH - 48, MAP_HEIGHT - 48);
+    }
+
+    /**
+     * Disegna la geografia macroscopica della missione (coste continentali, pianure interne o fiumi con ponti)
+     * evitando che i ponti e i porti appaiano su piccole isole isolate.
+     */
+    function drawTerrainLayout() {
+      const layout = state.terrainLayout;
+      if (!layout) return;
+
+      const landFill = state.currentBiome === 'arctic'
+        ? '#cbd5e1'
+        : (state.currentBiome === 'desert' ? '#baa684' : '#96a882');
+      const landInner = state.currentBiome === 'arctic'
+        ? '#b4c2d4'
+        : (state.currentBiome === 'desert' ? '#a69270' : '#81946e');
+      const shoreStroke = '#635c47';
+
+      ctx.save();
+      if (layout.type === 'inland_plain') {
+        ctx.fillStyle = landFill;
+        ctx.fillRect(0, 0, MAP_WIDTH, MAP_HEIGHT);
+
+        // Reticolo stradale/ferroviario e campi coltivabili sulla pianura continentale
+        ctx.strokeStyle = 'rgba(71, 63, 47, 0.22)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, MAP_HEIGHT * 0.48);
+        ctx.bezierCurveTo(MAP_WIDTH * 0.35, MAP_HEIGHT * 0.42, MAP_WIDTH * 0.65, MAP_HEIGHT * 0.56, MAP_WIDTH, MAP_HEIGHT * 0.5);
+        ctx.stroke();
+
+        ctx.font = '700 14px Cinzel, serif';
+        ctx.fillStyle = 'rgba(46, 39, 27, 0.55)';
+        ctx.textAlign = 'left';
+        ctx.fillText(layout.landName.toUpperCase(), 55, 68);
+      } else if (layout.type === 'coast_left') {
+        const cx = layout.coastX || 650;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        for (let y = 0; y <= MAP_HEIGHT; y += 20) {
+          ctx.lineTo(TacticalPresentation.shoreX(y, layout), y);
+        }
+        ctx.lineTo(0, MAP_HEIGHT);
+        ctx.closePath();
+        ctx.fillStyle = landFill;
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = shoreStroke;
+        ctx.stroke();
+
+        ctx.font = '700 14px Cinzel, serif';
+        ctx.fillStyle = 'rgba(46, 39, 27, 0.65)';
+        ctx.textAlign = 'left';
+        TacticalPresentation.chartLabel(ctx, layout.landName.toUpperCase(), 55, 72, state.currentMissionData?.gridRotation || 0);
+      } else if (layout.type === 'coast_right') {
+        const cx = layout.coastX || 1560;
+        ctx.beginPath();
+        ctx.moveTo(MAP_WIDTH, 0);
+        for (let y = 0; y <= MAP_HEIGHT; y += 60) {
+          const wave = Math.sin(y * 0.006 + 1.2) * 48 + Math.cos(y * 0.014) * 22;
+          ctx.lineTo(cx + wave, y);
+        }
+        ctx.lineTo(MAP_WIDTH, MAP_HEIGHT);
+        ctx.closePath();
+        ctx.fillStyle = landFill;
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = shoreStroke;
+        ctx.stroke();
+
+        ctx.font = '700 14px Cinzel, serif';
+        ctx.fillStyle = 'rgba(46, 39, 27, 0.65)';
+        ctx.textAlign = 'right';
+        ctx.fillText(layout.landName.toUpperCase(), MAP_WIDTH - 55, 72);
+      } else if (layout.type === 'river_bridge') {
+        // Entroterra verdeggiante attraversato da un grande fiume navigabile (es. Reno) con ponte ad arcate!
+        ctx.fillStyle = landFill;
+        ctx.fillRect(0, 0, MAP_WIDTH, MAP_HEIGHT);
+
+        // Chiazze boschive continentali
+        ctx.fillStyle = landInner;
+        for (let i = 0; i < 10; i++) {
+          const bx = ((i * 537) % (MAP_WIDTH - 300)) + 150;
+          const by = ((i * 389) % (MAP_HEIGHT - 300)) + 150;
+          if (Math.abs(bx - layout.riverX) > 190) {
+            ctx.beginPath();
+            ctx.ellipse(bx, by, 130, 85, (i % 3) * 0.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        const rx = layout.riverX || 820;
+        const by = layout.bridgeY || 960;
+
+        // Corso del fiume
+        ctx.beginPath();
+        for (let y = 0; y <= MAP_HEIGHT; y += 40) {
+          const offset = Math.sin((y - by) * 0.004) * 55;
+          if (y === 0) ctx.moveTo(rx + offset - 68, y);
+          else ctx.lineTo(rx + offset - 68, y);
+        }
+        for (let y = MAP_HEIGHT; y >= 0; y -= 40) {
+          const offset = Math.sin((y - by) * 0.004) * 55;
+          ctx.lineTo(rx + offset + 68, y);
+        }
+        ctx.closePath();
+        ctx.fillStyle = '#4f829c';
+        ctx.fill();
+        ctx.strokeStyle = '#365c70';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        // Strada di collegamento e impalcato del ponte sopra il fiume
+        ctx.strokeStyle = '#57534e';
+        ctx.lineWidth = 14;
+        ctx.beginPath();
+        ctx.moveTo(rx - 260, by);
+        ctx.lineTo(rx + 260, by);
+        ctx.stroke();
+
+        ctx.fillStyle = '#78716c';
+        ctx.strokeStyle = '#d6b87c';
+        ctx.lineWidth = 2;
+        ctx.fillRect(rx - 95, by - 14, 190, 28);
+        ctx.strokeRect(rx - 95, by - 14, 190, 28);
+
+        ctx.font = '700 13px Cinzel, serif';
+        ctx.fillStyle = 'rgba(35, 30, 20, 0.72)';
+        ctx.textAlign = 'center';
+        ctx.fillText(layout.riverName.toUpperCase(), rx, 75);
+      }
+      ctx.restore();
+    }
+
+    function drawGroundUnits() {
+      for (const g of state.groundUnits) {
+        if (!g.alive) continue;
+        const isAlly = g.team === 'player';
+        ctx.save();
+
+        if (g.unitType === 'flak' && g.range > 0) {
+          drawTurretRing(
+            g.x, g.y, g.range,
+            isAlly ? 'rgba(56, 189, 248, 0.06)' : 'rgba(244, 63, 94, 0.07)',
+            isAlly ? 'rgba(56, 189, 248, 0.35)' : 'rgba(244, 63, 94, 0.42)'
+          );
+        }
+
+        TacticalPresentation.groundSymbol(ctx, g);
+        ctx.translate(g.x, g.y);
+        const barW = 42;
+        const hpRatio = clamp(g.hp / g.maxHp, 0, 1);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        const groundLabelY = g.unitType === 'flak' ? -24 : (g.visualType === 'harbor' ? -145 : (g.visualType === 'chart_airfield' ? -78 : (g.visualType === 'city' ? -140 : -62)));
+        ctx.fillRect(-barW * 0.5, groundLabelY, barW, 5);
+        ctx.fillStyle = isAlly ? '#38bdf8' : '#fb923c';
+        ctx.fillRect(-barW * 0.5, groundLabelY, barW * hpRatio, 5);
+
+        ctx.font = '700 14px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = isAlly ? '#bae6fd' : '#fed7aa';
+        TacticalPresentation.chartLabel(ctx, g.name, 0, g.unitType === 'flak' ? 32 : (g.visualType === 'harbor' ? 145 : (g.visualType === 'chart_airfield' ? 90 : (g.visualType === 'city' ? 140 : 62))), state.currentMissionData?.gridRotation || 0);
+        ctx.restore();
+      }
+    }
+
+    function drawPortZones() {
+      for (const pz of state.portZones) {
+        ctx.save();
+        // Perimetro di sicurezza radio del porto navale
+        ctx.beginPath();
+        ctx.arc(pz.x, pz.y, pz.radius, 0, Math.PI * 2);
+        ctx.fillStyle = state.portIntelLeaked
+          ? 'rgba(244, 63, 94, 0.10)'
+          : 'rgba(56, 189, 248, 0.08)';
+        ctx.fill();
+        ctx.strokeStyle = state.portIntelLeaked
+          ? 'rgba(244, 63, 94, 0.72)'
+          : 'rgba(56, 189, 248, 0.65)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([10, 8]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Moli e bacini del porto navale disegnati sul lato della baia
+        ctx.fillStyle = '#57534e';
+        ctx.strokeStyle = '#d6b87c';
+        ctx.lineWidth = 1.4;
+        [-48, 0, 48].forEach(py => {
+          ctx.fillRect(pz.x - 105, pz.y + py - 6, 85, 12);
+          ctx.strokeRect(pz.x - 105, pz.y + py - 6, 85, 12);
+        });
+
+        // Sagome di due incrociatori alleati ormeggiati ai moli
+        [-24, 24].forEach(sy => {
+          ctx.fillStyle = '#334155';
+          ctx.beginPath();
+          ctx.ellipse(pz.x - 58, pz.y + sy, 32, 6, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#94a3b8';
+          ctx.stroke();
+        });
+
+        ctx.font = '700 11px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = state.portIntelLeaked ? '#fda4af' : '#bae6fd';
+        ctx.fillText(
+          state.portIntelLeaked ? `📡 ${pz.name} (COMPROMESSO)` : `⚓ ${pz.name} (ZONA RADIO)`,
+          pz.x,
+          pz.y - pz.radius - 10
+        );
+        ctx.restore();
+      }
+    }
+
+    function drawMiniRadar() {
+      const w = canvas.width < 520 ? 116 : 152;
+      const h = Math.round(w * (MAP_HEIGHT / MAP_WIDTH));
+      const x = canvas.width - w - 12;
+      const y = Math.max(66, (parseInt(getComputedStyle(document.documentElement).getPropertyValue('--sat')) || 0) + 64);
+      state.radarRect = { x, y, w, h };
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(24, 20, 16, 0.88)';
+      ctx.strokeStyle = '#9c7a44';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      MiniMap.draw(ctx,{x,y,w,h},{width:MAP_WIDTH,height:MAP_HEIGHT,layout:state.terrainLayout,islands:state.islands,objective:state.currentObjective,groundUnits:state.groundUnits},TacticalPresentation.shoreX);
+
+      state.planes.forEach(p => {
+        if (!p.alive) return;
+        const px = x + (p.x / MAP_WIDTH) * w;
+        const py = y + (p.y / MAP_HEIGHT) * h;
+        ctx.fillStyle = p.team === 'player' ? '#34d399' : '#f87171';
+        ctx.beginPath();
+        ctx.arc(px, py, p.id === state.selectedPlaneId ? 3.5 : 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      MissionRuntime.radar(x, y, w, h);
+      const topLeft = screenToWorld(0, 0);
+      const botRight = screenToWorld(canvas.width, canvas.height);
+      const visible=MiniMap.viewport(topLeft.x,topLeft.y,botRight.x,botRight.y,MAP_WIDTH,MAP_HEIGHT);
+      const vx=x+visible.x*w,vy=y+visible.y*h,vw=visible.w*w,vh=visible.h*h;
+
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.85)';
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(vx, vy, vw, vh);
+      ctx.restore();
+    }
+
+    function drawBiplane(plane, x, y, angle, isGhost, drawCtx = ctx) {
+      const cls = PLANE_CLASSES[plane.planeClass] || PLANE_CLASSES.spitfire;
+      const selected = plane.id === state.selectedPlaneId && !isGhost;
+      const inspected = plane.id === state.inspectedEnemyId && !isGhost;
+      const activeAb = getActiveAbilityObj(plane);
+      if (!isGhost) {
+        drawCtx.save(); drawCtx.translate(x + 14, y + 18); drawCtx.rotate(angle);
+        drawCtx.scale(.86,.86); drawCtx.fillStyle='rgba(15,23,42,.24)';
+        drawCtx.beginPath(); drawCtx.ellipse(0,0,22,26,0,0,Math.PI*2); drawCtx.fill(); drawCtx.restore();
+      }
+      drawCtx.save(); drawCtx.translate(x,y); drawCtx.rotate(angle);
+      if (!isGhost) { const iconScale=Math.max(1,.75/state.camera.zoom); drawCtx.scale(iconScale,iconScale); }
+      if (isGhost && !plane.isBriefing) drawCtx.globalAlpha=.45;
+      if (selected || inspected) {
+        drawCtx.strokeStyle=selected?'rgba(251,191,36,.9)':'rgba(251,113,133,.9)'; drawCtx.lineWidth=2.6;
+        drawCtx.beginPath(); drawCtx.arc(0,0,33,0,Math.PI*2); drawCtx.stroke();
+      }
+      if (activeAb && activeAb.dmgTakenMult) {
+        drawCtx.strokeStyle='rgba(196,181,253,.85)';drawCtx.lineWidth=2.5;drawCtx.setLineDash([6,4]);
+        drawCtx.beginPath();drawCtx.arc(0,0,35,0,Math.PI*2);drawCtx.stroke();drawCtx.setLineDash([]);
+      }
+      if (activeAb && ['evade','looping'].includes(activeAb.id) && state.phase==='simulating') drawCtx.scale(1,.75+.25*Math.abs(Math.cos(state.propellerPhase*.1)));
+      if (!TacticalPresentation.drawConfiguredAircraft(drawCtx,cls.image)) {
+        drawCtx.strokeStyle='#eee1b6';drawCtx.lineWidth=2;drawCtx.beginPath();drawCtx.arc(0,0,9,0,Math.PI*2);drawCtx.stroke();
+      } else if (!plane.isBriefing && state.phase==='simulating') {
+        drawCtx.strokeStyle='rgba(232,223,191,.9)';drawCtx.lineWidth=1.5;
+        for (const prop of cls.propellers || []) {
+          const span=prop.radius*(.3+.7*Math.abs(Math.sin(state.propellerPhase)));
+          drawCtx.beginPath();drawCtx.moveTo(prop.x,prop.y-span);drawCtx.lineTo(prop.x,prop.y+span);drawCtx.stroke();
+        }
+      }
+      drawCtx.restore();
+    }
+
+    function drawPlanningOverlays() {
+      if (state.phase !== 'planning') return;
+
+      const difficulty = document.getElementById('difficultySelect').value;
+      const showEnemyPlans = (difficulty === 'cadetto');
+      const alivePlayers = state.planes.filter(p => p.alive && p.team === 'player');
+      const aliveEnemies = state.planes.filter(p => p.alive && p.team === 'enemy');
+
+      // 1. Rotte IA: visibili solo in modalità Recluta (facile); negli altri livelli si vede solo il vettore inerziale stimato
+      aliveEnemies.forEach(enemy => {
+        if (!enemy.plan) return;
+        const cls = getPlaneStats(enemy);
+        const p = enemy.plan;
+        if (state.inspectedEnemyId === enemy.id) {
+          WeaponVisuals.draw({...enemy, activeAbilityId:null}, {endX:enemy.x,endY:enemy.y,endAngle:enemy.angle}, true, 'ATTUALE');
+        }
+
+        if (showEnemyPlans) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(248, 113, 113, 0.42)';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([6, 6]);
+          ctx.beginPath();
+          ctx.moveTo(p.p0.x, p.p0.y);
+          ctx.bezierCurveTo(p.p1.x, p.p1.y, p.p2.x, p.p2.y, p.p3.x, p.p3.y);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+
+          WeaponVisuals.draw(enemy, p, false);
+
+          drawBiplane(enemy, p.endX, p.endY, p.endAngle, true);
+        } else {
+          // Nebbia di guerra: mostra solo una breve freccia direzionale della velocità attuale
+          const estDist = (cls.minSpeed + cls.maxSpeed) * 0.42;
+          const ex = enemy.x + Math.cos(enemy.angle) * estDist;
+          const ey = enemy.y + Math.sin(enemy.angle) * estDist;
+          ctx.save();
+          ctx.strokeStyle = 'rgba(248, 113, 113, 0.28)';
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([4, 6]);
+          ctx.beginPath();
+          ctx.moveTo(enemy.x, enemy.y);
+          ctx.lineTo(ex, ey);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+        }
+      });
+
+      // 2. Rotte pianificate, silhouette ghost, badge copertura/imboscata e maniglie di controllo dei velivoli alleati
+      alivePlayers.forEach(player => {
+        if (!player.plan) return;
+        const cls = getPlaneStats(player);
+        const p = player.plan;
+        const isSelected = player.id === state.selectedPlaneId;
+
+        // Curva di Bézier della rotta alleata
+        ctx.save();
+        ctx.strokeStyle = isSelected
+          ? ((p.terrainHit !== null || p.boundaryHit !== null) ? '#ef4444' : (p.windBoost ? '#38bdf8' : '#fbbf24'))
+          : 'rgba(52, 211, 153, 0.65)';
+        ctx.lineWidth = isSelected ? 3.5 : 2.2;
+        ctx.beginPath();
+        ctx.moveTo(p.p0.x, p.p0.y);
+        ctx.bezierCurveTo(p.p1.x, p.p1.y, p.p2.x, p.p2.y, p.p3.x, p.p3.y);
+        ctx.stroke();
+        ctx.restore();
+
+        WeaponVisuals.draw(player, p, isSelected);
+
+        // Silhouette ghost di arrivo
+        drawBiplane(player, p.endX, p.endY, p.endAngle, true);
+
+        if (isSelected && (p.boundaryHit !== null || p.terrainHit !== null)) {
+          ctx.save(); ctx.font = '700 12px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff1be';
+          const danger = p.terrainHit !== null && (p.boundaryHit === null || p.terrainHit.t < p.boundaryHit) ? 'RILIEVO' : 'BORDO';
+          ctx.fillText('PERICOLO: IMPATTO · ' + danger, player.x, player.y + 55); ctx.restore();
+        }
+        // Badge tattici sulla silhouette (Copertura orografica o Imboscata)
+        const inCoverAtEnd = state.islands.length > 0 && aliveEnemies.length > 0 &&
+          aliveEnemies.every(e => !hasClearLineOfSight(e.x, e.y, p.endX, p.endY));
+        const startedCovered = state.islands.length > 0 && aliveEnemies.length > 0 &&
+          aliveEnemies.every(e => !hasClearLineOfSight(e.x, e.y, player.x, player.y));
+
+        if (inCoverAtEnd) {
+          ctx.save();
+          ctx.font = '700 11px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#34d399';
+          ctx.fillText('🛡️ COPERTO', p.endX, p.endY - 34);
+          ctx.restore();
+        } else if (startedCovered) {
+          ctx.save();
+          ctx.font = '700 11px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#fbbf24';
+          ctx.fillText('⚡ IMBOSCATA +35%', p.endX, p.endY - 34);
+          ctx.restore();
+        }
+
+        // Maniglia circolare di trascinamento
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(p.endX, p.endY, isSelected ? 15 : 11, 0, Math.PI * 2);
+        ctx.fillStyle = isSelected ? 'rgba(251, 191, 36, 0.92)' : 'rgba(16, 185, 129, 0.85)';
+        ctx.fill();
+        ctx.strokeStyle = '#1c1917';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Freccia direzionale interna alla maniglia
+        ctx.translate(p.endX, p.endY);
+        ctx.rotate(p.endAngle);
+        ctx.fillStyle = '#1c1917';
+        ctx.beginPath();
+        ctx.moveTo(6, 0);
+        ctx.lineTo(-4, -4);
+        ctx.lineTo(-2, 0);
+        ctx.lineTo(-4, 4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // 3. Menu Radiale di Pallini Bonus attorno all'aereo selezionato (aperto con doppio tap / long press)
+      drawRadialAbilityMenu();
+    }
+
+    function drawRadialAbilityMenu() {
+      state.radialBubbles = [];
+      if (state.phase !== 'planning') return;
+      const plane = state.planes.find(p => p.id === state.selectedPlaneId && p.alive && p.team === 'player');
+      if (!plane) return;
+
+      const cls = PLANE_CLASSES[plane.planeClass];
+      const abilities = PlanningControls.availablePlayerAbilities(plane.planeClass, cls.abilities || [], state.abilityLimits);
+      if (abilities.length === 0 || !plane.plan) return;
+      const zoom = state.camera.zoom;
+      const bubbleR = 23 / zoom;
+      const gap = 52 / zoom;
+      const anchor = worldToScreen(plane.plan.endX, plane.plan.endY);
+      const halfWidth = (abilities.length - 1) * 26;
+      const centerX = clamp(anchor.x, 25 + halfWidth, canvas.width - 25 - halfWidth);
+      const above = anchor.y >= 95;
+      const centerY = clamp(anchor.y + (above ? -62 : 62), 25, canvas.height - 25);
+      const center = screenToWorld(centerX, centerY);
+
+      ctx.save();
+      abilities.forEach((ab, idx) => {
+        const bx = center.x + (idx - (abilities.length - 1) / 2) * gap;
+        const by = center.y;
+        const display = TacticalPresentation.abilityDisplay(ab, state.abilityPresentation);
+        const isActive = plane.activeAbilityId === ab.id || plane.fireAbilityId === ab.id;
+        const cd = plane.abilityCooldowns[ab.id] || 0;
+        const isCooling = cd > 0;
+
+        state.radialBubbles.push({ x: bx, y: by, r: bubbleR, ability: ab });
+
+        ctx.beginPath();
+        ctx.arc(bx, by, bubbleR, 0, Math.PI * 2);
+        ctx.fillStyle = isCooling
+          ? 'rgba(28, 25, 23, 0.92)'
+          : (isActive ? 'rgba(151, 117, 61, 0.98)' : 'rgba(42, 52, 45, 0.97)');
+        ctx.fill();
+        ctx.strokeStyle = isCooling ? '#706d60' : (isActive ? '#f1dda6' : '#cbb98a');
+        ctx.lineWidth = isActive ? 2.6 : 1.8;
+        ctx.stroke();
+
+        ctx.font = `${15 / zoom}px Inter, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = isCooling ? '#78716c' : '#ffffff';
+        ctx.fillText(display.symbol, bx, by + 2 / zoom);
+
+        ctx.font = `700 ${9 / zoom}px Inter, sans-serif`;
+        ctx.fillStyle = isCooling ? '#78716c' : '#fde68a';
+        ctx.fillText(isCooling ? `${cd}t` : display.label, bx, by + 15 / zoom);
+      });
+      ctx.restore();
+    }
+
+    function render() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      ctx.save();
+      let shakeX = 0, shakeY = 0;
+      if (state.screenShake > 0.2) {
+        shakeX = (Math.random() - 0.5) * state.screenShake;
+        shakeY = (Math.random() - 0.5) * state.screenShake;
+      }
+
+      ctx.translate(canvas.width * 0.5 + shakeX, canvas.height * 0.5 + shakeY);
+      ctx.scale(state.camera.zoom, state.camera.zoom);
+      ctx.translate(-state.camera.x, -state.camera.y);
+
+      drawCartographicMap();
+      Act2World.draw();
+      MissionRuntime.markers();
+      drawPlanningOverlays();
+      MissileRuntime.draw();
+      Bombs.draw();
+
+      state.tracers.forEach(tr => {
+        ctx.save();
+        ctx.globalAlpha = tr.life / tr.maxLife;
+        ctx.strokeStyle = tr.color;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(tr.x1, tr.y1);
+        ctx.lineTo(tr.x2, tr.y2);
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      state.planes.forEach(plane => {
+        if (!plane.alive) return;
+        const cls = PLANE_CLASSES[plane.planeClass];
+        const shortTag = plane.team === 'player' ? cls.label : (cls.label);
+        drawBiplane(plane, plane.x, plane.y, plane.angle, false);
+
+        const markerScale = Math.max(1, 0.75 / state.camera.zoom);
+        const barW = 46 * markerScale;
+        const barH = 5.5 * markerScale;
+        const bx = plane.x - barW * 0.5;
+        const by = plane.y - 42 * markerScale;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        ctx.fillRect(bx - 1, by - 1, barW + 2, barH + 2);
+        const hpRatio = clamp(plane.hp / plane.maxHp, 0, 1);
+        ctx.fillStyle = plane.team === 'player'
+          ? (hpRatio > 0.4 ? '#10b981' : '#f59e0b')
+          : '#ef4444';
+        ctx.fillRect(bx, by, barW * hpRatio, barH);
+
+        ctx.font = `700 ${11 * markerScale}px Inter, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = plane.team === 'player' ? '#ecfdf5' : '#fecdd3';
+        ctx.fillText(`${plane.name} [${shortTag}]`, plane.x, by - 5);
+      });
+
+      if(state.phase==='planning'){
+        const selected=state.planes.find(p=>p.alive&&p.team==='player'&&p.id===state.selectedPlaneId);
+        if(selected?.plan){const p=selected.plan;ctx.save();ctx.beginPath();ctx.arc(p.endX,p.endY,15,0,Math.PI*2);ctx.fillStyle='#fbbf24';ctx.fill();ctx.strokeStyle='#1c1917';ctx.lineWidth=2;ctx.stroke();ctx.translate(p.endX,p.endY);ctx.rotate(p.endAngle);ctx.fillStyle='#1c1917';ctx.beginPath();ctx.moveTo(6,0);ctx.lineTo(-4,-4);ctx.lineTo(-2,0);ctx.lineTo(-4,4);ctx.closePath();ctx.fill();ctx.restore();}
+        drawRadialAbilityMenu();
+      }
+      state.particles.forEach(pt => {
+        ctx.save();
+        ctx.globalAlpha = clamp(pt.life / pt.maxLife, 0, 1);
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      state.clouds.forEach(c => {
+        if (state.currentMissionData?.visualTheme === 'night') { TacticalPresentation.nightCloud(ctx, c, MAP_WIDTH, MAP_HEIGHT); return; }
+        ctx.fillStyle = `rgba(255, 255, 255, ${c.alpha})`;
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, c.radius, 0, Math.PI * 2);
+        ctx.arc(c.x + c.radius * 0.65, c.y + 12, c.radius * 0.72, 0, Math.PI * 2);
+        ctx.arc(c.x - c.radius * 0.55, c.y + 18, c.radius * 0.64, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      state.floatingTexts.forEach(ft => {
+        ctx.save();
+        ctx.globalAlpha = clamp(ft.life / ft.maxLife, 0, 1);
+        ctx.font = '700 14px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+      });
+
+      ctx.restore();
+
+      drawMiniRadar();
+    }
+
+    // --- LOOP PRINCIPALE ---
+    let lastTimestamp = 0;
+    function gameLoop(timestamp) {
+      const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000 || 0.016);
+      lastTimestamp = timestamp;
+
+      state.propellerPhase += dt * 38;
+      if (state.screenShake > 0) {
+        state.screenShake = Math.max(0, state.screenShake - dt * 32);
+      }
+
+      state.clouds.forEach(c => {
+        c.x += c.speed * dt;
+        if (c.x - c.radius > MAP_WIDTH) c.x = -c.radius;
+      });
+
+      state.tracers.forEach(tr => tr.life -= dt);
+      state.tracers = state.tracers.filter(tr => tr.life > 0);
+
+      state.particles.forEach(pt => {
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.life -= dt;
+      });
+      state.particles = state.particles.filter(pt => pt.life > 0);
+
+      state.floatingTexts.forEach(ft => {
+        ft.y -= 24 * dt;
+        ft.life -= dt;
+      });
+      state.floatingTexts = state.floatingTexts.filter(ft => ft.life > 0);
+
+      if (state.phase === 'simulating') {
+        stepSimulation(dt);
+      }
+
+      render();
+      requestAnimationFrame(gameLoop);
+    }
+
+    // --- AGGIORNAMENTO HUD & INTERAZIONE UI ---
+    function updateHUD() {
+      document.getElementById('turnNumber').textContent = state.turn;
+      const phaseEl = document.getElementById('phaseLabel');
+      if (state.phase === 'planning') {
+        phaseEl.textContent = 'Pianificazione';
+        phaseEl.className = 'font-semibold text-sky-300';
+      } else if (state.phase === 'simulating') {
+        phaseEl.textContent = 'Azione in corso...';
+        phaseEl.className = 'font-semibold text-amber-300';
+      } else {
+        phaseEl.textContent = 'Sortita Conclusa';
+        phaseEl.className = 'font-semibold text-emerald-300';
+      }
+
+      const rosterEl = document.getElementById('rosterContainer');
+      rosterEl.innerHTML = '';
+      const playerPlanes = state.planes.filter(p => p.team === 'player');
+      playerPlanes.forEach(p => {
+        const cls = PLANE_CLASSES[p.planeClass];
+        const isSel = p.id === state.selectedPlaneId && p.alive;
+        const btn = document.createElement('button');
+        btn.disabled = !p.alive || state.phase !== 'planning';
+        btn.className = `px-2.5 py-1.5 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 shrink-0 ${
+          !p.alive
+            ? 'bg-stone-900/50 border-stone-800 text-stone-600 line-through'
+            : isSel
+              ? 'bg-amber-500/25 border-amber-400 text-amber-200 shadow-sm'
+              : 'bg-stone-900/80 border-stone-700 text-stone-300 hover:border-amber-700'
+        }`;
+        const statusDot = p.alive ? (p.customPlanned ? '✓' : '•') : '✕';
+        btn.innerHTML = `<span>${statusDot}</span><span>${cls.label}</span><span class="text-[10px] opacity-80">${Math.ceil(p.hp)}hp</span>`;
+        btn.onclick = () => {
+          state.selectedPlaneId = p.id;
+          state.camera.x = p.x;
+          state.camera.y = p.y;
+          audio.playClick(540);
+          updateHUD();
+        };
+        rosterEl.appendChild(btn);
+      });
+
+      const undoBtn = document.getElementById('undoBtn');
+      const resetRouteBtn = document.getElementById('resetRouteBtn');
+      undoBtn.disabled = state.phase !== 'planning' || state.undoStack.length === 0;
+      resetRouteBtn.disabled = state.phase !== 'planning' || !getSelectedPlane();
+
+      const sel = getSelectedPlane();
+      MissileRuntime.update();
+      const inspectedEnemy = state.planes.find(p => p.id === state.inspectedEnemyId && p.alive);
+      const abilityBtn = document.getElementById('abilityBtn');
+      const execBtn = document.getElementById('executeTurnBtn');
+      const classBadge = document.getElementById('selectedClassBadge');
+      const roleHint = document.getElementById('selectedRoleHint');
+
+      execBtn.disabled = state.phase !== 'planning';
+
+      if (inspectedEnemy && state.phase === 'planning') {
+        const eCls = PLANE_CLASSES[inspectedEnemy.planeClass];
+        classBadge.textContent = `🔍 Nemico: ${eCls.fullTitle} (${Math.ceil(inspectedEnemy.hp)}/${inspectedEnemy.maxHp} HP)`;
+        classBadge.className = 'px-2.5 py-1 rounded-xl bg-rose-950/90 border border-rose-500/50 text-rose-200 font-bold text-[11px]';
+        roleHint.textContent = eCls.intel;
+        roleHint.className = 'text-[11px] text-rose-200/90 inline';
+      } else if (sel && state.phase === 'planning') {
+        const cls = PLANE_CLASSES[sel.planeClass];
+        classBadge.textContent = cls.fullTitle;
+        classBadge.className = 'px-2.5 py-1 rounded-xl bg-stone-900/90 border border-amber-500/40 text-amber-200 font-bold text-[11px]';
+        roleHint.textContent = cls.roleHint;
+        roleHint.className = 'text-[11px] text-amber-100/75 hidden md:inline';
+
+        const activeAb = (cls.abilities || []).find(a => a.id === sel.activeAbilityId);
+        const readyCount = (cls.abilities || []).filter(a => !(sel.abilityCooldowns[a.id] > 0)).length;
+        document.getElementById('abilityIcon').textContent = activeAb ? activeAb.icon : '🎯';
+        abilityBtn.disabled = readyCount === 0 && !activeAb;
+
+        if (activeAb) {
+          document.getElementById('abilityName').textContent = `${activeAb.shortLabel} ON`;
+          abilityBtn.className = 'px-3 py-2.5 rounded-xl bg-amber-500/30 border border-amber-300 text-amber-100 font-bold text-xs flex items-center gap-1.5 shadow-md';
+        } else if (readyCount === 0) {
+          document.getElementById('abilityName').textContent = 'In Ricarica';
+          abilityBtn.className = 'px-3 py-2.5 rounded-xl bg-stone-900/80 border border-stone-700 text-stone-500 font-semibold text-xs flex items-center gap-1.5 opacity-60';
+        } else {
+          document.getElementById('abilityName').textContent = `Bonus (${readyCount}/${(cls.abilities || []).length})`;
+          abilityBtn.className = 'px-3 py-2.5 rounded-xl bg-sky-950/90 border border-sky-400/60 text-sky-100 font-semibold text-xs flex items-center gap-1.5 active:scale-95 transition';
+        }
+      } else {
+        abilityBtn.disabled = true;
+      }
+    }
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      document.getElementById('toastText').textContent = msg;
+      banner.classList.remove('opacity-0');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.add('opacity-0');
+      }, 2800);
+    }
+
+    function showGameOverModal(isVictory, survivorsCount, customFailReason = null) {
+      const modal = document.getElementById('gameOverModal');
+      const totalAllies = state.planes.filter(p => p.team === 'player').length;
+      const currentIdx = parseInt(state.currentMissionKey, 10);
+      const hasNextMission = !isNaN(currentIdx) && currentIdx < CAMPAIGN_MISSIONS.length - 1 && (CAMPAIGN_MISSIONS[currentIdx].isTestScenario || !CAMPAIGN_MISSIONS[currentIdx + 1].isTestScenario);
+
+      const secondaryNote = (isVictory && state.secondaryObjective)
+        ? (state.portIntelLeaked
+          ? '\n⚠️ Obiettivo Secondario Fallito: il nemico ha violato la zona radio del porto!'
+          : '\n⭐ Obiettivo Secondario Completato: segretezza radio del porto intatta!')
+        : '';
+
+      document.getElementById('gameOverIcon').textContent = isVictory ? '🏆' : '💥';
+      document.getElementById('gameOverTitle').textContent = isVictory
+        ? (currentIdx === CAMPAIGN_MISSIONS.length - 1 ? 'Campagna Completata!' : 'Vittoria Nei Cieli!')
+        : 'Missione Fallita';
+      document.getElementById('gameOverDesc').textContent = isVictory
+        ? ((currentIdx === CAMPAIGN_MISSIONS.length - 1
+          ? 'Hai completato tutte le missioni della campagna!'
+          : 'Obiettivo primario completato!') + secondaryNote)
+        : (customFailReason || 'La Luftwaffe ha avuto la meglio in questa sortita.');
+      document.getElementById('statTurns').textContent = state.turn;
+      document.getElementById('statSurvivors').textContent = `${survivorsCount} / ${totalAllies}`;
+
+      const nextBtn = document.getElementById('nextMissionBtn');
+      if (nextBtn) {
+        if (isVictory && hasNextMission) {
+          nextBtn.classList.remove('hidden');
+          nextBtn.textContent = `Missione ${currentIdx + 2} ▶`;
+        } else if (isVictory && state.currentMissionKey === 'procedural') {
+          nextBtn.classList.remove('hidden');
+          nextBtn.textContent = 'Nuovo Settore ▶';
+        } else {
+          nextBtn.classList.add('hidden');
+        }
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    window.addEventListener('resize', () => { resizeCanvas(); if (state.planes.length) centerCameraOnAction(); });
+    resizeCanvas();
+
+    document.getElementById('executeTurnBtn').addEventListener('click', startTurnSimulation);
+    document.getElementById('centerCamBtn').addEventListener('click', () => {
+      audio.playClick(500);
+      centerCameraOnAction();
+    });
+
+    document.getElementById('missionSelect').addEventListener('change', (e) => {
+      audio.playClick(560);
+      initGame(e.target.value);
+    });
+
+    document.getElementById('mobileMenuBtn').addEventListener('click',()=>{const panel=document.getElementById('quickControls'),open=panel.classList.toggle('mobile-open');document.getElementById('mobileMenuBtn').setAttribute('aria-expanded',String(open));});
+    document.getElementById('difficultySelect').addEventListener('change', () => {
+      if (state.phase === 'planning') {
+        audio.playClick(480);
+        planEnemyTurns();
+      }
+    });
+
+    document.getElementById('undoBtn').addEventListener('click', undoLastAction);
+    document.getElementById('resetRouteBtn').addEventListener('click', resetSelectedPlaneRoute);
+
+    document.getElementById('abilityBtn').addEventListener('click', () => {
+      const sel = getSelectedPlane();
+      if (!sel || state.phase !== 'planning') return;
+      if (state.radialMenuPlaneId === sel.id) {
+        state.radialMenuPlaneId = null;
+      } else {
+        openRadialAbilityMenu(sel);
+        showToast('Tocca un pallino bonus attorno all’aereo');
+      }
+    });
+
+    document.getElementById('soundToggleBtn').addEventListener('click', (e) => {
+      audio.enabled = !audio.enabled;
+      e.currentTarget.textContent = audio.enabled ? '🔊' : '🔇';
+      if (audio.enabled) audio.playClick(600);
+    });
+
+    const helpModal = document.getElementById('helpModal');
+    document.getElementById('helpBtn').addEventListener('click', () => {
+      audio.playClick(520);
+      helpModal.classList.remove('hidden');
+      helpModal.classList.add('flex');
+    });
+    document.getElementById('briefingBtn').addEventListener('click', () => {
+      audio.playClick(520);
+      const missionData = state.currentMissionKey === 'procedural'
+        ? { title: 'Settore Operativo Casuale', sectorTag: '1942-1944', objective: state.currentObjective, tacticalTip: 'Sfrutta i rilievi montuosi per spezzare le linee di tiro.', playerFleet: state.planes.filter(p => p.team === 'player') }
+        : (CAMPAIGN_MISSIONS[parseInt(state.currentMissionKey, 10)] || CAMPAIGN_MISSIONS[0]);
+      showMissionBriefing(state.currentMissionData || missionData);
+    });
+    document.getElementById('closeHelpBtn').addEventListener('click', () => {
+      helpModal.classList.add('hidden');
+      helpModal.classList.remove('flex');
+    });
+    document.getElementById('startPlayingBtn').addEventListener('click', () => {
+      helpModal.classList.add('hidden');
+      helpModal.classList.remove('flex');
+    });
+    document.getElementById('launchMissionBtn').addEventListener('click', () => {
+      audio.playClick(640);
+      document.getElementById('briefingModal').classList.add('hidden');
+      document.getElementById('briefingModal').classList.remove('flex');
+      MissionRuntime.announce();
+    });
+    document.getElementById('restartGameBtn').addEventListener('click', () => {
+      audio.playClick(600);
+      initGame();
+    });
+
+    document.getElementById('nextMissionBtn').addEventListener('click', () => {
+      audio.playClick(680);
+      const currentIdx = parseInt(state.currentMissionKey, 10);
+      if (!isNaN(currentIdx) && currentIdx < CAMPAIGN_MISSIONS.length - 1) {
+        initGame(String(currentIdx + 1));
+      } else {
+        initGame('procedural');
+      }
+    });
+
+    // --- AVVIO INIZIALE ---
+    let campaignStarted = false;
+    for (const [id,front] of [['chooseAllied','allied'],['chooseAxis','axis']]) {
+      document.getElementById(id).addEventListener('click', () => {
+        if(campaignStarted)return;
+        document.getElementById('frontSelect').value=front;
+        try {
+          populateMissionDropdown();initGame();
+          campaignStarted=true;document.getElementById('campaignFrontModal').hidden=true;
+          requestAnimationFrame(gameLoop);
+        } catch(error) {
+          document.getElementById('campaignStartError').textContent='Impossibile avviare: '+(error?.message||'errore inatteso');
+        }
+      });
+    }

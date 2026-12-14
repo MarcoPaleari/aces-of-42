@@ -3,7 +3,7 @@
   "label": "P-47",
   "fullTitle": "Cacciabombardiere P-47 Thunderbolt",
   "roleHint": "Assalto Pesante • 8 Mitragliatrici",
-  "briefingDesc": "Robusto cacciabombardiere USA ad alta resistenza; eccelle negli assalti pesanti e nelle picchiate. Doppio clic sull’aereo per scegliere il bonus indipendente.",
+  "briefingDesc": "Robusto cacciabombardiere USA ad alta resistenza; eccelle negli assalti pesanti e nelle picchiate. I bonus disponibili sono accanto alla freccia di arrivo.",
   "maxHp": 140,
   "minSpeed": 145,
   "maxSpeed": 275,

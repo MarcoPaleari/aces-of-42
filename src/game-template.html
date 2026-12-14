@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Aces of '42: Cieli d'Europa</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #1c242b;
+      font-family: 'Inter', sans-serif;
+      touch-action: none;
+    }
+
+    .font-steampunk {
+      font-family: 'Cinzel', serif;
+    }
+
+    .brass-panel {
+      background: linear-gradient(145deg, rgba(38, 32, 26, 0.94), rgba(24, 20, 17, 0.96));
+      border: 1.5px solid #9c7a44;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(235, 204, 148, 0.25);
+      backdrop-filter: blur(8px);
+    }
+
+    .brass-btn {
+      background: linear-gradient(180deg, #c99846 0%, #8c6222 100%);
+      border: 1.5px solid #e6c384;
+      color: #1a1207;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 245, 214, 0.45);
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+
+    .brass-btn:active:not(:disabled) {
+      transform: scale(0.96);
+      filter: brightness(0.92);
+    }
+
+    .brass-btn:disabled {
+      opacity: 0.45;
+      filter: grayscale(0.7);
+      cursor: not-allowed;
+    }
+
+    .rivet {
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 30% 30%, #f0d399, #73501c);
+      box-shadow: 0 1px 1px rgba(0, 0, 0, 0.8);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .safe-top {
+      padding-top: max(0.65rem, env(safe-area-inset-top));
+    }
+    .safe-bottom {
+      padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+    }
+  @media(max-width:600px){.mobile-menu-button{display:block;position:absolute;top:68px;left:12px;width:42px;height:42px;border-radius:12px;pointer-events:auto;color:#f5e8ca;font-size:20px}#quickControls{display:none;position:absolute;top:116px;left:12px;padding:8px;background:#1f2420;border:1px solid #ba9454;border-radius:12px;z-index:25}#quickControls.mobile-open{display:flex}}@media(min-width:601px){.mobile-menu-button{display:none}}#radioModal[hidden]{display:none!important}#radioModal{position:fixed;inset:0;z-index:75;display:grid;place-items:center;padding:24px;background:rgba(9,17,17,.75)}.radio-card{width:min(100%,430px);padding:26px;text-align:center;background:linear-gradient(145deg,#34453d,#1b2622);border:2px solid #c5aa6f;border-radius:16px;box-shadow:0 12px 40px #000b;color:#f5e8ca}.radio-signal{color:#e4c57f;font-size:26px;letter-spacing:5px}.radio-eyebrow{font:700 11px system-ui;letter-spacing:.18em;color:#d9bd80}.radio-card h2{font:700 24px Georgia,serif;color:#f2d89e;margin:12px 0}.radio-card #radioMessage{font:18px/1.5 Georgia,serif}.radio-card button{margin-top:22px;padding:12px 28px;min-height:48px;font-weight:700}#campaignFrontModal[hidden]{display:none!important}#campaignFrontModal{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:24px;background:rgba(9,17,17,.83)}.front-choices{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:24px}.front-choices button{padding:14px 24px;min-width:135px}#frontSelect[hidden]{display:none!important}#victoryStars[hidden]{display:none!important}.victory-stars{display:flex;justify-content:center;align-items:center;gap:5px;margin:12px 0;color:#e8bc54;font-size:clamp(48px,12vw,76px);line-height:1;text-shadow:0 3px 0 #7b4e17,0 5px 16px #db9f4590}.victory-stars .empty{color:#55504b;text-shadow:0 2px 0 #201b17}.victory-stars span:nth-child(2){transform:translateY(-8px) scale(1.12)} .briefing-guide{margin:14px 0;padding:12px;border:1px solid #827657;border-radius:10px;background:#1a2622;color:#f6edda}.briefing-guide h3{font-weight:bold;font-size:13px;color:#edcf83;margin-bottom:8px}.briefing-guide p{font-size:14px;line-height:1.45;margin-top:8px}.briefing-guide-canvas{display:block;width:100%;height:auto;border-radius:6px}.briefing-force{margin:8px 0;padding:10px;border:1px solid #7e795e;border-radius:10px;background:#1a2622}.briefing-force.enemy{background:#2a2420}.briefing-force h3{font-size:12px;letter-spacing:.08em;color:#e8d9ae;margin-bottom:8px}.briefing-force-row{display:flex;gap:10px;align-items:center;margin:4px 0;color:#f6edda;font-size:14px}.briefing-force-row p{font-size:13px;line-height:1.4;color:#d8d0bb}.briefing-quantity{color:#e5c985}.briefing-force-icon{width:110px;flex:none;color:#b9c9a8}.briefing-plane{display:block;width:110px;height:102px}.briefing-force.enemy .briefing-force-icon{color:#d8a996} @media (max-width: 600px) {
+      header.safe-top { flex-wrap: wrap; }
+      header.safe-top > div:first-child { width: 100%; justify-content: space-between; }
+      header.safe-top > div:last-child { margin-left: auto; }
+    }
+    footer > div { width: max-content; margin-left: auto; margin-right: auto; }
+    footer > div > div:first-of-type, footer > div > div:nth-of-type(2) > div { display: none !important; }
+    #tutorialCoach { position:fixed; z-index:25; left:12px; bottom:max(88px,env(safe-area-inset-bottom)); max-width:min(360px,calc(100vw - 24px)); display:flex; gap:12px; align-items:start; padding:12px 14px; background:rgba(35,47,40,.96); color:#f0e2bd; border:1px solid #bca879; border-radius:12px; font:600 13px/1.45 Inter,sans-serif; box-shadow:0 6px 24px #0006; }
+    #tutorialCoach[hidden], [data-lesson][hidden], #victoryChoice[hidden], #missileButton[hidden], #finishAfterVictory[hidden] { display:none !important; }
+    #tutorialCoach button { border:0; color:#e4d1a5; background:transparent; font-size:20px; line-height:1; cursor:pointer; }
+  #chapterIntro[hidden],#chapterReplay[hidden],#chapterFrontControl[hidden]{display:none!important}
+    #chapterIntro{position:fixed;inset:0;z-index:60;display:grid;place-items:center;overflow:auto;touch-action:pan-y;padding:max(24px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom));background:rgba(24,30,26,.74)}
+    .chapter-card{width:min(100%,520px);padding:16px 0;text-align:center;color:#fff4d8;text-shadow:0 2px 4px #17201c,0 0 12px #17201c;font-family:Georgia,serif}
+    #chapterFrontControl{display:block;color:#f2d89e;font:700 13px system-ui,sans-serif;margin-bottom:16px}#chapterFrontSelect{background:#26372e;border:1px solid #c5aa6f;border-radius:8px;color:#f5e8ca;padding:8px;margin-left:8px}.chapter-card h1{font-size:clamp(32px,8vw,52px);line-height:1.04;font-weight:bold;color:#fff0c8;margin:16px 0}
+    .chapter-period{font:700 11px/1.5 system-ui,sans-serif;letter-spacing:.13em;color:#f8e5b3}.chapter-rule{color:#f3dcaa;border-bottom:1px solid #eed9ad;line-height:0;margin:24px 0 26px}
+    .chapter-story{font-size:clamp(16px,4.4vw,19px);line-height:1.55}.chapter-card button{margin-top:24px;padding:14px 18px;font:700 12px system-ui,sans-serif;letter-spacing:.06em;min-height:48px}
+    #chapterReplay{display:block;color:#d9c99f;text-decoration:underline;font-size:12px;padding:10px 0;min-height:44px}.chapter-context{font-size:12px;color:#d9c99f;margin-bottom:12px}.chapter-context summary{cursor:pointer;min-height:32px}#chapterOneArt{display:none!important}#briefingModal>div{touch-action:pan-y}
+  </style>
+</head>
+<body class="text-amber-50">
+
+  <!-- Canvas Principale -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- Barra Superiore (HUD Stato Battaglia & Controlli Telecamera) -->
+  <header class="fixed top-0 left-0 right-0 z-20 pointer-events-none safe-top px-3 flex items-start justify-between gap-2">
+    <!-- Info Squadriglia & Turno -->
+    <div class="brass-panel rounded-2xl px-3.5 py-2 pointer-events-auto flex items-center gap-3">
+      <div>
+        <div class="flex items-center gap-1.5">
+          <span class="rivet"></span>
+          <h1 class="font-steampunk text-xs sm:text-sm font-black tracking-wider text-amber-200 uppercase">Aces of '42</h1>
+        </div>
+        <div class="flex items-center gap-2 mt-0.5 text-xs">
+          <span class="font-bold text-amber-100">Turno <span id="turnNumber" class="text-amber-300">1</span></span>
+          <span class="text-amber-600">•</span>
+          <span id="phaseLabel" class="font-semibold text-sky-300">Pianificazione</span>
+        </div>
+      </div>
+
+      <!-- Selettore Missione / Campagna -->
+      <select id="missionSelect" aria-label="Seleziona Missione" class="bg-stone-900/90 text-amber-200 border border-amber-700/70 rounded-xl px-2 py-1 text-xs font-semibold focus:outline-none max-w-[145px] sm:max-w-[220px]">
+        <!-- Popolato dinamicamente con le missioni della campagna -->
+      </select>
+
+      <select id="frontSelect" hidden aria-label="Fronte" class="bg-stone-900/90 text-amber-200 border border-amber-700/70 rounded-xl px-2 py-1 text-xs"><option value="allied">Alleati</option><option value="axis">Asse</option></select>
+      <!-- Selettore Difficoltà -->
+      <select id="difficultySelect" aria-label="Difficoltà IA" class="bg-stone-900/90 text-amber-200 border border-amber-700/70 rounded-xl px-2 py-1 text-xs font-semibold focus:outline-none hidden sm:block">
+        <option value="cadetto">Recluta (Rotte IA visibili)</option>
+        <option value="asso" selected>Veterano</option>
+        <option value="barone">Asso Luftwaffe</option>
+      </select>
+    </div>
+
+    <!-- Controlli Telecamera, Briefing, Audio e Guida -->
+    <button id="mobileMenuBtn" type="button" aria-label="Apri menu comandi" aria-expanded="false" class="brass-panel mobile-menu-button">☰</button><div id="quickControls" class="flex items-center gap-1.5 pointer-events-auto">
+      <button id="briefingBtn" aria-label="Ordini Missione" title="Ordini di Missione" class="brass-panel rounded-xl px-2.5 h-10 flex items-center justify-center text-amber-200 hover:text-white active:scale-95 text-xs font-bold gap-1">
+        <span>📋</span><span class="hidden md:inline">Ordini</span>
+      </button>
+      <button id="centerCamBtn" aria-label="Centra Squadriglia" title="Centra Squadriglia" class="brass-panel rounded-xl w-10 h-10 flex items-center justify-center text-amber-200 hover:text-white active:scale-95 text-base">
+        🎯
+      </button>
+      <button id="soundToggleBtn" aria-label="Attiva/Disattiva Audio" title="Audio" class="brass-panel rounded-xl w-10 h-10 flex items-center justify-center text-amber-200 hover:text-white active:scale-95 text-base">
+        🔊
+      </button>
+      <button id="helpBtn" aria-label="Guida Tattica" title="Manuale Tattico" class="brass-panel rounded-xl w-10 h-10 flex items-center justify-center text-amber-200 font-bold hover:text-white active:scale-95 text-base">
+        ?
+      </button>
+    </div>
+  </header>
+
+  <!-- Banner Suggerimento Tattico (non invasivo) -->
+  <div id="toastBanner" class="fixed top-20 left-1/2 -translate-x-1/2 z-20 pointer-events-none transition-opacity duration-300 opacity-0">
+    <div class="bg-stone-950/90 border border-amber-500/60 text-amber-100 text-xs sm:text-sm font-medium px-4 py-1.5 rounded-full shadow-lg whitespace-nowrap">
+      <span id="toastText">Trascina il mirino dorato per tracciare la rotta</span>
+    </div>
+  </div>
+
+  <!-- Barra Inferiore (Roster Velivoli, Undo/Reset, Abilità e Esegui Turno) -->
+  <button id="missileButton" hidden style="position:fixed;top:150px;left:12px;z-index:25;max-width:210px;padding:10px;background:#28352d;color:#ffe7a7;border:1px solid #bea36d;border-radius:10px;font-weight:bold"></button>
+  <button id="finishAfterVictory" hidden style="position:fixed;top:235px;left:12px;z-index:25;padding:10px;background:#28352d;color:#ffe7a7;border:1px solid #bea36d;border-radius:10px;font-weight:bold">CONCLUDI VITTORIA</button>
+  <footer class="fixed bottom-0 left-0 right-0 z-20 pointer-events-none safe-bottom px-3">
+    <div class="max-w-3xl mx-auto brass-panel rounded-2xl p-2.5 sm:p-3 pointer-events-auto">
+      <!-- Riga Superiore: Selettore Velivoli in ordine libero + Info Classe -->
+      <div class="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-amber-900/50 overflow-x-auto">
+        <div id="rosterContainer" class="flex items-center gap-1.5">
+          <!-- Popolato dinamicamente dal JS -->
+        </div>
+
+        <!-- Badge Classe & Statistiche -->
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="selectedClassBadge" class="px-2.5 py-1 rounded-xl bg-stone-900/90 border border-amber-500/40 text-amber-200 font-bold text-[11px]">
+            Caccia Spitfire
+          </span>
+          <span id="selectedRoleHint" class="text-[11px] text-amber-100/75 hidden md:inline">
+            Veloce • Virata stretta
+          </span>
+        </div>
+      </div>
+
+      <!-- Riga Inferiore: Undo, Reset, Abilità Specifica & Esegui -->
+      <div class="flex items-center justify-between gap-2">
+        <!-- Controlli Rotta (Annulla & Ripristina) -->
+        <div class="flex items-center gap-1.5">
+          <button id="undoBtn" disabled title="Annulla ultima modifica rotta" class="px-2.5 sm:px-3 py-2.5 rounded-xl bg-stone-800/95 border border-amber-700/60 text-amber-200 font-semibold text-xs flex items-center gap-1 active:scale-95 disabled:opacity-40">
+            <span>↩️</span>
+            <span>Annulla</span>
+          </button>
+
+          <button id="resetRouteBtn" title="Ripristina rotta dritta del velivolo selezionato" class="px-2.5 sm:px-3 py-2.5 rounded-xl bg-stone-800/95 border border-stone-600 text-stone-200 font-semibold text-xs flex items-center gap-1 active:scale-95 disabled:opacity-40">
+            <span>↺</span>
+            <span class="hidden sm:inline">Reset</span>
+          </button>
+
+          <!-- Pulsante Abilità Specifica della Classe -->
+          <button id="abilityBtn" class="px-3 py-2.5 rounded-xl bg-sky-950/90 border border-sky-400/60 text-sky-100 font-semibold text-xs flex items-center gap-1.5 active:scale-95 transition">
+            <span id="abilityIcon">🎯</span>
+            <span id="abilityName">Azioni Speciali</span>
+          </button>
+        </div>
+
+        <!-- Pulsante Principale: Esegui Turno -->
+        <button id="executeTurnBtn" class="brass-btn px-4 sm:px-6 py-2.5 rounded-xl font-steampunk font-black text-xs sm:text-sm uppercase tracking-wider flex items-center gap-1.5 shrink-0">
+          <span>Esegui</span>
+          <span>▶</span>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modale Guida Rapida -->
+  <div id="helpModal" class="fixed inset-0 z-40 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="brass-panel rounded-3xl max-w-lg w-full p-5 text-amber-50 relative max-h-[88dvh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-amber-800/60 pb-3 mb-3">
+        <h2 class="font-steampunk text-lg font-bold text-amber-200">Manuale Tattico Squadriglia Alleata</h2>
+        <button id="closeHelpBtn" class="w-8 h-8 rounded-xl bg-stone-800 text-amber-300 font-bold border border-amber-700/60">✕</button>
+      </div>
+      <ul class="space-y-2.5 text-xs sm:text-sm text-amber-100/90 leading-relaxed">
+        <li><strong class="text-amber-300">1. Selezione e azioni speciali:</strong> Tocca un aereo per selezionarlo; trascina la freccia di arrivo per impostare la rotta e tocca i bonus accanto alla destinazione.</li>
+        <li><strong class="text-emerald-300">2. Caccia Intercettore (Spitfire vs Bf 109):</strong> Lo Spitfire vira più stretto, mentre il Bf 109 tedesco ha muso affusolato e tiro più lungo ma stretto.</li>
+        <li><strong class="text-amber-300">3. Bombardiere Tattico (B-25 vs Ju 88):</strong> Il B-25 Mitchell ha doppio impennaggio di coda, corazza pesante e attacco al suolo ×2.4; il Ju 88 tedesco è più veloce ma meno corazzato.</li>
+        <li><strong class="text-violet-300">4. Caccia-Ricognitore Snello (Mosquito vs Bf 110):</strong> Il Mosquito è un bimotore leggero e affusolato in legno con cono ampio e <span class="text-violet-300 font-semibold">🌀 Barrel Roll</span> (-75% danni).</li>
+        <li><strong class="text-sky-300">5. Nebbia di Guerra & Zone Radio:</strong> A difficoltà <em>Veterano</em> e <em>Asso</em> le rotte future del nemico sono segrete (visibili solo in <em>Recluta</em>). Nelle missioni costiere proteggi anche le zone radio dei porti!</li>
+      </ul>
+      <div class="mt-4 border-t border-amber-800/60 pt-3"><label for="musicControl" class="text-xs font-bold text-amber-200">Colonna sonora</label><select id="musicControl" class="ml-2 bg-stone-900 text-amber-100 rounded-lg p-2 text-xs"><option value="shuffle">Alterna i brani</option><option value="0">Heroic Age</option><option value="1">Evil March</option><option value="off">Disattivata</option></select><label for="musicVolume" class="text-xs ml-2">Volume</label><input id="musicVolume" aria-label="Volume musica" type="range" min="0" max="100" value="35" class="w-20 align-middle"><p class="text-xs mt-2">Musiche: Kevin MacLeod · <a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p></div><button id="startPlayingBtn" class="brass-btn w-full mt-5 py-3 rounded-2xl font-steampunk font-bold uppercase tracking-wider text-sm">Torna ai Comandi</button>
+    </div>
+  </div>
+
+  <section id="radioModal" hidden role="dialog" aria-modal="true" aria-labelledby="radioTitle" aria-describedby="radioMessage">
+    <div class="radio-card"><div class="radio-signal" aria-hidden="true">◉ · · ·</div><p class="radio-eyebrow">COMUNICAZIONE RADIO</p><h2 id="radioTitle"></h2><p id="radioMessage"></p><button id="radioContinue" class="brass-btn">RICEVUTO</button></div>
+  </section>
+  <section id="campaignFrontModal" role="dialog" aria-modal="true" aria-labelledby="campaignFrontTitle"><div class="radio-card"><p class="radio-eyebrow">ACES OF ’42 · CAMPAGNA</p><h2 id="campaignFrontTitle">SCEGLI IL TUO FRONTE</h2><p>Guiderai questo schieramento per tutta la campagna.</p><p id="campaignStartError" role="alert"></p><div class="front-choices"><button id="chooseAllied" class="brass-btn">ALLEATI</button><button id="chooseAxis" class="brass-btn">ASSE</button></div></div></section>
+  <section id="chapterIntro" hidden role="dialog" aria-modal="true" aria-labelledby="chapterTitle">
+    <div class="chapter-card"><p id="chapterPeriod" class="chapter-period"></p><h1 id="chapterTitle"></h1><div class="chapter-rule" aria-hidden="true">◆</div><p id="chapterStory" class="chapter-story"></p><button id="chapterContinue" class="brass-btn">CONTINUA →</button></div>
+  </section>
+  <!-- Modale Briefing Pre-Missione -->
+  <div id="briefingModal" class="fixed inset-0 z-40 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="brass-panel rounded-3xl max-w-xl w-full p-5 sm:p-6 text-amber-50 relative max-h-[90dvh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-amber-800/60 pb-3 mb-3">
+        <div>
+          <span id="briefingSectorBadge" class="inline-block px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[10px] font-bold uppercase tracking-wider mb-1">
+            Agosto 1940 • Canale della Manica
+          </span>
+          <h2 id="briefingTitle" class="font-steampunk text-lg sm:text-xl font-black text-amber-200">1. Scogliere di Dover</h2>
+        </div>
+        <span class="text-2xl">🗺️</span>
+      </div>
+
+      <img id="chapterOneArt" hidden alt="Illustrazione: caccia sopra il Canale e bombardieri in lontananza" src="data:image/png;base64,@@CHAPTER_ART@@" style="display:block;width:100%;height:100px;object-fit:cover;border-radius:10px;margin-bottom:12px" />
+      <p id="briefingStory" class="text-xs sm:text-sm text-amber-100/90 leading-relaxed mb-3"></p>
+
+      <div class="bg-stone-950/75 border border-amber-600/40 rounded-2xl p-3 mb-3">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-amber-400 mb-1">Ordini Operativi</div>
+        <p id="briefingObjective" class="text-xs sm:text-sm font-semibold text-amber-50 whitespace-pre-line"></p>
+        <p id="briefingTacticalTip" class="text-[11px] text-sky-300 mt-1.5"></p>
+      </div>
+
+      <div class="mb-4">
+        <div id="briefingAircraftHeader" class="text-[11px] font-bold uppercase tracking-wider text-amber-300/90 mb-2">
+          Squadriglia Assegnata alla Missione
+        </div>
+        <div id="briefingAircraftList" class="space-y-2"></div>
+      </div>
+
+      <button id="chapterReplay" type="button" hidden>Rivedi introduzione dell’Atto</button>
+      <button id="launchMissionBtn" class="brass-btn w-full py-3 rounded-2xl font-steampunk font-black uppercase tracking-wider text-sm">
+        Decolla in Missione ✈️
+      </button>
+    </div>
+  </div>
+
+  <!-- Modale Fine Partita -->
+  <div id="gameOverModal" class="fixed inset-0 z-40 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="brass-panel rounded-3xl max-w-md w-full p-6 text-center text-amber-50">
+      <div id="gameOverIcon" class="text-5xl mb-2">🏆</div>
+      <h2 id="gameOverTitle" class="font-steampunk text-2xl font-black text-amber-200">Vittoria Nei Cieli!</h2>
+      <div id="victoryStars" class="victory-stars" hidden aria-label="Stelle ottenute"></div>
+      <p id="gameOverDesc" class="text-xs sm:text-sm text-amber-100/85 mt-2 whitespace-pre-line leading-relaxed"></p>
+
+      <div class="grid grid-cols-2 gap-3 my-5 bg-stone-950/70 border border-amber-800/50 rounded-2xl p-3 text-xs">
+        <div>
+          <div class="text-amber-400/80 uppercase font-bold text-[10px]">Turni Impiegati</div>
+          <div id="statTurns" class="text-lg font-black text-amber-200 mt-0.5">1</div>
+        </div>
+        <div>
+          <div class="text-amber-400/80 uppercase font-bold text-[10px]">Velivoli Rimasti</div>
+          <div id="statSurvivors" class="text-lg font-black text-emerald-300 mt-0.5">3 / 3</div>
+        </div>
+      </div>
+
+      <div id="victoryChoice" hidden style="margin-bottom:12px;display:flex;gap:8px">
+        <button id="continueVictory" class="flex-1 py-3 rounded-xl bg-stone-800 border border-amber-700 font-bold text-xs">CONTINUA A COMBATTERE</button>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="restartGameBtn" class="flex-1 py-3 rounded-2xl bg-stone-800 border border-amber-700/60 text-amber-200 font-steampunk font-bold uppercase tracking-wider text-xs">
+          Ripeti ↺
+        </button>
+        <button id="nextMissionBtn" class="flex-1 brass-btn py-3 rounded-2xl font-steampunk font-black uppercase tracking-wider text-xs">
+          Missione 2 ▶
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+@@MODULE:planning.js@@
+@@MODULE:minimap.js@@
+@@MODULE:ability-state.js@@
+@@MODULE:presentation.js@@
+@@MODULE:briefing.js@@
+TacticalPresentation.loadSprites(@@SPRITES@@);
+@@MODULE:tutorial.js@@
+@@MODULE:tactics.js@@
+@@MODULE:boundary.js@@
+@@MODULE:terrain.js@@
+@@MODULE:reinforcements.js@@
+@@MODULE:mission-rules.js@@
+@@MODULE:perspective.js@@
+@@MODULE:act2-world.js@@
+@@MODULE:mission-runtime.js@@
+@@MODULE:bombs.js@@
+@@MODULE:missiles.js@@
+@@MODULE:missile-runtime.js@@
+  </script>
+  <script>
+@@MODULE:weapons.js@@
+@@MODULE:weapon-combat.js@@
+@@MODULE:weapon-visuals.js@@
+  </script>
+  <script>
+@@MAIN@@  </script>
+<script>
+@@MODULE:campaign-music.js@@
+TutorialCoach.connect(document.getElementById('gameCanvas'), document.getElementById('executeTurnBtn'));
+MissionRuntime.connect();
+MissileRuntime.connect();
+</script>
+<script>var CHAPTERS=@@CHAPTERS@@;
+@@MODULE:chapter-intro.js@@
+ChapterIntro.connect();</script>
+</body>
+</html>

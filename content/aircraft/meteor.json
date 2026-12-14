@@ -3,7 +3,7 @@
   "label": "Meteor",
   "fullTitle": "Caccia a Reazione Gloster Meteor",
   "roleHint": "Velocità a getto • Raggio lungo",
-  "briefingDesc": "Caccia a reazione britannico con turbine alari e cannoni Hispano a lungo raggio. Doppio clic sull’aereo per scegliere le azioni speciali.",
+  "briefingDesc": "Caccia a reazione britannico con turbine alari e cannoni Hispano a lungo raggio. Le azioni speciali disponibili sono accanto alla freccia di arrivo.",
   "maxHp": 108,
   "minSpeed": 200,
   "maxSpeed": 365,

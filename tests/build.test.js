@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 
-test('build produces a standalone game from the original and new mission data',async()=>{
+test('build produces a standalone game from the project templates and mission data',async()=>{
   const html=await readFile('gioco.html','utf8');
   assert.match(html,/const CAMPAIGN_MISSIONS =/);
   assert.match(html,/Pattuglia sul Canale/);

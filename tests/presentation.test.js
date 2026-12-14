@@ -126,8 +126,8 @@ test('Blitz geography is authored in mission configuration',()=>{
 });
 
 test('night map draws its grid above the dark background and aligns its compass',()=>{
- const build=readFileSync('scripts/build.js','utf8');
- assert.match(build,/nightCity\(ctx, MAP_WIDTH, MAP_HEIGHT, state\.terrainLayout\?\.nightMap\);\\n      TacticalPresentation\.trainingChart/);
+ const build=readFileSync('src/game.js.in','utf8');
+ assert.match(build,/nightCity\(ctx, MAP_WIDTH, MAP_HEIGHT, state\.terrainLayout\?\.nightMap\);\s*}\s*if \([^\n]+\) TacticalPresentation\.trainingChart/);
  const src=readFileSync('src/presentation.js','utf8');
  assert.match(src,/ctx\.rotate\(gridRotation\*Math\.PI\/180\);ctx\.strokeStyle/);
  assert.match(build,/TacticalPresentation\.nightCloud/);
