@@ -86,7 +86,6 @@
     let MAP_WIDTH = 2560;
     let MAP_HEIGHT = 1920;
     const TURN_DURATION = 2.2;
-    const SUBSTEPS = 60;
     const TOUCH_HANDLE_OFFSET_Y = -44;
 
     // Definizione delle 5 classi distinte di aeromobili WWII (Alleati vs Luftwaffe)
@@ -823,67 +822,23 @@
       updateHUD();
     }
 
+@@MODULE:turn-simulation.js@@
     function stepSimulation(dt) {
-      const prevStep = Math.floor(state.simProgress * SUBSTEPS);
+      const prevStep = Math.floor(state.simProgress * TurnSimulation.steps);
       state.simProgress = Math.min(1, state.simProgress + dt / TURN_DURATION);
-      const currStep = Math.floor(state.simProgress * SUBSTEPS);
-
-      for (let s = prevStep + 1; s <= currStep; s++) {
-        const t = s / SUBSTEPS;
-
-        state.planes.forEach(p => {
-          if (!p.alive || !p.plan) return;
-          const terrainT = p.plan.terrainHit?.t ?? null;
-          const hit = p.plan.boundaryHit === null ? terrainT : (terrainT === null ? p.plan.boundaryHit : Math.min(p.plan.boundaryHit, terrainT));
-          const pos = cubicBezier(p.plan.p0, p.plan.p1, p.plan.p2, p.plan.p3, hit !== null && t >= hit ? hit : t);
-          if (hit !== null && t >= hit) {
-            p.x = pos.x; p.y = pos.y; p.hp = 0; p.alive = false;
-            triggerExplosion(p.x, p.y);
-            const label = terrainT !== null && terrainT <= hit ? ' · IMPATTO SUL RILIEVO' : ' · FUORI MAPPA';
-            spawnFloatingText(p.x, p.y - 24, p.name + label, '#f87171');
-            return;
-          }
-          const ang = cubicBezierTangent(p.plan.p0, p.plan.p1, p.plan.p2, p.plan.p3, t);
-          p.x = pos.x;
-          p.y = pos.y;
-          p.angle = ang;
-
-          // Controllo obiettivo secondario: ricognizione nemica nella zona radio del porto
-          if (p.team === 'enemy' && !state.portIntelLeaked && state.portZones.length > 0) {
-            for (const pz of state.portZones) {
-              if (dist(p.x, p.y, pz.x, pz.y) <= pz.radius) {
-                state.portIntelLeaked = true;
-                spawnFloatingText(p.x, p.y - 34, `📡 SEGNALE RADIO NEMICO DAL PORTO!`, '#fb7185');
-                showToast('⚠️ Un aereo nemico ha violato il perimetro radio del porto!');
-              }
-            }
-          }
-
-          if (p.hp < p.maxHp * 0.5 && s % 4 === 0) {
-            state.particles.push({
-              x: p.x - Math.cos(p.angle) * 18,
-              y: p.y - Math.sin(p.angle) * 18,
-              vx: (Math.random() - 0.5) * 18,
-              vy: (Math.random() - 0.5) * 18,
-              radius: 4 + Math.random() * 5,
-              life: 0.9,
-              maxLife: 0.9,
-              color: p.hp < p.maxHp * 0.25 ? 'rgba(30, 30, 30, 0.65)' : 'rgba(130, 130, 130, 0.45)'
-            });
-          }
-        });
-
-        Act2World.step(TURN_DURATION / SUBSTEPS, 1 / SUBSTEPS);
-        MissileRuntime.step(TURN_DURATION / SUBSTEPS);
-        Bombs.step();
-        if (s % 3 === 0) {
-          resolveCombatStep();
-        }
-      }
-
-      if (state.simProgress >= 1) {
-        finishTurnSimulation();
-      }
+      const currStep = Math.floor(state.simProgress * TurnSimulation.steps);
+      TurnSimulation.advance(state, prevStep, currStep, {
+        duration: TURN_DURATION, cubicBezier, cubicBezierTangent, dist, random: Math.random,
+        emit: event => {
+          if (event.type === 'impact') triggerExplosion(event.x, event.y);
+          else if (event.type === 'text') spawnFloatingText(event.x, event.y, event.text, event.color);
+          else if (event.type === 'toast') showToast(event.text);
+        },
+        worldStep: (seconds, fraction) => Act2World.step(seconds, fraction),
+        missileStep: seconds => MissileRuntime.step(seconds),
+        bombStep: () => Bombs.step(), combatStep: () => resolveCombatStep()
+      });
+      if (state.simProgress >= 1) finishTurnSimulation();
     }
 
     function applyDamage(target, amount, hitX, hitY) {
