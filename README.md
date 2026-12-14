@@ -47,3 +47,5 @@ Strutture, aerei e mappe possono usare immagini configurabili, incorporate nella
 ## Regola fondamentale per gli insegnamenti
 
 Le nuove meccaniche si introducono con dimostrazioni grafiche che usano gli stessi velivoli e simboli del gioco. Le parole sono brevi indicazioni di supporto: non sostituiscono immagini, confronti visivi o esempi guidati.
+
+Dopo aver premuto **Esegui**, scegli **Rivedi turno** durante la pianificazione successiva o nella schermata del risultato. Premi **½×** per rallentare la riproduzione. Alla fine torni automaticamente alla partita. Puoi interrompere il replay con **Chiudi** o Esc. Il gioco conserva in memoria soltanto l’ultimo turno della missione corrente.

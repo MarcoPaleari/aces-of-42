@@ -541,6 +541,7 @@
     }
 
     function initGame(missionKeyOverride = null) {
+      resetReplay();
       if (missionKeyOverride !== null) {
         state.currentMissionKey = missionKeyOverride;
       }
@@ -819,6 +820,8 @@
         }
       });
 
+      replayTurn = state.turn;
+      replayFrames = [TurnReplay.capture(state)];
       updateHUD();
     }
 
@@ -836,7 +839,8 @@
         },
         worldStep: (seconds, fraction) => Act2World.step(seconds, fraction),
         missileStep: seconds => MissileRuntime.step(seconds),
-        bombStep: () => Bombs.step(), combatStep: () => resolveCombatStep()
+        bombStep: () => Bombs.step(), combatStep: () => resolveCombatStep(),
+        afterStep: current => replayFrames.push(TurnReplay.capture(current))
       });
       if (state.simProgress >= 1) finishTurnSimulation();
     }
@@ -2116,6 +2120,16 @@
       const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000 || 0.016);
       lastTimestamp = timestamp;
 
+      if (replayActive) {
+        replayTime = Math.min(TURN_DURATION, replayTime + dt * replaySpeed);
+        document.getElementById('replayBar').style.setProperty('--played', replayTime / TURN_DURATION);
+        const frame = replayFrames[Math.min(replayFrames.length - 1, Math.floor(replayTime / TURN_DURATION * TurnSimulation.steps))];
+        TurnReplay.render(state, frame, render);
+        if (replayTime >= TURN_DURATION) closeReplay();
+        requestAnimationFrame(gameLoop);
+        return;
+      }
+
       state.propellerPhase += dt * 38;
       if (state.screenShake > 0) {
         state.screenShake = Math.max(0, state.screenShake - dt * 32);
@@ -2206,6 +2220,8 @@
       const roleHint = document.getElementById('selectedRoleHint');
 
       execBtn.disabled = state.phase !== 'planning';
+      document.getElementById('replayTurnBtn').hidden = replayFrames.length < 2 || state.phase !== 'planning';
+      document.getElementById('replayResultBtn').hidden = replayFrames.length < 2;
 
       if (inspectedEnemy && state.phase === 'planning') {
         const eCls = PLANE_CLASSES[inspectedEnemy.planeClass];
@@ -2299,6 +2315,51 @@
 
     window.addEventListener('resize', () => { resizeCanvas(); if (state.planes.length) centerCameraOnAction(); });
     resizeCanvas();
+
+    let replayFrames = [], replayActive = false, replayTime = 0, replayInert = [], replayResultVisible = false;
+    let replayTurn = 0, replaySpeed = 1;
+    document.getElementById('replaySpeed').addEventListener('click', event => {
+      replaySpeed = replaySpeed === 1 ? 0.5 : 1;
+      event.currentTarget.setAttribute('aria-pressed', String(replaySpeed === 0.5));
+    });
+    function resetReplay() {
+      if (replayActive) closeReplay();
+      replayFrames = [];
+      document.getElementById('replayTurnBtn').hidden = true;
+      document.getElementById('replayResultBtn').hidden = true;
+    }
+    function openReplay() {
+      if (replayActive || replayFrames.length < 2 || state.phase === 'simulating') return;
+      replayActive = true; replayTime = 0;
+      document.getElementById('replayLabel').textContent = 'Replay · Turno ' + replayTurn;
+      document.getElementById('replayBar').style.setProperty('--played', 0);
+      document.body.classList.add('replaying');
+      const modal = document.getElementById('gameOverModal');
+      replayResultVisible = !modal.classList.contains('hidden');
+      if (replayResultVisible) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+      const overlay = document.getElementById('replayOverlay');
+      replayInert = Array.from(document.body.children).filter(el => el !== overlay).map(el => [el, el.inert]);
+      replayInert.forEach(([el]) => { el.inert = true; });
+      overlay.hidden = false;
+      document.getElementById('replayClose').focus();
+    }
+    function closeReplay() {
+      replayActive = false;
+      document.body.classList.remove('replaying');
+      document.getElementById('replayOverlay').hidden = true;
+      replayInert.forEach(([el, inert]) => { el.inert = inert; });
+      replayInert = [];
+      if (replayResultVisible) {
+        const modal = document.getElementById('gameOverModal');
+        modal.classList.remove('hidden'); modal.classList.add('flex');
+      }
+      (replayResultVisible ? document.getElementById('replayResultBtn') : document.getElementById('replayTurnBtn')).focus();
+      replayResultVisible = false;
+    }
+    document.getElementById('replayTurnBtn').addEventListener('click', openReplay);
+    document.getElementById('replayResultBtn').addEventListener('click', openReplay);
+    document.getElementById('replayClose').addEventListener('click', closeReplay);
+    document.addEventListener('keydown', e => { if (replayActive && e.key === 'Escape') closeReplay(); });
 
     document.getElementById('executeTurnBtn').addEventListener('click', startTurnSimulation);
     document.getElementById('centerCamBtn').addEventListener('click', () => {
