@@ -11,8 +11,8 @@ function setup(saved={}){
   const store={getItem:k=>saved[k]??null,setItem:(k,v)=>saved[k]=v};
   let audio;
   class AudioMock {constructor(){audio=this;this.listeners={};this.plays=0;this.pauses=0;}addEventListener(k,f){this.listeners[k]=f;}play(){this.plays++;return Promise.resolve();}pause(){this.pauses++;}}
-  vm.runInNewContext(code,{document:doc,localStorage:store,Audio:AudioMock,Math});
-  return {control,volume,handlers,changes,audio,saved};
+  const music=vm.runInNewContext(code+";CampaignMusic",{document:doc,localStorage:store,Audio:AudioMock,Math});
+  return {control,volume,handlers,changes,audio,saved,music};
 }
 test('starts a local MP3 after first interaction, not before',()=>{
   const x=setup(); assert.equal(x.audio.plays,0); assert.equal(x.control.value,'shuffle');
@@ -21,4 +21,12 @@ test('starts a local MP3 after first interaction, not before',()=>{
 test('remembers the mute preference and does not play when off',()=>{
   const x=setup({'aces.music':'off'});x.handlers.pointerdown({target:{closest:()=>false}});
   assert.equal(x.audio.plays,0);assert.equal(x.audio.pauses,1);
+});
+
+test('mission score loops in automatic mode and respects manual tracks and silence',()=>{
+ const x=setup();
+ x.music.forMission(2);assert.match(x.audio.src,/malta.mp3$/);assert.equal(x.audio.loop,true);
+ x.music.forMission();assert.doesNotMatch(x.audio.src,/malta.mp3$/);
+ const y=setup({'aces.music':'1'});y.music.forMission(2);assert.match(y.audio.src,/evil-march.mp3$/);
+ const z=setup({'aces.music':'off'});z.music.forMission(2);assert.equal(z.audio.plays,0);
 });

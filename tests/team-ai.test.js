@@ -53,3 +53,16 @@ test('AI escaping bomber chooses a route toward the exit',()=>{
  const stats={minSpeed:100,maxSpeed:200,maxTurnAngle:1,gunRange:100,gunHalfAngle:.4,damagePerHit:1,groundDamageMult:.12,turretRange:0,abilities:[],renderClass:'bomber'};c.getPlaneStats=()=>stats;c.planEnemyTurnsTeam();
  assert.ok(b.plan);assert.ok(b.plan.endX<b.x);
 });
+for(const attackerTeam of ['enemy','player'])test(`convoy ${attackerTeam==='enemy'?'attacker':'defender'} prioritizes the moving ship`,()=>{
+ const route=objective=>{const c=setup(),e=c.state.planes.find(p=>p.id==='e1');c.state.planes.find(p=>p.id==='e2').alive=false;
+  c.state.currentObjective=objective?{type:'convoy',attackerTeam,targetId:'ship'}:{type:'eliminate_all'};
+  c.state.groundUnits=[{id:'ship',team:attackerTeam==='enemy'?'player':'enemy',alive:true,x:500,y:1150,motion:{x:500,y:1600,speed:150}}];
+  c.planEnemyTurnsTeam();return e.plan;};
+ const baseline=route(false),convoy=route(true);
+ assert.ok(convoy.endY>baseline.endY,`convoy ${convoy.endY} should turn toward the ship more than ${baseline.endY}`);
+});
+test('a destroyed convoy target does not influence aircraft routes',()=>{
+ const c=setup();c.state.planes.find(p=>p.id==='e2').alive=false;c.state.currentObjective={type:'convoy',attackerTeam:'player',targetId:'ship'};
+ c.state.groundUnits=[{id:'ship',team:'enemy',alive:false,x:500,y:1500}];c.planEnemyTurnsTeam();const y=c.state.planes.find(p=>p.id==='e1').plan.endY;
+ c.state.currentObjective={type:'eliminate_all'};c.planEnemyTurnsTeam();assert.equal(c.state.planes.find(p=>p.id==='e1').plan.endY,y);
+});

@@ -66,13 +66,13 @@ test('simultaneous radio reports queue once in order',()=>{
  element('radioContinue').click();assert.equal(element('radioModal').hidden,true);
 });
 
-test('radio voice and signal honor the sound setting',()=>{
+test('radio signals honor mute and never synthesize speech',()=>{
  const {c,state,element}=setup(),spoken=[],tones=[];element('radioModal').hidden=true;
- c.audio={enabled:true,playClick:f=>tones.push(f)};c.SpeechSynthesisUtterance=function(text){this.text=text};c.speechSynthesis={speak:u=>spoken.push(u),cancel(){}};
+ c.audio={enabled:true,playRadio:()=>tones.push(1)};c.SpeechSynthesisUtterance=function(text){this.text=text};c.speechSynthesis={speak:u=>spoken.push(u),cancel(){}};
  state.turn=1;state.pendingReinforcements=[{team:'player',turn:2,edge:'east',x:2560,y:960,fleet:[{id:'p2'}]}];c.MissionRuntime.announce();
- assert.equal(tones.length,1);assert.equal(spoken.length,1);assert.equal(spoken[0].lang,'it-IT');
+ assert.equal(tones.length,1);assert.equal(spoken.length,0);
  element('radioContinue').click();c.audio.enabled=false;state.pendingReinforcements=[{team:'enemy',turn:2,edge:'east',x:2560,y:960,fleet:[{id:'e2'}]}];c.MissionRuntime.announce();
- assert.equal(tones.length,1);assert.equal(spoken.length,1);
+ assert.equal(tones.length,1);assert.equal(spoken.length,0);
 });
 
 test('front-specific best score does not overwrite allied progress',()=>{
@@ -96,4 +96,16 @@ test('victory shows large stars and allows next mission without another confirma
 });
 test('a failed mission hides previously earned stars',()=>{
  const {c,element}=setup();c.MissionRuntime.finish();c.MissionRules.outcome=()=> 'defeat';c.state.victoryLocked=false;c.MissionRuntime.finish();assert.equal(element('victoryStars').hidden,true);
+});
+
+test('scripted radio reports play once on their own turn for the selected side',()=>{
+ const {c,state,element}=setup();
+ const report=call=>[{turn:7,call,text:'Segnale ricevuto'}];
+ for(const front of ['axis','allied']){
+   c.MissionRuntime.init({front,radio:report('Torre'),axisBriefing:{radio:report('Capo')}});
+   state.turn=6;c.MissionRuntime.announce();assert.ok(element('radioModal').hidden);
+   state.turn=7;c.MissionRuntime.announce();
+   assert.equal(element('radioTitle').textContent,front==='axis'?'Capo':'Torre');
+   element('radioContinue').click();c.MissionRuntime.announce();assert.ok(element('radioModal').hidden);
+ }
 });

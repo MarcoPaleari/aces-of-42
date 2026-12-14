@@ -9,9 +9,20 @@ function planEnemyTurnsTeam() {
   // Non accedere neppure alla proprietà plan degli aerei del giocatore.
   const copy=p=>{const result={};for(const key of Object.keys(p))if(key!=='plan')result[key]=p[key];result.plan=null;result.abilityCooldowns={...p.abilityCooldowns};return result;};
   const initial={enemies:enemies.map(copy),players:players.map(copy)};
-  function candidates(enemy, opponents){
+  function candidates(enemy, opponents, depth){
     const base=getPlaneStats({...enemy,activeAbilityId:null});
     const abilities=TacticalAI.abilityOptions(base.abilities||[],enemy.abilityCooldowns,state.enemyAbilityLimits,enemy.planeClass);
+    const objective=state.currentObjective;
+    const ship=objective?.type==='convoy'&&state.groundUnits.find(g=>g.id===objective.targetId&&g.alive&&!g.arrived);
+    // Compare both game pieces at the same fraction of each projected turn.
+    function shipAt(t){
+      if(!ship?.motion)return ship;
+      const dx=ship.motion.x-ship.x,dy=ship.motion.y-ship.y,d=Math.hypot(dx,dy);
+      const f=d ? Math.min(1,ship.motion.speed*(depth+t)/d) : 0;
+      return {...ship,x:ship.x+dx*f,y:ship.y+dy*f};
+    }
+    const convoyTarget=shipAt(1);
+    const samples=ship&&base.bombRadius>0 ? Array.from({length:13},(_,i)=>shipAt(i/12)) : null;
     const options=[];
     for(const id of abilities){
       const plane={...enemy,activeAbilityId:id}, ability=(base.abilities||[]).find(a=>a.id===id)||null;
@@ -45,14 +56,19 @@ function planEnemyTurnsTeam() {
           targetScore=Math.max(targetScore,sum/3);
         }
         score+=targetScore+TacticalAI.abilityScore(ability,enemy,{shot,threat});
-        if(base.renderClass==='bomber'&&(['protect_ground','protect_targets'].includes(state.currentObjective?.type)||(['raid','convoy'].includes(state.currentObjective?.type)&&state.currentObjective.attackerTeam==='enemy'))){
-          const target=state.groundUnits.find(g=>g.alive&&g.team==='player'&&g.id===state.currentObjective.targetId);
-          if(target){const d=dist(plan.endX,plan.endY,target.x,target.y),projected={...enemy,x:plan.endX,y:plan.endY,angle:plan.endAngle,weaponTargets:{...(enemy.weaponTargets||{})}};const predicted=opponents.map(p=>{const ps=getPlaneStats({...p,activeAbilityId:null}),d=(ps.minSpeed+ps.maxSpeed)*.5;return {...p,x:p.x+Math.cos(p.angle)*d,y:p.y+Math.sin(p.angle)*d};});
-            if(base.bombRadius>0){let closest=Infinity;for(let i=0;i<=12;i++){const p=cubicBezier(plan.p0,plan.p1,plan.p2,plan.p3,i/12);closest=Math.min(closest,dist(p.x,p.y,target.x,target.y));}score-=d*.6;if(closest<=base.bombRadius)score+=350;}
+        if(convoyTarget){
+          const d=dist(plan.endX,plan.endY,convoyTarget.x,convoyTarget.y);
+          if(objective.attackerTeam==='enemy'){
+            if(base.renderClass!=='bomber')score-=d*.35;
+          }else if(ship.team==='enemy')score-=Math.max(0,d-250)*.45;
+        }
+        if(base.renderClass==='bomber'&&(['protect_ground','protect_targets'].includes(objective?.type)||(['raid','convoy'].includes(objective?.type)&&objective.attackerTeam==='enemy'))){
+          const target=objective.type==='convoy'?convoyTarget:state.groundUnits.find(g=>g.alive&&g.team==='player'&&g.id===objective.targetId);
+          if(target&&target.team==='player'){const d=dist(plan.endX,plan.endY,target.x,target.y),projected={...enemy,x:plan.endX,y:plan.endY,angle:plan.endAngle,weaponTargets:{...(enemy.weaponTargets||{})}};const predicted=opponents.map(p=>{const ps=getPlaneStats({...p,activeAbilityId:null}),d=(ps.minSpeed+ps.maxSpeed)*.5;return {...p,x:p.x+Math.cos(p.angle)*d,y:p.y+Math.sin(p.angle)*d};});
+            if(base.bombRadius>0){let closest=Infinity;for(let i=0;i<=12;i++){const p=cubicBezier(plan.p0,plan.p1,plan.p2,plan.p3,i/12);const point=samples?.[i]||target;closest=Math.min(closest,dist(p.x,p.y,point.x,point.y));}score-=d*.6;if(closest<=base.bombRadius)score+=350;}
             else {score-=d*.12;if(Weapons.select(projected,weapons,predicted,[target],hasClearLineOfSight).some(hit=>hit.kind==='ground'))score+=140;}
           }
         }
-        const objective=state.currentObjective;
         if(objective?.type==='escape'&&objective.attackerTeam==='enemy'&&(objective.bomberIds||[]).includes(enemy.id)){
           const d=dist(plan.endX,plan.endY,objective.exit.x,objective.exit.y);score-=d*1.1;if(d<objective.exit.radius)score+=2000;
         }
@@ -73,7 +89,7 @@ function planEnemyTurnsTeam() {
   function expand(snapshot,depth,remaining){
     let combinations=[{plans:[],score:0}];
     for(const enemy of snapshot.enemies){
-      const options=candidates(enemy,snapshot.players), next=[];
+      const options=candidates(enemy,snapshot.players,depth), next=[];
       for(const group of combinations)for(const option of options){
         const companions=group.plans.map(p=>({alive:true,plan:p.plan}));
         next.push({plans:[...group.plans,option],score:group.score+option.score+TacticalAI.formationScore(option.plan,companions,MAP_WIDTH,MAP_HEIGHT)-TacticalAI.formationScore(option.plan,[],MAP_WIDTH,MAP_HEIGHT)});

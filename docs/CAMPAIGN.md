@@ -25,7 +25,7 @@ Per gli atti III e IV sono proposti rispettivamente Italia ed Europa continental
 ## Punti da collaudare
 
 - **I-4**. Il briefing parla di fermare l’incursione prima della costa. La regola `eliminate_all` richiede di eliminare tutti gli avversari e non verifica il passaggio della costa. Allineare racconto e condizione di vittoria.
-- **II-3**. Con i dati di partenza di `d9ad654`, la simulazione isolata porta la petroliera in porto al turno 12. Il premio alleato per la rapidità richiede la conclusione entro il turno 9. Verificare in partita la vittoria anticipata e decidere se premiare anche la scorta fino all’arrivo.
+- **II-3**. La petroliera al centro del convoglio arriva al turno 13 se sopravvive. Una stella extra premia l’integrità di almeno il 70%, l’altra richiede entrambi i mercantili vivi. Per l’Asse valgono il limite di due perdite e la conclusione entro il turno 10. Restano da confrontare le esperienze dei giocatori sui due fronti.
 - Per entrambe le prospettive verificare in partita gli esiti, i rinforzi e le stelle. La presenza nel selettore conferma la disponibilità, il bilanciamento resta da provare.
 
 ## Riferimenti

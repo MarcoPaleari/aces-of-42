@@ -2059,7 +2059,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <li><strong class="text-violet-300">4. Caccia-Ricognitore Snello (Mosquito vs Bf 110):</strong> Il Mosquito è un bimotore leggero e affusolato in legno con cono ampio e <span class="text-violet-300 font-semibold">🌀 Barrel Roll</span> (-75% danni).</li>
         <li><strong class="text-sky-300">5. Nebbia di Guerra & Zone Radio:</strong> A difficoltà <em>Veterano</em> e <em>Asso</em> le rotte future del nemico sono segrete (visibili solo in <em>Recluta</em>). Nelle missioni costiere proteggi anche le zone radio dei porti!</li>
       </ul>
-      <div class="mt-4 border-t border-amber-800/60 pt-3"><label for="musicControl" class="text-xs font-bold text-amber-200">Colonna sonora</label><select id="musicControl" class="ml-2 bg-stone-900 text-amber-100 rounded-lg p-2 text-xs"><option value="shuffle">Alterna i brani</option><option value="0">Heroic Age</option><option value="1">Evil March</option><option value="off">Disattivata</option></select><label for="musicVolume" class="text-xs ml-2">Volume</label><input id="musicVolume" aria-label="Volume musica" type="range" min="0" max="100" value="35" class="w-20 align-middle"><p class="text-xs mt-2">Musiche: Kevin MacLeod · <a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p></div><button id="startPlayingBtn" class="brass-btn w-full mt-5 py-3 rounded-2xl font-steampunk font-bold uppercase tracking-wider text-sm">Torna ai Comandi</button>
+      <div class="mt-4 border-t border-amber-800/60 pt-3"><label for="musicControl" class="text-xs font-bold text-amber-200">Colonna sonora</label><select id="musicControl" class="ml-2 bg-stone-900 text-amber-100 rounded-lg p-2 text-xs"><option value="shuffle">Automatica</option><option value="0">Heroic Age</option><option value="1">Evil March</option><option value="2">Malta</option><option value="off">Disattivata</option></select><label for="musicVolume" class="text-xs ml-2">Volume</label><input id="musicVolume" aria-label="Volume musica" type="range" min="0" max="100" value="35" class="w-20 align-middle"><p class="text-xs mt-2">Musiche: Kevin MacLeod · <a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p></div><button id="startPlayingBtn" class="brass-btn w-full mt-5 py-3 rounded-2xl font-steampunk font-bold uppercase tracking-wider text-sm">Torna ai Comandi</button>
     </div>
   </div>
 
@@ -2589,6 +2589,20 @@ var TacticalPresentation = (() => {
     const configuredImage=structureImage(unit);
     if(configuredImage){
       const spec=unit.image;ctx.rotate((spec.rotation||0)*Math.PI/180);
+      if(unit.motion && !unit.arrived){
+        const stern=-spec.width*.42, end=stern-spec.width;
+        const foam=ctx.createLinearGradient(stern,0,end,0);
+        foam.addColorStop(0,'rgba(233,250,242,.5)');
+        foam.addColorStop(1,'rgba(202,239,237,0)');
+        ctx.strokeStyle=foam;
+        for(const side of [-1,1]){
+          ctx.lineWidth=4;
+          ctx.beginPath();ctx.moveTo(stern,side*10);
+          ctx.quadraticCurveTo(stern-36,side*22,end,side*32);ctx.stroke();
+        }
+        ctx.lineWidth=9;
+        ctx.beginPath();ctx.moveTo(stern,0);ctx.lineTo(end,0);ctx.stroke();
+      }
       ctx.drawImage(configuredImage,-spec.width/2,-spec.height/2,spec.width,spec.height);ctx.restore();return;
     }
     const asset=unit.team==='player'&&!unit.visualType?(unit.unitType==='flak'?'contraerea':'base-aerea'):null;
@@ -3064,6 +3078,7 @@ var MissionRules = (() => {
     const results=conditions.slice(0,2).map(c=>{
       if(c.type==='max_turn')return s.turn<=c.max;
       if(c.type==='max_losses')return s.planes.filter(p=>p.team==='player'&&!p.alive&&!p.escaped).length<=c.max;
+      if(c.type==='structures_alive')return c.ids.every(id=>s.groundUnits.some(g=>g.id===id&&g.alive));
       if(c.type==='structure_health'){const g=s.groundUnits.find(g=>g.id===c.targetId);return !!g&&g.maxHp>0&&g.hp/g.maxHp*100>=c.minPercent;}
       return false;
     });
@@ -3154,24 +3169,29 @@ var MissionRuntime = (() => {
   }
   function radioText(w){
     const n=w.fleet.length,units=`${n} ${n===1?'velivolo':'velivoli'}`,from=directionFor(w);
-    return w.team==='player'?`Qui rinforzi: ${units} in arrivo da ${from}. Tenete duro!`:`Radar: rilevati ${units} nemici da ${from}. Arrivo imminente.`;
+    return w.team==='player'?`Qui rinforzi. ${units} da ${from}. Siamo in vista.`:`Contatto a ${from}. ${units} ${n===1?'nemico':'nemici'} in avvicinamento.`;
   }
   function showRadio(){
     const modal=document.getElementById('radioModal');
     if(!radioQueue.length){modal.hidden=true;return;}
-    const wave=radioQueue[0],message=radioText(wave);
-    document.getElementById('radioTitle').textContent=wave.team==='player'?(state.currentMissionData?.front==='axis'?'TRASMISSIONE ASSE':'TRASMISSIONE ALLEATA'):'ALLARME RADAR';
+    document.getElementById('toastBanner').classList.add('opacity-0');
+    const wave=radioQueue[0],message=wave.text||radioText(wave);
+    document.getElementById('radioTitle').textContent=wave.call || (wave.team==='player'?(state.currentMissionData?.front==='axis'?'TRASMISSIONE ASSE':'TRASMISSIONE ALLEATA'):'ALLARME RADAR');
     document.getElementById('radioMessage').textContent=message;modal.hidden=false;
     document.getElementById('radioContinue').focus?.();
     if(typeof audio!=='undefined'&&audio.enabled){
-      audio.playClick?.(720);
-      if(typeof speechSynthesis!=='undefined'&&typeof SpeechSynthesisUtterance!=='undefined'){
-        const speech=new SpeechSynthesisUtterance(message);speech.lang='it-IT';speech.rate=.96;
-        try{speechSynthesis.speak(speech);}catch{}
-      }
+      if(typeof CampaignMusic!=='undefined')CampaignMusic.radio();
+      audio.playRadio?.();
     }
   }
+  function reports(){
+    const m=state.currentMissionData;
+    return (m?.front==='axis'?m.axisBriefing?.radio:m?.radio)||[];
+  }
   function announce(){
+    for(const cue of reports()){
+      if(cue.turn===state.turn&&!announced.has(cue)){announced.add(cue);radioQueue.push(cue);}
+    }
     for(const wave of Reinforcements.preview(state.pendingReinforcements||[],state.turn)){
       if(!announced.has(wave)){announced.add(wave);radioQueue.push(wave);}
     }
@@ -3246,7 +3266,7 @@ var MissionRuntime = (() => {
     planEnemyTurns();updateHUD();document.getElementById('finishAfterVictory').hidden=!state.continuingVictory;
     if(!state.victoryLocked&&state.currentObjective?.type==='pursuit'){const reached=MissionRules.outcome(state);if(reached){state.victoryAtStart=reached==='victory';finish();return;}}
     const upcoming=Reinforcements.preview(state.pendingReinforcements||[],state.turn);
-    if(upcoming.length)announce();else if(!arrivals)showToast(state.selectedPlaneId?`Turno ${state.turn}: pianifica le rotte`:(state.currentObjective?.type==='convoy'?'Segui il convoglio: premi ESEGUI':'Attendi i rinforzi: premi ESEGUI'));
+    if(upcoming.length||(!state.victoryLocked&&reports().some(c=>c.turn===state.turn)))announce();else if(!arrivals)showToast(state.selectedPlaneId?`Turno ${state.turn}: pianifica le rotte`:(state.currentObjective?.type==='convoy'?'Segui il convoglio: premi ESEGUI':'Attendi i rinforzi: premi ESEGUI'));
   }
   function finish(){
     if(state.victoryLocked){
@@ -3265,7 +3285,7 @@ var MissionRuntime = (() => {
     advance();
   }
   function connect(){
-    document.getElementById('radioContinue').addEventListener('click',()=>{if(typeof speechSynthesis!=='undefined')speechSynthesis.cancel();radioQueue.shift();showRadio();});
+    document.getElementById('radioContinue').addEventListener('click',()=>{radioQueue.shift();showRadio();});
     document.getElementById('continueVictory').addEventListener('click',()=>{
       document.getElementById('gameOverModal').classList.add('hidden');document.getElementById('gameOverModal').classList.remove('flex');
       state.continuingVictory=true;
@@ -3529,6 +3549,7 @@ var WeaponVisuals = (() => {
       constructor() {
         this.ctx = null;
         this.enabled = true;
+        this.seed = 1817;
       }
 
       init() {
@@ -3558,6 +3579,61 @@ var WeaponVisuals = (() => {
         osc.stop(now + 0.06);
       }
 
+      noise() {
+        this.seed=(Math.imul(this.seed,1664525)+1013904223)>>>0;
+        return this.seed/2147483648-1;
+      }
+
+      playFlyby(duration) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const ctx=this.ctx, now=ctx.currentTime;
+        const buffer=ctx.createBuffer(1,Math.floor(ctx.sampleRate*duration),ctx.sampleRate);
+        const data=buffer.getChannelData(0);
+        let phase=0,wind=0;
+        for(let i=0;i<data.length;i++){
+          const t=i/data.length;
+          phase+=2*Math.PI*(54-10*Math.tanh((t-.45)*9)+Math.sin(29*t))/ctx.sampleRate;
+          wind=.89*wind+.11*this.noise();
+          const motor=Math.sin(phase*2)+.55*Math.sin(phase*3)+.21*Math.sin(phase*5);
+          data[i]=Math.sin(Math.PI*t)**2*(.044*motor+.18*wind)*(.88+.12*Math.sin(phase));
+        }
+        const source=ctx.createBufferSource();
+        source.buffer=buffer;
+        source.connect(ctx.destination);
+        source.start(now);
+      }
+
+      playRadio() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const ctx=this.ctx, now=ctx.currentTime;
+        // A short, band-limited squelch. Keep noise independent of game randomness.
+        const buffer=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.51),ctx.sampleRate);
+        const data=buffer.getChannelData(0);
+        for(let i=0;i<data.length;i++){
+          const t=i/ctx.sampleRate;
+          data[i]=this.noise()*Math.min(1,t*120)*(.15+.65*Math.exp(-t*18)+.32*Math.exp(-Math.abs(t-.43)*48))*Math.min(1,(.51-t)*20);
+        }
+        const noise=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),level=ctx.createGain();
+        noise.buffer=buffer;
+        filter.type='bandpass';filter.frequency.value=1650;filter.Q.value=.85;
+        level.gain.value=.29;
+        noise.connect(filter).connect(level).connect(ctx.destination);
+        noise.start(now);
+        for(const [delay,hz] of [[.095,760],[.235,960]]){
+          const osc=ctx.createOscillator(),gain=ctx.createGain(),at=now+delay;
+          osc.frequency.value=hz;
+          gain.gain.setValueAtTime(0,at);
+          gain.gain.linearRampToValueAtTime(.052,at+.008);
+          gain.gain.exponentialRampToValueAtTime(.0001,at+.115);
+          osc.connect(gain).connect(ctx.destination);
+          osc.start(at);osc.stop(at+.12);
+        }
+      }
+
       playGunshot() {
         if (!this.enabled) return;
         this.init();
@@ -3566,7 +3642,7 @@ var WeaponVisuals = (() => {
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
         osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(190 + Math.random() * 80, now);
+        osc.frequency.setValueAtTime(230 + this.noise() * 40, now);
         osc.frequency.exponentialRampToValueAtTime(55, now + 0.045);
         gain.gain.setValueAtTime(0.05, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
@@ -3585,7 +3661,7 @@ var WeaponVisuals = (() => {
         const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
         const data = buffer.getChannelData(0);
         for (let i = 0; i < bufferSize; i++) {
-          data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 1.8);
+          data[i] = this.noise() * Math.pow(1 - i / bufferSize, 1.8);
         }
         const noise = this.ctx.createBufferSource();
         noise.buffer = buffer;
@@ -6577,7 +6653,7 @@ var WeaponVisuals = (() => {
   {
     "id": "atto2-convoglio",
     "title": "II-3. La rotta dei rifornimenti",
-    "sectorTag": "ATTO II • 1942 • MEDITERRANEO",
+    "sectorTag": "ATTO II • AGOSTO 1942 • MALTA",
     "biome": "ocean",
     "visualTheme": "painted",
     "mapImage": {
@@ -6622,16 +6698,16 @@ var WeaponVisuals = (() => {
         "height": 110
       }
     },
-    "story": "La petroliera deve raggiungere Malta. Proteggi la rotta, non perdere di vista il convoglio.",
+    "story": "A Malta, i meccanici hanno già allineato i caccia sulla pista. Ora aspettano il carburante. Dal mare arrivano tre scie bianche. Quella di mezzo è la petroliera.\n\nLa torre rompe il silenzio. «Li vediamo. Portateli a casa.»",
     "objective": {
       "type": "convoy",
-      "label": "Proteggi la petroliera fino al porto",
+      "label": "Porta la petroliera in porto o elimina tutti gli attaccanti prima di perderla.",
       "targetId": "petroliera",
       "attackerTeam": "enemy"
     },
     "axisBriefing": {
       "label": "Affonda la petroliera prima del porto",
-      "story": "Il convoglio avanza sotto scorta. Raggiungi la petroliera e colpisci prima che entri in porto.",
+      "story": "Il mare riflette il sole e cancella l’orizzonte. Per qualche secondo, sotto le ali, non si vede nulla. Poi il navigatore batte un dito sul vetro.\n\nTre scie. In mezzo, la petroliera che può rimettere in volo i caccia di Malta.",
       "stars": [
         {
           "type": "max_losses",
@@ -6640,21 +6716,38 @@ var WeaponVisuals = (() => {
         },
         {
           "type": "max_turn",
-          "max": 8,
-          "label": "Concludi entro il turno 8"
+          "max": 10,
+          "label": "Concludi entro il turno 10"
+        }
+      ],
+      "tacticalTip": "La scia centrale è quella della petroliera. Quando entra in porto la missione è finita.",
+      "radio": [
+        {
+          "turn": 3,
+          "call": "CAPO FORMAZIONE",
+          "text": "Contatto visivo. Tre navi, la petroliera è al centro. Confermate."
+        },
+        {
+          "turn": 7,
+          "call": "OSSERVATORE",
+          "text": "Vedo i moli di Malta oltre il convoglio. Il tempo stringe."
         }
       ]
     },
     "stars": [
       {
-        "type": "max_losses",
-        "max": 1,
-        "label": "Al massimo una perdita"
+        "type": "structure_health",
+        "targetId": "petroliera",
+        "minPercent": 70,
+        "label": "Petroliera con almeno il 70% di integrità"
       },
       {
-        "type": "max_turn",
-        "max": 9,
-        "label": "Concludi entro il turno 9"
+        "type": "structures_alive",
+        "ids": [
+          "mercantile1",
+          "mercantile2"
+        ],
+        "label": "Entrambi i mercantili salvi"
       }
     ],
     "playerFleet": [
@@ -6662,32 +6755,32 @@ var WeaponVisuals = (() => {
         "id": "p1",
         "name": "P1",
         "planeClass": "spitfire",
-        "dx": 250,
-        "dy": 290,
+        "dx": 190,
+        "dy": 140,
         "angle": -2.57
       },
       {
         "id": "p2",
         "name": "P2",
         "planeClass": "hurricane",
-        "dx": 420,
-        "dy": 360,
+        "dx": 460,
+        "dy": 215,
         "angle": -2.57
       },
       {
         "id": "p3",
         "name": "P3",
         "planeClass": "mosquito",
-        "dx": 320,
-        "dy": 490,
+        "dx": 160,
+        "dy": 520,
         "angle": -2.57
       },
       {
         "id": "p4",
         "name": "P4",
         "planeClass": "spitfire",
-        "dx": 530,
-        "dy": 540,
+        "dx": 470,
+        "dy": 625,
         "angle": -2.57
       }
     ],
@@ -6737,14 +6830,14 @@ var WeaponVisuals = (() => {
       {
         "unitType": "base",
         "visualType": "ship",
-        "hp": 160,
+        "hp": 195,
         "range": 0,
         "damage": 0,
         "image": {
           "src": "content/grafica/nave.svg",
           "width": 120,
           "height": 45,
-          "rotation": -145
+          "rotation": -146
         },
         "id": "petroliera",
         "name": "Petroliera",
@@ -6753,8 +6846,8 @@ var WeaponVisuals = (() => {
         "x": 1620,
         "y": 1350,
         "motion": {
-          "x": 470,
-          "y": 600,
+          "x": 355,
+          "y": 510,
           "speed": 120,
           "arrivalRadius": 30
         }
@@ -6769,17 +6862,17 @@ var WeaponVisuals = (() => {
           "src": "content/grafica/nave.svg",
           "width": 120,
           "height": 45,
-          "rotation": -145
+          "rotation": -139
         },
         "id": "mercantile1",
         "name": "Mercantile",
         "team": "player",
         "structure": "ship",
-        "x": 1710,
-        "y": 1460,
+        "x": 1440,
+        "y": 1260,
         "motion": {
-          "x": 550,
-          "y": 710,
+          "x": 455,
+          "y": 400,
           "speed": 120,
           "arrivalRadius": 30
         }
@@ -6801,10 +6894,10 @@ var WeaponVisuals = (() => {
         "team": "player",
         "structure": "ship",
         "x": 1800,
-        "y": 1570,
+        "y": 1440,
         "motion": {
-          "x": 660,
-          "y": 820,
+          "x": 605,
+          "y": 612,
           "speed": 120,
           "arrivalRadius": 30
         }
@@ -6819,8 +6912,8 @@ var WeaponVisuals = (() => {
         "name": "Porto",
         "team": "player",
         "structure": "port",
-        "x": 260,
-        "y": 600
+        "x": 165,
+        "y": 500
       },
       {
         "unitType": "flak",
@@ -6832,8 +6925,8 @@ var WeaponVisuals = (() => {
         "name": "Contraerea",
         "team": "player",
         "structure": "flak",
-        "x": 390,
-        "y": 750
+        "x": 285,
+        "y": 738
       }
     ],
     "terrainLayout": {
@@ -6841,15 +6934,15 @@ var WeaponVisuals = (() => {
       "coastX": 600,
       "landName": "Malta",
       "bay": {
-        "centerY": 600,
-        "halfWidth": 210,
-        "depth": 200,
+        "centerY": 500,
+        "halfWidth": 195,
+        "depth": 425,
         "headlands": []
       },
       "flatAreas": [
         {
-          "x": 260,
-          "y": 600,
+          "x": 165,
+          "y": 500,
           "radius": 120,
           "transition": 100
         }
@@ -6883,7 +6976,22 @@ var WeaponVisuals = (() => {
         "repair",
         "evade"
       ]
-    }
+    },
+    "tacticalTip": "La scia centrale è quella della petroliera. Arrivo previsto al turno 13.",
+    "musicTrack": 2,
+    "turnSound": "flyby",
+    "radio": [
+      {
+        "turn": 3,
+        "call": "PONTE · PETROLIERA",
+        "text": "Qui Cisterna. Vi vediamo sopra di noi. Tenete d’occhio la scia centrale."
+      },
+      {
+        "turn": 7,
+        "call": "TORRE DI MALTA",
+        "text": "Qui Malta. Il porto è libero. Dalla torre distinguiamo già la vostra scia."
+      }
+    ]
   },
   {
     "id": "atto2-torch",
@@ -7988,6 +8096,7 @@ var WeaponVisuals = (() => {
 
       initCartographicWorld(missionData);
       MissionRuntime.init(missionData);
+      CampaignMusic.forMission(missionData.musicTrack);
       MissileRuntime.init(missionData);
       state.pendingReinforcements = (missionData.reinforcements || []).map(w => ({...w, fleet:w.fleet.map(p=>({...p}))}));
 
@@ -8038,7 +8147,7 @@ var WeaponVisuals = (() => {
       const secText = missionData.secondaryObjectiveText
         ? `\n⚠️ ${missionData.secondaryObjectiveText}`
         : '';
-      document.getElementById('briefingObjective').textContent = missionData.objective.label + secText;
+      document.getElementById('briefingObjective').textContent = missionData.objective.label + secText + (missionData.stars||[]).filter(c=>c.label).map(c=>'\n★ '+c.label).join('');
       document.getElementById('briefingTacticalTip').textContent = missionData.tacticalTip || '';
 
 
@@ -8195,9 +8304,20 @@ function planEnemyTurnsTeam() {
   // Non accedere neppure alla proprietà plan degli aerei del giocatore.
   const copy=p=>{const result={};for(const key of Object.keys(p))if(key!=='plan')result[key]=p[key];result.plan=null;result.abilityCooldowns={...p.abilityCooldowns};return result;};
   const initial={enemies:enemies.map(copy),players:players.map(copy)};
-  function candidates(enemy, opponents){
+  function candidates(enemy, opponents, depth){
     const base=getPlaneStats({...enemy,activeAbilityId:null});
     const abilities=TacticalAI.abilityOptions(base.abilities||[],enemy.abilityCooldowns,state.enemyAbilityLimits,enemy.planeClass);
+    const objective=state.currentObjective;
+    const ship=objective?.type==='convoy'&&state.groundUnits.find(g=>g.id===objective.targetId&&g.alive&&!g.arrived);
+    // Compare both game pieces at the same fraction of each projected turn.
+    function shipAt(t){
+      if(!ship?.motion)return ship;
+      const dx=ship.motion.x-ship.x,dy=ship.motion.y-ship.y,d=Math.hypot(dx,dy);
+      const f=d ? Math.min(1,ship.motion.speed*(depth+t)/d) : 0;
+      return {...ship,x:ship.x+dx*f,y:ship.y+dy*f};
+    }
+    const convoyTarget=shipAt(1);
+    const samples=ship&&base.bombRadius>0 ? Array.from({length:13},(_,i)=>shipAt(i/12)) : null;
     const options=[];
     for(const id of abilities){
       const plane={...enemy,activeAbilityId:id}, ability=(base.abilities||[]).find(a=>a.id===id)||null;
@@ -8231,14 +8351,19 @@ function planEnemyTurnsTeam() {
           targetScore=Math.max(targetScore,sum/3);
         }
         score+=targetScore+TacticalAI.abilityScore(ability,enemy,{shot,threat});
-        if(base.renderClass==='bomber'&&(['protect_ground','protect_targets'].includes(state.currentObjective?.type)||(['raid','convoy'].includes(state.currentObjective?.type)&&state.currentObjective.attackerTeam==='enemy'))){
-          const target=state.groundUnits.find(g=>g.alive&&g.team==='player'&&g.id===state.currentObjective.targetId);
-          if(target){const d=dist(plan.endX,plan.endY,target.x,target.y),projected={...enemy,x:plan.endX,y:plan.endY,angle:plan.endAngle,weaponTargets:{...(enemy.weaponTargets||{})}};const predicted=opponents.map(p=>{const ps=getPlaneStats({...p,activeAbilityId:null}),d=(ps.minSpeed+ps.maxSpeed)*.5;return {...p,x:p.x+Math.cos(p.angle)*d,y:p.y+Math.sin(p.angle)*d};});
-            if(base.bombRadius>0){let closest=Infinity;for(let i=0;i<=12;i++){const p=cubicBezier(plan.p0,plan.p1,plan.p2,plan.p3,i/12);closest=Math.min(closest,dist(p.x,p.y,target.x,target.y));}score-=d*.6;if(closest<=base.bombRadius)score+=350;}
+        if(convoyTarget){
+          const d=dist(plan.endX,plan.endY,convoyTarget.x,convoyTarget.y);
+          if(objective.attackerTeam==='enemy'){
+            if(base.renderClass!=='bomber')score-=d*.35;
+          }else if(ship.team==='enemy')score-=Math.max(0,d-250)*.45;
+        }
+        if(base.renderClass==='bomber'&&(['protect_ground','protect_targets'].includes(objective?.type)||(['raid','convoy'].includes(objective?.type)&&objective.attackerTeam==='enemy'))){
+          const target=objective.type==='convoy'?convoyTarget:state.groundUnits.find(g=>g.alive&&g.team==='player'&&g.id===objective.targetId);
+          if(target&&target.team==='player'){const d=dist(plan.endX,plan.endY,target.x,target.y),projected={...enemy,x:plan.endX,y:plan.endY,angle:plan.endAngle,weaponTargets:{...(enemy.weaponTargets||{})}};const predicted=opponents.map(p=>{const ps=getPlaneStats({...p,activeAbilityId:null}),d=(ps.minSpeed+ps.maxSpeed)*.5;return {...p,x:p.x+Math.cos(p.angle)*d,y:p.y+Math.sin(p.angle)*d};});
+            if(base.bombRadius>0){let closest=Infinity;for(let i=0;i<=12;i++){const p=cubicBezier(plan.p0,plan.p1,plan.p2,plan.p3,i/12);const point=samples?.[i]||target;closest=Math.min(closest,dist(p.x,p.y,point.x,point.y));}score-=d*.6;if(closest<=base.bombRadius)score+=350;}
             else {score-=d*.12;if(Weapons.select(projected,weapons,predicted,[target],hasClearLineOfSight).some(hit=>hit.kind==='ground'))score+=140;}
           }
         }
-        const objective=state.currentObjective;
         if(objective?.type==='escape'&&objective.attackerTeam==='enemy'&&(objective.bomberIds||[]).includes(enemy.id)){
           const d=dist(plan.endX,plan.endY,objective.exit.x,objective.exit.y);score-=d*1.1;if(d<objective.exit.radius)score+=2000;
         }
@@ -8259,7 +8384,7 @@ function planEnemyTurnsTeam() {
   function expand(snapshot,depth,remaining){
     let combinations=[{plans:[],score:0}];
     for(const enemy of snapshot.enemies){
-      const options=candidates(enemy,snapshot.players), next=[];
+      const options=candidates(enemy,snapshot.players,depth), next=[];
       for(const group of combinations)for(const option of options){
         const companions=group.plans.map(p=>({alive:true,plan:p.plan}));
         next.push({plans:[...group.plans,option],score:group.score+option.score+TacticalAI.formationScore(option.plan,companions,MAP_WIDTH,MAP_HEIGHT)-TacticalAI.formationScore(option.plan,[],MAP_WIDTH,MAP_HEIGHT)});
@@ -8295,7 +8420,8 @@ function planEnemyTurnsTeam() {
     // --- RISOLUZIONE SIMULTANEA DEL TURNO ---
     function startTurnSimulation() {
       if (state.phase !== 'planning') return;
-      audio.playClick(640);
+      if(state.currentMissionData?.turnSound==='flyby')audio.playFlyby(TURN_DURATION);
+      else audio.playClick(640);
       state.radialMenuPlaneId = null;
       state.radialBubbles = [];
       state.inspectedEnemyId = null;
@@ -9729,7 +9855,9 @@ const TurnSimulation = (() => {
         if (crowded || beside) {
           ctx.save();
           const sx=worldToScreen(plane.x,plane.y).x;
-          const left=sx>112 && (beside || plane.x<crowded.x || sx>canvas.width-112);
+          const nearFooter=worldToScreen(plane.x,plane.y).y>canvas.height-90;
+          const preferLeft=nearFooter ? sx<canvas.width/2 : beside || plane.x<crowded.x;
+          const left=sx>112 && (preferLeft || sx>canvas.width-112);
           ctx.translate((left?-1:1)*72*markerScale,plane.y-by+10*markerScale);
         }
         ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
@@ -10136,20 +10264,25 @@ const TurnSimulation = (() => {
   </script>
 <script>
 /* MP3 locali: l'audio parte solo dopo un gesto dell'utente, anche su iOS. */
-(() => {
+var CampaignMusic=(() => {
   const control=document.getElementById('musicControl'), volume=document.getElementById('musicVolume');
-  const tracks=['assets/music/heroic-age.mp3','assets/music/evil-march.mp3'];
+  const tracks=['assets/music/heroic-age.mp3','assets/music/evil-march.mp3','assets/music/malta.mp3'];
   const audio=new Audio(); audio.preload='none';
-  let track=-1, started=false;
+  let track=-1, started=false, theme=null, restoreTimer, ducked=false;
   const read=(key,fallback)=>{try{return localStorage.getItem(key)??fallback;}catch{return fallback;}};
   const save=(key,value)=>{try{localStorage.setItem(key,value);}catch{}};
   const initial=read('aces.music','shuffle');
-  control.value=['off','0','1','shuffle'].includes(initial)?initial:'shuffle';
+  control.value=['off','0','1','2','shuffle'].includes(initial)?initial:'shuffle';
   volume.value=read('aces.musicVolume','35');
-  function setVolume(){audio.volume=Math.max(0,Math.min(1,Number(volume.value)/100));}
+  function setVolume(){audio.volume=Math.max(0,Math.min(1,Number(volume.value)/100*(ducked ? .28 : 1)));}
   function play(next=false){
     if(control.value==='off'){audio.pause();return;}
-    let chosen=control.value==='shuffle'?(track<0?Math.floor(Math.random()*tracks.length):(next?(track+1)%tracks.length:track)):Number(control.value);
+    const automatic=control.value==='shuffle';
+    let chosen=automatic ? theme : Number(control.value);
+    if(chosen===null){
+      chosen=track<0||track===2 ? Math.floor(Math.random()*2) : (next?(track+1)%2:track);
+    }
+    audio.loop=!automatic || theme!==null;
     if(chosen!==track){track=chosen;audio.src=tracks[track];}
     setVolume();
     const promise=audio.play();if(promise?.catch)promise.catch(()=>{});
@@ -10158,9 +10291,20 @@ const TurnSimulation = (() => {
   volume.addEventListener('input',()=>{setVolume();save('aces.musicVolume',volume.value);});
   audio.addEventListener('ended',()=>{if(control.value==='shuffle')play(true);else if(control.value!=='off'){audio.currentTime=0;play();}});
   document.addEventListener('pointerdown',event=>{
-    if(started||event.target.closest('#musicControl, #musicVolume'))return;
+    if(started||event.target.closest('#musicControl, #musicVolume, #campaignFrontModal'))return;
     started=true;play();
   },{once:false});
+  function forMission(index){
+    theme=Number.isInteger(index)&&tracks[index]?index:null;
+    started=true;
+    play();
+  }
+  function radio(){
+    clearTimeout(restoreTimer);
+    ducked=true;setVolume();
+    restoreTimer=setTimeout(()=>{ducked=false;setVolume();},950);
+  }
+  return {forMission,radio};
 })();
 
 TutorialCoach.connect(document.getElementById('gameCanvas'), document.getElementById('executeTurnBtn'));

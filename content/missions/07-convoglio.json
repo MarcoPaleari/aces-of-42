@@ -1,7 +1,7 @@
 {
   "id": "atto2-convoglio",
   "title": "II-3. La rotta dei rifornimenti",
-  "sectorTag": "ATTO II • 1942 • MEDITERRANEO",
+  "sectorTag": "ATTO II • AGOSTO 1942 • MALTA",
   "biome": "ocean",
   "visualTheme": "painted",
   "mapImage": {
@@ -17,16 +17,16 @@
     "bf109": { "src": "content/grafica/malta/bf109.webp", "width": 101, "height": 101 },
     "bf110": { "src": "content/grafica/malta/bf110.webp", "width": 110, "height": 110 }
   },
-  "story": "La petroliera deve raggiungere Malta. Proteggi la rotta, non perdere di vista il convoglio.",
+  "story": "A Malta, i meccanici hanno già allineato i caccia sulla pista. Ora aspettano il carburante. Dal mare arrivano tre scie bianche. Quella di mezzo è la petroliera.\n\nLa torre rompe il silenzio. «Li vediamo. Portateli a casa.»",
   "objective": {
     "type": "convoy",
-    "label": "Proteggi la petroliera fino al porto",
+    "label": "Porta la petroliera in porto o elimina tutti gli attaccanti prima di perderla.",
     "targetId": "petroliera",
     "attackerTeam": "enemy"
   },
   "axisBriefing": {
     "label": "Affonda la petroliera prima del porto",
-    "story": "Il convoglio avanza sotto scorta. Raggiungi la petroliera e colpisci prima che entri in porto.",
+    "story": "Il mare riflette il sole e cancella l’orizzonte. Per qualche secondo, sotto le ali, non si vede nulla. Poi il navigatore batte un dito sul vetro.\n\nTre scie. In mezzo, la petroliera che può rimettere in volo i caccia di Malta.",
     "stars": [
       {
         "type": "max_losses",
@@ -35,21 +35,38 @@
       },
       {
         "type": "max_turn",
-        "max": 8,
-        "label": "Concludi entro il turno 8"
+        "max": 10,
+        "label": "Concludi entro il turno 10"
+      }
+    ],
+    "tacticalTip": "La scia centrale è quella della petroliera. Quando entra in porto la missione è finita.",
+    "radio": [
+      {
+        "turn": 3,
+        "call": "CAPO FORMAZIONE",
+        "text": "Contatto visivo. Tre navi, la petroliera è al centro. Confermate."
+      },
+      {
+        "turn": 7,
+        "call": "OSSERVATORE",
+        "text": "Vedo i moli di Malta oltre il convoglio. Il tempo stringe."
       }
     ]
   },
   "stars": [
     {
-      "type": "max_losses",
-      "max": 1,
-      "label": "Al massimo una perdita"
+      "type": "structure_health",
+      "targetId": "petroliera",
+      "minPercent": 70,
+      "label": "Petroliera con almeno il 70% di integrità"
     },
     {
-      "type": "max_turn",
-      "max": 9,
-      "label": "Concludi entro il turno 9"
+      "type": "structures_alive",
+      "ids": [
+        "mercantile1",
+        "mercantile2"
+      ],
+      "label": "Entrambi i mercantili salvi"
     }
   ],
   "playerFleet": [
@@ -57,32 +74,32 @@
       "id": "p1",
       "name": "P1",
       "planeClass": "spitfire",
-      "dx": 250,
-      "dy": 290,
+      "dx": 190,
+      "dy": 140,
       "angle": -2.57
     },
     {
       "id": "p2",
       "name": "P2",
       "planeClass": "hurricane",
-      "dx": 420,
-      "dy": 360,
+      "dx": 460,
+      "dy": 215,
       "angle": -2.57
     },
     {
       "id": "p3",
       "name": "P3",
       "planeClass": "mosquito",
-      "dx": 320,
-      "dy": 490,
+      "dx": 160,
+      "dy": 520,
       "angle": -2.57
     },
     {
       "id": "p4",
       "name": "P4",
       "planeClass": "spitfire",
-      "dx": 530,
-      "dy": 540,
+      "dx": 470,
+      "dy": 625,
       "angle": -2.57
     }
   ],
@@ -132,13 +149,14 @@
     {
       "id": "petroliera",
       "name": "Petroliera",
+      "hp": 195,
       "team": "player",
       "structure": "ship",
       "x": 1620,
       "y": 1350,
       "motion": {
-        "x": 470,
-        "y": 600,
+        "x": 355,
+        "y": 510,
         "speed": 120,
         "arrivalRadius": 30
       },
@@ -146,7 +164,7 @@
         "src": "content/grafica/nave.svg",
         "width": 120,
         "height": 45,
-        "rotation": -145
+        "rotation": -146
       }
     },
     {
@@ -154,11 +172,11 @@
       "name": "Mercantile",
       "team": "player",
       "structure": "ship",
-      "x": 1710,
-      "y": 1460,
+      "x": 1440,
+      "y": 1260,
       "motion": {
-        "x": 550,
-        "y": 710,
+        "x": 455,
+        "y": 400,
         "speed": 120,
         "arrivalRadius": 30
       },
@@ -166,7 +184,7 @@
         "src": "content/grafica/nave.svg",
         "width": 120,
         "height": 45,
-        "rotation": -145
+        "rotation": -139
       }
     },
     {
@@ -175,10 +193,10 @@
       "team": "player",
       "structure": "ship",
       "x": 1800,
-      "y": 1570,
+      "y": 1440,
       "motion": {
-        "x": 660,
-        "y": 820,
+        "x": 605,
+        "y": 612,
         "speed": 120,
         "arrivalRadius": 30
       },
@@ -194,16 +212,16 @@
       "name": "Porto",
       "team": "player",
       "structure": "port",
-      "x": 260,
-      "y": 600
+      "x": 165,
+      "y": 500
     },
     {
       "id": "flak-porto",
       "name": "Contraerea",
       "team": "player",
       "structure": "flak",
-      "x": 390,
-      "y": 750
+      "x": 285,
+      "y": 738
     }
   ],
   "terrainLayout": {
@@ -211,15 +229,15 @@
     "coastX": 600,
     "landName": "Malta",
     "bay": {
-      "centerY": 600,
-      "halfWidth": 210,
-      "depth": 200,
+      "centerY": 500,
+      "halfWidth": 195,
+      "depth": 425,
       "headlands": []
     },
     "flatAreas": [
       {
-        "x": 260,
-        "y": 600,
+        "x": 165,
+        "y": 500,
         "radius": 120,
         "transition": 100
       }
@@ -253,5 +271,20 @@
       "repair",
       "evade"
     ]
-  }
+  },
+  "tacticalTip": "La scia centrale è quella della petroliera. Arrivo previsto al turno 13.",
+  "musicTrack": 2,
+  "turnSound": "flyby",
+  "radio": [
+    {
+      "turn": 3,
+      "call": "PONTE · PETROLIERA",
+      "text": "Qui Cisterna. Vi vediamo sopra di noi. Tenete d’occhio la scia centrale."
+    },
+    {
+      "turn": 7,
+      "call": "TORRE DI MALTA",
+      "text": "Qui Malta. Il porto è libero. Dalla torre distinguiamo già la vostra scia."
+    }
+  ]
 }

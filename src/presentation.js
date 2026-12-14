@@ -318,6 +318,20 @@ var TacticalPresentation = (() => {
     const configuredImage=structureImage(unit);
     if(configuredImage){
       const spec=unit.image;ctx.rotate((spec.rotation||0)*Math.PI/180);
+      if(unit.motion && !unit.arrived){
+        const stern=-spec.width*.42, end=stern-spec.width;
+        const foam=ctx.createLinearGradient(stern,0,end,0);
+        foam.addColorStop(0,'rgba(233,250,242,.5)');
+        foam.addColorStop(1,'rgba(202,239,237,0)');
+        ctx.strokeStyle=foam;
+        for(const side of [-1,1]){
+          ctx.lineWidth=4;
+          ctx.beginPath();ctx.moveTo(stern,side*10);
+          ctx.quadraticCurveTo(stern-36,side*22,end,side*32);ctx.stroke();
+        }
+        ctx.lineWidth=9;
+        ctx.beginPath();ctx.moveTo(stern,0);ctx.lineTo(end,0);ctx.stroke();
+      }
       ctx.drawImage(configuredImage,-spec.width/2,-spec.height/2,spec.width,spec.height);ctx.restore();return;
     }
     const asset=unit.team==='player'&&!unit.visualType?(unit.unitType==='flak'?'contraerea':'base-aerea'):null;

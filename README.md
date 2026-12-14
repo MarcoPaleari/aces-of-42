@@ -12,7 +12,7 @@ Da **Menu** puoi passare dagli Alleati (predefiniti) all’Asse e accedere al La
 
 Il bordo della mappa è pericoloso: pianifica per tempo la virata. Una rotta che tocca il bordo viene segnalata e l'aereo viene perso se il turno viene eseguito. Il gioco non modifica la traiettoria per evitare l'impatto.
 
-Inizia dalla **Scuola di volo** e segui le indicazioni sulla mappa. Tocca un aereo per selezionarlo e pianifica la rotta trascinando il mirino. I bonus disponibili compaiono accanto alla destinazione della rotta; toccali per attivarli o disattivarli. Premi **Esegui** per risolvere simultaneamente le mosse. Il pulsante `?` apre la guida e le opzioni della colonna sonora. I due brani MP3 in `assets/music/` partono dopo la prima interazione; puoi scegliere un brano, alternarli o disattivarli. Per l'apertura locale conserva la cartella `assets` accanto a `gioco.html`. I crediti sono in [assets/music/README.md](assets/music/README.md).
+Inizia dalla **Scuola di volo** e segui le indicazioni sulla mappa. Tocca un aereo per selezionarlo e pianifica la rotta trascinando il mirino. I bonus disponibili compaiono accanto alla destinazione della rotta; toccali per attivarli o disattivarli. Premi **Esegui** per risolvere simultaneamente le mosse. Il pulsante `?` apre la guida e le opzioni della colonna sonora. La modalità automatica usa il tema originale «Malta» per II-3 e alterna gli altri due MP3 nelle altre missioni. Puoi scegliere un brano o disattivare la musica. Le trasmissioni sono scritte e segnalate da un breve fruscio e due bip. Il comando audio di gioco silenzia gli effetti. Per l'apertura locale conserva la cartella `assets` accanto a `gioco.html`. I crediti sono in [assets/music/README.md](assets/music/README.md).
 
 ## IA nemica
 

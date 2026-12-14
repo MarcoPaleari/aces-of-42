@@ -12,7 +12,7 @@ function startGame(saved={}){
    getContext:()=>new Proxy({measureText:()=>({width:20}),canvas:{width:800,height:600}},{get:(obj,key)=>key in obj?obj[key]:noop,set:(obj,key,val)=>(obj[key]=val,true)})};
  }
  const document={getElementById:node,createElement:()=>node('created'+next++),querySelector:selector=>({getBoundingClientRect:()=>selector==='header'?{bottom:60}:{top:context.window.innerHeight-130}}),querySelectorAll:()=>[],addEventListener:noop,body:node('body')};
- const context={console,document,getComputedStyle:()=>({getPropertyValue:()=>''}),window:{addEventListener(event,callback){this['on'+event]=callback},devicePixelRatio:1,innerWidth:800,innerHeight:600},Image:class{},Audio:class{addEventListener(){}},localStorage:{getItem:key=>Object.hasOwn(saved,key)?saved[key]:null,setItem:(key,value)=>{saved[key]=String(value)},removeItem:key=>{delete saved[key]}},requestAnimationFrame:noop,setTimeout:noop,performance:{now:()=>0},Math};
+ const context={console,document,getComputedStyle:()=>({getPropertyValue:()=>''}),window:{addEventListener(event,callback){this['on'+event]=callback},devicePixelRatio:1,innerWidth:800,innerHeight:600},Image:class{},Audio:class{addEventListener(){}play(){}pause(){}},localStorage:{getItem:key=>Object.hasOwn(saved,key)?saved[key]:null,setItem:(key,value)=>{saved[key]=String(value)},removeItem:key=>{delete saved[key]}},requestAnimationFrame:noop,setTimeout:noop,performance:{now:()=>0},Math};
  context.window.document=document;vm.createContext(context);
  const html=readFileSync('gioco.html','utf8');for(const match of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))if(match[1].trim())vm.runInContext(match[1],context);
  return {nodes,context};

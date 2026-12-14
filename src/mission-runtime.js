@@ -13,24 +13,29 @@ var MissionRuntime = (() => {
   }
   function radioText(w){
     const n=w.fleet.length,units=`${n} ${n===1?'velivolo':'velivoli'}`,from=directionFor(w);
-    return w.team==='player'?`Qui rinforzi: ${units} in arrivo da ${from}. Tenete duro!`:`Radar: rilevati ${units} nemici da ${from}. Arrivo imminente.`;
+    return w.team==='player'?`Qui rinforzi. ${units} da ${from}. Siamo in vista.`:`Contatto a ${from}. ${units} ${n===1?'nemico':'nemici'} in avvicinamento.`;
   }
   function showRadio(){
     const modal=document.getElementById('radioModal');
     if(!radioQueue.length){modal.hidden=true;return;}
-    const wave=radioQueue[0],message=radioText(wave);
-    document.getElementById('radioTitle').textContent=wave.team==='player'?(state.currentMissionData?.front==='axis'?'TRASMISSIONE ASSE':'TRASMISSIONE ALLEATA'):'ALLARME RADAR';
+    document.getElementById('toastBanner').classList.add('opacity-0');
+    const wave=radioQueue[0],message=wave.text||radioText(wave);
+    document.getElementById('radioTitle').textContent=wave.call || (wave.team==='player'?(state.currentMissionData?.front==='axis'?'TRASMISSIONE ASSE':'TRASMISSIONE ALLEATA'):'ALLARME RADAR');
     document.getElementById('radioMessage').textContent=message;modal.hidden=false;
     document.getElementById('radioContinue').focus?.();
     if(typeof audio!=='undefined'&&audio.enabled){
-      audio.playClick?.(720);
-      if(typeof speechSynthesis!=='undefined'&&typeof SpeechSynthesisUtterance!=='undefined'){
-        const speech=new SpeechSynthesisUtterance(message);speech.lang='it-IT';speech.rate=.96;
-        try{speechSynthesis.speak(speech);}catch{}
-      }
+      if(typeof CampaignMusic!=='undefined')CampaignMusic.radio();
+      audio.playRadio?.();
     }
   }
+  function reports(){
+    const m=state.currentMissionData;
+    return (m?.front==='axis'?m.axisBriefing?.radio:m?.radio)||[];
+  }
   function announce(){
+    for(const cue of reports()){
+      if(cue.turn===state.turn&&!announced.has(cue)){announced.add(cue);radioQueue.push(cue);}
+    }
     for(const wave of Reinforcements.preview(state.pendingReinforcements||[],state.turn)){
       if(!announced.has(wave)){announced.add(wave);radioQueue.push(wave);}
     }
@@ -105,7 +110,7 @@ var MissionRuntime = (() => {
     planEnemyTurns();updateHUD();document.getElementById('finishAfterVictory').hidden=!state.continuingVictory;
     if(!state.victoryLocked&&state.currentObjective?.type==='pursuit'){const reached=MissionRules.outcome(state);if(reached){state.victoryAtStart=reached==='victory';finish();return;}}
     const upcoming=Reinforcements.preview(state.pendingReinforcements||[],state.turn);
-    if(upcoming.length)announce();else if(!arrivals)showToast(state.selectedPlaneId?`Turno ${state.turn}: pianifica le rotte`:(state.currentObjective?.type==='convoy'?'Segui il convoglio: premi ESEGUI':'Attendi i rinforzi: premi ESEGUI'));
+    if(upcoming.length||(!state.victoryLocked&&reports().some(c=>c.turn===state.turn)))announce();else if(!arrivals)showToast(state.selectedPlaneId?`Turno ${state.turn}: pianifica le rotte`:(state.currentObjective?.type==='convoy'?'Segui il convoglio: premi ESEGUI':'Attendi i rinforzi: premi ESEGUI'));
   }
   function finish(){
     if(state.victoryLocked){
@@ -124,7 +129,7 @@ var MissionRuntime = (() => {
     advance();
   }
   function connect(){
-    document.getElementById('radioContinue').addEventListener('click',()=>{if(typeof speechSynthesis!=='undefined')speechSynthesis.cancel();radioQueue.shift();showRadio();});
+    document.getElementById('radioContinue').addEventListener('click',()=>{radioQueue.shift();showRadio();});
     document.getElementById('continueVictory').addEventListener('click',()=>{
       document.getElementById('gameOverModal').classList.add('hidden');document.getElementById('gameOverModal').classList.remove('flex');
       state.continuingVictory=true;

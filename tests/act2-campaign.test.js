@@ -39,3 +39,14 @@ test('enlarged pursuit places the exit far west and interceptors south',()=>{
  assert.ok(m.playerFleet.every(p=>Math.hypot(p.dx+width/2-z.x,p.dy+height/2-z.y)>2600));
  assert.ok(m.enemyFleet.filter(p=>p.dy+height/2>height*.85&&Math.sin(p.angle)<0).length>=2);
 });
+
+test('Malta puts the tanker between two merchants and rewards the ships independently',()=>{
+ const m=missions.find(x=>x.id==='atto2-convoglio'),s=make(m,'allied');
+ const [tanker,a,b]=s.groundUnits;
+ assert.equal(tanker.x,(a.x+b.x)/2);assert.equal(tanker.y,(a.y+b.y)/2);
+ tanker.maxHp=tanker.hp;
+ assert.equal(c.MissionRules.stars(s,m.stars),3);
+ a.alive=false;assert.equal(c.MissionRules.stars(s,m.stars),2);
+ tanker.hp=0.69*tanker.maxHp;assert.equal(c.MissionRules.stars(s,m.stars),1);
+ tanker.arrived=true;assert.equal(c.MissionRules.outcome(s),'victory');
+});

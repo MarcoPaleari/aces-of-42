@@ -1,5 +1,6 @@
 # Crediti musicali
 
+- “Malta” — brano strumentale originale, composto con sintesi locale per il convoglio di Malta; durata circa 80 secondi, stereo, pensato per la riproduzione in loop.
 - “Heroic Age” — Kevin MacLeod, https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100848 (ISRC USUAN1100848).
 - “Evil March” — Kevin MacLeod, https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100727 (ISRC USUAN1100727).
 
