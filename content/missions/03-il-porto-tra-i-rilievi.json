@@ -1,4 +1,5 @@
 {
+  "aircraftSet": "painted",
   "biome": "ocean",
   "cumulativeStars": true,
   "abilityLimits": {
@@ -52,7 +53,8 @@
     ]
   },
   "sectorTag": "ATTO I • 1941 • COSTA BRITANNICA",
-  "story": "Un deposito costiero è minacciato dai bombardieri. La contraerea è pronta, ma i rilievi possono offrire copertura a entrambe le formazioni.",
+  "history": "Nel 1941 la guerra aerea continua a colpire le città britanniche. Tra quelle più bombardate c’è Plymouth, città portuale dove le incursioni causano vittime anche fra i civili.",
+  "story": "Il deposito si riconosce dal tetto di lamiera, proprio dove la ferrovia finisce in mare. Ieri, durante la libera uscita, hai mangiato al chiosco di fronte. Oggi la banchina è deserta.",
   "objective": {
     "type": "protect_targets",
     "targetId": "base",
@@ -158,9 +160,23 @@
     }
   ],
   "aircraftStyle": "chart",
+  "radio": [
+    {
+      "turn": 3,
+      "call": "DIFESA DEL PORTO",
+      "text": "Qui porto. Ultimo treno fuori dalla stazione. Sui binari non resta nessuno."
+    }
+  ],
   "axisBriefing": {
-    "label": "Distruggi la base",
-    "story": "Prendi il comando della formazione tedesca. Un deposito costiero è minacciato dai bombardieri. La contraerea è pronta, ma i rilievi possono offrire copertura a entrambe le formazioni.",
+    "label": "Distruggi il deposito del porto",
+    "story": "Nella fotografia del porto le case sembravano tutte uguali. Ora si distinguono persino i panni stesi fra due finestre. Il navigatore ripiega la foto e indica il tetto del deposito.",
+    "radio": [
+      {
+        "turn": 3,
+        "call": "CAPO FORMAZIONE",
+        "text": "Qui capofila. Vedo la ferrovia e il tetto di lamiera. Confermo il porto."
+      }
+    ],
     "objective": {
       "type": "raid",
       "label": "Distruggi la base",
@@ -182,6 +198,7 @@
         "max": 10,
         "label": "Concludi entro il turno 10"
       }
-    ]
+    ],
+    "tacticalTip": "L’obiettivo è il deposito del porto. Una rotta rossa segnala un possibile impatto."
   }
 }

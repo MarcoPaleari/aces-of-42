@@ -1918,6 +1918,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     body.replaying :is(header,footer,#tutorialCoach,#toastBanner) { visibility:hidden; }
     #tutorialCoach { position:fixed; z-index:25; left:12px; bottom:max(88px,env(safe-area-inset-bottom)); max-width:min(360px,calc(100vw - 24px)); display:flex; gap:12px; align-items:start; padding:12px 14px; background:rgba(35,47,40,.96); color:#f0e2bd; border:1px solid #bca879; border-radius:12px; font:600 13px/1.45 Inter,sans-serif; box-shadow:0 6px 24px #0006; }
     #tutorialCoach[hidden], [data-lesson][hidden], #victoryChoice[hidden], #missileButton[hidden], #finishAfterVictory[hidden] { display:none !important; }
+    #tutorialCoach canvas{width:min(36vw,180px);height:auto;flex-shrink:0;align-self:center}
+    #tutorialCoach span{min-width:0}
     #tutorialCoach button { border:0; color:#e4d1a5; background:transparent; font-size:20px; line-height:1; cursor:pointer; }
   #chapterIntro[hidden],#chapterReplay[hidden],#chapterFrontControl[hidden]{display:none!important}
     #chapterIntro{position:fixed;inset:0;z-index:60;display:grid;place-items:center;overflow:auto;touch-action:pan-y;padding:max(24px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom));background:rgba(24,30,26,.74)}
@@ -1930,6 +1932,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     #chapterReplay{display:block;color:#d9c99f;text-decoration:underline;font-size:12px;padding:10px 0;min-height:44px}.chapter-context{font-size:12px;color:#d9c99f;margin-bottom:12px}.chapter-context summary{cursor:pointer;min-height:32px}#chapterOneArt{display:none!important}#briefingModal>div{touch-action:pan-y}
     #replayTurnBtn,#replayResultBtn,#replayClose { padding:10px 12px; border:1px solid #c5aa6f; border-radius:10px; background:#283b32; color:#f5e8ca; font-weight:700; font-size:12px; }
     #replayTurnBtn[hidden],#replayResultBtn[hidden],#replayOverlay[hidden] { display:none !important; }
+    #routeWarning{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#481e1bf5;border:1px solid #ff9a79;border-radius:6px;color:#fff4df;font:700 13px/1.35 Inter,sans-serif;padding:7px 12px;width:max-content;max-width:95vw;text-align:center;pointer-events:none}
+    body:has(#routeWarning:not([hidden])) #tutorialCoach{visibility:hidden}
     #replayActions { display:flex; align-items:center; gap:6px; }
     #replayBar { overflow:hidden; max-width:calc(100vw - 12px); font-size:13px; }
     #replayBar::after { content:""; position:absolute; inset:auto 0 0; height:3px; background:#eac67a; transform-origin:left; transform:scaleX(var(--played,0)); }
@@ -2046,6 +2050,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         </button></div>
       </div>
     </div>
+    <p id="routeWarning" role="status" hidden></p>
   </footer>
 
   <div id="replayOverlay" hidden><div id="replayBar" role="group" aria-label="Riproduzione">
@@ -2066,7 +2071,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <li><strong class="text-emerald-300">2. Caccia Intercettore (Spitfire vs Bf 109):</strong> Lo Spitfire vira più stretto, mentre il Bf 109 tedesco ha muso affusolato e tiro più lungo ma stretto.</li>
         <li><strong class="text-amber-300">3. Bombardiere Tattico (B-25 vs Ju 88):</strong> Il B-25 Mitchell ha doppio impennaggio di coda, corazza pesante e attacco al suolo ×2.4; il Ju 88 tedesco è più veloce ma meno corazzato.</li>
         <li><strong class="text-violet-300">4. Caccia-Ricognitore Snello (Mosquito vs Bf 110):</strong> Il Mosquito è un bimotore leggero e affusolato in legno con cono ampio e <span class="text-violet-300 font-semibold">🌀 Barrel Roll</span> (-75% danni).</li>
-        <li><strong class="text-sky-300">5. Nebbia di Guerra & Zone Radio:</strong> A difficoltà <em>Veterano</em> e <em>Asso</em> le rotte future del nemico sono segrete (visibili solo in <em>Recluta</em>). Nelle missioni costiere proteggi anche le zone radio dei porti!</li>
+        <li><strong class="text-sky-300">5. Limite del settore:</strong> Se la rotta tocca la cornice dorata perdi l’aereo.</li>
+        <li><strong class="text-amber-300">6. Nebbia di Guerra & Zone Radio:</strong> A difficoltà <em>Veterano</em> e <em>Asso</em> le rotte future del nemico sono segrete (visibili solo in <em>Recluta</em>). Nelle missioni costiere proteggi anche le zone radio dei porti!</li>
       </ul>
       <div id="helpMusicSlot">
         <div id="musicPanel">
@@ -2834,8 +2840,8 @@ TacticalPresentation.loadSprites({"base-aerea":"data:image/png;base64,iVBORw0KGg
 var TutorialCoach = (() => {
   let step=-1,start=null,dragged=false,box=null;
   const instructions=[
-    '1 / 3 · Tocca il tuo aereo verde per selezionarlo.',
-    '2 / 3 · Trascina il mirino sulla mappa per scegliere la rotta.',
+    '1 / 3 · Tocca il tuo aereo oppure trascinalo subito per scegliere la rotta.',
+    '2 / 3 · Trascina il mirino. Resta dentro la cornice dorata per non perdere l’aereo.',
     '3 / 3 · Premi ESEGUI: tutti gli aerei voleranno contemporaneamente.',
     'Ottimo! Per colpire, porta il nemico nel cono di tiro davanti al tuo aereo.'
   ];
@@ -2851,10 +2857,10 @@ var TutorialCoach = (() => {
     canvas.addEventListener('pointerup',e=>{
       if(!start||step<0)return;
       if(step===0&&!dragged){const p=screenToWorld(e.clientX,e.clientY);const hit=findTouchedHandleOrPlane(p.x,p.y);if(hit?.type==='plane'&&hit.plane.team==='player')step=1;}
-      else if(step===1&&dragged&&start.mode==='drag-handle')step=2;
+      else if(step<=1&&dragged&&start.mode==='drag-handle'&&getSelectedPlane()?.customPlanned)step=2;
       start=null;show();
     });
-    execute.addEventListener('click',()=>{if(step>=0&&step<3){step=3;show();}});
+    execute.addEventListener('click',()=>{if(step===2){step=3;show();}});
   }
   return {startMission,connect};
 })();
@@ -5109,6 +5115,13 @@ var WeaponVisuals = (() => {
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
 
+    // Nuvole, particelle e vibrazioni non devono consumare la casualità dell’IA.
+    let visualSeed=1942;
+    function visualRandom(){
+      visualSeed=(Math.imul(1664525,visualSeed)+1013904223)>>>0;
+      return visualSeed/4294967296;
+    }
+
     const state = {
       phase: 'planning', // 'planning' | 'simulating' | 'gameover'
       turn: 1,
@@ -5161,6 +5174,7 @@ var WeaponVisuals = (() => {
     "id": "aurora-addestramento",
     "title": "0. Scuola di volo",
     "sectorTag": "ATTO 0 • ADDESTRAMENTO",
+    "aircraftSet": "painted",
     "biome": "ocean",
     "tutorial": true,
     "lesson": "flight",
@@ -5217,12 +5231,45 @@ var WeaponVisuals = (() => {
     },
     "enemyAbilityLimits": {
       "bf109": []
+    },
+    "aircraftImages": {
+      "spitfire": {
+        "src": "content/grafica/malta/spitfire.webp",
+        "width": 101,
+        "height": 101
+      },
+      "hurricane": {
+        "src": "content/grafica/malta/hurricane.webp",
+        "width": 101,
+        "height": 101
+      },
+      "mosquito": {
+        "src": "content/grafica/malta/mosquito.webp",
+        "width": 110,
+        "height": 110
+      },
+      "ju88": {
+        "src": "content/grafica/malta/ju88.webp",
+        "width": 120,
+        "height": 120
+      },
+      "bf109": {
+        "src": "content/grafica/malta/bf109.webp",
+        "width": 101,
+        "height": 101
+      },
+      "bf110": {
+        "src": "content/grafica/malta/bf110.webp",
+        "width": 110,
+        "height": 110
+      }
     }
   },
   {
     "id": "aurora-canale",
     "title": "1. Pattuglia sul Canale",
-    "sectorTag": "ATTO I • ESTATE 1940 • CANALE",
+    "sectorTag": "ATTO I • LUGLIO 1940 • MANICA",
+    "aircraftSet": "painted",
     "biome": "ocean",
     "abilityLimits": {
       "spitfire": [
@@ -5236,7 +5283,7 @@ var WeaponVisuals = (() => {
         "label": "Virata"
       }
     },
-    "story": "Estate 1940. Due caccia intercettano una formazione nemica sul Canale, mentre la battaglia per la difesa dell'Inghilterra infuria.",
+    "story": "Il tuo gregario è al primo volo sul Canale. Prima di partire ti ha chiesto come si fa a riconoscere Dover dall’alto. Ora indica due punti che si staccano dalle nuvole. Le scogliere dovranno aspettare.",
     "objective": {
       "type": "eliminate_all",
       "label": "Abbatti i caccia nemici"
@@ -5302,7 +5349,7 @@ var WeaponVisuals = (() => {
     "aircraftStyle": "chart",
     "axisBriefing": {
       "label": "Abbatti i caccia nemici",
-      "story": "Prendi il comando della formazione tedesca. Estate 1940. Due caccia intercettano una formazione nemica sul Canale, mentre la battaglia per la difesa dell'Inghilterra infuria.",
+      "story": "Avete lasciato la costa francese da pochi minuti. Il mare si confonde col cielo. Poi la voce del tuo gregario, di solito così loquace, si riduce a tre parole. «Ne vedo due.»",
       "stars": [
         {
           "type": "max_losses",
@@ -5315,10 +5362,59 @@ var WeaponVisuals = (() => {
           "label": "Concludi entro il turno 10"
         }
       ],
-      "lessons": []
+      "lessons": [],
+      "tacticalTip": "Puoi trascinare direttamente un aereo per modificare la sua rotta. Una curva rossa segnala un pericolo.",
+      "radio": [
+        {
+          "turn": 2,
+          "call": "SECONDO VELIVOLO",
+          "text": "Ti vedo di nuovo. Per un momento ho avuto solo il sole davanti."
+        }
+      ]
+    },
+    "history": "Nel giugno del 1940 la Francia si arrende. Dalle scogliere di Dover, nelle giornate limpide, si distingue la costa occupata. Fra le due rive continuano a passare i convogli britannici.\n\nIn luglio la Luftwaffe attacca il traffico nella Manica. Per proteggerlo, la RAF deve mandare i suoi caccia a combattere sul mare. È la prima fase della battaglia d’Inghilterra.",
+    "radio": [
+      {
+        "turn": 2,
+        "call": "PATTUGLIA · DUE",
+        "text": "Adesso le vedo, le scogliere. Sono bianche come dicevi."
+      }
+    ],
+    "aircraftImages": {
+      "spitfire": {
+        "src": "content/grafica/malta/spitfire.webp",
+        "width": 101,
+        "height": 101
+      },
+      "hurricane": {
+        "src": "content/grafica/malta/hurricane.webp",
+        "width": 101,
+        "height": 101
+      },
+      "mosquito": {
+        "src": "content/grafica/malta/mosquito.webp",
+        "width": 110,
+        "height": 110
+      },
+      "ju88": {
+        "src": "content/grafica/malta/ju88.webp",
+        "width": 120,
+        "height": 120
+      },
+      "bf109": {
+        "src": "content/grafica/malta/bf109.webp",
+        "width": 101,
+        "height": 101
+      },
+      "bf110": {
+        "src": "content/grafica/malta/bf110.webp",
+        "width": 110,
+        "height": 110
+      }
     }
   },
   {
+    "aircraftSet": "painted",
     "biome": "ocean",
     "cumulativeStars": true,
     "abilityLimits": {
@@ -5347,7 +5443,8 @@ var WeaponVisuals = (() => {
       ]
     },
     "sectorTag": "ATTO I • ESTATE 1940 • COSTA BRITANNICA",
-    "story": "I bombardieri nemici puntano verso una base costiera. La scorta tenta di tenere occupati i caccia: fermare i bombardieri è la priorità.",
+    "history": "Nell’estate del 1940 la Luftwaffe attacca navi, porti e aeroporti sulla costa britannica. Da agosto, le incursioni colpiscono anche gli aeroporti della RAF nel sud-est dell’Inghilterra.",
+    "story": "Sulla pista il meccanico ha lasciato una tazza di tè sul cofano di un camion. Hai appena il tempo di vederla mentre stacchi le ruote da terra. Per la prima volta da quando voli, la sirena suona per il tuo campo.",
     "objective": {
       "type": "protect_targets",
       "targetId": "base",
@@ -5433,9 +5530,23 @@ var WeaponVisuals = (() => {
     ],
     "gridRotation": 15,
     "aircraftStyle": "chart",
+    "radio": [
+      {
+        "turn": 3,
+        "call": "TORRE COSTIERA",
+        "text": "Qui torre. Dal rifugio sentiamo i motori. Dateci notizie appena potete."
+      }
+    ],
     "axisBriefing": {
       "label": "Distruggi la base",
-      "story": "Prendi il comando della formazione tedesca. I bombardieri nemici puntano verso una base costiera. La scorta tenta di tenere occupati i caccia: fermare i bombardieri è la priorità.",
+      "story": "La costa è già sotto le ali. A terra, sulla pista, due ombre si allungano e poi si staccano dalle loro sagome. I caccia britannici si sono alzati in volo.",
+      "radio": [
+        {
+          "turn": 3,
+          "call": "CAPO FORMAZIONE",
+          "text": "Qui secondo equipaggio. Ho riconosciuto il campo. La carta diceva che era più piccolo."
+        }
+      ],
       "objective": {
         "type": "raid",
         "label": "Distruggi la base",
@@ -5457,10 +5568,44 @@ var WeaponVisuals = (() => {
           "max": 10,
           "label": "Concludi entro il turno 10"
         }
-      ]
+      ],
+      "tacticalTip": "La base è il tuo obiettivo. La missione termina anche se perdi entrambi i bombardieri."
+    },
+    "aircraftImages": {
+      "spitfire": {
+        "src": "content/grafica/malta/spitfire.webp",
+        "width": 101,
+        "height": 101
+      },
+      "hurricane": {
+        "src": "content/grafica/malta/hurricane.webp",
+        "width": 101,
+        "height": 101
+      },
+      "mosquito": {
+        "src": "content/grafica/malta/mosquito.webp",
+        "width": 110,
+        "height": 110
+      },
+      "ju88": {
+        "src": "content/grafica/malta/ju88.webp",
+        "width": 120,
+        "height": 120
+      },
+      "bf109": {
+        "src": "content/grafica/malta/bf109.webp",
+        "width": 101,
+        "height": 101
+      },
+      "bf110": {
+        "src": "content/grafica/malta/bf110.webp",
+        "width": 110,
+        "height": 110
+      }
     }
   },
   {
+    "aircraftSet": "painted",
     "biome": "ocean",
     "cumulativeStars": true,
     "abilityLimits": {
@@ -5514,7 +5659,8 @@ var WeaponVisuals = (() => {
       ]
     },
     "sectorTag": "ATTO I • 1941 • COSTA BRITANNICA",
-    "story": "Un deposito costiero è minacciato dai bombardieri. La contraerea è pronta, ma i rilievi possono offrire copertura a entrambe le formazioni.",
+    "history": "Nel 1941 la guerra aerea continua a colpire le città britanniche. Tra quelle più bombardate c’è Plymouth, città portuale dove le incursioni causano vittime anche fra i civili.",
+    "story": "Il deposito si riconosce dal tetto di lamiera, proprio dove la ferrovia finisce in mare. Ieri, durante la libera uscita, hai mangiato al chiosco di fronte. Oggi la banchina è deserta.",
     "objective": {
       "type": "protect_targets",
       "targetId": "base",
@@ -5630,9 +5776,23 @@ var WeaponVisuals = (() => {
       }
     ],
     "aircraftStyle": "chart",
+    "radio": [
+      {
+        "turn": 3,
+        "call": "DIFESA DEL PORTO",
+        "text": "Qui porto. Ultimo treno fuori dalla stazione. Sui binari non resta nessuno."
+      }
+    ],
     "axisBriefing": {
-      "label": "Distruggi la base",
-      "story": "Prendi il comando della formazione tedesca. Un deposito costiero è minacciato dai bombardieri. La contraerea è pronta, ma i rilievi possono offrire copertura a entrambe le formazioni.",
+      "label": "Distruggi il deposito del porto",
+      "story": "Nella fotografia del porto le case sembravano tutte uguali. Ora si distinguono persino i panni stesi fra due finestre. Il navigatore ripiega la foto e indica il tetto del deposito.",
+      "radio": [
+        {
+          "turn": 3,
+          "call": "CAPO FORMAZIONE",
+          "text": "Qui capofila. Vedo la ferrovia e il tetto di lamiera. Confermo il porto."
+        }
+      ],
       "objective": {
         "type": "raid",
         "label": "Distruggi la base",
@@ -5654,13 +5814,47 @@ var WeaponVisuals = (() => {
           "max": 10,
           "label": "Concludi entro il turno 10"
         }
-      ]
+      ],
+      "tacticalTip": "L’obiettivo è il deposito del porto. Una rotta rossa segnala un possibile impatto."
+    },
+    "aircraftImages": {
+      "spitfire": {
+        "src": "content/grafica/malta/spitfire.webp",
+        "width": 101,
+        "height": 101
+      },
+      "hurricane": {
+        "src": "content/grafica/malta/hurricane.webp",
+        "width": 101,
+        "height": 101
+      },
+      "mosquito": {
+        "src": "content/grafica/malta/mosquito.webp",
+        "width": 110,
+        "height": 110
+      },
+      "ju88": {
+        "src": "content/grafica/malta/ju88.webp",
+        "width": 120,
+        "height": 120
+      },
+      "bf109": {
+        "src": "content/grafica/malta/bf109.webp",
+        "width": 101,
+        "height": 101
+      },
+      "bf110": {
+        "src": "content/grafica/malta/bf110.webp",
+        "width": 110,
+        "height": 110
+      }
     }
   },
   {
     "id": "capitolo1-corridoio",
     "title": "4. Corridoio sul Canale",
     "sectorTag": "ATTO I • 1941 • CANALE",
+    "aircraftSet": "painted",
     "biome": "ocean",
     "cumulativeStars": true,
     "abilityLimits": {
@@ -5677,10 +5871,11 @@ var WeaponVisuals = (() => {
       ],
       "ju88": []
     },
-    "story": "Un’incursione attraversa il Canale sotto scorta. Le nostre pattuglie hanno pochi minuti per spezzare la formazione prima che raggiunga la costa.",
+    "history": "Nel 1941 la RAF conduce operazioni offensive oltre il Canale, talvolta con bombardieri accompagnati da caccia. Gli scontri aerei continuano anche dopo la battaglia d’Inghilterra.",
+    "story": "Il tuo gregario ha smesso di contare le sagome ad alta voce. Avete lasciato Dover alle spalle e intorno c’è solo mare. Dal comando arriva una domanda. «Ci siete ancora tutti e tre?»",
     "objective": {
       "type": "eliminate_all",
-      "label": "Intercetta la formazione nemica"
+      "label": "Abbatti tutti i velivoli nemici"
     },
     "stars": [
       {
@@ -5694,7 +5889,7 @@ var WeaponVisuals = (() => {
         "label": "Concludi entro il turno 9"
       }
     ],
-    "tacticalTip": "Coordina i caccia: separa la scorta dai bombardieri.",
+    "tacticalTip": "Anche la scorta fa parte dell’obiettivo. La costa non è una zona di arrivo.",
     "islands": [],
     "windStreams": [],
     "groundUnits": [],
@@ -5768,9 +5963,23 @@ var WeaponVisuals = (() => {
     ],
     "gridRotation": 15,
     "aircraftStyle": "chart",
+    "radio": [
+      {
+        "turn": 3,
+        "call": "CAPO PATTUGLIA",
+        "text": "Qui Due. Uno, ti sento. Tre, rispondi appena puoi."
+      }
+    ],
     "axisBriefing": {
-      "label": "Intercetta la formazione nemica",
-      "story": "Prendi il comando della formazione tedesca. Un’incursione attraversa il Canale sotto scorta. Le nostre pattuglie hanno pochi minuti per spezzare la formazione prima che raggiunga la costa.",
+      "label": "Abbatti tutti i velivoli nemici",
+      "story": "Il Canale sembra vuoto. Poi una voce alla radio pronuncia il tuo nominativo. Alzi lo sguardo e vedi tre caccia britannici stagliarsi contro il cielo.",
+      "radio": [
+        {
+          "turn": 3,
+          "call": "CAPO SCORTA",
+          "text": "Qui scorta. Le scie si confondono sopra il Canale. Vi ricevo a tratti."
+        }
+      ],
       "lessons": [
         {
           "title": "FUOCO CONCENTRATO",
@@ -5788,16 +5997,50 @@ var WeaponVisuals = (() => {
           "max": 10,
           "label": "Concludi entro il turno 10"
         }
-      ]
+      ],
+      "tacticalTip": "Conta tutta la pattuglia britannica. La costa non è una zona di arrivo."
     },
     "lessons": [
       {
         "title": "FUOCO CONCENTRATO",
         "text": "Seleziona un Hurricane e tocca 20mm: la salva è più potente ma il settore di tiro si restringe. Si ricarica dopo l’uso."
       }
-    ]
+    ],
+    "aircraftImages": {
+      "spitfire": {
+        "src": "content/grafica/malta/spitfire.webp",
+        "width": 101,
+        "height": 101
+      },
+      "hurricane": {
+        "src": "content/grafica/malta/hurricane.webp",
+        "width": 101,
+        "height": 101
+      },
+      "mosquito": {
+        "src": "content/grafica/malta/mosquito.webp",
+        "width": 110,
+        "height": 110
+      },
+      "ju88": {
+        "src": "content/grafica/malta/ju88.webp",
+        "width": 120,
+        "height": 120
+      },
+      "bf109": {
+        "src": "content/grafica/malta/bf109.webp",
+        "width": 101,
+        "height": 101
+      },
+      "bf110": {
+        "src": "content/grafica/malta/bf110.webp",
+        "width": 110,
+        "height": 110
+      }
+    }
   },
   {
+    "aircraftSet": "painted",
     "biome": "ocean",
     "cumulativeStars": true,
     "abilityLimits": {
@@ -6012,7 +6255,8 @@ var WeaponVisuals = (() => {
       }
     },
     "sectorTag": "ATTO I • 1941 • LONDRA",
-    "story": "Una formazione si avvicina alla città. Il comando segnala una seconda incursione e ha allertato altri caccia: resistete fino al loro arrivo.",
+    "history": "Il Blitz inizia nel settembre 1940 e prosegue fino al maggio 1941. Londra e altre città britanniche subiscono bombardamenti; le incursioni colpiscono anche le persone nelle loro case.",
+    "story": "Di Londra riconosci solo la curva del Tamigi. Le strade dove sei cresciuto sono sparite nel buio. Poi, uno dopo l’altro, si accendono i riflettori. La prima formazione è già sopra la città.",
     "objective": {
       "type": "protect_targets",
       "targetId": "citta",
@@ -6226,9 +6470,23 @@ var WeaponVisuals = (() => {
     ],
     "gridRotation": 15,
     "aircraftStyle": "chart",
+    "radio": [
+      {
+        "turn": 3,
+        "call": "DIFESA DI LONDRA",
+        "text": "Qui Londra. Dalle stazioni della metropolitana non si sente la sirena. Avvisateci quando sarà finita."
+      }
+    ],
     "axisBriefing": {
       "label": "Distruggi la città",
-      "story": "Prendi il comando della formazione tedesca. Una formazione si avvicina alla città. Il comando segnala una seconda incursione e ha allertato altri caccia: resistete fino al loro arrivo.",
+      "story": "Da quassù Londra è una distesa nera attraversata da un filo d’argento. Il navigatore lo segue con il dito sul vetro. Quando i riflettori si accendono, per un istante riesci a vedergli il viso.",
+      "radio": [
+        {
+          "turn": 3,
+          "call": "CAPO FORMAZIONE",
+          "text": "Qui capofila. Per qualche secondo la frequenza è rimasta muta. Adesso vi ricevo."
+        }
+      ],
       "objective": {
         "type": "raid",
         "label": "Distruggi la città",
@@ -6259,19 +6517,53 @@ var WeaponVisuals = (() => {
           "max": 10,
           "label": "Concludi entro il turno 10"
         }
-      ]
+      ],
+      "tacticalTip": "La missione si decide sulla città. Il radar annuncia le formazioni in arrivo."
     },
     "lessons": [
       {
         "title": "SPINTA MOTORE",
         "text": "Seleziona uno Spitfire e tocca Turbo: guadagni velocità, ma la virata si allarga. Poi il motore deve raffreddarsi."
       }
-    ]
+    ],
+    "aircraftImages": {
+      "spitfire": {
+        "src": "content/grafica/malta/spitfire.webp",
+        "width": 101,
+        "height": 101
+      },
+      "hurricane": {
+        "src": "content/grafica/malta/hurricane.webp",
+        "width": 101,
+        "height": 101
+      },
+      "mosquito": {
+        "src": "content/grafica/malta/mosquito.webp",
+        "width": 110,
+        "height": 110
+      },
+      "ju88": {
+        "src": "content/grafica/malta/ju88.webp",
+        "width": 120,
+        "height": 120
+      },
+      "bf109": {
+        "src": "content/grafica/malta/bf109.webp",
+        "width": 101,
+        "height": 101
+      },
+      "bf110": {
+        "src": "content/grafica/malta/bf110.webp",
+        "width": 110,
+        "height": 110
+      }
+    }
   },
   {
     "id": "atto2-malta",
     "title": "II-1. L’isola sotto attacco",
     "sectorTag": "ATTO II • 1942 • MEDITERRANEO",
+    "aircraftSet": "painted",
     "biome": "ocean",
     "story": "I bombardieri puntano alla pista di Malta. La loro scorta lascia una scia pericolosa: apri un varco e fermali.",
     "objective": {
@@ -6463,12 +6755,45 @@ var WeaponVisuals = (() => {
         "planeClass": "bf110",
         "side": "enemy"
       }
-    ]
+    ],
+    "aircraftImages": {
+      "spitfire": {
+        "src": "content/grafica/malta/spitfire.webp",
+        "width": 101,
+        "height": 101
+      },
+      "hurricane": {
+        "src": "content/grafica/malta/hurricane.webp",
+        "width": 101,
+        "height": 101
+      },
+      "mosquito": {
+        "src": "content/grafica/malta/mosquito.webp",
+        "width": 110,
+        "height": 110
+      },
+      "ju88": {
+        "src": "content/grafica/malta/ju88.webp",
+        "width": 120,
+        "height": 120
+      },
+      "bf109": {
+        "src": "content/grafica/malta/bf109.webp",
+        "width": 101,
+        "height": 101
+      },
+      "bf110": {
+        "src": "content/grafica/malta/bf110.webp",
+        "width": 110,
+        "height": 110
+      }
+    }
   },
   {
     "id": "atto2-ritorno",
     "title": "II-2. Ritorno alla base",
     "sectorTag": "ATTO II • 1942 • MEDITERRANEO",
+    "aircraftSet": "painted",
     "biome": "ocean",
     "story": "Inseguiti sul mare, scegli se attraversare l’isola o aggirarla. Porta almeno un velivolo all’uscita a ovest.",
     "objective": {
@@ -6683,23 +7008,6 @@ var WeaponVisuals = (() => {
     "mapSize": {
       "width": 3840,
       "height": 2560
-    }
-  },
-  {
-    "id": "atto2-convoglio",
-    "title": "II-3. La rotta dei rifornimenti",
-    "sectorTag": "ATTO II • AGOSTO 1942 • MALTA",
-    "biome": "ocean",
-    "visualTheme": "painted",
-    "mapImage": {
-      "src": "content/grafica/malta/carta.webp",
-      "showGrid": false,
-      "bounds": {
-        "x": -320,
-        "y": -468,
-        "width": 4000,
-        "height": 2400
-      }
     },
     "aircraftImages": {
       "spitfire": {
@@ -6731,6 +7039,24 @@ var WeaponVisuals = (() => {
         "src": "content/grafica/malta/bf110.webp",
         "width": 110,
         "height": 110
+      }
+    }
+  },
+  {
+    "id": "atto2-convoglio",
+    "title": "II-3. La rotta dei rifornimenti",
+    "sectorTag": "ATTO II • AGOSTO 1942 • MALTA",
+    "aircraftSet": "painted",
+    "biome": "ocean",
+    "visualTheme": "painted",
+    "mapImage": {
+      "src": "content/grafica/malta/carta.webp",
+      "showGrid": false,
+      "bounds": {
+        "x": -320,
+        "y": -468,
+        "width": 4000,
+        "height": 2400
       }
     },
     "story": "Dalla cabina distingui tre scie bianche. In mezzo, la petroliera. Un fruscio in cuffia, poi la voce della torre. «Li vediamo anche noi. Portateli a casa.»",
@@ -7078,7 +7404,39 @@ var WeaponVisuals = (() => {
         "text": "Qui Malta. Il porto è libero. Dalla torre distinguiamo già la vostra scia."
       }
     ],
-    "history": "Nelle case di Malta il pane è razionato. Sulle piste, ogni volo consuma un po’ del carburante che resta sull’isola. Nell’agosto del 1942, quattordici navi mercantili attraversano lo stretto di Gibilterra dirette a Malta. È l’operazione Pedestal.\n\nSoltanto cinque raggiungeranno il Porto Grande. L’ultima, la petroliera Ohio, entrerà a rimorchio il 15 agosto, festa di Santa Marija. È il nome con cui i maltesi ricordano quel convoglio."
+    "history": "Nelle case di Malta il pane è razionato. Sulle piste, ogni volo consuma un po’ del carburante che resta sull’isola. Nell’agosto del 1942, quattordici navi mercantili attraversano lo stretto di Gibilterra dirette a Malta. È l’operazione Pedestal.\n\nSoltanto cinque raggiungeranno il Porto Grande. L’ultima, la petroliera Ohio, entrerà a rimorchio il 15 agosto, festa di Santa Marija. È il nome con cui i maltesi ricordano quel convoglio.",
+    "aircraftImages": {
+      "spitfire": {
+        "src": "content/grafica/malta/spitfire.webp",
+        "width": 101,
+        "height": 101
+      },
+      "hurricane": {
+        "src": "content/grafica/malta/hurricane.webp",
+        "width": 101,
+        "height": 101
+      },
+      "mosquito": {
+        "src": "content/grafica/malta/mosquito.webp",
+        "width": 110,
+        "height": 110
+      },
+      "ju88": {
+        "src": "content/grafica/malta/ju88.webp",
+        "width": 120,
+        "height": 120
+      },
+      "bf109": {
+        "src": "content/grafica/malta/bf109.webp",
+        "width": 101,
+        "height": 101
+      },
+      "bf110": {
+        "src": "content/grafica/malta/bf110.webp",
+        "width": 110,
+        "height": 110
+      }
+    }
   },
   {
     "id": "atto2-torch",
@@ -8190,10 +8548,10 @@ var WeaponVisuals = (() => {
       state.clouds = [];
       for (let i = 0; i < 5; i++) {
         state.clouds.push({
-          x: Math.random() * MAP_WIDTH,
-          y: Math.random() * MAP_HEIGHT,
-          radius: 90 + Math.random() * 140,
-          speed: 4 + Math.random() * 6,
+          x: visualRandom() * MAP_WIDTH,
+          y: visualRandom() * MAP_HEIGHT,
+          radius: 90 + visualRandom() * 140,
+          speed: 4 + visualRandom() * 6,
           alpha: state.currentBiome === 'desert' ? 0.035 : 0.045
         });
       }
@@ -8628,7 +8986,7 @@ const TurnSimulation = (() => {
       state.simProgress = Math.min(1, state.simProgress + dt / TURN_DURATION);
       const currStep = Math.floor(state.simProgress * TurnSimulation.steps);
       TurnSimulation.advance(state, prevStep, currStep, {
-        duration: TURN_DURATION, cubicBezier, cubicBezierTangent, dist, random: Math.random,
+        duration: TURN_DURATION, cubicBezier, cubicBezierTangent, dist, random: visualRandom,
         emit: event => {
           if (event.type === 'impact') triggerExplosion(event.x, event.y);
           else if (event.type === 'text') spawnFloatingText(event.x, event.y, event.text, event.color);
@@ -8652,9 +9010,9 @@ const TurnSimulation = (() => {
       state.particles.push({
         x: hitX,
         y: hitY,
-        vx: (Math.random() - 0.5) * 45,
-        vy: (Math.random() - 0.5) * 45,
-        radius: 3 + Math.random() * 3,
+        vx: (visualRandom() - 0.5) * 45,
+        vy: (visualRandom() - 0.5) * 45,
+        radius: 3 + visualRandom() * 3,
         life: 0.22,
         maxLife: 0.22,
         color: '#fbbf24'
@@ -8708,16 +9066,16 @@ const TurnSimulation = (() => {
       audio.playExplosion();
       state.screenShake = 14;
       for (let i = 0; i < 28; i++) {
-        const ang = Math.random() * Math.PI * 2;
-        const spd = 25 + Math.random() * 140;
+        const ang = visualRandom() * Math.PI * 2;
+        const spd = 25 + visualRandom() * 140;
         const colors = ['#fef08a', '#f97316', '#ef4444', '#292524'];
         state.particles.push({
           x,
           y,
           vx: Math.cos(ang) * spd,
           vy: Math.sin(ang) * spd,
-          radius: 6 + Math.random() * 12,
-          life: 0.6 + Math.random() * 0.5,
+          radius: 6 + visualRandom() * 12,
+          life: 0.6 + visualRandom() * 0.5,
           maxLife: 1.1,
           color: colors[i % colors.length]
         });
@@ -9246,13 +9604,7 @@ const TurnSimulation = (() => {
     }
 
     function drawCartographicMap() {
-      // Carta oltre il bordo giocabile, con margini scuriti.
       const bounds=state.currentMissionData?.mapImage?.bounds;
-      if (bounds) {
-        ctx.save();ctx.globalAlpha=.52;
-        TacticalPresentation.drawMapImage(ctx, state.currentMissionData?.mapImage, MAP_WIDTH, MAP_HEIGHT);
-        ctx.restore();
-      }
       ctx.save(); ctx.beginPath(); ctx.rect(0, 0, MAP_WIDTH, MAP_HEIGHT); ctx.clip();
       // Superficie cartografica WWII con tonalità desaturate e naturali
       const seaGrad = ctx.createRadialGradient(MAP_WIDTH * 0.5, MAP_HEIGHT * 0.5, 120, MAP_WIDTH * 0.5, MAP_HEIGHT * 0.5, MAP_WIDTH * 0.72);
@@ -9356,11 +9708,8 @@ const TurnSimulation = (() => {
       ctx.restore(); // fine ritaglio carta
       // Cornice cartografica perimetrale
       ctx.strokeStyle = 'rgba(235, 196, 122, 0.65)';
-      ctx.lineWidth = 10;
-      ctx.strokeRect(18, 18, MAP_WIDTH - 36, MAP_HEIGHT - 36);
-      ctx.strokeStyle = 'rgba(40, 28, 14, 0.8)';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(24, 24, MAP_WIDTH - 48, MAP_HEIGHT - 48);
+      ctx.lineWidth = 2.5 / state.camera.zoom;
+      ctx.strokeRect(0, 0, MAP_WIDTH, MAP_HEIGHT);
     }
 
     /**
@@ -9756,25 +10105,31 @@ const TurnSimulation = (() => {
 
         // Curva di Bézier della rotta alleata
         ctx.save();
-        ctx.strokeStyle = isSelected
-          ? ((p.terrainHit !== null || p.boundaryHit !== null) ? '#ef4444' : (p.windBoost ? '#38bdf8' : '#fbbf24'))
-          : 'rgba(52, 211, 153, 0.65)';
-        ctx.lineWidth = isSelected ? 3.5 : 2.2;
+        const hazard = p.terrainHit != null || p.boundaryHit != null;
+        ctx.strokeStyle = hazard ? '#ff5757' : isSelected
+          ? (p.windBoost ? '#38bdf8' : '#fbbf24') : 'rgba(52, 211, 153, 0.65)';
+        ctx.lineWidth = hazard ? 3/state.camera.zoom : isSelected ? 3.5 : 2.2;
         ctx.beginPath();
         ctx.moveTo(p.p0.x, p.p0.y);
         ctx.bezierCurveTo(p.p1.x, p.p1.y, p.p2.x, p.p2.y, p.p3.x, p.p3.y);
         ctx.stroke();
         ctx.restore();
 
-        WeaponVisuals.draw(player, p, isSelected);
+        // Una rotta interrotta non ha una posizione di arrivo.
+        if (!hazard) {
+          ctx.save();ctx.beginPath();ctx.rect(0,0,MAP_WIDTH,MAP_HEIGHT);ctx.clip();
+          WeaponVisuals.draw(player, p, isSelected);
+          drawBiplane(player, p.endX, p.endY, p.endAngle, true);
+          ctx.restore();
+        }
 
-        // Silhouette ghost di arrivo
-        drawBiplane(player, p.endX, p.endY, p.endAngle, true);
-
-        if (isSelected && (p.boundaryHit !== null || p.terrainHit !== null)) {
-          ctx.save(); ctx.font = '700 12px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff1be';
-          const danger = p.terrainHit !== null && (p.boundaryHit === null || p.terrainHit.t < p.boundaryHit) ? 'RILIEVO' : 'BORDO';
-          ctx.fillText('PERICOLO: IMPATTO · ' + danger, player.x, player.y + 55); ctx.restore();
+        if (hazard) {
+          const t=Math.min(p.boundaryHit??1,p.terrainHit?.t??1);
+          const hit=cubicBezier(p.p0,p.p1,p.p2,p.p3,t);
+          ctx.save();ctx.translate(hit.x,hit.y);ctx.scale(1/state.camera.zoom,1/state.camera.zoom);
+          ctx.strokeStyle='#ff5949';ctx.lineWidth=3;
+          ctx.beginPath();ctx.moveTo(-6,-6);ctx.lineTo(6,6);ctx.moveTo(-6,6);ctx.lineTo(6,-6);ctx.stroke();
+          ctx.restore();
         }
         // Badge tattici sulla silhouette (Copertura orografica o Imboscata)
         const inCoverAtEnd = state.islands.length > 0 && aliveEnemies.length > 0 &&
@@ -9892,8 +10247,8 @@ const TurnSimulation = (() => {
       ctx.save();
       let shakeX = 0, shakeY = 0;
       if (state.screenShake > 0.2) {
-        shakeX = (Math.random() - 0.5) * state.screenShake;
-        shakeY = (Math.random() - 0.5) * state.screenShake;
+        shakeX = (visualRandom() - 0.5) * state.screenShake;
+        shakeY = (visualRandom() - 0.5) * state.screenShake;
       }
 
       ctx.translate(canvas.width * 0.5 + shakeX, canvas.height * 0.5 + shakeY);
@@ -9960,7 +10315,8 @@ const TurnSimulation = (() => {
         ctx.font = `700 ${11 * markerScale}px Inter, sans-serif`;
         ctx.textAlign = 'center';
         ctx.fillStyle = plane.team === 'player' ? '#ecfdf5' : '#fecdd3';
-        const label=`${plane.name} [${shortTag}]`;
+        const name=painted && canvas.width<600 ? String(plane.id).toUpperCase() : plane.name;
+        const label=`${name} [${shortTag}]`;
         if (painted) {
           ctx.save();ctx.lineJoin='round';ctx.lineWidth=3*markerScale;ctx.strokeStyle='#102832';
           ctx.strokeText(label,plane.x,by-5);ctx.restore();
@@ -9996,6 +10352,7 @@ const TurnSimulation = (() => {
         ctx.restore();
       });
 
+      ctx.save();ctx.beginPath();ctx.rect(0,0,MAP_WIDTH,MAP_HEIGHT);ctx.clip();
       state.clouds.forEach(c => {
         if (state.currentMissionData?.visualTheme === 'night') { TacticalPresentation.nightCloud(ctx, c, MAP_WIDTH, MAP_HEIGHT); return; }
         if (state.currentMissionData?.visualTheme === 'painted') {
@@ -10014,6 +10371,7 @@ const TurnSimulation = (() => {
         ctx.fill();
       });
 
+      ctx.restore();
       state.floatingTexts.forEach(ft => {
         ctx.save();
         ctx.globalAlpha = clamp(ft.life / ft.maxLife, 0, 1);
@@ -10136,6 +10494,17 @@ const TurnSimulation = (() => {
       const roleHint = document.getElementById('selectedRoleHint');
 
       execBtn.disabled = state.phase !== 'planning';
+      const warning=document.getElementById('routeWarning');
+      const risks=state.phase==='planning' ? state.planes.filter(p=>p.alive&&p.team==='player'&&
+        (p.plan?.boundaryHit!=null||p.plan?.terrainHit!=null)) : [];
+      warning.hidden=!risks.length;
+      if(risks.length){
+        const p=risks.includes(sel)?sel:risks[0];
+        const reason=(p.plan.boundaryHit??Infinity)<=(p.plan.terrainHit?.t??Infinity)?'Fuori mappa':'Impatto sul rilievo';
+        const extra=risks.length>1?' · Altri a rischio: '+(risks.length-1):'';
+        const name=miniatureFor(p)&&canvas.width<600 ? String(p.id).toUpperCase() : p.name;
+        warning.textContent=reason+' · Se esegui perdi '+name+extra;
+      }
       document.getElementById('replayTurnBtn').hidden = replayFrames.length < 2 || state.phase !== 'planning';
       document.getElementById('replayResultBtn').hidden = replayFrames.length < 2;
 
@@ -10570,7 +10939,11 @@ var ChapterIntro=(()=>{
     current=CHAPTERS.find(c=>c.missions.includes(mission.id))||null;
     if(current&&mission.front==='axis'&&current.axisStory)current={...current,story:current.axisStory};
     el('chapterReplay').hidden=!current;
-    if(current&&current.firstMission===mission.id)open();
+    if(current&&current.firstMission===mission.id){
+      // Il prologo e la prima scena condividono una sola schermata.
+      if(mission.history)current={...current,history:mission.history,story:mission.story||current.story};
+      open();
+    }
     else if(current&&mission.story)open({title:mission.title,period:mission.sectorTag||current.period,history:mission.history,story:mission.story});
     else showBriefing();
   }

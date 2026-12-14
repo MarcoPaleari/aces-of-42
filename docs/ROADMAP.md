@@ -6,10 +6,12 @@ La [campagna](CAMPAIGN.md) racconta la guerra dal punto di vista della squadrigl
 
 ## Stato verificato
 
+- **Atto I e guida**. Contesto storico, voci narrative e messaggi distinti per i due fronti. Miniature condivise dalla Scuola fino a II-3. Il bordo reale coincide con la cornice della carta. L’avviso indica anche gli aerei non selezionati.
+
 - **2A e primo intervento grafico su II-3**. Scelta la carta nautica illustrata con miniature dipinte, ombre staccate e nuvole leggere in movimento. La prima applicazione giocabile è «La rotta dei rifornimenti». Per la fase 2B sono in prova l’ormeggio animato, le trasmissioni scritte ai turni 3 e 7 e due racconti di fantasia preceduti dal contesto storico. La colonna sonora automatica usa dodici brani in base alla situazione, con selezione manuale dal Menu. L’IA segue il convoglio in movimento. Prima dell’aggiunta della seconda contraerea, in Chrome offline a difficoltà Veterano, con i semi 42, 73 e 125 e le rotte automatiche iniziali a ogni turno, il giocatore perde su entrambi i fronti. Con il pianificatore di squadra anche sul lato del giocatore (scambio temporaneo di squadre e limiti prima del turno) l’Asse vince quattro partite su sei. Il campione è piccolo e il bilanciamento va valutato anche con partite umane.
 
 - **1A–1C**. Build indipendente dal prototipo, correzione della camera per II-5 e stili e font incorporati. Chrome ha completato il primo turno da file con rete disattivata e riprodotto un MP3 locale. Restano da verificare i dispositivi fisici.
-- **1D, parziale**. Il ciclo a 60 passi e gli eventi del movimento sono separati. Il replay visivo conserva 61 fotogrammi dell’ultimo turno, compreso quello iniziale. In Chrome sono stati verificati rallentatore, ripristino degli ordini e del risultato, conteggio delle scritture dei progressi e cancellazione al riavvio. Per completare la separazione restano le dipendenze dalla scena dei moduli richiamati durante il turno e l’isolamento della casualità fra simulazione ed effetti visivi. Il replay funziona senza ricalcolare l’esito.
+- **1D, parziale**. Il ciclo a 60 passi e gli eventi del movimento sono separati. Il replay visivo conserva 61 fotogrammi dell’ultimo turno, compreso quello iniziale. In Chrome sono stati verificati rallentatore, ripristino degli ordini e del risultato, conteggio delle scritture dei progressi e cancellazione al riavvio. Per completare la separazione restano le dipendenze dalla scena dei moduli richiamati durante il turno e la separazione completa della casualità. Nuvole, particelle e vibrazioni hanno ora un generatore dedicato. Il replay funziona senza ricalcolare l’esito.
 
 ## Sequenza degli incarichi
 

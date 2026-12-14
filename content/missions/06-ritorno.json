@@ -2,6 +2,7 @@
   "id": "atto2-ritorno",
   "title": "II-2. Ritorno alla base",
   "sectorTag": "ATTO II • 1942 • MEDITERRANEO",
+  "aircraftSet": "painted",
   "biome": "ocean",
   "story": "Inseguiti sul mare, scegli se attraversare l’isola o aggirarla. Porta almeno un velivolo all’uscita a ovest.",
   "objective": {

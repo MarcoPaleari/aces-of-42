@@ -19,6 +19,9 @@ test('build produces a standalone game from the project templates and mission da
 test('map artwork is clipped before its frame is drawn',async()=>{
  const html=await readFile('gioco.html','utf8');
  const start=html.indexOf('function drawCartographicMap()'),end=html.indexOf('function drawTerrainLayout()',start),map=html.slice(start,end);
+ assert.ok(map.indexOf('ctx.clip()')<map.indexOf('TacticalPresentation.drawMapImage('));
+ assert.equal(map.match(/TacticalPresentation\.drawMapImage\(/g)?.length,1);
+ assert.ok(map.includes('ctx.strokeRect(0, 0, MAP_WIDTH, MAP_HEIGHT)'));
  assert.match(map,/ctx\.rect\(0, 0, MAP_WIDTH, MAP_HEIGHT\);\s*ctx\.clip\(\)/);
  assert.ok(map.indexOf('ctx.restore(); // fine ritaglio carta')<map.indexOf('// Cornice cartografica perimetrale'));
 });

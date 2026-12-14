@@ -9,7 +9,7 @@ function startGame(saved={}){
   return nodes[id]={id,value:id==='frontSelect'?'allied':id==='difficultySelect'?'asso':'',hidden:false,style:{},dataset:{},classList:{add:noop,remove:noop,contains:()=>false,toggle:noop},
    addEventListener(event,callback){this['on'+event]=callback;},appendChild:noop,replaceChildren:noop,setAttribute:noop,focus:noop,
    querySelector(selector){return node(id+selector);},getBoundingClientRect:()=>({width:800,height:600,left:0,top:0}),
-   getContext:()=>new Proxy({measureText:()=>({width:20}),canvas:{width:800,height:600}},{get:(obj,key)=>key in obj?obj[key]:noop,set:(obj,key,val)=>(obj[key]=val,true)})};
+   getContext:()=>new Proxy({createLinearGradient:()=>({addColorStop:noop}),createRadialGradient:()=>({addColorStop:noop}),measureText:()=>({width:20}),canvas:{width:800,height:600}},{get:(obj,key)=>key in obj?obj[key]:noop,set:(obj,key,val)=>(obj[key]=val,true)})};
  }
  const document={getElementById:node,createElement:()=>node('created'+next++),querySelector:selector=>({getBoundingClientRect:()=>selector==='header'?{bottom:60}:{top:context.window.innerHeight-130}}),querySelectorAll:()=>[],addEventListener:noop,body:node('body')};
  const context={console,document,getComputedStyle:()=>({getPropertyValue:()=>''}),window:{addEventListener(event,callback){this['on'+event]=callback},devicePixelRatio:1,innerWidth:800,innerHeight:600},Image:class{},Audio:class{addEventListener(){}play(){}pause(){}},localStorage:{getItem:key=>Object.hasOwn(saved,key)?saved[key]:null,setItem:(key,value)=>{saved[key]=String(value)},removeItem:key=>{delete saved[key]}},requestAnimationFrame:noop,setTimeout:noop,performance:{now:()=>0},Math};
@@ -98,4 +98,19 @@ test('a completed campaign allows replay without advancing into the laboratory',
  assert.equal(vm.runInContext('state.currentMissionKey',context),'1');
  assert.equal(vm.runInContext('CampaignMenu.hasNext(10)',context),false);
  assert.deepEqual(JSON.parse(saved[starsKey]),{...scores});
+});
+
+test('a dangerous player route remains visible when another plane is selected',()=>{
+ const {nodes,context}=startGame(),run=s=>vm.runInContext(s,context);
+ play(nodes);
+ run("initGame('1');state.planes[1].plan.boundaryHit=.4;updateHUD()");
+ assert.equal(nodes.routeWarning.hidden,false);
+ assert.match(nodes.routeWarning.textContent,/Fuori mappa/);
+ run('state.planes[1].plan.boundaryHit=null;updateHUD()');
+ assert.equal(nodes.routeWarning.hidden,true);
+});
+test('rendering an extra frame does not consume simulation randomness',()=>{
+ const {nodes,context}=startGame();play(nodes);
+ vm.runInContext('state.screenShake=5;this.savedRandom=Math.random;this.count=0;Math.random=()=>{count++;return .5};try{render()}finally{Math.random=savedRandom}',context);
+ assert.equal(context.count,0);
 });

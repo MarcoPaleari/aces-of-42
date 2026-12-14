@@ -38,3 +38,14 @@ test('new aircraft are introduced for their tactical role and the convoy reuses 
  assert.ok(!convoy.enemyFleet.some(p=>p.planeClass==='he111'));assert.ok(torch.playerFleet.some(p=>p.planeClass==='p40'));assert.ok(!finale.playerFleet.some(p=>p.planeClass==='p47'));
  for(const a of [malta,chase,convoy,torch,finale])for(const front of ['allied','axis']){const p=c.MissionPerspective.apply(a,front);assert.equal(p.playerFleet.length,front==='allied'?a.playerFleet.length:a.enemyFleet.length);}
 });
+
+test('Act I includes historical context and different perspectives with all miniatures',()=>{
+ for(const m of campaign.slice(1,6)){
+   const axis=c.MissionPerspective.apply(m,'axis');
+   assert.ok(m.history.length>80);
+   assert.notEqual(axis.story,m.story);
+   assert.notEqual(m.radio[0].text,m.axisBriefing.radio[0].text);
+   assert.ok(m.axisBriefing.tacticalTip);
+   for(const p of [...m.playerFleet,...m.enemyFleet,...(m.reinforcements||[]).flatMap(w=>w.fleet)])assert.ok(m.aircraftImages[p.planeClass]);
+ }
+});

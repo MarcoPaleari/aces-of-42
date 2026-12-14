@@ -1,4 +1,5 @@
 {
+  "aircraftSet": "painted",
   "biome": "ocean",
   "cumulativeStars": true,
   "abilityLimits": {
@@ -213,7 +214,8 @@
     }
   },
   "sectorTag": "ATTO I • 1941 • LONDRA",
-  "story": "Una formazione si avvicina alla città. Il comando segnala una seconda incursione e ha allertato altri caccia: resistete fino al loro arrivo.",
+  "history": "Il Blitz inizia nel settembre 1940 e prosegue fino al maggio 1941. Londra e altre città britanniche subiscono bombardamenti; le incursioni colpiscono anche le persone nelle loro case.",
+  "story": "Di Londra riconosci solo la curva del Tamigi. Le strade dove sei cresciuto sono sparite nel buio. Poi, uno dopo l’altro, si accendono i riflettori. La prima formazione è già sopra la città.",
   "objective": {
     "type": "protect_targets",
     "targetId": "citta",
@@ -409,9 +411,23 @@
   ],
   "gridRotation": 15,
   "aircraftStyle": "chart",
+  "radio": [
+    {
+      "turn": 3,
+      "call": "DIFESA DI LONDRA",
+      "text": "Qui Londra. Dalle stazioni della metropolitana non si sente la sirena. Avvisateci quando sarà finita."
+    }
+  ],
   "axisBriefing": {
     "label": "Distruggi la città",
-    "story": "Prendi il comando della formazione tedesca. Una formazione si avvicina alla città. Il comando segnala una seconda incursione e ha allertato altri caccia: resistete fino al loro arrivo.",
+    "story": "Da quassù Londra è una distesa nera attraversata da un filo d’argento. Il navigatore lo segue con il dito sul vetro. Quando i riflettori si accendono, per un istante riesci a vedergli il viso.",
+    "radio": [
+      {
+        "turn": 3,
+        "call": "CAPO FORMAZIONE",
+        "text": "Qui capofila. Per qualche secondo la frequenza è rimasta muta. Adesso vi ricevo."
+      }
+    ],
     "objective": {
       "type": "raid",
       "label": "Distruggi la città",
@@ -442,7 +458,8 @@
         "max": 10,
         "label": "Concludi entro il turno 10"
       }
-    ]
+    ],
+    "tacticalTip": "La missione si decide sulla città. Il radar annuncia le formazioni in arrivo."
   },
   "lessons": [
     {

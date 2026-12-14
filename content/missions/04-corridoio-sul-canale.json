@@ -2,6 +2,7 @@
   "id": "capitolo1-corridoio",
   "title": "4. Corridoio sul Canale",
   "sectorTag": "ATTO I • 1941 • CANALE",
+  "aircraftSet": "painted",
   "biome": "ocean",
   "cumulativeStars": true,
   "abilityLimits": {
@@ -18,10 +19,11 @@
     ],
     "ju88": []
   },
-  "story": "Un’incursione attraversa il Canale sotto scorta. Le nostre pattuglie hanno pochi minuti per spezzare la formazione prima che raggiunga la costa.",
+  "history": "Nel 1941 la RAF conduce operazioni offensive oltre il Canale, talvolta con bombardieri accompagnati da caccia. Gli scontri aerei continuano anche dopo la battaglia d’Inghilterra.",
+  "story": "Il tuo gregario ha smesso di contare le sagome ad alta voce. Avete lasciato Dover alle spalle e intorno c’è solo mare. Dal comando arriva una domanda. «Ci siete ancora tutti e tre?»",
   "objective": {
     "type": "eliminate_all",
-    "label": "Intercetta la formazione nemica"
+    "label": "Abbatti tutti i velivoli nemici"
   },
   "stars": [
     {
@@ -35,7 +37,7 @@
       "label": "Concludi entro il turno 9"
     }
   ],
-  "tacticalTip": "Coordina i caccia: separa la scorta dai bombardieri.",
+  "tacticalTip": "Anche la scorta fa parte dell’obiettivo. La costa non è una zona di arrivo.",
   "islands": [],
   "windStreams": [],
   "groundUnits": [],
@@ -109,9 +111,23 @@
   ],
   "gridRotation": 15,
   "aircraftStyle": "chart",
+  "radio": [
+    {
+      "turn": 3,
+      "call": "CAPO PATTUGLIA",
+      "text": "Qui Due. Uno, ti sento. Tre, rispondi appena puoi."
+    }
+  ],
   "axisBriefing": {
-    "label": "Intercetta la formazione nemica",
-    "story": "Prendi il comando della formazione tedesca. Un’incursione attraversa il Canale sotto scorta. Le nostre pattuglie hanno pochi minuti per spezzare la formazione prima che raggiunga la costa.",
+    "label": "Abbatti tutti i velivoli nemici",
+    "story": "Il Canale sembra vuoto. Poi una voce alla radio pronuncia il tuo nominativo. Alzi lo sguardo e vedi tre caccia britannici stagliarsi contro il cielo.",
+    "radio": [
+      {
+        "turn": 3,
+        "call": "CAPO SCORTA",
+        "text": "Qui scorta. Le scie si confondono sopra il Canale. Vi ricevo a tratti."
+      }
+    ],
     "lessons": [
       {
         "title": "FUOCO CONCENTRATO",
@@ -129,7 +145,8 @@
         "max": 10,
         "label": "Concludi entro il turno 10"
       }
-    ]
+    ],
+    "tacticalTip": "Conta tutta la pattuglia britannica. La costa non è una zona di arrivo."
   },
   "lessons": [
     {

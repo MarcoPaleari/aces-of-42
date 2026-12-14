@@ -2,6 +2,7 @@
   "id": "aurora-addestramento",
   "title": "0. Scuola di volo",
   "sectorTag": "ATTO 0 • ADDESTRAMENTO",
+  "aircraftSet": "painted",
   "biome": "ocean",
   "tutorial": true,
   "lesson": "flight",

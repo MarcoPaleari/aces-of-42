@@ -2,6 +2,7 @@
   "id": "atto2-malta",
   "title": "II-1. L’isola sotto attacco",
   "sectorTag": "ATTO II • 1942 • MEDITERRANEO",
+  "aircraftSet": "painted",
   "biome": "ocean",
   "story": "I bombardieri puntano alla pista di Malta. La loro scorta lascia una scia pericolosa: apri un varco e fermali.",
   "objective": {

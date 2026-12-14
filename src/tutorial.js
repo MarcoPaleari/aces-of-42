@@ -2,8 +2,8 @@
 var TutorialCoach = (() => {
   let step=-1,start=null,dragged=false,box=null;
   const instructions=[
-    '1 / 3 · Tocca il tuo aereo verde per selezionarlo.',
-    '2 / 3 · Trascina il mirino sulla mappa per scegliere la rotta.',
+    '1 / 3 · Tocca il tuo aereo oppure trascinalo subito per scegliere la rotta.',
+    '2 / 3 · Trascina il mirino. Resta dentro la cornice dorata per non perdere l’aereo.',
     '3 / 3 · Premi ESEGUI: tutti gli aerei voleranno contemporaneamente.',
     'Ottimo! Per colpire, porta il nemico nel cono di tiro davanti al tuo aereo.'
   ];
@@ -19,10 +19,10 @@ var TutorialCoach = (() => {
     canvas.addEventListener('pointerup',e=>{
       if(!start||step<0)return;
       if(step===0&&!dragged){const p=screenToWorld(e.clientX,e.clientY);const hit=findTouchedHandleOrPlane(p.x,p.y);if(hit?.type==='plane'&&hit.plane.team==='player')step=1;}
-      else if(step===1&&dragged&&start.mode==='drag-handle')step=2;
+      else if(step<=1&&dragged&&start.mode==='drag-handle'&&getSelectedPlane()?.customPlanned)step=2;
       start=null;show();
     });
-    execute.addEventListener('click',()=>{if(step>=0&&step<3){step=3;show();}});
+    execute.addEventListener('click',()=>{if(step===2){step=3;show();}});
   }
   return {startMission,connect};
 })();

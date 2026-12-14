@@ -149,7 +149,9 @@ Per una mappa disegnata, nel file della missione aggiungi:
 
 L'immagine copre l'intera area della mappa; preparala con le stesse proporzioni della mappa configurata (4:3 per quella predefinita). `showGrid` è facoltativo e vale `true` per impostazione predefinita; con `false` nasconde la griglia e la rosa generate dal motore. Un'immagine di mappa sostituisce il disegno geografico procedurale, mentre strutture, rilievi interattivi, rotte e indicatori sono livelli separati. La geometria di costa e rilievi configurata nella missione continua a determinare le regole: occorre allinearla alla carta illustrata.
 
-Facoltativamente, `mapImage.bounds` definisce l'area illustrata in coordinate del mondo, ad esempio `"bounds": {"x": -100, "y": -100, "width": 2760, "height": 2120}`. `x` e `y` devono essere finiti e possono essere negativi; `width` e `height` devono essere finiti e positivi. L'area può estendersi oltre il mondo di gioco. Senza `bounds`, l'immagine copre l'intera mappa come descritto sopra.
+Il campo facoltativo `aircraftSet` sceglie una raccolta condivisa da `content/aircraft-sets.json`. Le immagini di `aircraftImages` nella missione sostituiscono le singole miniature della raccolta.
+
+Facoltativamente, `mapImage.bounds` definisce l'area illustrata in coordinate del mondo, ad esempio `"bounds": {"x": -100, "y": -100, "width": 2760, "height": 2120}`. `x` e `y` devono essere finiti e possono essere negativi; `width` e `height` devono essere finiti e positivi. La carta e la minimappa ritagliano l’immagine esattamente sul bordo del mondo giocabile. Senza `bounds`, l'immagine copre l'intera mappa come descritto sopra.
 
 Per tutti questi elementi la build valida e incorpora immagini PNG, JPEG, WebP o SVG da `content/`, mantenendo possibile aprire `gioco.html` offline. Le immagini mancanti sono segnalate durante la build. Se una struttura o mappa non viene caricata, si usa la grafica procedurale; per un aereo viene mostrato un semplice indicatore. Gli SVG provvisori dei velivoli sono in `content/grafica/aerei/` e possono essere sostituiti con PNG o altri asset senza cambiare il motore.
 

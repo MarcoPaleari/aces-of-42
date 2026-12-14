@@ -22,7 +22,11 @@ var ChapterIntro=(()=>{
     current=CHAPTERS.find(c=>c.missions.includes(mission.id))||null;
     if(current&&mission.front==='axis'&&current.axisStory)current={...current,story:current.axisStory};
     el('chapterReplay').hidden=!current;
-    if(current&&current.firstMission===mission.id)open();
+    if(current&&current.firstMission===mission.id){
+      // Il prologo e la prima scena condividono una sola schermata.
+      if(mission.history)current={...current,history:mission.history,story:mission.story||current.story};
+      open();
+    }
     else if(current&&mission.story)open({title:mission.title,period:mission.sectorTag||current.period,history:mission.history,story:mission.story});
     else showBriefing();
   }

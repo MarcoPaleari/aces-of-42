@@ -1,4 +1,5 @@
 {
+  "aircraftSet": "painted",
   "biome": "ocean",
   "cumulativeStars": true,
   "abilityLimits": {
@@ -27,7 +28,8 @@
     ]
   },
   "sectorTag": "ATTO I • ESTATE 1940 • COSTA BRITANNICA",
-  "story": "I bombardieri nemici puntano verso una base costiera. La scorta tenta di tenere occupati i caccia: fermare i bombardieri è la priorità.",
+  "history": "Nell’estate del 1940 la Luftwaffe attacca navi, porti e aeroporti sulla costa britannica. Da agosto, le incursioni colpiscono anche gli aeroporti della RAF nel sud-est dell’Inghilterra.",
+  "story": "Sulla pista il meccanico ha lasciato una tazza di tè sul cofano di un camion. Hai appena il tempo di vederla mentre stacchi le ruote da terra. Per la prima volta da quando voli, la sirena suona per il tuo campo.",
   "objective": {
     "type": "protect_targets",
     "targetId": "base",
@@ -108,9 +110,23 @@
   ],
   "gridRotation": 15,
   "aircraftStyle": "chart",
+  "radio": [
+    {
+      "turn": 3,
+      "call": "TORRE COSTIERA",
+      "text": "Qui torre. Dal rifugio sentiamo i motori. Dateci notizie appena potete."
+    }
+  ],
   "axisBriefing": {
     "label": "Distruggi la base",
-    "story": "Prendi il comando della formazione tedesca. I bombardieri nemici puntano verso una base costiera. La scorta tenta di tenere occupati i caccia: fermare i bombardieri è la priorità.",
+    "story": "La costa è già sotto le ali. A terra, sulla pista, due ombre si allungano e poi si staccano dalle loro sagome. I caccia britannici si sono alzati in volo.",
+    "radio": [
+      {
+        "turn": 3,
+        "call": "CAPO FORMAZIONE",
+        "text": "Qui secondo equipaggio. Ho riconosciuto il campo. La carta diceva che era più piccolo."
+      }
+    ],
     "objective": {
       "type": "raid",
       "label": "Distruggi la base",
@@ -132,6 +148,7 @@
         "max": 10,
         "label": "Concludi entro il turno 10"
       }
-    ]
+    ],
+    "tacticalTip": "La base è il tuo obiettivo. La missione termina anche se perdi entrambi i bombardieri."
   }
 }

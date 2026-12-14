@@ -1,7 +1,8 @@
 {
   "id": "aurora-canale",
   "title": "1. Pattuglia sul Canale",
-  "sectorTag": "ATTO I • ESTATE 1940 • CANALE",
+  "sectorTag": "ATTO I • LUGLIO 1940 • MANICA",
+  "aircraftSet": "painted",
   "biome": "ocean",
   "abilityLimits": {
     "spitfire": [
@@ -15,7 +16,7 @@
       "label": "Virata"
     }
   },
-  "story": "Estate 1940. Due caccia intercettano una formazione nemica sul Canale, mentre la battaglia per la difesa dell'Inghilterra infuria.",
+  "story": "Il tuo gregario è al primo volo sul Canale. Prima di partire ti ha chiesto come si fa a riconoscere Dover dall’alto. Ora indica due punti che si staccano dalle nuvole. Le scogliere dovranno aspettare.",
   "objective": {
     "type": "eliminate_all",
     "label": "Abbatti i caccia nemici"
@@ -81,7 +82,7 @@
   "aircraftStyle": "chart",
   "axisBriefing": {
     "label": "Abbatti i caccia nemici",
-    "story": "Prendi il comando della formazione tedesca. Estate 1940. Due caccia intercettano una formazione nemica sul Canale, mentre la battaglia per la difesa dell'Inghilterra infuria.",
+    "story": "Avete lasciato la costa francese da pochi minuti. Il mare si confonde col cielo. Poi la voce del tuo gregario, di solito così loquace, si riduce a tre parole. «Ne vedo due.»",
     "stars": [
       {
         "type": "max_losses",
@@ -94,6 +95,22 @@
         "label": "Concludi entro il turno 10"
       }
     ],
-    "lessons": []
-  }
+    "lessons": [],
+    "tacticalTip": "Puoi trascinare direttamente un aereo per modificare la sua rotta. Una curva rossa segnala un pericolo.",
+    "radio": [
+      {
+        "turn": 2,
+        "call": "SECONDO VELIVOLO",
+        "text": "Ti vedo di nuovo. Per un momento ho avuto solo il sole davanti."
+      }
+    ]
+  },
+  "history": "Nel giugno del 1940 la Francia si arrende. Dalle scogliere di Dover, nelle giornate limpide, si distingue la costa occupata. Fra le due rive continuano a passare i convogli britannici.\n\nIn luglio la Luftwaffe attacca il traffico nella Manica. Per proteggerlo, la RAF deve mandare i suoi caccia a combattere sul mare. È la prima fase della battaglia d’Inghilterra.",
+  "radio": [
+    {
+      "turn": 2,
+      "call": "PATTUGLIA · DUE",
+      "text": "Adesso le vedo, le scogliere. Sono bianche come dicevi."
+    }
+  ]
 }

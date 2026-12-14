@@ -167,6 +167,8 @@
     body.replaying :is(header,footer,#tutorialCoach,#toastBanner) { visibility:hidden; }
     #tutorialCoach { position:fixed; z-index:25; left:12px; bottom:max(88px,env(safe-area-inset-bottom)); max-width:min(360px,calc(100vw - 24px)); display:flex; gap:12px; align-items:start; padding:12px 14px; background:rgba(35,47,40,.96); color:#f0e2bd; border:1px solid #bca879; border-radius:12px; font:600 13px/1.45 Inter,sans-serif; box-shadow:0 6px 24px #0006; }
     #tutorialCoach[hidden], [data-lesson][hidden], #victoryChoice[hidden], #missileButton[hidden], #finishAfterVictory[hidden] { display:none !important; }
+    #tutorialCoach canvas{width:min(36vw,180px);height:auto;flex-shrink:0;align-self:center}
+    #tutorialCoach span{min-width:0}
     #tutorialCoach button { border:0; color:#e4d1a5; background:transparent; font-size:20px; line-height:1; cursor:pointer; }
   #chapterIntro[hidden],#chapterReplay[hidden],#chapterFrontControl[hidden]{display:none!important}
     #chapterIntro{position:fixed;inset:0;z-index:60;display:grid;place-items:center;overflow:auto;touch-action:pan-y;padding:max(24px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom));background:rgba(24,30,26,.74)}
@@ -179,6 +181,8 @@
     #chapterReplay{display:block;color:#d9c99f;text-decoration:underline;font-size:12px;padding:10px 0;min-height:44px}.chapter-context{font-size:12px;color:#d9c99f;margin-bottom:12px}.chapter-context summary{cursor:pointer;min-height:32px}#chapterOneArt{display:none!important}#briefingModal>div{touch-action:pan-y}
     #replayTurnBtn,#replayResultBtn,#replayClose { padding:10px 12px; border:1px solid #c5aa6f; border-radius:10px; background:#283b32; color:#f5e8ca; font-weight:700; font-size:12px; }
     #replayTurnBtn[hidden],#replayResultBtn[hidden],#replayOverlay[hidden] { display:none !important; }
+    #routeWarning{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#481e1bf5;border:1px solid #ff9a79;border-radius:6px;color:#fff4df;font:700 13px/1.35 Inter,sans-serif;padding:7px 12px;width:max-content;max-width:95vw;text-align:center;pointer-events:none}
+    body:has(#routeWarning:not([hidden])) #tutorialCoach{visibility:hidden}
     #replayActions { display:flex; align-items:center; gap:6px; }
     #replayBar { overflow:hidden; max-width:calc(100vw - 12px); font-size:13px; }
     #replayBar::after { content:""; position:absolute; inset:auto 0 0; height:3px; background:#eac67a; transform-origin:left; transform:scaleX(var(--played,0)); }
@@ -295,6 +299,7 @@
         </button></div>
       </div>
     </div>
+    <p id="routeWarning" role="status" hidden></p>
   </footer>
 
   <div id="replayOverlay" hidden><div id="replayBar" role="group" aria-label="Riproduzione">
@@ -315,7 +320,8 @@
         <li><strong class="text-emerald-300">2. Caccia Intercettore (Spitfire vs Bf 109):</strong> Lo Spitfire vira più stretto, mentre il Bf 109 tedesco ha muso affusolato e tiro più lungo ma stretto.</li>
         <li><strong class="text-amber-300">3. Bombardiere Tattico (B-25 vs Ju 88):</strong> Il B-25 Mitchell ha doppio impennaggio di coda, corazza pesante e attacco al suolo ×2.4; il Ju 88 tedesco è più veloce ma meno corazzato.</li>
         <li><strong class="text-violet-300">4. Caccia-Ricognitore Snello (Mosquito vs Bf 110):</strong> Il Mosquito è un bimotore leggero e affusolato in legno con cono ampio e <span class="text-violet-300 font-semibold">🌀 Barrel Roll</span> (-75% danni).</li>
-        <li><strong class="text-sky-300">5. Nebbia di Guerra & Zone Radio:</strong> A difficoltà <em>Veterano</em> e <em>Asso</em> le rotte future del nemico sono segrete (visibili solo in <em>Recluta</em>). Nelle missioni costiere proteggi anche le zone radio dei porti!</li>
+        <li><strong class="text-sky-300">5. Limite del settore:</strong> Se la rotta tocca la cornice dorata perdi l’aereo.</li>
+        <li><strong class="text-amber-300">6. Nebbia di Guerra & Zone Radio:</strong> A difficoltà <em>Veterano</em> e <em>Asso</em> le rotte future del nemico sono segrete (visibili solo in <em>Recluta</em>). Nelle missioni costiere proteggi anche le zone radio dei porti!</li>
       </ul>
       <div id="helpMusicSlot">
         <div id="musicPanel">

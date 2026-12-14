@@ -404,6 +404,13 @@
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
 
+    // Nuvole, particelle e vibrazioni non devono consumare la casualità dell’IA.
+    let visualSeed=1942;
+    function visualRandom(){
+      visualSeed=(Math.imul(1664525,visualSeed)+1013904223)>>>0;
+      return visualSeed/4294967296;
+    }
+
     const state = {
       phase: 'planning', // 'planning' | 'simulating' | 'gameover'
       turn: 1,
@@ -615,10 +622,10 @@
       state.clouds = [];
       for (let i = 0; i < 5; i++) {
         state.clouds.push({
-          x: Math.random() * MAP_WIDTH,
-          y: Math.random() * MAP_HEIGHT,
-          radius: 90 + Math.random() * 140,
-          speed: 4 + Math.random() * 6,
+          x: visualRandom() * MAP_WIDTH,
+          y: visualRandom() * MAP_HEIGHT,
+          radius: 90 + visualRandom() * 140,
+          speed: 4 + visualRandom() * 6,
           alpha: state.currentBiome === 'desert' ? 0.035 : 0.045
         });
       }
@@ -869,7 +876,7 @@
       state.simProgress = Math.min(1, state.simProgress + dt / TURN_DURATION);
       const currStep = Math.floor(state.simProgress * TurnSimulation.steps);
       TurnSimulation.advance(state, prevStep, currStep, {
-        duration: TURN_DURATION, cubicBezier, cubicBezierTangent, dist, random: Math.random,
+        duration: TURN_DURATION, cubicBezier, cubicBezierTangent, dist, random: visualRandom,
         emit: event => {
           if (event.type === 'impact') triggerExplosion(event.x, event.y);
           else if (event.type === 'text') spawnFloatingText(event.x, event.y, event.text, event.color);
@@ -893,9 +900,9 @@
       state.particles.push({
         x: hitX,
         y: hitY,
-        vx: (Math.random() - 0.5) * 45,
-        vy: (Math.random() - 0.5) * 45,
-        radius: 3 + Math.random() * 3,
+        vx: (visualRandom() - 0.5) * 45,
+        vy: (visualRandom() - 0.5) * 45,
+        radius: 3 + visualRandom() * 3,
         life: 0.22,
         maxLife: 0.22,
         color: '#fbbf24'
@@ -949,16 +956,16 @@
       audio.playExplosion();
       state.screenShake = 14;
       for (let i = 0; i < 28; i++) {
-        const ang = Math.random() * Math.PI * 2;
-        const spd = 25 + Math.random() * 140;
+        const ang = visualRandom() * Math.PI * 2;
+        const spd = 25 + visualRandom() * 140;
         const colors = ['#fef08a', '#f97316', '#ef4444', '#292524'];
         state.particles.push({
           x,
           y,
           vx: Math.cos(ang) * spd,
           vy: Math.sin(ang) * spd,
-          radius: 6 + Math.random() * 12,
-          life: 0.6 + Math.random() * 0.5,
+          radius: 6 + visualRandom() * 12,
+          life: 0.6 + visualRandom() * 0.5,
           maxLife: 1.1,
           color: colors[i % colors.length]
         });
@@ -1487,13 +1494,7 @@
     }
 
     function drawCartographicMap() {
-      // Carta oltre il bordo giocabile, con margini scuriti.
       const bounds=state.currentMissionData?.mapImage?.bounds;
-      if (bounds) {
-        ctx.save();ctx.globalAlpha=.52;
-        TacticalPresentation.drawMapImage(ctx, state.currentMissionData?.mapImage, MAP_WIDTH, MAP_HEIGHT);
-        ctx.restore();
-      }
       ctx.save(); ctx.beginPath(); ctx.rect(0, 0, MAP_WIDTH, MAP_HEIGHT); ctx.clip();
       // Superficie cartografica WWII con tonalità desaturate e naturali
       const seaGrad = ctx.createRadialGradient(MAP_WIDTH * 0.5, MAP_HEIGHT * 0.5, 120, MAP_WIDTH * 0.5, MAP_HEIGHT * 0.5, MAP_WIDTH * 0.72);
@@ -1597,11 +1598,8 @@
       ctx.restore(); // fine ritaglio carta
       // Cornice cartografica perimetrale
       ctx.strokeStyle = 'rgba(235, 196, 122, 0.65)';
-      ctx.lineWidth = 10;
-      ctx.strokeRect(18, 18, MAP_WIDTH - 36, MAP_HEIGHT - 36);
-      ctx.strokeStyle = 'rgba(40, 28, 14, 0.8)';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(24, 24, MAP_WIDTH - 48, MAP_HEIGHT - 48);
+      ctx.lineWidth = 2.5 / state.camera.zoom;
+      ctx.strokeRect(0, 0, MAP_WIDTH, MAP_HEIGHT);
     }
 
     /**
@@ -1997,25 +1995,31 @@
 
         // Curva di Bézier della rotta alleata
         ctx.save();
-        ctx.strokeStyle = isSelected
-          ? ((p.terrainHit !== null || p.boundaryHit !== null) ? '#ef4444' : (p.windBoost ? '#38bdf8' : '#fbbf24'))
-          : 'rgba(52, 211, 153, 0.65)';
-        ctx.lineWidth = isSelected ? 3.5 : 2.2;
+        const hazard = p.terrainHit != null || p.boundaryHit != null;
+        ctx.strokeStyle = hazard ? '#ff5757' : isSelected
+          ? (p.windBoost ? '#38bdf8' : '#fbbf24') : 'rgba(52, 211, 153, 0.65)';
+        ctx.lineWidth = hazard ? 3/state.camera.zoom : isSelected ? 3.5 : 2.2;
         ctx.beginPath();
         ctx.moveTo(p.p0.x, p.p0.y);
         ctx.bezierCurveTo(p.p1.x, p.p1.y, p.p2.x, p.p2.y, p.p3.x, p.p3.y);
         ctx.stroke();
         ctx.restore();
 
-        WeaponVisuals.draw(player, p, isSelected);
+        // Una rotta interrotta non ha una posizione di arrivo.
+        if (!hazard) {
+          ctx.save();ctx.beginPath();ctx.rect(0,0,MAP_WIDTH,MAP_HEIGHT);ctx.clip();
+          WeaponVisuals.draw(player, p, isSelected);
+          drawBiplane(player, p.endX, p.endY, p.endAngle, true);
+          ctx.restore();
+        }
 
-        // Silhouette ghost di arrivo
-        drawBiplane(player, p.endX, p.endY, p.endAngle, true);
-
-        if (isSelected && (p.boundaryHit !== null || p.terrainHit !== null)) {
-          ctx.save(); ctx.font = '700 12px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff1be';
-          const danger = p.terrainHit !== null && (p.boundaryHit === null || p.terrainHit.t < p.boundaryHit) ? 'RILIEVO' : 'BORDO';
-          ctx.fillText('PERICOLO: IMPATTO · ' + danger, player.x, player.y + 55); ctx.restore();
+        if (hazard) {
+          const t=Math.min(p.boundaryHit??1,p.terrainHit?.t??1);
+          const hit=cubicBezier(p.p0,p.p1,p.p2,p.p3,t);
+          ctx.save();ctx.translate(hit.x,hit.y);ctx.scale(1/state.camera.zoom,1/state.camera.zoom);
+          ctx.strokeStyle='#ff5949';ctx.lineWidth=3;
+          ctx.beginPath();ctx.moveTo(-6,-6);ctx.lineTo(6,6);ctx.moveTo(-6,6);ctx.lineTo(6,-6);ctx.stroke();
+          ctx.restore();
         }
         // Badge tattici sulla silhouette (Copertura orografica o Imboscata)
         const inCoverAtEnd = state.islands.length > 0 && aliveEnemies.length > 0 &&
@@ -2133,8 +2137,8 @@
       ctx.save();
       let shakeX = 0, shakeY = 0;
       if (state.screenShake > 0.2) {
-        shakeX = (Math.random() - 0.5) * state.screenShake;
-        shakeY = (Math.random() - 0.5) * state.screenShake;
+        shakeX = (visualRandom() - 0.5) * state.screenShake;
+        shakeY = (visualRandom() - 0.5) * state.screenShake;
       }
 
       ctx.translate(canvas.width * 0.5 + shakeX, canvas.height * 0.5 + shakeY);
@@ -2201,7 +2205,8 @@
         ctx.font = `700 ${11 * markerScale}px Inter, sans-serif`;
         ctx.textAlign = 'center';
         ctx.fillStyle = plane.team === 'player' ? '#ecfdf5' : '#fecdd3';
-        const label=`${plane.name} [${shortTag}]`;
+        const name=painted && canvas.width<600 ? String(plane.id).toUpperCase() : plane.name;
+        const label=`${name} [${shortTag}]`;
         if (painted) {
           ctx.save();ctx.lineJoin='round';ctx.lineWidth=3*markerScale;ctx.strokeStyle='#102832';
           ctx.strokeText(label,plane.x,by-5);ctx.restore();
@@ -2237,6 +2242,7 @@
         ctx.restore();
       });
 
+      ctx.save();ctx.beginPath();ctx.rect(0,0,MAP_WIDTH,MAP_HEIGHT);ctx.clip();
       state.clouds.forEach(c => {
         if (state.currentMissionData?.visualTheme === 'night') { TacticalPresentation.nightCloud(ctx, c, MAP_WIDTH, MAP_HEIGHT); return; }
         if (state.currentMissionData?.visualTheme === 'painted') {
@@ -2255,6 +2261,7 @@
         ctx.fill();
       });
 
+      ctx.restore();
       state.floatingTexts.forEach(ft => {
         ctx.save();
         ctx.globalAlpha = clamp(ft.life / ft.maxLife, 0, 1);
@@ -2377,6 +2384,17 @@
       const roleHint = document.getElementById('selectedRoleHint');
 
       execBtn.disabled = state.phase !== 'planning';
+      const warning=document.getElementById('routeWarning');
+      const risks=state.phase==='planning' ? state.planes.filter(p=>p.alive&&p.team==='player'&&
+        (p.plan?.boundaryHit!=null||p.plan?.terrainHit!=null)) : [];
+      warning.hidden=!risks.length;
+      if(risks.length){
+        const p=risks.includes(sel)?sel:risks[0];
+        const reason=(p.plan.boundaryHit??Infinity)<=(p.plan.terrainHit?.t??Infinity)?'Fuori mappa':'Impatto sul rilievo';
+        const extra=risks.length>1?' · Altri a rischio: '+(risks.length-1):'';
+        const name=miniatureFor(p)&&canvas.width<600 ? String(p.id).toUpperCase() : p.name;
+        warning.textContent=reason+' · Se esegui perdi '+name+extra;
+      }
       document.getElementById('replayTurnBtn').hidden = replayFrames.length < 2 || state.phase !== 'planning';
       document.getElementById('replayResultBtn').hidden = replayFrames.length < 2;
 

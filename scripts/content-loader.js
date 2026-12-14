@@ -12,10 +12,15 @@ function namedFiles(directory){
 export function loadContent(){
   const structures=namedFiles('content/structures');
   const aircraft=namedFiles('content/aircraft');
+  const sets=read('content/aircraft-sets.json');
   const order=read('content/missions/index.json');
   if(!Array.isArray(order)||new Set(order).size!==order.length||order.some(name=>typeof name!=='string'||!/^[a-z0-9-]+$/.test(name)))throw Error('Indice missioni non valido');
   const campaign=order.map(name=>{
     const mission=read(`content/missions/${name}.json`);
+    if(mission.aircraftSet!==undefined){
+      if(!Object.hasOwn(sets,mission.aircraftSet))throw Error('Set di miniature sconosciuto in '+name);
+      mission.aircraftImages={...sets[mission.aircraftSet],...mission.aircraftImages};
+    }
     mission.groundUnits=(mission.groundUnits||[]).map(unit=>{
       const template=structures[unit.structure];
       if(!template)throw Error(`Struttura sconosciuta: ${unit.structure} nella missione ${name}`);

@@ -2,20 +2,13 @@
   "id": "atto2-convoglio",
   "title": "II-3. La rotta dei rifornimenti",
   "sectorTag": "ATTO II • AGOSTO 1942 • MALTA",
+  "aircraftSet": "painted",
   "biome": "ocean",
   "visualTheme": "painted",
   "mapImage": {
     "src": "content/grafica/malta/carta.webp",
     "showGrid": false,
     "bounds": { "x": -320, "y": -468, "width": 4000, "height": 2400 }
-  },
-  "aircraftImages": {
-    "spitfire": { "src": "content/grafica/malta/spitfire.webp", "width": 101, "height": 101 },
-    "hurricane": { "src": "content/grafica/malta/hurricane.webp", "width": 101, "height": 101 },
-    "mosquito": { "src": "content/grafica/malta/mosquito.webp", "width": 110, "height": 110 },
-    "ju88": { "src": "content/grafica/malta/ju88.webp", "width": 120, "height": 120 },
-    "bf109": { "src": "content/grafica/malta/bf109.webp", "width": 101, "height": 101 },
-    "bf110": { "src": "content/grafica/malta/bf110.webp", "width": 110, "height": 110 }
   },
   "story": "Dalla cabina distingui tre scie bianche. In mezzo, la petroliera. Un fruscio in cuffia, poi la voce della torre. «Li vediamo anche noi. Portateli a casa.»",
   "objective": {

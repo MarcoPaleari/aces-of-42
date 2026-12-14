@@ -1,0 +1,34 @@
+{
+  "painted": {
+    "spitfire": {
+      "src": "content/grafica/malta/spitfire.webp",
+      "width": 101,
+      "height": 101
+    },
+    "hurricane": {
+      "src": "content/grafica/malta/hurricane.webp",
+      "width": 101,
+      "height": 101
+    },
+    "mosquito": {
+      "src": "content/grafica/malta/mosquito.webp",
+      "width": 110,
+      "height": 110
+    },
+    "ju88": {
+      "src": "content/grafica/malta/ju88.webp",
+      "width": 120,
+      "height": 120
+    },
+    "bf109": {
+      "src": "content/grafica/malta/bf109.webp",
+      "width": 101,
+      "height": 101
+    },
+    "bf110": {
+      "src": "content/grafica/malta/bf110.webp",
+      "width": 110,
+      "height": 110
+    }
+  }
+}
