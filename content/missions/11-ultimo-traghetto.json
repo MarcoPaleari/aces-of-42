@@ -1,0 +1,199 @@
+{
+  "id": "atto3-traghetto",
+  "title": "III-2. L’ultimo traghetto",
+  "sectorTag": "ATTO III • AGOSTO 1943 • STRETTO DI MESSINA",
+  "aircraftSet": "painted",
+  "biome": "ocean",
+  "visualTheme": "painted",
+  "history": "Nell’agosto 1943 le forze dell’Asse evacuarono uomini e mezzi dalla Sicilia attraverso lo Stretto di Messina, mentre l’aviazione alleata attaccava i collegamenti. Equipaggi, chiamate e traversata raccontati qui sono di fantasia.",
+  "story": "«Una scia, a dritta!» Il traghetto ha già lasciato la riva. La scorta vira verso di voi; oltre il mare si aprono due insenature. Il navigatore indica la seconda: «Se tagliamo la curva possiamo arrivare prima di lui».",
+  "objective": {
+    "type": "convoy",
+    "label": "Affonda il traghetto prima dell’approdo",
+    "targetId": "traghetto",
+    "attackerTeam": "player",
+    "finishOnSuccess": true,
+    "arrivalText": "Il traghetto è in salvo"
+  },
+  "axisBriefing": {
+    "label": "Scorta il traghetto fino all’approdo o elimina gli attaccanti",
+    "story": "Il capitano del traghetto rompe il silenzio: «Siamo partiti. Punto sulla seconda insenatura». La prima coppia nemica è già sul mare. Restare accanto alla nave o anticipare gli attaccanti?",
+    "tacticalTip": "La rotta piega verso la seconda insenatura. Proteggi il traghetto fino all’approdo.",
+    "stars": [
+      {
+        "type": "structure_health",
+        "targetId": "traghetto",
+        "minPercent": 70,
+        "label": "Traghetto con almeno il 70% di integrità"
+      },
+      {
+        "type": "max_losses",
+        "max": 1,
+        "label": "Al massimo una perdita"
+      }
+    ],
+    "radio": [
+      {
+        "turn": 2,
+        "call": "PONTE · TRAGHETTO",
+        "text": "Vi vediamo sulla nostra sinistra. Gli attaccanti sono vicini."
+      },
+      {
+        "turn": 4,
+        "call": "PONTE · TRAGHETTO",
+        "text": "Accostiamo verso la seconda insenatura. Teneteli lontani dal molo."
+      }
+    ]
+  },
+  "stars": [
+    {
+      "type": "max_turn",
+      "max": 3,
+      "label": "Affonda il traghetto entro il turno 3"
+    },
+    {
+      "type": "max_losses",
+      "max": 1,
+      "label": "Al massimo una perdita"
+    }
+  ],
+  "playerFleet": [
+    {
+      "id": "p1",
+      "name": "Martello 1",
+      "planeClass": "b25",
+      "dx": -100,
+      "dy": 0,
+      "angle": 3.141592653589793
+    },
+    {
+      "id": "p2",
+      "name": "Martello 2",
+      "planeClass": "b25",
+      "dx": -100,
+      "dy": 250,
+      "angle": 3.141592653589793
+    },
+    {
+      "id": "p3",
+      "name": "Scorta",
+      "planeClass": "spitfire",
+      "dx": -120,
+      "dy": -215,
+      "angle": 3.141592653589793
+    }
+  ],
+  "enemyFleet": [
+    {
+      "id": "e1",
+      "name": "Falco 1",
+      "planeClass": "bf109",
+      "dx": -400,
+      "dy": -230,
+      "angle": 0.0015926535897929917
+    },
+    {
+      "id": "e2",
+      "name": "Falco 2",
+      "planeClass": "bf109",
+      "dx": -510,
+      "dy": 130,
+      "angle": 0.0015926535897929917
+    },
+    {
+      "id": "e3",
+      "name": "Falco 3",
+      "planeClass": "bf110",
+      "dx": -650,
+      "dy": -30,
+      "angle": 0.0015926535897929917
+    }
+  ],
+  "groundUnits": [
+    {
+      "id": "traghetto",
+      "name": "Traghetto",
+      "team": "enemy",
+      "structure": "ship",
+      "hp": 104,
+      "x": 510,
+      "y": 1100,
+      "motion": {
+        "x": 2060,
+        "y": 650,
+        "speed": 240,
+        "arrivalRadius": 30,
+        "waypoints": [
+          {
+            "x": 1260,
+            "y": 1100
+          }
+        ]
+      },
+      "image": {
+        "src": "content/grafica/nave.svg",
+        "width": 120,
+        "height": 45,
+        "rotation": 0
+      }
+    }
+  ],
+  "terrainLayout": {
+    "type": "coast_left",
+    "coastX": 300,
+    "landName": "Sicilia",
+    "east": {
+      "coastX": 620,
+      "bay": {
+        "centerY": 650,
+        "halfWidth": 230,
+        "depth": 200,
+        "headlands": [
+          {
+            "y": 1000,
+            "width": 150,
+            "projection": -110
+          }
+        ]
+      },
+      "portY": 650
+    }
+  },
+  "islands": [],
+  "windStreams": [],
+  "reinforcements": [],
+  "gridRotation": 15,
+  "aircraftStyle": "chart",
+  "abilityLimits": {
+    "spitfire": [
+      "tight_turn",
+      "turbo"
+    ],
+    "b25": [
+      "evade",
+      "repair"
+    ]
+  },
+  "enemyAbilityLimits": {
+    "bf109": [
+      "overdrive"
+    ],
+    "bf110": [
+      "gas"
+    ]
+  },
+  "tacticalTip": "Il traghetto parte da ovest e piega verso la seconda insenatura. Porta i B-25 davanti alla nave lungo la linea tratteggiata. Il rilascio è automatico.",
+  "turnSound": "flyby",
+  "radio": [
+    {
+      "turn": 2,
+      "call": "MARTELLO 1",
+      "text": "Traghetto in vista. La scorta sta arrivando: scegliete il vostro bersaglio."
+    },
+    {
+      "turn": 4,
+      "call": "NAVIGATORE",
+      "text": "Il traghetto accosta verso la seconda insenatura. Il molo è davanti a lui."
+    }
+  ]
+}

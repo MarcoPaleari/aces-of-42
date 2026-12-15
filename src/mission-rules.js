@@ -8,6 +8,13 @@ var MissionRules = (() => {
     const result=team=>team==='player'?'victory':'defeat';
     const other=team=>team==='player'?'enemy':'player';
     const idsAlive=ids=>(ids||[]).some(id=>planes.some(p=>p.id===id&&p.alive));
+    if(o.type==='survive'){
+      const defenders=planes.some(p=>p.alive&&p.team===o.defenderTeam&&o.survivorIds.includes(p.id));
+      if(!defenders)return result(other(o.defenderTeam));
+      const attackers=other(o.defenderTeam);
+      if(s.turn>=o.limitTurn||(!planes.some(p=>p.alive&&p.team===attackers)&&!pending(s,attackers)))return result(o.defenderTeam);
+      return null;
+    }
     if(o.type==='raid'){
       if(!structure||!structure.alive)return result(o.attackerTeam);
       if(!idsAlive(o.bomberIds)&&!(s.pendingReinforcements||[]).some(w=>w.team===o.attackerTeam&&(w.fleet||[]).some(p=>(o.bomberIds||[]).includes(p.id))))return result(other(o.attackerTeam));

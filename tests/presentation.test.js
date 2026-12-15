@@ -6,9 +6,9 @@ import vm from 'node:vm';
 const context={Path2D: class {constructor(path){this.path=path;}}};
 vm.runInNewContext(readFileSync('src/coastal-plan.js','utf8'),context);
 vm.runInNewContext(readFileSync('src/presentation.js','utf8'),context);
-test('all campaign fleets through III-1 use the shared miniature set',()=>{
- const missions=loadContent().campaign.slice(1,12);
- assert.equal(missions.length,11);
+test('all campaign fleets through III-5 use the shared miniature set',()=>{
+ const missions=loadContent().campaign.slice(1,16);
+ assert.equal(missions.length,15);
  for(const m of missions){
    for(const p of [...m.playerFleet,...m.enemyFleet]){
      assert.ok(m.aircraftImages[p.planeClass]?.src,m.title+' '+p.planeClass);

@@ -1,0 +1,170 @@
+{
+  "id": "atto3-squadriglia",
+  "title": "III-5. Risponde la squadriglia",
+  "sectorTag": "ATTO III • 1944 • COSTA LAZIALE",
+  "aircraftSet": "painted",
+  "biome": "ocean",
+  "visualTheme": "painted",
+  "history": "Nel 1944 la guerra aerea accompagna la campagna alleata lungo la costa laziale. La baia, gli equipaggi e l’episodio raccontati qui sono di fantasia.",
+  "story": "«Sono sulla nostra coda!» Due Spitfire sbucano sopra la baia con tre caccia alle calcagna. La radio gracchia: «Qui Gabbiano, arriviamo con la scorta. Resistete sei turni!» Restare insieme offre copertura reciproca; separarsi può dividere gli inseguitori.",
+  "objective": {
+    "type": "survive",
+    "label": "Mantieni in volo almeno un disperso fino alla fine del turno 6",
+    "defenderTeam": "player",
+    "survivorIds": [
+      "p1",
+      "p2"
+    ],
+    "limitTurn": 6,
+    "finishOnSuccess": true,
+    "successCall": "GABBIANO: Scorta in vista! Vi abbiamo trovati. A tutti i superstiti: rispondete all’appello, si torna insieme."
+  },
+  "axisBriefing": {
+    "label": "Abbatti entrambi i dispersi prima dell’arrivo della scorta",
+    "story": "Due Spitfire fuggono sopra la baia. La loro scorta è attesa alla fine del sesto turno: tre caccia sono già sulle loro tracce. Concentratevi su un bersaglio o dividetevi per chiudere entrambe le vie.",
+    "tacticalTip": "Abbatti entrambi i velivoli iniziali entro la fine del turno 6, prima che la scorta possa ricongiungersi.",
+    "stars": [
+      {
+        "type": "max_turn",
+        "max": 5,
+        "label": "Concludi entro il turno 5"
+      },
+      {
+        "type": "max_losses",
+        "max": 1,
+        "label": "Al massimo una perdita"
+      }
+    ],
+    "radio": [
+      {
+        "turn": 2,
+        "call": "FALCO 1",
+        "text": "Due bersagli davanti, sopra la baia. Non lasciamoli separare senza seguirli."
+      },
+      {
+        "turn": 4,
+        "call": "FALCO 2",
+        "text": "La loro scorta si avvicina. Dobbiamo fermarli prima del ricongiungimento."
+      }
+    ]
+  },
+  "stars": [
+    {
+      "type": "max_losses",
+      "max": 0,
+      "label": "Entrambi i dispersi salvi"
+    },
+    {
+      "type": "max_turn",
+      "max": 5,
+      "label": "Elimina gli inseguitori entro il turno 5"
+    }
+  ],
+  "playerFleet": [
+    {
+      "id": "p1",
+      "name": "Rondine 1",
+      "planeClass": "spitfire",
+      "dx": 100,
+      "dy": -140,
+      "angle": 3.141593
+    },
+    {
+      "id": "p2",
+      "name": "Rondine 2",
+      "planeClass": "spitfire",
+      "dx": 230,
+      "dy": 150,
+      "angle": 3.141593
+    }
+  ],
+  "enemyFleet": [
+    {
+      "id": "e1",
+      "name": "Falco 1",
+      "planeClass": "bf109",
+      "dx": 450,
+      "dy": -130,
+      "angle": 3.141593
+    },
+    {
+      "id": "e2",
+      "name": "Falco 2",
+      "planeClass": "bf109",
+      "dx": 580,
+      "dy": 100,
+      "angle": 3.141593
+    },
+    {
+      "id": "e3",
+      "name": "Falco 3",
+      "planeClass": "bf109",
+      "dx": 650,
+      "dy": -310,
+      "angle": 3.141593
+    }
+  ],
+  "groundUnits": [],
+  "terrainLayout": {
+    "type": "coast_left",
+    "coastX": 650,
+    "landName": "Costa laziale",
+    "bay": {
+      "centerY": 960,
+      "halfWidth": 300,
+      "depth": 240,
+      "headlands": [
+        {
+          "y": 570,
+          "width": 180,
+          "projection": 100
+        },
+        {
+          "y": 1350,
+          "width": 180,
+          "projection": 100
+        }
+      ]
+    }
+  },
+  "islands": [],
+  "windStreams": [],
+  "reinforcements": [],
+  "gridRotation": 15,
+  "aircraftStyle": "chart",
+  "abilityLimits": {
+    "spitfire": [
+      "tight_turn",
+      "turbo"
+    ]
+  },
+  "enemyAbilityLimits": {
+    "bf109": [
+      "overdrive",
+      "turbo"
+    ]
+  },
+  "mapSize": {
+    "width": 2560,
+    "height": 1920
+  },
+  "tacticalTip": "Resisti fino alla fine del turno 6 con almeno uno dei due dispersi. Puoi restare in coppia o separarti per dividere gli inseguitori.",
+  "turnSound": "flyby",
+  "radio": [
+    {
+      "turn": 2,
+      "call": "RONDINE 2",
+      "text": "Li ho alle spalle! Restiamo vicini o li attiriamo su rotte diverse?"
+    },
+    {
+      "turn": 4,
+      "call": "GABBIANO",
+      "text": "Vi riceviamo. La scorta arriva alla fine del sesto turno: tenete duro."
+    },
+    {
+      "turn": 5,
+      "call": "RONDINE 1",
+      "text": "Penultimo giro. Gabbiano, aspettiamo la vostra chiamata!"
+    }
+  ]
+}

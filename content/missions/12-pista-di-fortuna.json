@@ -1,0 +1,194 @@
+{
+  "id": "atto3-pista",
+  "title": "III-3. Pista di fortuna",
+  "sectorTag": "ATTO III • 1943–1944 • ITALIA",
+  "aircraftSet": "painted",
+  "biome": "land",
+  "visualTheme": "painted",
+  "history": "Nella campagna d’Italia le forze aeree operarono anche da aeroporti avanzati. La pista, gli equipaggi e gli episodi raccontati qui sono di fantasia.",
+  "story": "Tra i filari degli agrumeti la pista taglia i campi in diagonale. «Due gruppi in avvicinamento, da lati opposti!» La pattuglia è già in volo: dividere la formazione o tenere una coppia pronta a intervenire?",
+  "objective": {
+    "type": "raid",
+    "label": "Salva la pista fermando i bombardieri",
+    "targetId": "base",
+    "attackerTeam": "enemy",
+    "bomberIds": [
+      "b1",
+      "b2"
+    ],
+    "finishOnSuccess": true
+  },
+  "axisBriefing": {
+    "label": "Rendi inutilizzabile la pista",
+    "story": "La pista attraversa gli agrumeti. Due gruppi sono già in avvicinamento da lati opposti: la scorta può proteggerli entrambi o concentrarsi per aprire un varco.",
+    "tacticalTip": "I due bombardieri arrivano da direzioni opposte nella stessa ondata. Proteggili e portali sulla pista.",
+    "stars": [
+      {
+        "type": "max_turn",
+        "max": 5,
+        "label": "Concludi entro il turno 5"
+      },
+      {
+        "type": "max_losses",
+        "max": 1,
+        "label": "Al massimo una perdita"
+      }
+    ],
+    "radio": [
+      {
+        "turn": 2,
+        "call": "FALCO 1",
+        "text": "Pista in vista fra i filari. L’altro gruppo arriva dal lato opposto."
+      },
+      {
+        "turn": 4,
+        "call": "FALCO 2",
+        "text": "Gli intercettori si muovono. Apriteci un varco!"
+      }
+    ]
+  },
+  "stars": [
+    {
+      "type": "structure_health",
+      "targetId": "base",
+      "minPercent": 70,
+      "label": "Pista con almeno il 70% di integrità"
+    },
+    {
+      "type": "max_losses",
+      "max": 1,
+      "label": "Al massimo una perdita"
+    }
+  ],
+  "playerFleet": [
+    {
+      "id": "p1",
+      "name": "Gabbiano 1",
+      "planeClass": "spitfire",
+      "dx": -347.2,
+      "dy": -220,
+      "angle": 3.141593
+    },
+    {
+      "id": "p2",
+      "name": "Gabbiano 2",
+      "planeClass": "spitfire",
+      "dx": -991,
+      "dy": -390,
+      "angle": 0
+    },
+    {
+      "id": "p3",
+      "name": "Rondine 1",
+      "planeClass": "hurricane",
+      "dx": 347.2,
+      "dy": 220,
+      "angle": 0
+    },
+    {
+      "id": "p4",
+      "name": "Rondine 2",
+      "planeClass": "hurricane",
+      "dx": 210.8,
+      "dy": 80,
+      "angle": 0
+    }
+  ],
+  "enemyFleet": [
+    {
+      "id": "b1",
+      "name": "Falco 1",
+      "planeClass": "ju88",
+      "dx": -816.4999999999999,
+      "dy": -390.99999999999994,
+      "angle": 0.45
+    },
+    {
+      "id": "e1",
+      "name": "Scorta 1",
+      "planeClass": "bf109",
+      "dx": -600,
+      "dy": 88.2,
+      "angle": 0.45
+    },
+    {
+      "id": "b2",
+      "name": "Falco 2",
+      "planeClass": "ju88",
+      "dx": 816.4999999999999,
+      "dy": 390.99999999999994,
+      "angle": 3.59
+    },
+    {
+      "id": "e2",
+      "name": "Scorta 2",
+      "planeClass": "bf109",
+      "dx": 600,
+      "dy": -88.2,
+      "angle": 3.59
+    }
+  ],
+  "groundUnits": [
+    {
+      "id": "base",
+      "name": "Pista",
+      "team": "player",
+      "structure": "airfield",
+      "x": 1280,
+      "y": 960,
+      "runwayAngle": -0.48,
+      "hp": 105
+    }
+  ],
+  "terrainLayout": {
+    "type": "inland_plain",
+    "landName": "Campagna italiana",
+    "flatAreas": [
+      {
+        "x": 1280,
+        "y": 960,
+        "radius": 180,
+        "transition": 150
+      }
+    ],
+    "orchards": true
+  },
+  "islands": [],
+  "windStreams": [],
+  "reinforcements": [],
+  "gridRotation": 15,
+  "aircraftStyle": "chart",
+  "abilityLimits": {
+    "spitfire": [
+      "tight_turn",
+      "turbo"
+    ],
+    "hurricane": [
+      "overdrive"
+    ]
+  },
+  "enemyAbilityLimits": {
+    "bf109": [
+      "overdrive",
+      "turbo"
+    ],
+    "ju88": [
+      "repair",
+      "evade"
+    ]
+  },
+  "tacticalTip": "I bombardieri convergono sulla pista da due lati opposti. Intercettali entrambi prima che sgancino.",
+  "turnSound": "flyby",
+  "radio": [
+    {
+      "turn": 2,
+      "call": "TORRE",
+      "text": "Due gruppi confermati, uno per ciascun accesso. La pista è fra voi."
+    },
+    {
+      "turn": 4,
+      "call": "GABBIANO 1",
+      "text": "Occhi su entrambi i lati: basta un bombardiere per colpire la pista."
+    }
+  ]
+}

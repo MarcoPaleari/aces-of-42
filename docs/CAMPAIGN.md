@@ -1,6 +1,6 @@
 # Campagna di Aces of ’42
 
-Il piano comprende **20 missioni in quattro atti**, cinque per atto. Sono disponibili le prime dieci e una prima versione di III-1, con prospettive Alleati e Asse; III-1 è in collaudo. La Scuola di volo è separata. I cinque scenari «Prova» appartengono al laboratorio.
+Il piano comprende **20 missioni in quattro atti**, cinque per atto. Sono giocabili le prime quindici su entrambi i fronti. La Scuola di volo è separata. I cinque scenari «Prova» appartengono al laboratorio.
 
 ## Atti e obiettivi attuali
 
@@ -20,7 +20,15 @@ Il piano comprende **20 missioni in quattro atti**, cinque per atto. Sono dispon
 | 4. Nuove insegne | Proteggere lo sbarco | Distruggere la zona di sbarco |
 | 5. Tempesta sul porto | Difendere il porto eliminando i bombardieri | Distruggere il porto |
 
-Le [dieci schede degli atti III e IV](atti-iii-iv.md) propongono Italia ed Europa continentale. III-1 è in collaudo; le altre sono in progettazione. La numerazione di campagna va da 11 a 20, senza contare la Scuola di volo.
+| III · Oltre lo Stretto (1943–44) | Alleati | Asse |
+|---|---|---|
+| 11. Una voce sul mare | Riportare almeno un disperso al punto d’incontro | Fermare i due dispersi |
+| 12. L’ultimo traghetto | Fermare il traghetto prima dell’approdo | Scortarlo fino al porto o eliminare gli attaccanti |
+| 13. Pista di fortuna | Salvare la pista dai due gruppi | Distruggere la pista |
+| 14. Il valico | Bloccare le due vie di fuga | Portare almeno un velivolo al cerchio ovest |
+| 15. Risponde la squadriglia | Tenere in volo un disperso fino a fine turno 6 o eliminare gli inseguitori | Fermare i dispersi prima dell’arrivo della scorta |
+
+Le [schede di progetto](atti-iii-iv.md) descrivono anche le missioni 16–20, ancora da realizzare.
 
 Per II-3 si possono [confrontare la carta A e la planimetria giocabile](../malta.html). La costa, le profondità e la città sono interpretazioni grafiche. La carta occupa le stesse coordinate del mondo di gioco, da (0, 0) a (2560, 1920).
 
@@ -50,3 +58,14 @@ Il testo distingue il convoglio storico dalle tre navi della missione di fantasi
 «Una voce sul mare» si sblocca dopo II-5. Nel collaudo offline in Chrome su Veterano, con semi 42, 73 e 125, il primo contatto avviene al turno 1 e la partita finisce tra i turni 4 e 6. Per gli Alleati la rotta diretta vince 3 volte su 3 e il ricongiungimento iniziale 2 su 3. Per l’Asse l’inseguimento separato vince 3 volte su 3 e concentrare entrambi su Gabbiano 1 perde 3 volte su 3. Sono dodici simulazioni con ordini programmati, senza uso delle azioni speciali da parte del giocatore. Il bilanciamento resta da valutare con giocatori. Il punto d’incontro conta solo se almeno un disperso è vivo alla fine del turno. Se l’ultimo viene abbattuto dopo l’arrivo nello stesso turno, prevale l’Asse. La costa e la città sono interpretazioni grafiche, non una carta geografica esatta. La radio e gli equipaggi sono di fantasia.
 
 Il contesto di luglio 1943 si basa sul [resoconto RAF della campagna siciliana](https://www.raf.mod.uk/what-we-do/our-history/air-historical-branch/second-world-war-campaign-narratives/sicilian-campaign-june-august-1943/#page=43), che documenta gli Spitfire basati a Malta per Husky, e sullo [studio RAF sulla difesa degli aeroporti](https://www.raf.mod.uk/what-we-do/our-history/air-historical-branch/second-world-war-thematic-studies/ground-based-air-defences/#page=82), che registra Bf 109 sull'isola dopo lo sbarco.
+
+### Verifiche delle missioni 12–15
+
+In Chrome da file, senza rete, sono state provate rotte programmate con le due prospettive. Esempi di esiti osservati durante il collaudo a difficoltà Veterano.
+
+- **12**. La curva cambia quale rotta raggiunge la nave. Con il seme 42 gli Alleati possono vincere al turno 2 anticipando la nave. Un passaggio mancato ha lasciato arrivare il traghetto al turno 7. Il test di percorso controlla le due rive a ogni passo.
+- **13**. Con il seme 73 gli Alleati hanno salvato la pista al turno 8 dividendosi, mentre concentrandosi sul gruppo nord hanno perso al turno 12. Per l’Asse si sono osservate vittorie ai turni 5 e 6. La durata può superare i 4–6 turni previsti.
+- **14**. Inseguimento separato e concentrato hanno prodotto esiti opposti con seme 42. Il passaggio dei due fuggitivi su corridoi diversi è stato provato fino all’uscita. La partita può chiudersi già al secondo turno.
+- **15**. Con seme 125 sono state osservate sia la resistenza al turno 6 sia una vittoria anticipata degli inseguitori al turno 3. La scorta chiude l’episodio via radio. Le stelle del riepilogo sono i migliori punteggi per il fronte selezionato.
+
+I test della progressione iniettano eventi conclusivi per controllare sblocchi, appello e punteggi dal capitolo precedente al termine del terzo atto. Le prove su schermo stretto sono simulazioni. Restano da valutare giocabilità e difficoltà con persone e dispositivi fisici.

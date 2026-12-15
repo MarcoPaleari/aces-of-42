@@ -17,6 +17,7 @@ function planEnemyTurnsTeam() {
     // Compare both game pieces at the same fraction of each projected turn.
     function shipAt(t){
       if(!ship?.motion)return ship;
+      if(ship.motion.waypoints?.length)return {...ship,...Act2World.project(ship,depth+t)};
       const dx=ship.motion.x-ship.x,dy=ship.motion.y-ship.y,d=Math.hypot(dx,dy);
       const f=d ? Math.min(1,ship.motion.speed*(depth+t)/d) : 0;
       return {...ship,x:ship.x+dx*f,y:ship.y+dy*f};
@@ -69,8 +70,17 @@ function planEnemyTurnsTeam() {
             else {score-=d*.12;if(Weapons.select(projected,weapons,predicted,[target],hasClearLineOfSight).some(hit=>hit.kind==='ground'))score+=140;}
           }
         }
+        if(objective?.type==='survive'&&objective.defenderTeam==='enemy'&&opponents.length){
+          const nearest=Math.min(...opponents.map(p=>dist(plan.endX,plan.endY,p.x,p.y)));
+          score+=Math.min(nearest,650)*.45;
+        }
         if(objective?.type==='escape'&&objective.attackerTeam==='enemy'&&(objective.bomberIds||[]).includes(enemy.id)){
-          const d=dist(plan.endX,plan.endY,objective.exit.x,objective.exit.y);score-=d*1.1;if(d<objective.exit.radius)score+=2000;
+          const exit=objective.exit;
+          const pass=state.terrainLayout?.valley?.[objective.bomberIds.indexOf(enemy.id)];
+          const goal=pass && enemy.x>pass.x+80 ? pass : exit;
+          const d=dist(plan.endX,plan.endY,goal.x,goal.y);
+          score-=d*1.1;
+          if(goal===exit && d<exit.radius)score+=2000;
         }
         if(objective?.type==='pursuit'&&objective.runnerTeam==='enemy'&&(objective.runnerIds||[]).includes(enemy.id)&&opponents.length){
           const nearest=Math.min(...opponents.map(p=>dist(plan.endX,plan.endY,p.x,p.y)));score+=Math.min(nearest,900)*.25;if(objective.rendezvous&&!enemy.reachedRendezvous)score-=dist(plan.endX,plan.endY,objective.rendezvous.x,objective.rendezvous.y)*.65;

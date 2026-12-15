@@ -96,7 +96,7 @@ test('a completed campaign allows replay without advancing into the laboratory',
  assert.match(nodes.campaignPlay.textContent,/Rigioca/);
  nodes.campaignPlay.onclick();
  assert.equal(vm.runInContext('state.currentMissionKey',context),'1');
- assert.equal(vm.runInContext('CampaignMenu.hasNext(11)',context),false);
+ assert.equal(vm.runInContext('CampaignMenu.hasNext(CAMPAIGN_MISSIONS.findLastIndex(m=>!m.isTestScenario))',context),false);
  assert.deepEqual(JSON.parse(saved[starsKey]),{...scores});
 });
 
@@ -129,4 +129,45 @@ test('III-1 event radio waits for acknowledgement before resolving arrival',()=>
  assert.equal(run('state.phase'),'radio');assert.equal(nodes.radioModal.hidden,false);assert.equal(nodes.radioTitle.textContent,'GABBIANO');
  nodes.radioContinue.onclick();assert.equal(nodes.radioTitle.textContent,'SCORTA');nodes.radioContinue.onclick();
  assert.equal(nodes.radioModal.hidden,true);assert.ok(['victory_choice','gameover'].includes(run('state.phase')));
+});
+
+for(const front of ['allied','axis'])test('Act III sequential unlock, radio and chapter total • '+front,()=>{
+ const {context,nodes}=startGame({[starsKey]:JSON.stringify({'atto2-fuga':2})});
+ const run=code=>vm.runInContext(code,context);
+ nodes.frontSelect.value=front;nodes.frontSelect.onchange();
+ run("CampaignMenu.launch('11')");
+ for(let i=11;i<=15;i++){
+   assert.equal(run('state.currentMissionKey'),String(i));
+   assert.equal(run('state.currentMissionData.front'),front);
+   assert.equal(run('CampaignMenu.hasNext('+i+')'),false);
+   // Inject terminal events to exercise progression independently from player choices.
+   run(`(()=>{
+     const o=state.currentObjective,allied=state.currentMissionData.front==='allied';
+     if(o.type==='pursuit'){
+       const group=state.planes.filter(p=>o.runnerIds.includes(p.id));
+       if(allied)group[0].reachedRendezvous=true;else group.forEach(p=>p.alive=false);
+     }else if(o.type==='convoy'){
+       const ship=state.groundUnits.find(g=>g.id===o.targetId);
+       if(allied)ship.alive=false;else ship.arrived=true;
+     }else if(o.type==='raid'){
+       if(allied)state.planes.filter(p=>o.bomberIds.includes(p.id)).forEach(p=>p.alive=false);
+       else state.groundUnits.find(g=>g.id===o.targetId).alive=false;
+     }else if(o.type==='escape'){
+       const group=state.planes.filter(p=>o.bomberIds.includes(p.id));
+       if(allied)group.forEach(p=>p.alive=false);else group[0].escaped=true;
+     }else{
+       state.turn=o.limitTurn;
+       if(!allied)state.planes.filter(p=>o.survivorIds.includes(p.id)).forEach(p=>p.alive=false);
+     }
+     MissionRuntime.finish();
+   })()`);
+   if(i===15)assert.equal(nodes.radioTitle.textContent,'APPELLO FINALE');
+   for(let j=0;j<4&&run("state.phase==='radio'");j++)nodes.radioContinue.onclick();
+   assert.equal(run('state.victoryLocked'),true);
+   assert.equal(run('CampaignMenu.hasNext('+i+')'),i<15);
+   if(i<15)nodes.nextMissionBtn.onclick();
+ }
+ assert.match(nodes.gameOverTitle.textContent,/Atto completato/);
+ assert.match(nodes.gameOverDesc.textContent,/su 15 stelle/);
+ assert.equal(run("CHAPTERS[2].missions.length"),5);
 });

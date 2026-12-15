@@ -2265,6 +2265,11 @@ var MiniMap=(()=>{
    for(let yy=0;yy<=height;yy+=60){const coast=left?shoreX(yy,layout):(layout.coastX||1560)+Math.sin(yy*.006+1.2)*48+Math.cos(yy*.014)*22;ctx.lineTo(px(coast),py(yy));}
    ctx.lineTo(edge,y+h);ctx.closePath();ctx.fillStyle='#a5af8b';ctx.fill();ctx.strokeStyle='#6b7058';ctx.lineWidth=1;ctx.stroke();
   }
+  if(layout?.east){
+   ctx.beginPath();ctx.moveTo(x+w,y);
+   for(let yy=0;yy<=height;yy+=20)ctx.lineTo(px(width-shoreX(yy,layout.east)),py(yy));
+   ctx.lineTo(x+w,y+h);ctx.closePath();ctx.fillStyle='#a5af8b';ctx.fill();
+  }
   for(const island of islands||[]){
    ctx.beginPath();
    if(island.landRidge&&island.peakPoly?.length){island.peakPoly.forEach((p,i)=>i?ctx.lineTo(px(p.x),py(p.y)):ctx.moveTo(px(p.x),py(p.y)));}
@@ -2272,7 +2277,7 @@ var MiniMap=(()=>{
    ctx.closePath();ctx.fillStyle=island.landRidge?'#747c60':'#b8b094';ctx.fill();ctx.strokeStyle='#626c58';ctx.lineWidth=.7;ctx.stroke();
   }
   for(const g of groundUnits){if(!g.alive)continue;ctx.fillStyle=g.team==='player'?'#dcebd0':'#edb0a5';ctx.fillRect(px(g.x)-2,py(g.y)-2,4,4);}
-  if(objective?.type==='pursuit'&&objective.rendezvous){const z=objective.rendezvous;ctx.strokeStyle='#ffe17c';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(px(z.x),py(z.y),Math.max(3,z.radius/width*w),0,Math.PI*2);ctx.stroke();}
+  if(objective?.rendezvous||objective?.exit){const z=objective.rendezvous||objective.exit;ctx.strokeStyle='#ffe17c';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(px(z.x),py(z.y),Math.max(3,z.radius/width*w),0,Math.PI*2);ctx.stroke();}
   ctx.restore();
  }
  return {draw,viewport};
@@ -2643,7 +2648,7 @@ var TacticalPresentation = (() => {
       // Moli, edifici e strade sono disegnati insieme alla costa dalla carta nautica.
       ctx.shadowBlur=0;
     }else if(unit.visualType==='chart_airfield'){
-      ctx.shadowBlur=0;ctx.rotate(-.16);
+      ctx.shadowBlur=0;ctx.rotate(unit.runwayAngle ?? -.16);
       // Pista, raccordi, piazzale, hangar e strada d'accesso formano un unico aerodromo.
       ctx.fillStyle='#8d9878';ctx.strokeStyle='#6b745e';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-145,-66);ctx.lineTo(130,-66);ctx.lineTo(145,55);ctx.lineTo(-145,55);ctx.closePath();ctx.fill();ctx.stroke();
       ctx.strokeStyle='#a69f87';ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(-140,80);ctx.lineTo(-85,48);ctx.lineTo(100,48);ctx.lineTo(120,14);ctx.stroke();
@@ -3058,6 +3063,13 @@ var MissionRules = (() => {
     const result=team=>team==='player'?'victory':'defeat';
     const other=team=>team==='player'?'enemy':'player';
     const idsAlive=ids=>(ids||[]).some(id=>planes.some(p=>p.id===id&&p.alive));
+    if(o.type==='survive'){
+      const defenders=planes.some(p=>p.alive&&p.team===o.defenderTeam&&o.survivorIds.includes(p.id));
+      if(!defenders)return result(other(o.defenderTeam));
+      const attackers=other(o.defenderTeam);
+      if(s.turn>=o.limitTurn||(!planes.some(p=>p.alive&&p.team===attackers)&&!pending(s,attackers)))return result(o.defenderTeam);
+      return null;
+    }
     if(o.type==='raid'){
       if(!structure||!structure.alive)return result(o.attackerTeam);
       if(!idsAlive(o.bomberIds)&&!(s.pendingReinforcements||[]).some(w=>w.team===o.attackerTeam&&(w.fleet||[]).some(p=>(o.bomberIds||[]).includes(p.id))))return result(other(o.attackerTeam));
@@ -3146,12 +3158,25 @@ var Act2World=(()=>{
   g.heading=Math.atan2(tangent('y'),tangent('x'));
   g.docked=t===1;
  }
+ // Un solo calcolo per moto, previsione e rotta mostrata sulla carta.
+ function project(g,turns){
+  const m=g.motion,points=m.waypoints||[];
+  let {x,y,heading}=g,leg=g.leg||0,left=m.speed*turns;
+  while(leg<=points.length){
+   const next=points[leg]||m,dx=next.x-x,dy=next.y-y,d=Math.hypot(dx,dy);
+   if(d>0)heading=Math.atan2(dy,dx);
+   if(d>left){x+=dx*left/d;y+=dy*left/d;break;}
+   x=next.x;y=next.y;left-=d;
+   if(leg===points.length)break;
+   leg++;
+  }
+  return {x,y,leg,heading,arrived:leg===points.length&&Math.hypot(m.x-x,m.y-y)<=(m.arrivalRadius??8)};
+ }
  function step(seconds,turnFraction){
   for(const g of state.groundUnits||[]){
    if(!g.alive||!g.motion)continue;
    if(g.arrived){dock(g,turnFraction);continue;}
-   const {x,y,speed,arrivalRadius=8}=g.motion,dx=x-g.x,dy=y-g.y,d=Math.hypot(dx,dy),travel=Math.min(d,speed*turnFraction);
-   if(d>0){g.x+=dx/d*travel;g.y+=dy/d*travel;}if(Math.hypot(x-g.x,y-g.y)<=arrivalRadius)g.arrived=true;
+   Object.assign(g,project(g,turnFraction));
   }
   const o=state.currentObjective;if(o?.type==='escape')for(const p of state.planes){
    if(p.alive&&(o.bomberIds||[]).includes(p.id)&&Math.hypot(p.x-o.exit.x,p.y-o.exit.y)<=o.exit.radius){p.escaped=true;p.alive=false;}
@@ -3177,15 +3202,14 @@ var Act2World=(()=>{
    const ship=(state.groundUnits||[]).find(g=>g.id===o.targetId);
    if(ship?.motion&&!ship.arrived&&ship.alive){
     const scale=state.currentMissionData?.visualTheme==='painted'?1/state.camera.zoom:1;
-    const d=ship.motion;ctx.beginPath();ctx.setLineDash([8*scale,7*scale]);ctx.moveTo(ship.x,ship.y);ctx.lineTo(d.x,d.y);ctx.strokeStyle='rgba(255,235,184,.8)';ctx.lineWidth=1.8*scale;ctx.stroke();
+    const d=ship.motion;ctx.beginPath();ctx.setLineDash([8*scale,7*scale]);ctx.moveTo(ship.x,ship.y);for(const point of (d.waypoints||[]).slice(ship.leg||0))ctx.lineTo(point.x,point.y);ctx.lineTo(d.x,d.y);ctx.strokeStyle='rgba(255,235,184,.8)';ctx.lineWidth=1.8*scale;ctx.stroke();
     ctx.beginPath();ctx.arc(d.x,d.y,d.arrivalRadius||8,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.font='bold '+Math.max(16,12*scale)+'px Inter, sans-serif';ctx.fillStyle='#f2e3b4';ctx.textAlign='center';ctx.fillText('PORTO',d.x,d.y-40-7*scale);
    }
   }
-  if(o?.type==='pursuit'&&o.rendezvous){const z=o.rendezvous,scale=1/state.camera.zoom;ctx.beginPath();ctx.arc(z.x,z.y,z.radius,0,Math.PI*2);ctx.setLineDash([12*scale,8*scale]);ctx.strokeStyle='#e3c88a';ctx.lineWidth=3*scale;ctx.stroke();ctx.setLineDash([]);ctx.font='bold '+Math.max(20,14*scale)+'px sans-serif';ctx.fillStyle='#f2e3b4';ctx.textAlign='center';ctx.fillText(z.label||'USCITA',z.x,z.y-z.radius-12*scale);}
-  if(o?.type==='escape'&&o.exit){ctx.beginPath();ctx.arc(o.exit.x,o.exit.y,o.exit.radius,0,Math.PI*2);ctx.setLineDash([12,8]);ctx.strokeStyle='#e3c88a';ctx.lineWidth=3;ctx.stroke();ctx.setLineDash([]);ctx.font='bold 16px sans-serif';ctx.fillStyle='#f2e3b4';ctx.textAlign='center';ctx.fillText('USCITA',o.exit.x,o.exit.y-o.exit.radius-12);}
+  if(o?.rendezvous||o?.exit){const z=o.rendezvous||o.exit,scale=1/state.camera.zoom;ctx.beginPath();ctx.arc(z.x,z.y,z.radius,0,Math.PI*2);ctx.setLineDash([12*scale,8*scale]);ctx.strokeStyle='#e3c88a';ctx.lineWidth=3*scale;ctx.stroke();ctx.setLineDash([]);ctx.font='bold '+Math.max(20,14*scale)+'px sans-serif';ctx.fillStyle='#f2e3b4';ctx.textAlign='center';ctx.fillText(z.label||'USCITA',z.x,z.y-z.radius-12*scale);}
   ctx.restore();
  }
- return {step,draw};
+ return {step,draw,project};
 })();
 
 /* Ciclo di missione, messaggi di rinforzo e risultato persistente. */
@@ -3287,9 +3311,19 @@ var MissionRuntime = (() => {
     document.getElementById('gameOverTitle').textContent=choice?'Obiettivo completato!':'Vittoria confermata';
     if(state.currentObjective?.type==='pursuit'&&state.currentObjective.rendezvous&&state.currentObjective.runnerTeam==='player')document.getElementById('gameOverTitle').textContent=choice?'Uscita raggiunta!':'Fuga riuscita';
     if(state.currentObjective?.type==='pursuit'&&state.currentObjective.rendezvous?.kind==='meeting'&&state.currentObjective.runnerTeam==='player')document.getElementById('gameOverTitle').textContent='Ricongiungimento riuscito';
-    if(state.currentObjective?.type==='convoy'&&state.groundUnits?.find(g=>g.id===state.currentObjective.targetId)?.arrived)document.getElementById('gameOverTitle').textContent='La petroliera è arrivata in porto';
+    if(state.currentObjective?.type==='convoy'&&state.groundUnits?.find(g=>g.id===state.currentObjective.targetId)?.arrived)document.getElementById('gameOverTitle').textContent=state.currentObjective.arrivalText||'La petroliera è arrivata in porto';
     const stars=document.getElementById('victoryStars');stars.hidden=false;stars.setAttribute('aria-label',`${state.victoryStars} stelle su 3`);stars.innerHTML=Array.from({length:3},(_,i)=>`<span class="${i<state.victoryStars?'earned':'empty'}" aria-hidden="true">★</span>`).join('');
     document.getElementById('gameOverDesc').textContent=choice?'Scegli la prossima missione oppure continua a combattere.':'Obiettivo completato.';
+    if(state.currentObjective?.type==='survive'){
+      const m=state.currentMissionData;
+      const chapter=CHAPTERS.find(c=>c.missions.at(-1)===m.id);
+      if(chapter){
+        const entries=CAMPAIGN_MISSIONS.filter(a=>chapter.missions.includes(a.id));
+        const total=entries.reduce((sum,a)=>sum+best(a,m.front),0);
+        document.getElementById('gameOverTitle').textContent=chapter.title+' · Atto completato';
+        document.getElementById('gameOverDesc').textContent=(m.front==='axis'?'Asse':'Alleati')+' · '+total+' su '+entries.length*3+' stelle nell’atto';
+      }
+    }
     controls(choice);document.getElementById('finishAfterVictory').hidden=true;updateHUD();
   }
   function advance(){
@@ -3316,11 +3350,24 @@ var MissionRuntime = (() => {
       advance();return;
     }
     const outcome=MissionRules.outcome(state);
+    const o=state.currentObjective;
+    if(outcome && o?.type==='survive' && !announced.has('final')){
+      const held=(outcome==='victory')===(o.defenderTeam==='player');
+      const count=state.planes.filter(p=>p.alive&&o.survivorIds.includes(p.id)).length;
+      const text=o.defenderTeam==='player'
+        ? held ? (state.turn>=o.limitTurn ? o.successCall : 'Cielo libero. La pattuglia può rientrare.')
+               : 'Nessuna risposta dalla pattuglia. Chiudiamo il collegamento.'
+        : held ? 'La pattuglia avversaria è fuori portata. Rientrate alla base.'
+               : 'Settore libero. Falco, rientrate alla base.';
+      announced.add('final');
+      radioQueue.push({call:'APPELLO FINALE',text:text+' Dispersi ancora in volo: '+count+' su '+o.survivorIds.length+'.'});
+      pendingFinish=true;state.phase='radio';showRadio();return;
+    }
     if(outcome==='defeat'){document.getElementById('victoryStars').hidden=true;state.phase='gameover';showGameOverModal(false,state.planes.filter(p=>p.team==='player'&&p.alive).length);if(state.currentObjective?.type==='pursuit'&&state.currentObjective.runnerTeam==='enemy'&&state.planes.some(p=>p.alive&&p.reachedRendezvous))document.getElementById('gameOverTitle').textContent=state.currentObjective.rendezvous?.kind==='meeting'?'Il nemico ha raggiunto il punto d’incontro':'Il nemico ha raggiunto l’uscita';controls(false);updateHUD();return;}
     if(outcome==='victory'){
       state.victoryLocked=true;state.victoryStars=MissionRules.stars(state,state.currentMissionData?.stars||[],state.currentMissionData?.cumulativeStars===true);saveBest();
       const remaining=state.planes.some(p=>p.team==='enemy'&&p.alive)||(state.pendingReinforcements||[]).some(w=>w.team==='enemy'&&w.fleet?.length);
-      result(remaining);return;
+      result(remaining && !state.currentObjective?.finishOnSuccess);return;
     }
     advance();
   }
@@ -5257,6 +5304,11 @@ var WeaponVisuals = (() => {
         "width": 101,
         "height": 101
       },
+      "b25": {
+        "src": "content/grafica/aerei/b25.svg",
+        "width": 138,
+        "height": 138
+      },
       "p40": {
         "src": "content/grafica/aerei/p40.svg",
         "width": 101,
@@ -5409,6 +5461,11 @@ var WeaponVisuals = (() => {
         "src": "content/grafica/malta/bf109.webp",
         "width": 101,
         "height": 101
+      },
+      "b25": {
+        "src": "content/grafica/aerei/b25.svg",
+        "width": 138,
+        "height": 138
       },
       "p40": {
         "src": "content/grafica/aerei/p40.svg",
@@ -5605,6 +5662,11 @@ var WeaponVisuals = (() => {
         "src": "content/grafica/malta/bf109.webp",
         "width": 101,
         "height": 101
+      },
+      "b25": {
+        "src": "content/grafica/aerei/b25.svg",
+        "width": 138,
+        "height": 138
       },
       "p40": {
         "src": "content/grafica/aerei/p40.svg",
@@ -5857,6 +5919,11 @@ var WeaponVisuals = (() => {
         "width": 101,
         "height": 101
       },
+      "b25": {
+        "src": "content/grafica/aerei/b25.svg",
+        "width": 138,
+        "height": 138
+      },
       "p40": {
         "src": "content/grafica/aerei/p40.svg",
         "width": 101,
@@ -6050,6 +6117,11 @@ var WeaponVisuals = (() => {
         "src": "content/grafica/malta/bf109.webp",
         "width": 101,
         "height": 101
+      },
+      "b25": {
+        "src": "content/grafica/aerei/b25.svg",
+        "width": 138,
+        "height": 138
       },
       "p40": {
         "src": "content/grafica/aerei/p40.svg",
@@ -6576,6 +6648,11 @@ var WeaponVisuals = (() => {
         "width": 101,
         "height": 101
       },
+      "b25": {
+        "src": "content/grafica/aerei/b25.svg",
+        "width": 138,
+        "height": 138
+      },
       "p40": {
         "src": "content/grafica/aerei/p40.svg",
         "width": 101,
@@ -6810,6 +6887,11 @@ var WeaponVisuals = (() => {
         "src": "content/grafica/malta/bf109.webp",
         "width": 101,
         "height": 101
+      },
+      "b25": {
+        "src": "content/grafica/aerei/b25.svg",
+        "width": 138,
+        "height": 138
       },
       "p40": {
         "src": "content/grafica/aerei/p40.svg",
@@ -7068,6 +7150,11 @@ var WeaponVisuals = (() => {
         "src": "content/grafica/malta/bf109.webp",
         "width": 101,
         "height": 101
+      },
+      "b25": {
+        "src": "content/grafica/aerei/b25.svg",
+        "width": 138,
+        "height": 138
       },
       "p40": {
         "src": "content/grafica/aerei/p40.svg",
@@ -7470,6 +7557,11 @@ var WeaponVisuals = (() => {
         "width": 101,
         "height": 101
       },
+      "b25": {
+        "src": "content/grafica/aerei/b25.svg",
+        "width": 138,
+        "height": 138
+      },
       "p40": {
         "src": "content/grafica/aerei/p40.svg",
         "width": 101,
@@ -7721,6 +7813,11 @@ var WeaponVisuals = (() => {
         "src": "content/grafica/malta/bf109.webp",
         "width": 101,
         "height": 101
+      },
+      "b25": {
+        "src": "content/grafica/aerei/b25.svg",
+        "width": 138,
+        "height": 138
       },
       "p40": {
         "src": "content/grafica/aerei/p40.svg",
@@ -8092,6 +8189,11 @@ var WeaponVisuals = (() => {
         "width": 101,
         "height": 101
       },
+      "b25": {
+        "src": "content/grafica/aerei/b25.svg",
+        "width": 138,
+        "height": 138
+      },
       "p40": {
         "src": "content/grafica/aerei/p40.svg",
         "width": 101,
@@ -8289,6 +8391,930 @@ var WeaponVisuals = (() => {
         "src": "content/grafica/malta/bf109.webp",
         "width": 101,
         "height": 101
+      },
+      "b25": {
+        "src": "content/grafica/aerei/b25.svg",
+        "width": 138,
+        "height": 138
+      },
+      "p40": {
+        "src": "content/grafica/aerei/p40.svg",
+        "width": 101,
+        "height": 101
+      },
+      "bf110": {
+        "src": "content/grafica/malta/bf110.webp",
+        "width": 110,
+        "height": 110
+      }
+    }
+  },
+  {
+    "id": "atto3-traghetto",
+    "title": "III-2. L’ultimo traghetto",
+    "sectorTag": "ATTO III • AGOSTO 1943 • STRETTO DI MESSINA",
+    "aircraftSet": "painted",
+    "biome": "ocean",
+    "visualTheme": "painted",
+    "history": "Nell’agosto 1943 le forze dell’Asse evacuarono uomini e mezzi dalla Sicilia attraverso lo Stretto di Messina, mentre l’aviazione alleata attaccava i collegamenti. Equipaggi, chiamate e traversata raccontati qui sono di fantasia.",
+    "story": "«Una scia, a dritta!» Il traghetto ha già lasciato la riva. La scorta vira verso di voi; oltre il mare si aprono due insenature. Il navigatore indica la seconda: «Se tagliamo la curva possiamo arrivare prima di lui».",
+    "objective": {
+      "type": "convoy",
+      "label": "Affonda il traghetto prima dell’approdo",
+      "targetId": "traghetto",
+      "attackerTeam": "player",
+      "finishOnSuccess": true,
+      "arrivalText": "Il traghetto è in salvo"
+    },
+    "axisBriefing": {
+      "label": "Scorta il traghetto fino all’approdo o elimina gli attaccanti",
+      "story": "Il capitano del traghetto rompe il silenzio: «Siamo partiti. Punto sulla seconda insenatura». La prima coppia nemica è già sul mare. Restare accanto alla nave o anticipare gli attaccanti?",
+      "tacticalTip": "La rotta piega verso la seconda insenatura. Proteggi il traghetto fino all’approdo.",
+      "stars": [
+        {
+          "type": "structure_health",
+          "targetId": "traghetto",
+          "minPercent": 70,
+          "label": "Traghetto con almeno il 70% di integrità"
+        },
+        {
+          "type": "max_losses",
+          "max": 1,
+          "label": "Al massimo una perdita"
+        }
+      ],
+      "radio": [
+        {
+          "turn": 2,
+          "call": "PONTE · TRAGHETTO",
+          "text": "Vi vediamo sulla nostra sinistra. Gli attaccanti sono vicini."
+        },
+        {
+          "turn": 4,
+          "call": "PONTE · TRAGHETTO",
+          "text": "Accostiamo verso la seconda insenatura. Teneteli lontani dal molo."
+        }
+      ]
+    },
+    "stars": [
+      {
+        "type": "max_turn",
+        "max": 3,
+        "label": "Affonda il traghetto entro il turno 3"
+      },
+      {
+        "type": "max_losses",
+        "max": 1,
+        "label": "Al massimo una perdita"
+      }
+    ],
+    "playerFleet": [
+      {
+        "id": "p1",
+        "name": "Martello 1",
+        "planeClass": "b25",
+        "dx": -100,
+        "dy": 0,
+        "angle": 3.141592653589793
+      },
+      {
+        "id": "p2",
+        "name": "Martello 2",
+        "planeClass": "b25",
+        "dx": -100,
+        "dy": 250,
+        "angle": 3.141592653589793
+      },
+      {
+        "id": "p3",
+        "name": "Scorta",
+        "planeClass": "spitfire",
+        "dx": -120,
+        "dy": -215,
+        "angle": 3.141592653589793
+      }
+    ],
+    "enemyFleet": [
+      {
+        "id": "e1",
+        "name": "Falco 1",
+        "planeClass": "bf109",
+        "dx": -400,
+        "dy": -230,
+        "angle": 0.0015926535897929917
+      },
+      {
+        "id": "e2",
+        "name": "Falco 2",
+        "planeClass": "bf109",
+        "dx": -510,
+        "dy": 130,
+        "angle": 0.0015926535897929917
+      },
+      {
+        "id": "e3",
+        "name": "Falco 3",
+        "planeClass": "bf110",
+        "dx": -650,
+        "dy": -30,
+        "angle": 0.0015926535897929917
+      }
+    ],
+    "groundUnits": [
+      {
+        "unitType": "base",
+        "visualType": "ship",
+        "hp": 104,
+        "range": 0,
+        "damage": 0,
+        "image": {
+          "src": "content/grafica/nave.svg",
+          "width": 120,
+          "height": 45,
+          "rotation": 0
+        },
+        "id": "traghetto",
+        "name": "Traghetto",
+        "team": "enemy",
+        "structure": "ship",
+        "x": 510,
+        "y": 1100,
+        "motion": {
+          "x": 2060,
+          "y": 650,
+          "speed": 240,
+          "arrivalRadius": 30,
+          "waypoints": [
+            {
+              "x": 1260,
+              "y": 1100
+            }
+          ]
+        }
+      }
+    ],
+    "terrainLayout": {
+      "type": "coast_left",
+      "coastX": 300,
+      "landName": "Sicilia",
+      "east": {
+        "coastX": 620,
+        "bay": {
+          "centerY": 650,
+          "halfWidth": 230,
+          "depth": 200,
+          "headlands": [
+            {
+              "y": 1000,
+              "width": 150,
+              "projection": -110
+            }
+          ]
+        },
+        "portY": 650
+      }
+    },
+    "islands": [],
+    "windStreams": [],
+    "reinforcements": [],
+    "gridRotation": 15,
+    "aircraftStyle": "chart",
+    "abilityLimits": {
+      "spitfire": [
+        "tight_turn",
+        "turbo"
+      ],
+      "b25": [
+        "evade",
+        "repair"
+      ]
+    },
+    "enemyAbilityLimits": {
+      "bf109": [
+        "overdrive"
+      ],
+      "bf110": [
+        "gas"
+      ]
+    },
+    "tacticalTip": "Il traghetto parte da ovest e piega verso la seconda insenatura. Porta i B-25 davanti alla nave lungo la linea tratteggiata. Il rilascio è automatico.",
+    "turnSound": "flyby",
+    "radio": [
+      {
+        "turn": 2,
+        "call": "MARTELLO 1",
+        "text": "Traghetto in vista. La scorta sta arrivando: scegliete il vostro bersaglio."
+      },
+      {
+        "turn": 4,
+        "call": "NAVIGATORE",
+        "text": "Il traghetto accosta verso la seconda insenatura. Il molo è davanti a lui."
+      }
+    ],
+    "aircraftImages": {
+      "spitfire": {
+        "src": "content/grafica/malta/spitfire.webp",
+        "width": 101,
+        "height": 101
+      },
+      "hurricane": {
+        "src": "content/grafica/malta/hurricane.webp",
+        "width": 101,
+        "height": 101
+      },
+      "mosquito": {
+        "src": "content/grafica/malta/mosquito.webp",
+        "width": 110,
+        "height": 110
+      },
+      "ju88": {
+        "src": "content/grafica/malta/ju88.webp",
+        "width": 120,
+        "height": 120
+      },
+      "bf109": {
+        "src": "content/grafica/malta/bf109.webp",
+        "width": 101,
+        "height": 101
+      },
+      "b25": {
+        "src": "content/grafica/aerei/b25.svg",
+        "width": 138,
+        "height": 138
+      },
+      "p40": {
+        "src": "content/grafica/aerei/p40.svg",
+        "width": 101,
+        "height": 101
+      },
+      "bf110": {
+        "src": "content/grafica/malta/bf110.webp",
+        "width": 110,
+        "height": 110
+      }
+    }
+  },
+  {
+    "id": "atto3-pista",
+    "title": "III-3. Pista di fortuna",
+    "sectorTag": "ATTO III • 1943–1944 • ITALIA",
+    "aircraftSet": "painted",
+    "biome": "land",
+    "visualTheme": "painted",
+    "history": "Nella campagna d’Italia le forze aeree operarono anche da aeroporti avanzati. La pista, gli equipaggi e gli episodi raccontati qui sono di fantasia.",
+    "story": "Tra i filari degli agrumeti la pista taglia i campi in diagonale. «Due gruppi in avvicinamento, da lati opposti!» La pattuglia è già in volo: dividere la formazione o tenere una coppia pronta a intervenire?",
+    "objective": {
+      "type": "raid",
+      "label": "Salva la pista fermando i bombardieri",
+      "targetId": "base",
+      "attackerTeam": "enemy",
+      "bomberIds": [
+        "b1",
+        "b2"
+      ],
+      "finishOnSuccess": true
+    },
+    "axisBriefing": {
+      "label": "Rendi inutilizzabile la pista",
+      "story": "La pista attraversa gli agrumeti. Due gruppi sono già in avvicinamento da lati opposti: la scorta può proteggerli entrambi o concentrarsi per aprire un varco.",
+      "tacticalTip": "I due bombardieri arrivano da direzioni opposte nella stessa ondata. Proteggili e portali sulla pista.",
+      "stars": [
+        {
+          "type": "max_turn",
+          "max": 5,
+          "label": "Concludi entro il turno 5"
+        },
+        {
+          "type": "max_losses",
+          "max": 1,
+          "label": "Al massimo una perdita"
+        }
+      ],
+      "radio": [
+        {
+          "turn": 2,
+          "call": "FALCO 1",
+          "text": "Pista in vista fra i filari. L’altro gruppo arriva dal lato opposto."
+        },
+        {
+          "turn": 4,
+          "call": "FALCO 2",
+          "text": "Gli intercettori si muovono. Apriteci un varco!"
+        }
+      ]
+    },
+    "stars": [
+      {
+        "type": "structure_health",
+        "targetId": "base",
+        "minPercent": 70,
+        "label": "Pista con almeno il 70% di integrità"
+      },
+      {
+        "type": "max_losses",
+        "max": 1,
+        "label": "Al massimo una perdita"
+      }
+    ],
+    "playerFleet": [
+      {
+        "id": "p1",
+        "name": "Gabbiano 1",
+        "planeClass": "spitfire",
+        "dx": -347.2,
+        "dy": -220,
+        "angle": 3.141593
+      },
+      {
+        "id": "p2",
+        "name": "Gabbiano 2",
+        "planeClass": "spitfire",
+        "dx": -991,
+        "dy": -390,
+        "angle": 0
+      },
+      {
+        "id": "p3",
+        "name": "Rondine 1",
+        "planeClass": "hurricane",
+        "dx": 347.2,
+        "dy": 220,
+        "angle": 0
+      },
+      {
+        "id": "p4",
+        "name": "Rondine 2",
+        "planeClass": "hurricane",
+        "dx": 210.8,
+        "dy": 80,
+        "angle": 0
+      }
+    ],
+    "enemyFleet": [
+      {
+        "id": "b1",
+        "name": "Falco 1",
+        "planeClass": "ju88",
+        "dx": -816.4999999999999,
+        "dy": -390.99999999999994,
+        "angle": 0.45
+      },
+      {
+        "id": "e1",
+        "name": "Scorta 1",
+        "planeClass": "bf109",
+        "dx": -600,
+        "dy": 88.2,
+        "angle": 0.45
+      },
+      {
+        "id": "b2",
+        "name": "Falco 2",
+        "planeClass": "ju88",
+        "dx": 816.4999999999999,
+        "dy": 390.99999999999994,
+        "angle": 3.59
+      },
+      {
+        "id": "e2",
+        "name": "Scorta 2",
+        "planeClass": "bf109",
+        "dx": 600,
+        "dy": -88.2,
+        "angle": 3.59
+      }
+    ],
+    "groundUnits": [
+      {
+        "unitType": "base",
+        "visualType": "chart_airfield",
+        "hp": 105,
+        "range": 0,
+        "damage": 0,
+        "id": "base",
+        "name": "Pista",
+        "team": "player",
+        "structure": "airfield",
+        "x": 1280,
+        "y": 960,
+        "runwayAngle": -0.48
+      }
+    ],
+    "terrainLayout": {
+      "type": "inland_plain",
+      "landName": "Campagna italiana",
+      "flatAreas": [
+        {
+          "x": 1280,
+          "y": 960,
+          "radius": 180,
+          "transition": 150
+        }
+      ],
+      "orchards": true
+    },
+    "islands": [],
+    "windStreams": [],
+    "reinforcements": [],
+    "gridRotation": 15,
+    "aircraftStyle": "chart",
+    "abilityLimits": {
+      "spitfire": [
+        "tight_turn",
+        "turbo"
+      ],
+      "hurricane": [
+        "overdrive"
+      ]
+    },
+    "enemyAbilityLimits": {
+      "bf109": [
+        "overdrive",
+        "turbo"
+      ],
+      "ju88": [
+        "repair",
+        "evade"
+      ]
+    },
+    "tacticalTip": "I bombardieri convergono sulla pista da due lati opposti. Intercettali entrambi prima che sgancino.",
+    "turnSound": "flyby",
+    "radio": [
+      {
+        "turn": 2,
+        "call": "TORRE",
+        "text": "Due gruppi confermati, uno per ciascun accesso. La pista è fra voi."
+      },
+      {
+        "turn": 4,
+        "call": "GABBIANO 1",
+        "text": "Occhi su entrambi i lati: basta un bombardiere per colpire la pista."
+      }
+    ],
+    "aircraftImages": {
+      "spitfire": {
+        "src": "content/grafica/malta/spitfire.webp",
+        "width": 101,
+        "height": 101
+      },
+      "hurricane": {
+        "src": "content/grafica/malta/hurricane.webp",
+        "width": 101,
+        "height": 101
+      },
+      "mosquito": {
+        "src": "content/grafica/malta/mosquito.webp",
+        "width": 110,
+        "height": 110
+      },
+      "ju88": {
+        "src": "content/grafica/malta/ju88.webp",
+        "width": 120,
+        "height": 120
+      },
+      "bf109": {
+        "src": "content/grafica/malta/bf109.webp",
+        "width": 101,
+        "height": 101
+      },
+      "b25": {
+        "src": "content/grafica/aerei/b25.svg",
+        "width": 138,
+        "height": 138
+      },
+      "p40": {
+        "src": "content/grafica/aerei/p40.svg",
+        "width": 101,
+        "height": 101
+      },
+      "bf110": {
+        "src": "content/grafica/malta/bf110.webp",
+        "width": 110,
+        "height": 110
+      }
+    }
+  },
+  {
+    "id": "atto3-valico",
+    "title": "III-4. Il valico",
+    "sectorTag": "ATTO III • 1943–1944 • APPENNINO",
+    "aircraftSet": "painted",
+    "biome": "land",
+    "visualTheme": "painted",
+    "history": "Durante la campagna d’Italia la guerra aerea si estese lungo la penisola e i suoi rilievi. Il valico, i piloti e l’inseguimento raccontati qui sono di fantasia.",
+    "story": "«Due sagome oltre la cresta!» I fuggitivi puntano a ovest, dove due passaggi aprono la strada allo stesso punto di uscita. Gabbiano può dividere la pattuglia o tentare di fermarli insieme.",
+    "objective": {
+      "type": "escape",
+      "label": "Impedisci ai fuggitivi di raggiungere l’uscita ovest",
+      "attackerTeam": "enemy",
+      "bomberIds": [
+        "e1",
+        "e2"
+      ],
+      "exit": {
+        "x": 200,
+        "y": 960,
+        "radius": 140
+      },
+      "finishOnSuccess": true
+    },
+    "axisBriefing": {
+      "label": "Porta almeno un velivolo all’uscita a ovest",
+      "story": "La pattuglia nemica è già sulle vostre tracce. Il passaggio settentrionale stringe tra le creste; quello meridionale offre più spazio. Separarsi può costringere gli inseguitori a scegliere.",
+      "tacticalTip": "Almeno uno dei due velivoli deve raggiungere il cerchio a ovest. Il primo arrivo conclude la missione.",
+      "stars": [
+        {
+          "type": "max_losses",
+          "max": 0,
+          "label": "Nessuna perdita"
+        },
+        {
+          "type": "max_turn",
+          "max": 7,
+          "label": "Concludi entro il turno 7"
+        }
+      ],
+      "radio": [
+        {
+          "turn": 2,
+          "call": "FALCO 1",
+          "text": "Due passaggi davanti a noi. Ci separiamo o restiamo insieme?"
+        },
+        {
+          "turn": 4,
+          "call": "FALCO 2",
+          "text": "Il punto d’uscita è lo stesso. Tengo gli occhi sulla cresta."
+        }
+      ]
+    },
+    "stars": [
+      {
+        "type": "max_losses",
+        "max": 0,
+        "label": "Nessuna perdita"
+      },
+      {
+        "type": "max_turn",
+        "max": 7,
+        "label": "Concludi entro il turno 7"
+      }
+    ],
+    "playerFleet": [
+      {
+        "id": "p1",
+        "name": "Gabbiano 1",
+        "planeClass": "spitfire",
+        "dx": 845,
+        "dy": -235,
+        "angle": 3.141593
+      },
+      {
+        "id": "p2",
+        "name": "Gabbiano 2",
+        "planeClass": "spitfire",
+        "dx": 845,
+        "dy": 235,
+        "angle": 3.141593
+      }
+    ],
+    "enemyFleet": [
+      {
+        "id": "e1",
+        "name": "Falco 1",
+        "planeClass": "bf109",
+        "dx": 650,
+        "dy": -310,
+        "angle": 3.141593
+      },
+      {
+        "id": "e2",
+        "name": "Falco 2",
+        "planeClass": "bf109",
+        "dx": 650,
+        "dy": 310,
+        "angle": 3.141593
+      }
+    ],
+    "groundUnits": [],
+    "terrainLayout": {
+      "type": "inland_plain",
+      "landName": "Appennino",
+      "valley": [
+        {
+          "x": 1200,
+          "y": 610
+        },
+        {
+          "x": 1200,
+          "y": 1310
+        }
+      ]
+    },
+    "islands": [
+      {
+        "x": 1200,
+        "y": 300,
+        "baseR": 390,
+        "peakScale": 0.65,
+        "seed": 2.1,
+        "name": "Cresta nord",
+        "landRidge": true
+      },
+      {
+        "x": 1200,
+        "y": 920,
+        "baseR": 405,
+        "peakScale": 0.65,
+        "seed": 4.2,
+        "name": "Cresta centrale",
+        "landRidge": true
+      },
+      {
+        "x": 1200,
+        "y": 1660,
+        "baseR": 350,
+        "peakScale": 0.65,
+        "seed": 7.1,
+        "name": "Cresta sud",
+        "landRidge": true
+      }
+    ],
+    "windStreams": [],
+    "reinforcements": [],
+    "gridRotation": 15,
+    "aircraftStyle": "chart",
+    "abilityLimits": {
+      "spitfire": [
+        "tight_turn",
+        "turbo"
+      ]
+    },
+    "enemyAbilityLimits": {
+      "bf109": [
+        "overdrive",
+        "turbo"
+      ]
+    },
+    "mapSize": {
+      "width": 2560,
+      "height": 1920
+    },
+    "tacticalTip": "Entrambi i fuggitivi devono essere fermati. Dividi la pattuglia fra i due passaggi o concentra i caccia sul bersaglio più vicino.",
+    "turnSound": "flyby",
+    "radio": [
+      {
+        "turn": 2,
+        "call": "GABBIANO 1",
+        "text": "Uno punta al passaggio alto, l’altro può scegliere quello basso."
+      },
+      {
+        "turn": 4,
+        "call": "GABBIANO 2",
+        "text": "Il varco porta allo stesso punto d’uscita. Non lasciamone passare neanche uno."
+      }
+    ],
+    "aircraftImages": {
+      "spitfire": {
+        "src": "content/grafica/malta/spitfire.webp",
+        "width": 101,
+        "height": 101
+      },
+      "hurricane": {
+        "src": "content/grafica/malta/hurricane.webp",
+        "width": 101,
+        "height": 101
+      },
+      "mosquito": {
+        "src": "content/grafica/malta/mosquito.webp",
+        "width": 110,
+        "height": 110
+      },
+      "ju88": {
+        "src": "content/grafica/malta/ju88.webp",
+        "width": 120,
+        "height": 120
+      },
+      "bf109": {
+        "src": "content/grafica/malta/bf109.webp",
+        "width": 101,
+        "height": 101
+      },
+      "b25": {
+        "src": "content/grafica/aerei/b25.svg",
+        "width": 138,
+        "height": 138
+      },
+      "p40": {
+        "src": "content/grafica/aerei/p40.svg",
+        "width": 101,
+        "height": 101
+      },
+      "bf110": {
+        "src": "content/grafica/malta/bf110.webp",
+        "width": 110,
+        "height": 110
+      }
+    }
+  },
+  {
+    "id": "atto3-squadriglia",
+    "title": "III-5. Risponde la squadriglia",
+    "sectorTag": "ATTO III • 1944 • COSTA LAZIALE",
+    "aircraftSet": "painted",
+    "biome": "ocean",
+    "visualTheme": "painted",
+    "history": "Nel 1944 la guerra aerea accompagna la campagna alleata lungo la costa laziale. La baia, gli equipaggi e l’episodio raccontati qui sono di fantasia.",
+    "story": "«Sono sulla nostra coda!» Due Spitfire sbucano sopra la baia con tre caccia alle calcagna. La radio gracchia: «Qui Gabbiano, arriviamo con la scorta. Resistete sei turni!» Restare insieme offre copertura reciproca; separarsi può dividere gli inseguitori.",
+    "objective": {
+      "type": "survive",
+      "label": "Mantieni in volo almeno un disperso fino alla fine del turno 6",
+      "defenderTeam": "player",
+      "survivorIds": [
+        "p1",
+        "p2"
+      ],
+      "limitTurn": 6,
+      "finishOnSuccess": true,
+      "successCall": "GABBIANO: Scorta in vista! Vi abbiamo trovati. A tutti i superstiti: rispondete all’appello, si torna insieme."
+    },
+    "axisBriefing": {
+      "label": "Abbatti entrambi i dispersi prima dell’arrivo della scorta",
+      "story": "Due Spitfire fuggono sopra la baia. La loro scorta è attesa alla fine del sesto turno: tre caccia sono già sulle loro tracce. Concentratevi su un bersaglio o dividetevi per chiudere entrambe le vie.",
+      "tacticalTip": "Abbatti entrambi i velivoli iniziali entro la fine del turno 6, prima che la scorta possa ricongiungersi.",
+      "stars": [
+        {
+          "type": "max_turn",
+          "max": 5,
+          "label": "Concludi entro il turno 5"
+        },
+        {
+          "type": "max_losses",
+          "max": 1,
+          "label": "Al massimo una perdita"
+        }
+      ],
+      "radio": [
+        {
+          "turn": 2,
+          "call": "FALCO 1",
+          "text": "Due bersagli davanti, sopra la baia. Non lasciamoli separare senza seguirli."
+        },
+        {
+          "turn": 4,
+          "call": "FALCO 2",
+          "text": "La loro scorta si avvicina. Dobbiamo fermarli prima del ricongiungimento."
+        }
+      ]
+    },
+    "stars": [
+      {
+        "type": "max_losses",
+        "max": 0,
+        "label": "Entrambi i dispersi salvi"
+      },
+      {
+        "type": "max_turn",
+        "max": 5,
+        "label": "Elimina gli inseguitori entro il turno 5"
+      }
+    ],
+    "playerFleet": [
+      {
+        "id": "p1",
+        "name": "Rondine 1",
+        "planeClass": "spitfire",
+        "dx": 100,
+        "dy": -140,
+        "angle": 3.141593
+      },
+      {
+        "id": "p2",
+        "name": "Rondine 2",
+        "planeClass": "spitfire",
+        "dx": 230,
+        "dy": 150,
+        "angle": 3.141593
+      }
+    ],
+    "enemyFleet": [
+      {
+        "id": "e1",
+        "name": "Falco 1",
+        "planeClass": "bf109",
+        "dx": 450,
+        "dy": -130,
+        "angle": 3.141593
+      },
+      {
+        "id": "e2",
+        "name": "Falco 2",
+        "planeClass": "bf109",
+        "dx": 580,
+        "dy": 100,
+        "angle": 3.141593
+      },
+      {
+        "id": "e3",
+        "name": "Falco 3",
+        "planeClass": "bf109",
+        "dx": 650,
+        "dy": -310,
+        "angle": 3.141593
+      }
+    ],
+    "groundUnits": [],
+    "terrainLayout": {
+      "type": "coast_left",
+      "coastX": 650,
+      "landName": "Costa laziale",
+      "bay": {
+        "centerY": 960,
+        "halfWidth": 300,
+        "depth": 240,
+        "headlands": [
+          {
+            "y": 570,
+            "width": 180,
+            "projection": 100
+          },
+          {
+            "y": 1350,
+            "width": 180,
+            "projection": 100
+          }
+        ]
+      }
+    },
+    "islands": [],
+    "windStreams": [],
+    "reinforcements": [],
+    "gridRotation": 15,
+    "aircraftStyle": "chart",
+    "abilityLimits": {
+      "spitfire": [
+        "tight_turn",
+        "turbo"
+      ]
+    },
+    "enemyAbilityLimits": {
+      "bf109": [
+        "overdrive",
+        "turbo"
+      ]
+    },
+    "mapSize": {
+      "width": 2560,
+      "height": 1920
+    },
+    "tacticalTip": "Resisti fino alla fine del turno 6 con almeno uno dei due dispersi. Puoi restare in coppia o separarti per dividere gli inseguitori.",
+    "turnSound": "flyby",
+    "radio": [
+      {
+        "turn": 2,
+        "call": "RONDINE 2",
+        "text": "Li ho alle spalle! Restiamo vicini o li attiriamo su rotte diverse?"
+      },
+      {
+        "turn": 4,
+        "call": "GABBIANO",
+        "text": "Vi riceviamo. La scorta arriva alla fine del sesto turno: tenete duro."
+      },
+      {
+        "turn": 5,
+        "call": "RONDINE 1",
+        "text": "Penultimo giro. Gabbiano, aspettiamo la vostra chiamata!"
+      }
+    ],
+    "aircraftImages": {
+      "spitfire": {
+        "src": "content/grafica/malta/spitfire.webp",
+        "width": 101,
+        "height": 101
+      },
+      "hurricane": {
+        "src": "content/grafica/malta/hurricane.webp",
+        "width": 101,
+        "height": 101
+      },
+      "mosquito": {
+        "src": "content/grafica/malta/mosquito.webp",
+        "width": 110,
+        "height": 110
+      },
+      "ju88": {
+        "src": "content/grafica/malta/ju88.webp",
+        "width": 120,
+        "height": 120
+      },
+      "bf109": {
+        "src": "content/grafica/malta/bf109.webp",
+        "width": 101,
+        "height": 101
+      },
+      "b25": {
+        "src": "content/grafica/aerei/b25.svg",
+        "width": 138,
+        "height": 138
       },
       "p40": {
         "src": "content/grafica/aerei/p40.svg",
@@ -9075,6 +10101,7 @@ function planEnemyTurnsTeam() {
     // Compare both game pieces at the same fraction of each projected turn.
     function shipAt(t){
       if(!ship?.motion)return ship;
+      if(ship.motion.waypoints?.length)return {...ship,...Act2World.project(ship,depth+t)};
       const dx=ship.motion.x-ship.x,dy=ship.motion.y-ship.y,d=Math.hypot(dx,dy);
       const f=d ? Math.min(1,ship.motion.speed*(depth+t)/d) : 0;
       return {...ship,x:ship.x+dx*f,y:ship.y+dy*f};
@@ -9127,8 +10154,17 @@ function planEnemyTurnsTeam() {
             else {score-=d*.12;if(Weapons.select(projected,weapons,predicted,[target],hasClearLineOfSight).some(hit=>hit.kind==='ground'))score+=140;}
           }
         }
+        if(objective?.type==='survive'&&objective.defenderTeam==='enemy'&&opponents.length){
+          const nearest=Math.min(...opponents.map(p=>dist(plan.endX,plan.endY,p.x,p.y)));
+          score+=Math.min(nearest,650)*.45;
+        }
         if(objective?.type==='escape'&&objective.attackerTeam==='enemy'&&(objective.bomberIds||[]).includes(enemy.id)){
-          const d=dist(plan.endX,plan.endY,objective.exit.x,objective.exit.y);score-=d*1.1;if(d<objective.exit.radius)score+=2000;
+          const exit=objective.exit;
+          const pass=state.terrainLayout?.valley?.[objective.bomberIds.indexOf(enemy.id)];
+          const goal=pass && enemy.x>pass.x+80 ? pass : exit;
+          const d=dist(plan.endX,plan.endY,goal.x,goal.y);
+          score-=d*1.1;
+          if(goal===exit && d<exit.radius)score+=2000;
         }
         if(objective?.type==='pursuit'&&objective.runnerTeam==='enemy'&&(objective.runnerIds||[]).includes(enemy.id)&&opponents.length){
           const nearest=Math.min(...opponents.map(p=>dist(plan.endX,plan.endY,p.x,p.y)));score+=Math.min(nearest,900)*.25;if(objective.rendezvous&&!enemy.reachedRendezvous)score-=dist(plan.endX,plan.endY,objective.rendezvous.x,objective.rendezvous.y)*.65;
@@ -10068,7 +11104,7 @@ var CoastalPlan = (() => {
 
   // Le onde e le tre batimetriche appartengono alla carta statica.
   let previous, sheet;
-  function chart(ctx,width,height,layout,units,mission) {
+  function chart(ctx,width,height,layout,units,mission,ridges) {
     if(!sheet || previous!==mission || sheet.width!==width || sheet.height!==height){
       previous=mission;
       sheet=document.createElement('canvas');
@@ -10084,7 +11120,61 @@ var CoastalPlan = (() => {
         pen.quadraticCurveTo(x+18,y+4,x+24,y);
       }
       pen.strokeStyle='#f8f2d47a';pen.lineWidth=1.6;pen.stroke();
+      if(layout?.orchards){
+        const field=units.find(g=>g.visualType==='chart_airfield');
+        pen.fillStyle='#a5af88';pen.fillRect(0,0,width,height);
+        for(let i=0;i<14;i++)for(let j=0;j<13;j++){
+          const x=i*196+24*Math.sin(j),y=j*163+20*Math.sin(i);
+          if(field&&Math.hypot(x-field.x,y-field.y)<230)continue;
+          pen.save();pen.translate(x,y);pen.rotate(.28*Math.sin(i+j*.4));
+          pen.fillStyle=['#a2ac85','#bbba8d','#9aa581','#aeb38b'][(i*3+j)%4];
+          pen.fillRect(-90,-70,180,140);
+          if((i*3+j)%5===0){
+            pen.fillStyle='#798b68';pen.beginPath();
+            for(let u=-76;u<85;u+=22)for(let v=-58;v<65;v+=22){
+              pen.moveTo(u+5,v);pen.arc(u,v,5,0,Math.PI*2);
+            }
+            pen.fill();
+          }
+          pen.restore();
+        }
+        pen.strokeStyle='#e7daba';pen.lineWidth=9;
+        for(const y of [height*.24,height*.78]){
+          pen.beginPath();pen.moveTo(0,y);
+          pen.bezierCurveTo(width*.35,y-240,width*.68,y+300,width,y);pen.stroke();
+          district(pen,width*(y<height/2?.22:.78),y,220,110,-.18);
+        }
+        if(field){
+          pen.beginPath();pen.moveTo(field.x-190,height*.24);
+          pen.lineTo(field.x-125,field.y+70);pen.lineTo(field.x+240,height*.78);pen.stroke();
+        }
+      }
+      if(layout?.valley){
+        pen.fillStyle='#9ead88';pen.fillRect(0,0,width,height);
+        pen.strokeStyle='#6b795d88';pen.lineWidth=1.6;
+        pen.beginPath();
+        for(const segment of TacticalPresentation.contourSegments(width,height,ridges)){
+          pen.moveTo(...segment.a);pen.lineTo(...segment.b);
+        }
+        pen.stroke();
+        for(const pass of layout.valley){
+          pen.strokeStyle='#eee0bba6';pen.lineWidth=6;
+          pen.beginPath();pen.moveTo(0,height/2);
+          pen.bezierCurveTo(width*.24,height/2,pass.x-380,pass.y,pass.x,pass.y);
+          pen.bezierCurveTo(pass.x+380,pass.y,width*.78,pass.y+90,width,pass.y-45);
+          pen.stroke();
+          district(pen,pass.x+650,pass.y+65,136,68,.15);
+        }
+      }
       if(coast){
+        shore(layout);
+        if(layout.east){
+          pen.save();pen.translate(width,0);pen.scale(-1,1);
+          shore({type:'coast_left',...layout.east});
+          pen.restore();
+        }
+      }
+      function shore(layout){
         const edge=new Path2D();
         for(let y=0;y<=height;y+=20)edge.lineTo(TacticalPresentation.shoreX(y,layout),y);
         pen.lineJoin='round';
@@ -10097,11 +11187,19 @@ var CoastalPlan = (() => {
         const land=new Path2D(edge);
         land.lineTo(0,height);land.lineTo(0,0);land.closePath();
         pen.save();pen.clip(land);
-        pen.clearRect(0,0,width,height);
+        if(layout.portY){pen.fillStyle='#96a882';pen.fillRect(0,0,width,height);}
+        else pen.clearRect(0,0,width,height);
         draw(pen,width,height,layout,units);
         pen.strokeStyle='#e8dbb5';pen.lineWidth=15;pen.stroke(edge);
         pen.strokeStyle='#756f53';pen.lineWidth=3;pen.stroke(edge);
         pen.restore();
+        if(layout.portY){
+          pen.strokeStyle='#e6d6ad';pen.lineWidth=13;
+          for(const y of [layout.portY-55,layout.portY+60]){
+            const x=TacticalPresentation.shoreX(y,layout);
+            pen.beginPath();pen.moveTo(x-20,y);pen.lineTo(x+140,y);pen.stroke();
+          }
+        }
       }
     }
     ctx.drawImage(sheet,0,0);
@@ -10201,8 +11299,8 @@ var CoastalPlan = (() => {
       const customMap = TacticalPresentation.drawMapImage(ctx, state.currentMissionData?.mapImage, MAP_WIDTH, MAP_HEIGHT);
       if (!customMap) {
         drawTerrainLayout();
-        if (state.currentBiome === 'ocean' && (!state.terrainLayout || state.terrainLayout.type === 'coast_left')) {
-          CoastalPlan.chart(ctx, MAP_WIDTH, MAP_HEIGHT, state.terrainLayout, state.groundUnits, state.currentMissionData);
+        if (state.terrainLayout?.valley || state.terrainLayout?.orchards || (state.currentBiome === 'ocean' && (!state.terrainLayout || state.terrainLayout.type === 'coast_left'))) {
+          CoastalPlan.chart(ctx, MAP_WIDTH, MAP_HEIGHT, state.terrainLayout, state.groundUnits, state.currentMissionData, state.islands);
         }
         TacticalPresentation.coastalContours(ctx, MAP_WIDTH, MAP_HEIGHT, state.terrainLayout, state.islands);
         if (state.currentMissionData?.visualTheme === 'night') TacticalPresentation.nightCity(ctx, MAP_WIDTH, MAP_HEIGHT, state.terrainLayout?.nightMap);
@@ -10509,8 +11607,8 @@ var CoastalPlan = (() => {
       ctx.strokeStyle = 'rgba(251, 191, 36, 0.85)';
       ctx.lineWidth = 1.2;
       ctx.strokeRect(vx, vy, vw, vh);
-      const meeting = state.currentObjective?.rendezvous;
-      if (meeting?.kind === 'meeting' && (meeting.x < topLeft.x || meeting.x > botRight.x ||
+      const meeting = state.currentObjective?.rendezvous || state.currentObjective?.exit;
+      if (meeting && (meeting.x < topLeft.x || meeting.x > botRight.x ||
           meeting.y < topLeft.y || meeting.y > botRight.y)) {
         const angle = Math.atan2(meeting.y-state.camera.y,meeting.x-state.camera.x);
         const arrow = ['→','↘','↓','↙','←','↖','↑','↗'][(Math.round(angle*4/Math.PI)+8)%8];
@@ -10519,7 +11617,7 @@ var CoastalPlan = (() => {
         ctx.font = 'bold 12px sans-serif';
         ctx.fillStyle = '#f2e3b4';
         ctx.textAlign = 'center';
-        ctx.fillText(arrow+' '+meeting.label,x+w/2,y+h+16);
+        ctx.fillText(arrow+' '+(meeting.label||'USCITA'),x+w/2,y+h+16);
       }
       ctx.restore();
     }
@@ -10962,7 +12060,8 @@ var CoastalPlan = (() => {
 
     // --- AGGIORNAMENTO HUD & INTERAZIONE UI ---
     function updateHUD() {
-      document.getElementById('turnNumber').textContent = state.turn;
+      const limit=state.currentObjective?.limitTurn;
+      document.getElementById('turnNumber').textContent = limit ? state.turn+'/'+limit : state.turn;
       const phaseEl = document.getElementById('phaseLabel');
       if (state.phase === 'planning') {
         phaseEl.textContent = 'Pianificazione';
@@ -11095,7 +12194,7 @@ var CoastalPlan = (() => {
         ? ((currentIdx === CAMPAIGN_MISSIONS.length - 1
           ? 'Hai completato tutte le missioni della campagna!'
           : 'Obiettivo primario completato!') + secondaryNote)
-        : (customFailReason || 'La Luftwaffe ha avuto la meglio in questa sortita.');
+        : (customFailReason || (state.currentMissionData?.front==='axis' ? 'Gli Alleati hanno avuto la meglio in questa sortita.' : 'La Luftwaffe ha avuto la meglio in questa sortita.'));
       document.getElementById('statTurns').textContent = state.turn;
       document.getElementById('statSurvivors').textContent = `${survivorsCount} / ${totalAllies}`;
 
@@ -11436,7 +12535,7 @@ TutorialCoach.connect(document.getElementById('gameCanvas'), document.getElement
 MissionRuntime.connect();
 MissileRuntime.connect();
 </script>
-<script>var CHAPTERS=[{"id":"battaglia-inghilterra","firstMission":"aurora-canale","missions":["aurora-canale","capitolo1-allarme","aurora-porto","capitolo1-corridoio","capitolo1-blitz"],"title":"I cieli d'Inghilterra","period":"ATTO I · 1940–1941 · EUROPA OCCIDENTALE","story":"L'estate del 1940 porta la guerra nei cieli sopra il Canale. Mentre la Battaglia d'Inghilterra infuria, le squadriglie britanniche intercettano incursioni dirette verso la costa e le città.","axisStory":"Nel cielo sopra il Canale, le formazioni tedesche aprono la strada ai bombardieri diretti verso la costa britannica. La battaglia per il controllo dell’aria è cominciata."},{"id":"mediterraneo","firstMission":"atto2-malta","missions":["atto2-malta","atto2-ritorno","atto2-convoglio","atto2-torch","atto2-fuga"],"title":"Il Mediterraneo in fiamme","period":"ATTO II · 1942 · MEDITERRANEO","story":"Il mare è diventato una via di rifornimento e un campo di battaglia. Ogni nave che raggiunge un porto tiene aperta la resistenza; ogni pista perduta allontana la speranza. Nel Mediterraneo, nuovi alleati stanno arrivando.","axisStory":"Ogni rotta può decidere il destino della battaglia. Le formazioni partono verso isole, convogli e coste lontane; il tempo per colpire e tornare si fa sempre più breve. All’orizzonte compaiono nuove insegne."},{"id":"oltre-stretto","firstMission":"atto3-voce","missions":["atto3-voce"],"title":"Oltre lo Stretto","period":"ATTO III · 1943–1944 · ITALIA","story":"La squadriglia lascia il mare aperto. Una voce radio arriva dal largo della Sicilia.","axisStory":"Sul mare della Sicilia le pattuglie cercano le formazioni alleate."}];
+<script>var CHAPTERS=[{"id":"battaglia-inghilterra","firstMission":"aurora-canale","missions":["aurora-canale","capitolo1-allarme","aurora-porto","capitolo1-corridoio","capitolo1-blitz"],"title":"I cieli d'Inghilterra","period":"ATTO I · 1940–1941 · EUROPA OCCIDENTALE","story":"L'estate del 1940 porta la guerra nei cieli sopra il Canale. Mentre la Battaglia d'Inghilterra infuria, le squadriglie britanniche intercettano incursioni dirette verso la costa e le città.","axisStory":"Nel cielo sopra il Canale, le formazioni tedesche aprono la strada ai bombardieri diretti verso la costa britannica. La battaglia per il controllo dell’aria è cominciata."},{"id":"mediterraneo","firstMission":"atto2-malta","missions":["atto2-malta","atto2-ritorno","atto2-convoglio","atto2-torch","atto2-fuga"],"title":"Il Mediterraneo in fiamme","period":"ATTO II · 1942 · MEDITERRANEO","story":"Il mare è diventato una via di rifornimento e un campo di battaglia. Ogni nave che raggiunge un porto tiene aperta la resistenza; ogni pista perduta allontana la speranza. Nel Mediterraneo, nuovi alleati stanno arrivando.","axisStory":"Ogni rotta può decidere il destino della battaglia. Le formazioni partono verso isole, convogli e coste lontane; il tempo per colpire e tornare si fa sempre più breve. All’orizzonte compaiono nuove insegne."},{"id":"oltre-stretto","firstMission":"atto3-voce","missions":["atto3-voce","atto3-traghetto","atto3-pista","atto3-valico","atto3-squadriglia"],"title":"Oltre lo Stretto","period":"ATTO III · 1943–1944 · ITALIA","story":"La squadriglia lascia il mare aperto. Una voce radio arriva dal largo della Sicilia.","axisStory":"Sul mare della Sicilia le pattuglie cercano le formazioni alleate."}];
 /* Presentazione narrativa e scheda operativa restano due momenti distinti. */
 var ChapterIntro=(()=>{
   let current=null,currentMission=null;

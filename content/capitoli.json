@@ -33,7 +33,11 @@
     "id": "oltre-stretto",
     "firstMission": "atto3-voce",
     "missions": [
-      "atto3-voce"
+      "atto3-voce",
+      "atto3-traghetto",
+      "atto3-pista",
+      "atto3-valico",
+      "atto3-squadriglia"
     ],
     "title": "Oltre lo Stretto",
     "period": "ATTO III · 1943–1944 · ITALIA",

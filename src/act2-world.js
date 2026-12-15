@@ -12,12 +12,25 @@ var Act2World=(()=>{
   g.heading=Math.atan2(tangent('y'),tangent('x'));
   g.docked=t===1;
  }
+ // Un solo calcolo per moto, previsione e rotta mostrata sulla carta.
+ function project(g,turns){
+  const m=g.motion,points=m.waypoints||[];
+  let {x,y,heading}=g,leg=g.leg||0,left=m.speed*turns;
+  while(leg<=points.length){
+   const next=points[leg]||m,dx=next.x-x,dy=next.y-y,d=Math.hypot(dx,dy);
+   if(d>0)heading=Math.atan2(dy,dx);
+   if(d>left){x+=dx*left/d;y+=dy*left/d;break;}
+   x=next.x;y=next.y;left-=d;
+   if(leg===points.length)break;
+   leg++;
+  }
+  return {x,y,leg,heading,arrived:leg===points.length&&Math.hypot(m.x-x,m.y-y)<=(m.arrivalRadius??8)};
+ }
  function step(seconds,turnFraction){
   for(const g of state.groundUnits||[]){
    if(!g.alive||!g.motion)continue;
    if(g.arrived){dock(g,turnFraction);continue;}
-   const {x,y,speed,arrivalRadius=8}=g.motion,dx=x-g.x,dy=y-g.y,d=Math.hypot(dx,dy),travel=Math.min(d,speed*turnFraction);
-   if(d>0){g.x+=dx/d*travel;g.y+=dy/d*travel;}if(Math.hypot(x-g.x,y-g.y)<=arrivalRadius)g.arrived=true;
+   Object.assign(g,project(g,turnFraction));
   }
   const o=state.currentObjective;if(o?.type==='escape')for(const p of state.planes){
    if(p.alive&&(o.bomberIds||[]).includes(p.id)&&Math.hypot(p.x-o.exit.x,p.y-o.exit.y)<=o.exit.radius){p.escaped=true;p.alive=false;}
@@ -43,13 +56,12 @@ var Act2World=(()=>{
    const ship=(state.groundUnits||[]).find(g=>g.id===o.targetId);
    if(ship?.motion&&!ship.arrived&&ship.alive){
     const scale=state.currentMissionData?.visualTheme==='painted'?1/state.camera.zoom:1;
-    const d=ship.motion;ctx.beginPath();ctx.setLineDash([8*scale,7*scale]);ctx.moveTo(ship.x,ship.y);ctx.lineTo(d.x,d.y);ctx.strokeStyle='rgba(255,235,184,.8)';ctx.lineWidth=1.8*scale;ctx.stroke();
+    const d=ship.motion;ctx.beginPath();ctx.setLineDash([8*scale,7*scale]);ctx.moveTo(ship.x,ship.y);for(const point of (d.waypoints||[]).slice(ship.leg||0))ctx.lineTo(point.x,point.y);ctx.lineTo(d.x,d.y);ctx.strokeStyle='rgba(255,235,184,.8)';ctx.lineWidth=1.8*scale;ctx.stroke();
     ctx.beginPath();ctx.arc(d.x,d.y,d.arrivalRadius||8,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.font='bold '+Math.max(16,12*scale)+'px Inter, sans-serif';ctx.fillStyle='#f2e3b4';ctx.textAlign='center';ctx.fillText('PORTO',d.x,d.y-40-7*scale);
    }
   }
-  if(o?.type==='pursuit'&&o.rendezvous){const z=o.rendezvous,scale=1/state.camera.zoom;ctx.beginPath();ctx.arc(z.x,z.y,z.radius,0,Math.PI*2);ctx.setLineDash([12*scale,8*scale]);ctx.strokeStyle='#e3c88a';ctx.lineWidth=3*scale;ctx.stroke();ctx.setLineDash([]);ctx.font='bold '+Math.max(20,14*scale)+'px sans-serif';ctx.fillStyle='#f2e3b4';ctx.textAlign='center';ctx.fillText(z.label||'USCITA',z.x,z.y-z.radius-12*scale);}
-  if(o?.type==='escape'&&o.exit){ctx.beginPath();ctx.arc(o.exit.x,o.exit.y,o.exit.radius,0,Math.PI*2);ctx.setLineDash([12,8]);ctx.strokeStyle='#e3c88a';ctx.lineWidth=3;ctx.stroke();ctx.setLineDash([]);ctx.font='bold 16px sans-serif';ctx.fillStyle='#f2e3b4';ctx.textAlign='center';ctx.fillText('USCITA',o.exit.x,o.exit.y-o.exit.radius-12);}
+  if(o?.rendezvous||o?.exit){const z=o.rendezvous||o.exit,scale=1/state.camera.zoom;ctx.beginPath();ctx.arc(z.x,z.y,z.radius,0,Math.PI*2);ctx.setLineDash([12*scale,8*scale]);ctx.strokeStyle='#e3c88a';ctx.lineWidth=3*scale;ctx.stroke();ctx.setLineDash([]);ctx.font='bold '+Math.max(20,14*scale)+'px sans-serif';ctx.fillStyle='#f2e3b4';ctx.textAlign='center';ctx.fillText(z.label||'USCITA',z.x,z.y-z.radius-12*scale);}
   ctx.restore();
  }
- return {step,draw};
+ return {step,draw,project};
 })();

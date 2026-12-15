@@ -160,3 +160,9 @@ Per tutti questi elementi la build valida e incorpora immagini PNG, JPEG, WebP o
 Le missioni dell’Atto II hanno `axisBriefing`: il selettore **Fronte** scambia le flotte controllate, la proprietà delle strutture e dei rinforzi, mantenendo posizione e tempi. L’obiettivo condiviso usa `attackerTeam` o `runnerTeam` e produce risultati opposti in base al fronte; le stelle dell’Asse sono in `axisBriefing.stars`, salvate separatamente. Sono disponibili gli obiettivi `raid`, `pursuit`, `convoy` ed `escape`. Le navi con `motion` avanzano durante la simulazione verso una destinazione; nell’uscita dei bombardieri `escaped` è distinto da un abbattimento.
 
 La capacità `gas` lascia nubi che durano cinque secondi di simulazione e danneggiano gli avversari nell’area, senza colpire gli alleati. È ancora soggetta a bilanciamento. Il sistema corrente consente un solo bonus attivo per aereo.
+
+### Estensioni dell’Atto III
+
+- Con `convoy`, `motion.waypoints` è una lista facoltativa di punti con coordinate x e y. Il movimento conserva la distanza residua al cambio di tratta. Il campo `objective.arrivalText` personalizza il messaggio di arrivo.
+- Con `survive`, indicare `defenderTeam`, gli identificatori iniziali `survivorIds`, il turno conclusivo `limitTurn` e la chiamata `successCall`. Conta la situazione a fine turno. La perdita dell’ultimo componente prevale sul raggiungimento del limite. L’eliminazione degli inseguitori senza riserve conclude prima la partita.
+- `objective.finishOnSuccess` chiude la missione alla vittoria. Le carte usano `terrainLayout.east` per la seconda costa, `orchards` per gli agrumeti e `valley` per i punti di passaggio degli aerei in fuga, ordinati come `bomberIds`. I rilievi effettivi restano in `islands`.

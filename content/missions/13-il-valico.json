@@ -1,0 +1,180 @@
+{
+  "id": "atto3-valico",
+  "title": "III-4. Il valico",
+  "sectorTag": "ATTO III • 1943–1944 • APPENNINO",
+  "aircraftSet": "painted",
+  "biome": "land",
+  "visualTheme": "painted",
+  "history": "Durante la campagna d’Italia la guerra aerea si estese lungo la penisola e i suoi rilievi. Il valico, i piloti e l’inseguimento raccontati qui sono di fantasia.",
+  "story": "«Due sagome oltre la cresta!» I fuggitivi puntano a ovest, dove due passaggi aprono la strada allo stesso punto di uscita. Gabbiano può dividere la pattuglia o tentare di fermarli insieme.",
+  "objective": {
+    "type": "escape",
+    "label": "Impedisci ai fuggitivi di raggiungere l’uscita ovest",
+    "attackerTeam": "enemy",
+    "bomberIds": [
+      "e1",
+      "e2"
+    ],
+    "exit": {
+      "x": 200,
+      "y": 960,
+      "radius": 140
+    },
+    "finishOnSuccess": true
+  },
+  "axisBriefing": {
+    "label": "Porta almeno un velivolo all’uscita a ovest",
+    "story": "La pattuglia nemica è già sulle vostre tracce. Il passaggio settentrionale stringe tra le creste; quello meridionale offre più spazio. Separarsi può costringere gli inseguitori a scegliere.",
+    "tacticalTip": "Almeno uno dei due velivoli deve raggiungere il cerchio a ovest. Il primo arrivo conclude la missione.",
+    "stars": [
+      {
+        "type": "max_losses",
+        "max": 0,
+        "label": "Nessuna perdita"
+      },
+      {
+        "type": "max_turn",
+        "max": 7,
+        "label": "Concludi entro il turno 7"
+      }
+    ],
+    "radio": [
+      {
+        "turn": 2,
+        "call": "FALCO 1",
+        "text": "Due passaggi davanti a noi. Ci separiamo o restiamo insieme?"
+      },
+      {
+        "turn": 4,
+        "call": "FALCO 2",
+        "text": "Il punto d’uscita è lo stesso. Tengo gli occhi sulla cresta."
+      }
+    ]
+  },
+  "stars": [
+    {
+      "type": "max_losses",
+      "max": 0,
+      "label": "Nessuna perdita"
+    },
+    {
+      "type": "max_turn",
+      "max": 7,
+      "label": "Concludi entro il turno 7"
+    }
+  ],
+  "playerFleet": [
+    {
+      "id": "p1",
+      "name": "Gabbiano 1",
+      "planeClass": "spitfire",
+      "dx": 845,
+      "dy": -235,
+      "angle": 3.141593
+    },
+    {
+      "id": "p2",
+      "name": "Gabbiano 2",
+      "planeClass": "spitfire",
+      "dx": 845,
+      "dy": 235,
+      "angle": 3.141593
+    }
+  ],
+  "enemyFleet": [
+    {
+      "id": "e1",
+      "name": "Falco 1",
+      "planeClass": "bf109",
+      "dx": 650,
+      "dy": -310,
+      "angle": 3.141593
+    },
+    {
+      "id": "e2",
+      "name": "Falco 2",
+      "planeClass": "bf109",
+      "dx": 650,
+      "dy": 310,
+      "angle": 3.141593
+    }
+  ],
+  "groundUnits": [],
+  "terrainLayout": {
+    "type": "inland_plain",
+    "landName": "Appennino",
+    "valley": [
+      {
+        "x": 1200,
+        "y": 610
+      },
+      {
+        "x": 1200,
+        "y": 1310
+      }
+    ]
+  },
+  "islands": [
+    {
+      "x": 1200,
+      "y": 300,
+      "baseR": 390,
+      "peakScale": 0.65,
+      "seed": 2.1,
+      "name": "Cresta nord",
+      "landRidge": true
+    },
+    {
+      "x": 1200,
+      "y": 920,
+      "baseR": 405,
+      "peakScale": 0.65,
+      "seed": 4.2,
+      "name": "Cresta centrale",
+      "landRidge": true
+    },
+    {
+      "x": 1200,
+      "y": 1660,
+      "baseR": 350,
+      "peakScale": 0.65,
+      "seed": 7.1,
+      "name": "Cresta sud",
+      "landRidge": true
+    }
+  ],
+  "windStreams": [],
+  "reinforcements": [],
+  "gridRotation": 15,
+  "aircraftStyle": "chart",
+  "abilityLimits": {
+    "spitfire": [
+      "tight_turn",
+      "turbo"
+    ]
+  },
+  "enemyAbilityLimits": {
+    "bf109": [
+      "overdrive",
+      "turbo"
+    ]
+  },
+  "mapSize": {
+    "width": 2560,
+    "height": 1920
+  },
+  "tacticalTip": "Entrambi i fuggitivi devono essere fermati. Dividi la pattuglia fra i due passaggi o concentra i caccia sul bersaglio più vicino.",
+  "turnSound": "flyby",
+  "radio": [
+    {
+      "turn": 2,
+      "call": "GABBIANO 1",
+      "text": "Uno punta al passaggio alto, l’altro può scegliere quello basso."
+    },
+    {
+      "turn": 4,
+      "call": "GABBIANO 2",
+      "text": "Il varco porta allo stesso punto d’uscita. Non lasciamone passare neanche uno."
+    }
+  ]
+}

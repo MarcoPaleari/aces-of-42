@@ -25,6 +25,11 @@
       "width": 101,
       "height": 101
     },
+    "b25": {
+      "src": "content/grafica/aerei/b25.svg",
+      "width": 138,
+      "height": 138
+    },
     "p40": {
       "src": "content/grafica/aerei/p40.svg",
       "width": 101,

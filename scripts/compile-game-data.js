@@ -33,12 +33,19 @@ for(const m of missions){
       ids.add(unit.id);
     }
   }
-  if(!['eliminate_all','protect_ground','destroy_ground','assassinate_boss','protect_targets','engage_air','raid','pursuit','convoy','escape'].includes(m.objective.type))throw Error(`Obiettivo sconosciuto: ${m.objective.type}`);
-  if(!['eliminate_all','engage_air','pursuit','escape'].includes(m.objective.type)&&!ids.has(m.objective.targetId))throw Error(`Bersaglio inesistente: ${m.objective.targetId}`);
+  if(!['eliminate_all','protect_ground','destroy_ground','assassinate_boss','protect_targets','engage_air','raid','pursuit','convoy','escape','survive'].includes(m.objective.type))throw Error(`Obiettivo sconosciuto: ${m.objective.type}`);
+  if(!['eliminate_all','engage_air','pursuit','escape','survive'].includes(m.objective.type)&&!ids.has(m.objective.targetId))throw Error(`Bersaglio inesistente: ${m.objective.targetId}`);
   if(m.objective.type==='engage_air'&&(!Number.isInteger(m.objective.minTurns)||m.objective.minTurns<1))throw Error(`Turni di ingaggio non validi: ${m.title}`);
   const enemies=[...m.enemyFleet,...(m.reinforcements||[]).filter(w=>w.team==='enemy').flatMap(w=>w.fleet)];
   const allPlanes=[...m.playerFleet,...m.enemyFleet,...(m.reinforcements||[]).flatMap(w=>w.fleet)];
   const planeIds=new Set(allPlanes.map(p=>p.id));
+  if(m.objective.type==='survive'){
+    const {defenderTeam,survivorIds,limitTurn}=m.objective;
+    const defenders=m[defenderTeam+'Fleet'];
+    if(!['player','enemy'].includes(defenderTeam)||!Number.isInteger(limitTurn)||limitTurn<1||
+       !Array.isArray(survivorIds)||!survivorIds.length||survivorIds.some(id=>!defenders.some(p=>p.id===id)))
+      throw Error('Gruppo o durata non validi: '+m.title);
+  }
   if(['raid','escape'].includes(m.objective.type)&&(!['player','enemy'].includes(m.objective.attackerTeam)||!Array.isArray(m.objective.bomberIds)||!m.objective.bomberIds.length||m.objective.bomberIds.some(id=>!planeIds.has(id))))throw Error(`Bombardieri obiettivo non validi: ${m.title}`);
   if(m.objective.type==='pursuit'&&(!['player','enemy'].includes(m.objective.runnerTeam)||['runnerIds','pursuerIds','reliefIds'].some(k=>!Array.isArray(m.objective[k])||!m.objective[k].length||m.objective[k].some(id=>!planeIds.has(id)))))throw Error(`Inseguimento non valido: ${m.title}`);
   if(m.objective.type==='escape'&&(!Number.isFinite(m.objective.exit?.x)||!Number.isFinite(m.objective.exit?.y)||!(m.objective.exit?.radius>0)))throw Error(`Uscita non valida: ${m.title}`);

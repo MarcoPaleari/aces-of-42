@@ -1586,8 +1586,8 @@
       const customMap = TacticalPresentation.drawMapImage(ctx, state.currentMissionData?.mapImage, MAP_WIDTH, MAP_HEIGHT);
       if (!customMap) {
         drawTerrainLayout();
-        if (state.currentBiome === 'ocean' && (!state.terrainLayout || state.terrainLayout.type === 'coast_left')) {
-          CoastalPlan.chart(ctx, MAP_WIDTH, MAP_HEIGHT, state.terrainLayout, state.groundUnits, state.currentMissionData);
+        if (state.terrainLayout?.valley || state.terrainLayout?.orchards || (state.currentBiome === 'ocean' && (!state.terrainLayout || state.terrainLayout.type === 'coast_left'))) {
+          CoastalPlan.chart(ctx, MAP_WIDTH, MAP_HEIGHT, state.terrainLayout, state.groundUnits, state.currentMissionData, state.islands);
         }
         TacticalPresentation.coastalContours(ctx, MAP_WIDTH, MAP_HEIGHT, state.terrainLayout, state.islands);
         if (state.currentMissionData?.visualTheme === 'night') TacticalPresentation.nightCity(ctx, MAP_WIDTH, MAP_HEIGHT, state.terrainLayout?.nightMap);
@@ -1894,8 +1894,8 @@
       ctx.strokeStyle = 'rgba(251, 191, 36, 0.85)';
       ctx.lineWidth = 1.2;
       ctx.strokeRect(vx, vy, vw, vh);
-      const meeting = state.currentObjective?.rendezvous;
-      if (meeting?.kind === 'meeting' && (meeting.x < topLeft.x || meeting.x > botRight.x ||
+      const meeting = state.currentObjective?.rendezvous || state.currentObjective?.exit;
+      if (meeting && (meeting.x < topLeft.x || meeting.x > botRight.x ||
           meeting.y < topLeft.y || meeting.y > botRight.y)) {
         const angle = Math.atan2(meeting.y-state.camera.y,meeting.x-state.camera.x);
         const arrow = ['→','↘','↓','↙','←','↖','↑','↗'][(Math.round(angle*4/Math.PI)+8)%8];
@@ -1904,7 +1904,7 @@
         ctx.font = 'bold 12px sans-serif';
         ctx.fillStyle = '#f2e3b4';
         ctx.textAlign = 'center';
-        ctx.fillText(arrow+' '+meeting.label,x+w/2,y+h+16);
+        ctx.fillText(arrow+' '+(meeting.label||'USCITA'),x+w/2,y+h+16);
       }
       ctx.restore();
     }
@@ -2347,7 +2347,8 @@
 
     // --- AGGIORNAMENTO HUD & INTERAZIONE UI ---
     function updateHUD() {
-      document.getElementById('turnNumber').textContent = state.turn;
+      const limit=state.currentObjective?.limitTurn;
+      document.getElementById('turnNumber').textContent = limit ? state.turn+'/'+limit : state.turn;
       const phaseEl = document.getElementById('phaseLabel');
       if (state.phase === 'planning') {
         phaseEl.textContent = 'Pianificazione';
@@ -2480,7 +2481,7 @@
         ? ((currentIdx === CAMPAIGN_MISSIONS.length - 1
           ? 'Hai completato tutte le missioni della campagna!'
           : 'Obiettivo primario completato!') + secondaryNote)
-        : (customFailReason || 'La Luftwaffe ha avuto la meglio in questa sortita.');
+        : (customFailReason || (state.currentMissionData?.front==='axis' ? 'Gli Alleati hanno avuto la meglio in questa sortita.' : 'La Luftwaffe ha avuto la meglio in questa sortita.'));
       document.getElementById('statTurns').textContent = state.turn;
       document.getElementById('statSurvivors').textContent = `${survivorsCount} / ${totalAllies}`;
 

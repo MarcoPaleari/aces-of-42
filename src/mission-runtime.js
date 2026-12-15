@@ -97,9 +97,19 @@ var MissionRuntime = (() => {
     document.getElementById('gameOverTitle').textContent=choice?'Obiettivo completato!':'Vittoria confermata';
     if(state.currentObjective?.type==='pursuit'&&state.currentObjective.rendezvous&&state.currentObjective.runnerTeam==='player')document.getElementById('gameOverTitle').textContent=choice?'Uscita raggiunta!':'Fuga riuscita';
     if(state.currentObjective?.type==='pursuit'&&state.currentObjective.rendezvous?.kind==='meeting'&&state.currentObjective.runnerTeam==='player')document.getElementById('gameOverTitle').textContent='Ricongiungimento riuscito';
-    if(state.currentObjective?.type==='convoy'&&state.groundUnits?.find(g=>g.id===state.currentObjective.targetId)?.arrived)document.getElementById('gameOverTitle').textContent='La petroliera è arrivata in porto';
+    if(state.currentObjective?.type==='convoy'&&state.groundUnits?.find(g=>g.id===state.currentObjective.targetId)?.arrived)document.getElementById('gameOverTitle').textContent=state.currentObjective.arrivalText||'La petroliera è arrivata in porto';
     const stars=document.getElementById('victoryStars');stars.hidden=false;stars.setAttribute('aria-label',`${state.victoryStars} stelle su 3`);stars.innerHTML=Array.from({length:3},(_,i)=>`<span class="${i<state.victoryStars?'earned':'empty'}" aria-hidden="true">★</span>`).join('');
     document.getElementById('gameOverDesc').textContent=choice?'Scegli la prossima missione oppure continua a combattere.':'Obiettivo completato.';
+    if(state.currentObjective?.type==='survive'){
+      const m=state.currentMissionData;
+      const chapter=CHAPTERS.find(c=>c.missions.at(-1)===m.id);
+      if(chapter){
+        const entries=CAMPAIGN_MISSIONS.filter(a=>chapter.missions.includes(a.id));
+        const total=entries.reduce((sum,a)=>sum+best(a,m.front),0);
+        document.getElementById('gameOverTitle').textContent=chapter.title+' · Atto completato';
+        document.getElementById('gameOverDesc').textContent=(m.front==='axis'?'Asse':'Alleati')+' · '+total+' su '+entries.length*3+' stelle nell’atto';
+      }
+    }
     controls(choice);document.getElementById('finishAfterVictory').hidden=true;updateHUD();
   }
   function advance(){
@@ -126,11 +136,24 @@ var MissionRuntime = (() => {
       advance();return;
     }
     const outcome=MissionRules.outcome(state);
+    const o=state.currentObjective;
+    if(outcome && o?.type==='survive' && !announced.has('final')){
+      const held=(outcome==='victory')===(o.defenderTeam==='player');
+      const count=state.planes.filter(p=>p.alive&&o.survivorIds.includes(p.id)).length;
+      const text=o.defenderTeam==='player'
+        ? held ? (state.turn>=o.limitTurn ? o.successCall : 'Cielo libero. La pattuglia può rientrare.')
+               : 'Nessuna risposta dalla pattuglia. Chiudiamo il collegamento.'
+        : held ? 'La pattuglia avversaria è fuori portata. Rientrate alla base.'
+               : 'Settore libero. Falco, rientrate alla base.';
+      announced.add('final');
+      radioQueue.push({call:'APPELLO FINALE',text:text+' Dispersi ancora in volo: '+count+' su '+o.survivorIds.length+'.'});
+      pendingFinish=true;state.phase='radio';showRadio();return;
+    }
     if(outcome==='defeat'){document.getElementById('victoryStars').hidden=true;state.phase='gameover';showGameOverModal(false,state.planes.filter(p=>p.team==='player'&&p.alive).length);if(state.currentObjective?.type==='pursuit'&&state.currentObjective.runnerTeam==='enemy'&&state.planes.some(p=>p.alive&&p.reachedRendezvous))document.getElementById('gameOverTitle').textContent=state.currentObjective.rendezvous?.kind==='meeting'?'Il nemico ha raggiunto il punto d’incontro':'Il nemico ha raggiunto l’uscita';controls(false);updateHUD();return;}
     if(outcome==='victory'){
       state.victoryLocked=true;state.victoryStars=MissionRules.stars(state,state.currentMissionData?.stars||[],state.currentMissionData?.cumulativeStars===true);saveBest();
       const remaining=state.planes.some(p=>p.team==='enemy'&&p.alive)||(state.pendingReinforcements||[]).some(w=>w.team==='enemy'&&w.fleet?.length);
-      result(remaining);return;
+      result(remaining && !state.currentObjective?.finishOnSuccess);return;
     }
     advance();
   }

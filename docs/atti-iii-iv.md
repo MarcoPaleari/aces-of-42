@@ -1,18 +1,18 @@
 # Aces of ’42 · Seconda metà della campagna
 
-Proposta di lavoro per le missioni 11–20. I titoli e le situazioni sono di fantasia. Prima di scrivere ciascuna introduzione, documentare luogo, data, reparti e mezzi disponibili come per [l’Atto I](fonti-atto-i.md). Inserire nel selettore soltanto missioni giocabili da entrambi i fronti.
+Le missioni 11–15 sono giocabili. Le missioni 16–20 sono proposte. I titoli e le situazioni sono di fantasia. Prima di scrivere ciascuna introduzione, documentare luogo, data, reparti e mezzi disponibili come per [l’Atto I](fonti-atto-i.md). Inserire nel selettore soltanto missioni giocabili da entrambi i fronti.
 
 ## III · Oltre lo Stretto · Italia, 1943–44
 
 La squadriglia lascia il mare aperto. Le prime voci radio sono quelle di un equipaggio disperso. Il suo nominativo torna nel finale dell’atto, stavolta tra i soccorritori.
 
-| N. e titolo | Carta e decisione | Alleati | Asse | Regola proposta |
+| N. e titolo | Carta e decisione | Alleati | Asse | Regola |
 |---|---|---|---|---|
 | 11 · Una voce sul mare | Sicilia. Il gregario è lontano dal caposquadriglia. Riunirli costa tempo. | Portare almeno uno dei due al punto d’incontro. | Fermarli entrambi prima del contatto. | Inseguimento con punto d’incontro, in collaudo. |
 | 12 · L’ultimo traghetto | Stretto di Messina. La costa nasconde due insenature, la rotta è visibile dal primo turno. | Fermare il traghetto prima dell’approdo. | Scortarlo fino al molo o eliminare gli inseguitori. | Convoglio con un solo mezzo e ruoli invertiti rispetto a Malta. |
 | 13 · Pista di fortuna | Campi e agrumeti. Dividere la formazione fra i due accessi alla pista o restare uniti. | Salvare la pista fino alla fine dell’incursione. | Rendere inutilizzabile la pista. | Incursione in una sola ondata. |
 | 14 · Il valico | Appennino. Due passaggi conducono al medesimo bordo di uscita. | Intercettare entrambi i velivoli in fuga. | Farne uscire almeno uno. | Uscita dal settore. Verificare che entrambe le rotte siano praticabili. |
-| 15 · Risponde la squadriglia | Costa laziale. Decidere se tenere vicina la coppia iniziale fino all’arrivo dei rinforzi. | Conservare almeno un velivolo iniziale fino al ricongiungimento. | Impedire il ricongiungimento. | Nuova condizione temporale che conta solo i velivoli iniziali. |
+| 15 · Risponde la squadriglia | Costa laziale. Decidere se tenere vicina la coppia iniziale fino all’arrivo dei rinforzi. | Conservare almeno un velivolo iniziale fino al ricongiungimento. | Impedire il ricongiungimento. | Sopravvivenza del gruppo iniziale fino al turno 6. |
 
 ## IV · La strada di casa · Europa continentale, 1944–45
 
@@ -26,9 +26,9 @@ Il tema è il ritorno. Nel primo briefing si sente l’appello di tutti i nomina
 | 19 · Tra le nuvole | Colline e boschi. Un gruppo separato cerca di raggiungere la scorta già in volo. | Impedire il contatto. | Portare almeno un disperso al punto d’incontro. | Ripresa della 11 a parti invertite, con distanze diverse. |
 | 20 · Ultimo appello | Una pista, un fiume e il bordo di casa. Dopo il primo rientro, scegliere se aspettare i dispersi. | Portare a casa almeno un velivolo designato. Ogni altro rientro conta per le stelle. | Impedire ogni rientro. Se uno passa, limitare i successivi per il rapporto finale. | Separare esito acquisito e fine della partita. Riutilizzabile per il rientro opzionale dell’Asse a Malta. |
 
-## Ordine di lavoro per l’Atto III
+## Criteri di progettazione per l’Atto III
 
-Una missione alla volta, in ordine di sblocco. Ogni chat di sviluppo prende come base la versione verificata della precedente. Le durate e le stelle qui sotto sono obiettivi di progettazione. La Scuola di volo resta separata e le missioni 16–20 sono riservate all’Atto IV.
+I [risultati del collaudo](CAMPAIGN.md) riportano gli esiti osservati. Le durate e le stelle qui sotto sono obiettivi di progettazione. La Scuola di volo resta separata e le missioni 16–20 sono riservate all’Atto IV.
 
 ### 11 · Una voce sul mare · Giocabile, in collaudo
 
@@ -36,25 +36,25 @@ Inizio nel mezzo dell’inseguimento. Il giocatore deve capire subito quale dei 
 
 Verificare con giocatori se la rotta diretta è sempre troppo conveniente. Se ricongiungersi costa tempo senza offrire vantaggi, provare una stella per entrambi i dispersi salvi prima di aumentare la difficoltà. I risultati automatici sono in [Campagna](CAMPAIGN.md).
 
-### 12 · L’ultimo traghetto · Prossima da realizzare
+### 12 · L’ultimo traghetto · Giocabile
 
 **Ritmo previsto di 6–8 turni.** Si vedono entrambe le rive e il traghetto è già in movimento. A metà traversata la rotta piega verso la seconda insenatura. La curva è segnata fin dal briefing. Chi anticipa l’arrivo rinuncia al primo incontro sul mare. Chi accompagna il traghetto deve decidere quando separarsi per proteggerne l’arrivo.
 
 Riutilizzare il movimento di II-3 e rendere configurabili il nome della nave, l’annuncio di arrivo e la squadra di scorta. Verificare l’attracco senza sovrapposizioni e la risoluzione di arrivo e perdita nello stesso turno. Provare una stella per l’integrità del traghetto sull’Asse e una per la conclusione prima della curva sugli Alleati. Se la sorte della nave è già decisa, chiudere la partita.
 
-### 13 · Pista di fortuna · Dopo il collaudo della 12
+### 13 · Pista di fortuna · Giocabile
 
 **Partita breve di 4–6 turni.** Una pista obliqua divide gli agrumeti. Due gruppi convergono da direzioni diverse in una sola ondata. Il giocatore può dividere la formazione o tenere una coppia pronta a cambiare lato. Il briefing mostra entrambi gli accessi. Nessun arrivo a sorpresa.
 
 Usare la regola di incursione e verificare che lo stato della pista sia leggibile anche a zoom minimo. Provare una stella per la pista quasi intatta e, sull’altro fronte, una per la conclusione rapida. Scartare la disposizione se si vince sempre ignorando lo stesso lato.
 
-### 14 · Il valico · Dopo il collaudo della 13
+### 14 · Il valico · Giocabile
 
 **Inseguimento di 5–7 turni.** Una via corta passa tra i rilievi, l’altra è larga e lunga. I due fuggitivi possono separarsi. Il giocatore che li insegue deve scegliere se impegnare entrambi i passaggi. L’arrivo del primo chiude la missione.
 
 Provare prima la regola di uscita già disponibile. Usare un unico traguardo comune oltre i due passaggi. Le curve di livello devono coincidere con gli ostacoli effettivi. Collaudare ogni percorso separatamente con i mezzi più lenti e controllare che l’IA non si blocchi nei rilievi. Premiare la conservazione della formazione e la rapidità.
 
-### 15 · Risponde la squadriglia · Finale dell’atto
+### 15 · Risponde la squadriglia · Finale giocabile
 
 **Finale di 6–8 turni.** Si sente di nuovo Gabbiano, stavolta in arrivo con la scorta. Il conto alla rovescia è visibile dal primo ordine. La coppia iniziale può restare unita o separarsi per guadagnare tempo. Alla scadenza si risolve il turno e si contano solo i superstiti del gruppo iniziale. La scorta non può vincere al loro posto.
 

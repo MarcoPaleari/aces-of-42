@@ -343,7 +343,7 @@ var TacticalPresentation = (() => {
       // Moli, edifici e strade sono disegnati insieme alla costa dalla carta nautica.
       ctx.shadowBlur=0;
     }else if(unit.visualType==='chart_airfield'){
-      ctx.shadowBlur=0;ctx.rotate(-.16);
+      ctx.shadowBlur=0;ctx.rotate(unit.runwayAngle ?? -.16);
       // Pista, raccordi, piazzale, hangar e strada d'accesso formano un unico aerodromo.
       ctx.fillStyle='#8d9878';ctx.strokeStyle='#6b745e';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-145,-66);ctx.lineTo(130,-66);ctx.lineTo(145,55);ctx.lineTo(-145,55);ctx.closePath();ctx.fill();ctx.stroke();
       ctx.strokeStyle='#a69f87';ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(-140,80);ctx.lineTo(-85,48);ctx.lineTo(100,48);ctx.lineTo(120,14);ctx.stroke();

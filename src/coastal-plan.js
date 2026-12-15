@@ -135,7 +135,7 @@ var CoastalPlan = (() => {
 
   // Le onde e le tre batimetriche appartengono alla carta statica.
   let previous, sheet;
-  function chart(ctx,width,height,layout,units,mission) {
+  function chart(ctx,width,height,layout,units,mission,ridges) {
     if(!sheet || previous!==mission || sheet.width!==width || sheet.height!==height){
       previous=mission;
       sheet=document.createElement('canvas');
@@ -151,7 +151,61 @@ var CoastalPlan = (() => {
         pen.quadraticCurveTo(x+18,y+4,x+24,y);
       }
       pen.strokeStyle='#f8f2d47a';pen.lineWidth=1.6;pen.stroke();
+      if(layout?.orchards){
+        const field=units.find(g=>g.visualType==='chart_airfield');
+        pen.fillStyle='#a5af88';pen.fillRect(0,0,width,height);
+        for(let i=0;i<14;i++)for(let j=0;j<13;j++){
+          const x=i*196+24*Math.sin(j),y=j*163+20*Math.sin(i);
+          if(field&&Math.hypot(x-field.x,y-field.y)<230)continue;
+          pen.save();pen.translate(x,y);pen.rotate(.28*Math.sin(i+j*.4));
+          pen.fillStyle=['#a2ac85','#bbba8d','#9aa581','#aeb38b'][(i*3+j)%4];
+          pen.fillRect(-90,-70,180,140);
+          if((i*3+j)%5===0){
+            pen.fillStyle='#798b68';pen.beginPath();
+            for(let u=-76;u<85;u+=22)for(let v=-58;v<65;v+=22){
+              pen.moveTo(u+5,v);pen.arc(u,v,5,0,Math.PI*2);
+            }
+            pen.fill();
+          }
+          pen.restore();
+        }
+        pen.strokeStyle='#e7daba';pen.lineWidth=9;
+        for(const y of [height*.24,height*.78]){
+          pen.beginPath();pen.moveTo(0,y);
+          pen.bezierCurveTo(width*.35,y-240,width*.68,y+300,width,y);pen.stroke();
+          district(pen,width*(y<height/2?.22:.78),y,220,110,-.18);
+        }
+        if(field){
+          pen.beginPath();pen.moveTo(field.x-190,height*.24);
+          pen.lineTo(field.x-125,field.y+70);pen.lineTo(field.x+240,height*.78);pen.stroke();
+        }
+      }
+      if(layout?.valley){
+        pen.fillStyle='#9ead88';pen.fillRect(0,0,width,height);
+        pen.strokeStyle='#6b795d88';pen.lineWidth=1.6;
+        pen.beginPath();
+        for(const segment of TacticalPresentation.contourSegments(width,height,ridges)){
+          pen.moveTo(...segment.a);pen.lineTo(...segment.b);
+        }
+        pen.stroke();
+        for(const pass of layout.valley){
+          pen.strokeStyle='#eee0bba6';pen.lineWidth=6;
+          pen.beginPath();pen.moveTo(0,height/2);
+          pen.bezierCurveTo(width*.24,height/2,pass.x-380,pass.y,pass.x,pass.y);
+          pen.bezierCurveTo(pass.x+380,pass.y,width*.78,pass.y+90,width,pass.y-45);
+          pen.stroke();
+          district(pen,pass.x+650,pass.y+65,136,68,.15);
+        }
+      }
       if(coast){
+        shore(layout);
+        if(layout.east){
+          pen.save();pen.translate(width,0);pen.scale(-1,1);
+          shore({type:'coast_left',...layout.east});
+          pen.restore();
+        }
+      }
+      function shore(layout){
         const edge=new Path2D();
         for(let y=0;y<=height;y+=20)edge.lineTo(TacticalPresentation.shoreX(y,layout),y);
         pen.lineJoin='round';
@@ -164,11 +218,19 @@ var CoastalPlan = (() => {
         const land=new Path2D(edge);
         land.lineTo(0,height);land.lineTo(0,0);land.closePath();
         pen.save();pen.clip(land);
-        pen.clearRect(0,0,width,height);
+        if(layout.portY){pen.fillStyle='#96a882';pen.fillRect(0,0,width,height);}
+        else pen.clearRect(0,0,width,height);
         draw(pen,width,height,layout,units);
         pen.strokeStyle='#e8dbb5';pen.lineWidth=15;pen.stroke(edge);
         pen.strokeStyle='#756f53';pen.lineWidth=3;pen.stroke(edge);
         pen.restore();
+        if(layout.portY){
+          pen.strokeStyle='#e6d6ad';pen.lineWidth=13;
+          for(const y of [layout.portY-55,layout.portY+60]){
+            const x=TacticalPresentation.shoreX(y,layout);
+            pen.beginPath();pen.moveTo(x-20,y);pen.lineTo(x+140,y);pen.stroke();
+          }
+        }
       }
     }
     ctx.drawImage(sheet,0,0);
