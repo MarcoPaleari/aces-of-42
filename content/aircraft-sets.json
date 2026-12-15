@@ -25,6 +25,11 @@
       "width": 101,
       "height": 101
     },
+    "p40": {
+      "src": "content/grafica/aerei/p40.svg",
+      "width": 101,
+      "height": 101
+    },
     "bf110": {
       "src": "content/grafica/malta/bf110.webp",
       "width": 110,

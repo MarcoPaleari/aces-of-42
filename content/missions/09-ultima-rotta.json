@@ -2,6 +2,7 @@
   "id": "atto2-fuga",
   "title": "II-5. Tempesta sul porto",
   "sectorTag": "ATTO II • 1942 • MEDITERRANEO",
+  "aircraftSet": "painted",
   "biome": "ocean",
   "story": "L’ultima grande incursione punta al porto. I rinforzi sono in volo: intercetta la formazione prima che le bombe colpiscano i moli.",
   "objective": {

@@ -1371,9 +1371,9 @@
         ];
       } else {
         layers = [
-          { scale: 1.16, fill: 'rgba(94, 148, 171, 0.22)', stroke: 'rgba(165, 200, 214, 0.38)', dash: [6, 6] },
-          { scale: 1.0,  fill: '#b8b094', stroke: '#6b634b', dash: [] },
-          { scale: 0.68, fill: '#9b9679', stroke: '#544f3b', dash: [4, 4] }
+          { scale: 1.16, fill: 'rgba(197,225,188,.18)', stroke: '#e3f0d788', dash: [] },
+          { scale: 1.0,  fill: '#96a882', stroke: '#ede3be', dash: [] },
+          { scale: 0.68, fill: '#93a17f', stroke: '#726f59', dash: [4, 4] }
         ];
       }
 
@@ -1493,6 +1493,8 @@
       ctx.restore();
     }
 
+@@MODULE:coastal-plan.js@@
+
     function drawCartographicMap() {
       const bounds=state.currentMissionData?.mapImage?.bounds;
       ctx.save(); ctx.beginPath(); ctx.rect(0, 0, MAP_WIDTH, MAP_HEIGHT); ctx.clip();
@@ -1584,6 +1586,9 @@
       const customMap = TacticalPresentation.drawMapImage(ctx, state.currentMissionData?.mapImage, MAP_WIDTH, MAP_HEIGHT);
       if (!customMap) {
         drawTerrainLayout();
+        if (state.currentBiome === 'ocean' && (!state.terrainLayout || state.terrainLayout.type === 'coast_left')) {
+          CoastalPlan.chart(ctx, MAP_WIDTH, MAP_HEIGHT, state.terrainLayout, state.groundUnits, state.currentMissionData);
+        }
         TacticalPresentation.coastalContours(ctx, MAP_WIDTH, MAP_HEIGHT, state.terrainLayout, state.islands);
         if (state.currentMissionData?.visualTheme === 'night') TacticalPresentation.nightCity(ctx, MAP_WIDTH, MAP_HEIGHT, state.terrainLayout?.nightMap);
       }
@@ -1889,6 +1894,18 @@
       ctx.strokeStyle = 'rgba(251, 191, 36, 0.85)';
       ctx.lineWidth = 1.2;
       ctx.strokeRect(vx, vy, vw, vh);
+      const meeting = state.currentObjective?.rendezvous;
+      if (meeting?.kind === 'meeting' && (meeting.x < topLeft.x || meeting.x > botRight.x ||
+          meeting.y < topLeft.y || meeting.y > botRight.y)) {
+        const angle = Math.atan2(meeting.y-state.camera.y,meeting.x-state.camera.x);
+        const arrow = ['→','↘','↓','↙','←','↖','↑','↗'][(Math.round(angle*4/Math.PI)+8)%8];
+        ctx.fillStyle = 'rgba(23,45,49,.9)';
+        ctx.fillRect(x,y+h,w,22);
+        ctx.font = 'bold 12px sans-serif';
+        ctx.fillStyle = '#f2e3b4';
+        ctx.textAlign = 'center';
+        ctx.fillText(arrow+' '+meeting.label,x+w/2,y+h+16);
+      }
       ctx.restore();
     }
 

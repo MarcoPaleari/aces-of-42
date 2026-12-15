@@ -3,7 +3,18 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
-const context={}; vm.runInNewContext(readFileSync('src/presentation.js','utf8'),context);
+const context={Path2D: class {constructor(path){this.path=path;}}};
+vm.runInNewContext(readFileSync('src/coastal-plan.js','utf8'),context);
+vm.runInNewContext(readFileSync('src/presentation.js','utf8'),context);
+test('all campaign fleets through III-1 use the shared miniature set',()=>{
+ const missions=loadContent().campaign.slice(1,12);
+ assert.equal(missions.length,11);
+ for(const m of missions){
+   for(const p of [...m.playerFleet,...m.enemyFleet]){
+     assert.ok(m.aircraftImages[p.planeClass]?.src,m.title+' '+p.planeClass);
+   }
+ }
+});
 test('bonus presentation can be overridden without changing its mechanics',()=>{
   const ability={id:'tight_turn',shortLabel:'Virata'};
   const result=context.TacticalPresentation.abilityDisplay(ability,{tight_turn:{symbol:'V',label:'Stretta'}});
@@ -107,6 +118,7 @@ test('night chart and city target draw with the canvas API',()=>{
  const m=loadContent().campaign.find(m=>m.id==='capitolo1-blitz');
  context.TacticalPresentation.nightCity(ctx,2560,1920,m.terrainLayout.nightMap);
  context.TacticalPresentation.groundSymbol(ctx,{x:590,y:960,team:'player',unitType:'base',visualType:'city'});
+ assert.ok(calls.some(c=>c[0]==='fill'&&c[1] instanceof context.Path2D));
  assert.ok(calls.some(c=>c[0]==='lineTo'&&c[1]>2560));
  assert.ok(calls.some(c=>c[0]==='arc'&&c[3]===45));
 });

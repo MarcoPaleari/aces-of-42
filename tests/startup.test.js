@@ -12,7 +12,7 @@ function startGame(saved={}){
    getContext:()=>new Proxy({createLinearGradient:()=>({addColorStop:noop}),createRadialGradient:()=>({addColorStop:noop}),measureText:()=>({width:20}),canvas:{width:800,height:600}},{get:(obj,key)=>key in obj?obj[key]:noop,set:(obj,key,val)=>(obj[key]=val,true)})};
  }
  const document={getElementById:node,createElement:()=>node('created'+next++),querySelector:selector=>({getBoundingClientRect:()=>selector==='header'?{bottom:60}:{top:context.window.innerHeight-130}}),querySelectorAll:()=>[],addEventListener:noop,body:node('body')};
- const context={console,document,getComputedStyle:()=>({getPropertyValue:()=>''}),window:{addEventListener(event,callback){this['on'+event]=callback},devicePixelRatio:1,innerWidth:800,innerHeight:600},Image:class{},Audio:class{addEventListener(){}play(){}pause(){}},localStorage:{getItem:key=>Object.hasOwn(saved,key)?saved[key]:null,setItem:(key,value)=>{saved[key]=String(value)},removeItem:key=>{delete saved[key]}},requestAnimationFrame:noop,setTimeout:noop,performance:{now:()=>0},Math};
+ const context={console,document,getComputedStyle:()=>({getPropertyValue:()=>''}),window:{addEventListener(event,callback){this['on'+event]=callback},devicePixelRatio:1,innerWidth:800,innerHeight:600},Image:class{},Audio:class{addEventListener(){}play(){}pause(){}},localStorage:{getItem:key=>Object.hasOwn(saved,key)?saved[key]:null,setItem:(key,value)=>{saved[key]=String(value)},removeItem:key=>{delete saved[key]}},requestAnimationFrame:noop,setTimeout:noop,clearTimeout:noop,performance:{now:()=>0},Math};
  context.window.document=document;vm.createContext(context);
  const html=readFileSync('gioco.html','utf8');for(const match of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))if(match[1].trim())vm.runInContext(match[1],context);
  return {nodes,context};
@@ -96,7 +96,7 @@ test('a completed campaign allows replay without advancing into the laboratory',
  assert.match(nodes.campaignPlay.textContent,/Rigioca/);
  nodes.campaignPlay.onclick();
  assert.equal(vm.runInContext('state.currentMissionKey',context),'1');
- assert.equal(vm.runInContext('CampaignMenu.hasNext(10)',context),false);
+ assert.equal(vm.runInContext('CampaignMenu.hasNext(11)',context),false);
  assert.deepEqual(JSON.parse(saved[starsKey]),{...scores});
 });
 
@@ -113,4 +113,20 @@ test('rendering an extra frame does not consume simulation randomness',()=>{
  const {nodes,context}=startGame();play(nodes);
  vm.runInContext('state.screenShake=5;this.savedRandom=Math.random;this.count=0;Math.random=()=>{count++;return .5};try{render()}finally{Math.random=savedRandom}',context);
  assert.equal(context.count,0);
+});
+
+
+test('II-5 unlocks III-1 on either front without changing earlier stars',()=>{
+ for(const front of ['allied','axis']){const scores={'atto2-fuga:axis':2,'atto2-ritorno':3},saved={[starsKey]:JSON.stringify(scores)}, {nodes,context}=startGame(saved),run=code=>vm.runInContext(code,context);
+  nodes.frontSelect.value=front;nodes.frontSelect.onchange();run('CampaignMenu.open()');run("CampaignMenu.launch('11')");
+  assert.equal(run('state.currentMissionData.id'),'atto3-voce');assert.equal(run('state.currentMissionData.front'),front);
+  run('CampaignMenu.open()');assert.deepEqual(JSON.parse(saved[starsKey]),scores);
+ }
+});
+test('III-1 event radio waits for acknowledgement before resolving arrival',()=>{
+ const {nodes,context}=startGame(),run=code=>vm.runInContext(code,context);play(nodes);
+ run("initGame('11');state.lastAirEngagementTurn=1;state.planes.find(p=>p.id==='p1').reachedRendezvous=true;MissionRuntime.finish()");
+ assert.equal(run('state.phase'),'radio');assert.equal(nodes.radioModal.hidden,false);assert.equal(nodes.radioTitle.textContent,'GABBIANO');
+ nodes.radioContinue.onclick();assert.equal(nodes.radioTitle.textContent,'SCORTA');nodes.radioContinue.onclick();
+ assert.equal(nodes.radioModal.hidden,true);assert.ok(['victory_choice','gameover'].includes(run('state.phase')));
 });

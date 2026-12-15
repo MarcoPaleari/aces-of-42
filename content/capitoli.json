@@ -28,5 +28,16 @@
     "period": "ATTO II · 1942 · MEDITERRANEO",
     "story": "Il mare è diventato una via di rifornimento e un campo di battaglia. Ogni nave che raggiunge un porto tiene aperta la resistenza; ogni pista perduta allontana la speranza. Nel Mediterraneo, nuovi alleati stanno arrivando.",
     "axisStory": "Ogni rotta può decidere il destino della battaglia. Le formazioni partono verso isole, convogli e coste lontane; il tempo per colpire e tornare si fa sempre più breve. All’orizzonte compaiono nuove insegne."
+  },
+  {
+    "id": "oltre-stretto",
+    "firstMission": "atto3-voce",
+    "missions": [
+      "atto3-voce"
+    ],
+    "title": "Oltre lo Stretto",
+    "period": "ATTO III · 1943–1944 · ITALIA",
+    "story": "La squadriglia lascia il mare aperto. Una voce radio arriva dal largo della Sicilia.",
+    "axisStory": "Sul mare della Sicilia le pattuglie cercano le formazioni alleate."
   }
 ]

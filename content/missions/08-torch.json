@@ -2,6 +2,7 @@
   "id": "atto2-torch",
   "title": "II-4. Nuove insegne",
   "sectorTag": "ATTO II • 1942 • MEDITERRANEO",
+  "aircraftSet": "painted",
   "biome": "ocean",
   "story": "Sulle coste nordafricane le nuove forze americane convergono con i caccia britannici. Proteggi lo sbarco.",
   "objective": {

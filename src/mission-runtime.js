@@ -1,7 +1,7 @@
 /* Ciclo di missione, messaggi di rinforzo e risultato persistente. */
 var MissionRuntime = (() => {
   const desc=c=>c.label||({max_losses:`Perdite massime: ${c.max}`,max_turn:`Entro il turno ${c.max}`,structure_health:`Struttura almeno al ${c.minPercent}%`}[c.type]||c.type);
-  let radioQueue=[],announced=new Set();
+  let radioQueue=[],announced=new Set(),pendingFinish=false;
   function directionFor(w){
     const side=Reinforcements.edge(w,MAP_WIDTH,MAP_HEIGHT);
     if(side==='east'||side==='west'){
@@ -66,7 +66,7 @@ var MissionRuntime = (() => {
     }
     ctx.restore();
   }
-  function init(m){radioQueue=[];announced=new Set();document.getElementById('radioModal').hidden=true;state.lastAirEngagementTurn=0;state.gasClouds=[];state.victoryAtStart=false;state.currentMissionData=m;state.victoryLocked=false;state.victoryStars=0;state.continuingVictory=false;const b=document.getElementById('finishAfterVictory');if(b)b.hidden=true;}
+  function init(m){radioQueue=[];announced=new Set();pendingFinish=false;document.getElementById('radioModal').hidden=true;state.lastAirEngagementTurn=0;state.gasClouds=[];state.victoryAtStart=false;state.currentMissionData=m;state.victoryLocked=false;state.victoryStars=0;state.continuingVictory=false;const b=document.getElementById('finishAfterVictory');if(b)b.hidden=true;}
   const scoreKey='aces.missionStars.v1', sessionScores={};
   function scores(){
     try { return JSON.parse(localStorage.getItem(scoreKey)) || {}; }
@@ -96,6 +96,7 @@ var MissionRuntime = (() => {
     showGameOverModal(true,state.planes.filter(p=>p.team==='player'&&p.alive).length);
     document.getElementById('gameOverTitle').textContent=choice?'Obiettivo completato!':'Vittoria confermata';
     if(state.currentObjective?.type==='pursuit'&&state.currentObjective.rendezvous&&state.currentObjective.runnerTeam==='player')document.getElementById('gameOverTitle').textContent=choice?'Uscita raggiunta!':'Fuga riuscita';
+    if(state.currentObjective?.type==='pursuit'&&state.currentObjective.rendezvous?.kind==='meeting'&&state.currentObjective.runnerTeam==='player')document.getElementById('gameOverTitle').textContent='Ricongiungimento riuscito';
     if(state.currentObjective?.type==='convoy'&&state.groundUnits?.find(g=>g.id===state.currentObjective.targetId)?.arrived)document.getElementById('gameOverTitle').textContent='La petroliera è arrivata in porto';
     const stars=document.getElementById('victoryStars');stars.hidden=false;stars.setAttribute('aria-label',`${state.victoryStars} stelle su 3`);stars.innerHTML=Array.from({length:3},(_,i)=>`<span class="${i<state.victoryStars?'earned':'empty'}" aria-hidden="true">★</span>`).join('');
     document.getElementById('gameOverDesc').textContent=choice?'Scegli la prossima missione oppure continua a combattere.':'Obiettivo completato.';
@@ -112,6 +113,12 @@ var MissionRuntime = (() => {
     if(upcoming.length||(!state.victoryLocked&&reports().some(c=>c.turn===state.turn)))announce();else if(!arrivals)showToast(state.selectedPlaneId?`Turno ${state.turn}: pianifica le rotte`:(state.currentObjective?.type==='convoy'?'Segui il convoglio: premi ESEGUI':'Attendi i rinforzi: premi ESEGUI'));
   }
   function finish(){
+    const m=state.currentMissionData, cues=m?.front==='axis'?m.axisBriefing?.eventRadio:m?.eventRadio;
+    if(cues&&!state.victoryLocked){
+      const events={contact:state.lastAirEngagementTurn>0,rendezvous:state.planes.some(p=>p.alive&&p.reachedRendezvous&&(state.currentObjective.runnerIds||[]).includes(p.id))};
+      for(const key of ['contact','rendezvous'])if(events[key]&&cues[key]&&!announced.has('event:'+key)){announced.add('event:'+key);radioQueue.push(cues[key]);}
+      if(radioQueue.length){pendingFinish=true;state.phase='radio';showRadio();return;}
+    }
     if(state.victoryLocked){
       const alive=state.planes.some(p=>p.team==='player'&&p.alive), enemy=state.planes.some(p=>p.team==='enemy'&&p.alive);
       const pending=state.pendingReinforcements||[];
@@ -119,7 +126,7 @@ var MissionRuntime = (() => {
       advance();return;
     }
     const outcome=MissionRules.outcome(state);
-    if(outcome==='defeat'){document.getElementById('victoryStars').hidden=true;state.phase='gameover';showGameOverModal(false,state.planes.filter(p=>p.team==='player'&&p.alive).length);if(state.currentObjective?.type==='pursuit'&&state.currentObjective.runnerTeam==='enemy'&&state.planes.some(p=>p.alive&&p.reachedRendezvous))document.getElementById('gameOverTitle').textContent='Il nemico ha raggiunto l’uscita';controls(false);updateHUD();return;}
+    if(outcome==='defeat'){document.getElementById('victoryStars').hidden=true;state.phase='gameover';showGameOverModal(false,state.planes.filter(p=>p.team==='player'&&p.alive).length);if(state.currentObjective?.type==='pursuit'&&state.currentObjective.runnerTeam==='enemy'&&state.planes.some(p=>p.alive&&p.reachedRendezvous))document.getElementById('gameOverTitle').textContent=state.currentObjective.rendezvous?.kind==='meeting'?'Il nemico ha raggiunto il punto d’incontro':'Il nemico ha raggiunto l’uscita';controls(false);updateHUD();return;}
     if(outcome==='victory'){
       state.victoryLocked=true;state.victoryStars=MissionRules.stars(state,state.currentMissionData?.stars||[],state.currentMissionData?.cumulativeStars===true);saveBest();
       const remaining=state.planes.some(p=>p.team==='enemy'&&p.alive)||(state.pendingReinforcements||[]).some(w=>w.team==='enemy'&&w.fleet?.length);
@@ -128,7 +135,7 @@ var MissionRuntime = (() => {
     advance();
   }
   function connect(){
-    document.getElementById('radioContinue').addEventListener('click',()=>{radioQueue.shift();showRadio();});
+    document.getElementById('radioContinue').addEventListener('click',()=>{radioQueue.shift();showRadio();if(!radioQueue.length&&pendingFinish){pendingFinish=false;finish();}});
     document.getElementById('continueVictory').addEventListener('click',()=>{
       document.getElementById('gameOverModal').classList.add('hidden');document.getElementById('gameOverModal').classList.remove('flex');
       state.continuingVictory=true;

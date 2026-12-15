@@ -130,7 +130,7 @@ var TacticalPresentation = (() => {
     const flatAreas=layout.flatAreas||[];
     const key=JSON.stringify([coast,height,layout.bay,ridges.map(r=>[r.x,r.y,r.baseR,r.seed,r.peakScale,r.landRidge]),flatAreas]);
     if(key!==contourCacheKey){const extension=Math.max(0,...(layout.bay?.headlands||[]).map(h=>h.projection));contourCache=contourSegments(coast+extension+90,height,ridges,flatAreas);contourCacheKey=key;}
-    ctx.strokeStyle='rgba(65,76,53,.33)';ctx.lineWidth=1.4;ctx.beginPath();
+    ctx.strokeStyle='rgba(65,76,53,.17)';ctx.lineWidth=1.4;ctx.beginPath();
     for(const s of contourCache){ctx.moveTo(s.a[0],s.a[1]);ctx.lineTo(s.b[0],s.b[1]);}ctx.stroke();
     ctx.restore();
   }
@@ -152,17 +152,9 @@ var TacticalPresentation = (() => {
   function nightCity(ctx,width,height,config) {
     const layout=nightLayout(width,height,config);
     ctx.save();ctx.fillStyle='rgba(12,24,39,.63)';ctx.fillRect(0,0,width,height);
-    // Quartieri irregolari, più fitti attorno al centro: nessuna griglia di case ripetute.
+    // Stessi isolati della carta diurna, in inchiostro blu con luci sparse.
     for(const [index,d] of layout.districts.entries()){
-      ctx.save();ctx.translate(d.x,d.y);ctx.rotate((index%3-1)*.19);
-      ctx.fillStyle='rgba(198,190,157,.07)';ctx.strokeStyle='rgba(214,203,166,.18)';ctx.lineWidth=1.5;
-      ctx.beginPath();ctx.moveTo(-d.rx*.92,-d.ry*.25);ctx.lineTo(-d.rx*.66,-d.ry*.83);ctx.lineTo(d.rx*.2,-d.ry);ctx.lineTo(d.rx*.9,-d.ry*.48);ctx.lineTo(d.rx,d.ry*.35);ctx.lineTo(d.rx*.35,d.ry*.88);ctx.lineTo(-d.rx*.6,d.ry*.76);ctx.closePath();ctx.fill();ctx.stroke();
-      for(let i=0;i<34;i++){
-        const x=((i*73+index*29)%180/90-1)*d.rx*.83,y=((i*47+index*11)%160/80-1)*d.ry*.7;
-        if(x*x/(d.rx*d.rx)+y*y/(d.ry*d.ry)>.72)continue;
-        ctx.fillStyle=i%7===0?'rgba(234,197,122,.35)':'rgba(190,188,166,.24)';ctx.fillRect(x,y,5+i%4*2,4+i%3*2);
-      }
-      ctx.restore();
+      CoastalPlan.district(ctx,d.x,d.y,d.rx,d.ry,(index%3-1)*.19,true);
     }
     function trace(points){ctx.beginPath();ctx.moveTo(points[0].x,points[0].y);for(let i=1;i<points.length-1;i++){const p=points[i],n=points[i+1];ctx.quadraticCurveTo(p.x,p.y,(p.x+n.x)/2,(p.y+n.y)/2);}const last=points[points.length-1];ctx.lineTo(last.x,last.y);}
     for(const road of layout.roads){trace(road);ctx.strokeStyle='rgba(206,193,157,.23)';ctx.lineWidth=3;ctx.stroke();}
