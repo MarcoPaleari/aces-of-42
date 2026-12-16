@@ -59,14 +59,26 @@
   },
   "stars": [
     {
-      "type": "max_turn",
-      "max": 7,
-      "label": "Chiudi due approdi entro il turno 7"
+      "type": "structures_destroyed",
+      "ids": [
+        "centro"
+      ],
+      "label": "Chiudi il molo centrale"
     },
     {
-      "type": "max_losses",
-      "max": 0,
-      "label": "Riporta tutti a casa"
+      "type": "escort_pairs",
+      "pairs": [
+        [
+          "p1",
+          "p3"
+        ],
+        [
+          "p2",
+          "p4"
+        ]
+      ],
+      "radius": 220,
+      "label": "Alla fine, ciascuna Scorta nel cerchio del proprio Martello (1 con 1, 2 con 2)"
     }
   ],
   "playerFleet": [
@@ -119,6 +131,14 @@
       "dx": 690,
       "dy": 210,
       "angle": 2.9
+    },
+    {
+      "id": "e3",
+      "name": "Falco 3",
+      "planeClass": "bf109",
+      "dx": 550,
+      "dy": 575,
+      "angle": 3.141592653589793
     }
   ],
   "groundUnits": [
@@ -190,13 +210,13 @@
       "overdrive"
     ]
   },
-  "tacticalTip": "Sorvola il cerchio con un B-25 per chiudere il molo. I due bombardieri possono scegliere approdi diversi. Il molo centrale è il più lontano.",
+  "tacticalTip": "Sorvola due approdi con i B-25. Due caccia difendono il sud. Il cerchio tratteggiato diventa verde se la Scorta finirà il turno vicino al suo Martello.",
   "turnSound": "flyby",
   "radio": [
     {
       "turn": 3,
       "call": "MARTELLO 2",
-      "text": "Vedo i moli. Possiamo separarci qui o virare insieme verso il centro."
+      "text": "Due caccia a sud. Scorta 1 con Martello 1, Scorta 2 con me. Restate vicini fino ai moli."
     },
     {
       "turn": 7,

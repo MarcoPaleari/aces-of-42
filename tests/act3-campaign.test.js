@@ -85,3 +85,23 @@ test('III-2 • separated formations and reachable independent piers',()=>{
     assert.ok(first>2*b.maxSpeed && first<=m.objective.limitTurn*b.maxSpeed);
   }
 });
+
+test('III-2 • three stars require the central pier and both escorts in formation',()=>{
+  const s=start(12,'allied'),m=campaign[12];
+  const stars=()=>c.MissionRules.stars(s,m.stars);
+  const close=(...ids)=>s.groundUnits.forEach(g=>g.alive=!ids.includes(g.id));
+  for(const p of s.planes){p.x=p.dx;p.y=p.dy;}
+  s.turn=5;
+  close('nord','sud');
+  assert.equal(c.MissionRules.outcome(s),'victory');
+  assert.equal(stars(),2);
+  s.turn=8;
+  close('nord','centro');
+  assert.equal(stars(),3);
+  const escort=s.planes.find(p=>p.id==='p3');
+  escort.y+=500;
+  assert.equal(stars(),2);
+  escort.y=escort.dy;
+  escort.alive=false;
+  assert.equal(stars(),2);
+});

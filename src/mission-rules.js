@@ -62,6 +62,11 @@ var MissionRules = (() => {
     const results=conditions.slice(0,2).map(c=>{
       if(c.type==='max_turn')return s.turn<=c.max;
       if(c.type==='max_losses')return s.planes.filter(p=>p.team==='player'&&!p.alive&&!p.escaped).length<=c.max;
+      if(c.type==='escort_pairs')return c.pairs.every(pair=>{
+        const [a,b]=pair.map(id=>s.planes.find(p=>p.id===id&&p.team==='player'&&p.alive&&!p.escaped));
+        return a&&b&&Math.hypot(a.x-b.x,a.y-b.y)<=c.radius;
+      });
+      if(c.type==='structures_destroyed')return c.ids.every(id=>s.groundUnits.some(g=>g.id===id&&!g.alive));
       if(c.type==='structures_alive')return c.ids.every(id=>s.groundUnits.some(g=>g.id===id&&g.alive));
       if(c.type==='structure_health'){const g=s.groundUnits.find(g=>g.id===c.targetId);return !!g&&g.maxHp>0&&g.hp/g.maxHp*100>=c.minPercent;}
       return false;

@@ -3117,6 +3117,11 @@ var MissionRules = (() => {
     const results=conditions.slice(0,2).map(c=>{
       if(c.type==='max_turn')return s.turn<=c.max;
       if(c.type==='max_losses')return s.planes.filter(p=>p.team==='player'&&!p.alive&&!p.escaped).length<=c.max;
+      if(c.type==='escort_pairs')return c.pairs.every(pair=>{
+        const [a,b]=pair.map(id=>s.planes.find(p=>p.id===id&&p.team==='player'&&p.alive&&!p.escaped));
+        return a&&b&&Math.hypot(a.x-b.x,a.y-b.y)<=c.radius;
+      });
+      if(c.type==='structures_destroyed')return c.ids.every(id=>s.groundUnits.some(g=>g.id===id&&!g.alive));
       if(c.type==='structures_alive')return c.ids.every(id=>s.groundUnits.some(g=>g.id===id&&g.alive));
       if(c.type==='structure_health'){const g=s.groundUnits.find(g=>g.id===c.targetId);return !!g&&g.maxHp>0&&g.hp/g.maxHp*100>=c.minPercent;}
       return false;
@@ -8484,14 +8489,26 @@ var WeaponVisuals = (() => {
     },
     "stars": [
       {
-        "type": "max_turn",
-        "max": 7,
-        "label": "Chiudi due approdi entro il turno 7"
+        "type": "structures_destroyed",
+        "ids": [
+          "centro"
+        ],
+        "label": "Chiudi il molo centrale"
       },
       {
-        "type": "max_losses",
-        "max": 0,
-        "label": "Riporta tutti a casa"
+        "type": "escort_pairs",
+        "pairs": [
+          [
+            "p1",
+            "p3"
+          ],
+          [
+            "p2",
+            "p4"
+          ]
+        ],
+        "radius": 220,
+        "label": "Alla fine, ciascuna Scorta nel cerchio del proprio Martello (1 con 1, 2 con 2)"
       }
     ],
     "playerFleet": [
@@ -8544,6 +8561,14 @@ var WeaponVisuals = (() => {
         "dx": 690,
         "dy": 210,
         "angle": 2.9
+      },
+      {
+        "id": "e3",
+        "name": "Falco 3",
+        "planeClass": "bf109",
+        "dx": 550,
+        "dy": 575,
+        "angle": 3.141592653589793
       }
     ],
     "groundUnits": [
@@ -8627,13 +8652,13 @@ var WeaponVisuals = (() => {
         "overdrive"
       ]
     },
-    "tacticalTip": "Sorvola il cerchio con un B-25 per chiudere il molo. I due bombardieri possono scegliere approdi diversi. Il molo centrale è il più lontano.",
+    "tacticalTip": "Sorvola due approdi con i B-25. Due caccia difendono il sud. Il cerchio tratteggiato diventa verde se la Scorta finirà il turno vicino al suo Martello.",
     "turnSound": "flyby",
     "radio": [
       {
         "turn": 3,
         "call": "MARTELLO 2",
-        "text": "Vedo i moli. Possiamo separarci qui o virare insieme verso il centro."
+        "text": "Due caccia a sud. Scorta 1 con Martello 1, Scorta 2 con me. Restate vicini fino ai moli."
       },
       {
         "turn": 7,
@@ -11834,6 +11859,23 @@ var ChartLight = (() => {
           ctx.restore();
         }
       });
+
+      const escortGoal=state.currentMissionData?.stars?.find(c=>c.type==='escort_pairs');
+      const pair=escortGoal?.pairs.find(ids=>ids.includes(state.selectedPlaneId));
+      if(pair){
+        const [lead,escort]=pair.map(id=>alivePlayers.find(p=>p.id===id)?.plan?.p3);
+        if(lead&&escort){
+          const near=Math.hypot(lead.x-escort.x,lead.y-escort.y)<=escortGoal.radius;
+          ctx.save();
+          ctx.strokeStyle=near?'#66f3c1':'#ffd079';
+          ctx.lineWidth=2/state.camera.zoom;
+          ctx.setLineDash([8,6]);
+          ctx.beginPath();
+          ctx.arc(lead.x,lead.y,escortGoal.radius,0,Math.PI*2);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
 
       // 2. Rotte pianificate, silhouette ghost, badge copertura/imboscata e maniglie di controllo dei velivoli alleati
       alivePlayers.forEach(player => {
