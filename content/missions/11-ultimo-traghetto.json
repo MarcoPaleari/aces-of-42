@@ -88,10 +88,18 @@
     },
     {
       "id": "p3",
-      "name": "Scorta",
+      "name": "Scorta 1",
       "planeClass": "spitfire",
-      "dx": -265,
-      "dy": 0,
+      "dx": -495,
+      "dy": -125,
+      "angle": 0
+    },
+    {
+      "id": "p4",
+      "name": "Scorta 2",
+      "planeClass": "spitfire",
+      "dx": -495,
+      "dy": 145,
       "angle": 0
     }
   ],
