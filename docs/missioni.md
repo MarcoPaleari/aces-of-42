@@ -166,3 +166,5 @@ La capacità `gas` lascia nubi che durano cinque secondi di simulazione e danneg
 - Con `convoy`, `motion.waypoints` è una lista facoltativa di punti con coordinate x e y. Il movimento conserva la distanza residua al cambio di tratta. Il campo `objective.arrivalText` personalizza il messaggio di arrivo.
 - Con `survive`, indicare `defenderTeam`, gli identificatori iniziali `survivorIds`, il turno conclusivo `limitTurn` e la chiamata `successCall`. Conta la situazione a fine turno. La perdita dell’ultimo componente prevale sul raggiungimento del limite. L’eliminazione degli inseguitori senza riserve conclude prima la partita.
 - `objective.finishOnSuccess` chiude la missione alla vittoria. Le carte usano `terrainLayout.east` per la seconda costa, `orchards` per gli agrumeti e `valley` per i punti di passaggio degli aerei in fuga, ordinati come `bomberIds`. I rilievi effettivi restano in `islands`.
+
+- Con `crossing`, `targetIds` elenca gli approdi e `required` indica quanti devono chiudere. A fine turno la soglia ha precedenza su `limitTurn` e sulla perdita dei velivoli in `bomberIds`.

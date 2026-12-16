@@ -17,22 +17,17 @@ function start(i,front){
 }
 for(const front of ['allied','axis']){
   const alliedWins=front==='allied'?'victory':'defeat',axisWins=front==='axis'?'victory':'defeat';
-  test('III-2 • '+front+' • ferry rounds the bend, stays in water and reaches the pier',()=>{
-    const s=start(12,front),ship=s.groundUnits[0],layout=campaign[12].terrainLayout;
-    const projected=c.Act2World.project(ship,4);
-    for(let i=1;i<=420&&!ship.arrived;i++){
-      c.Act2World.step(1/60,1/60);
-      assert.ok(ship.x>c.TacticalPresentation.shoreX(ship.y,layout));
-      assert.ok(ship.x<2560-c.TacticalPresentation.shoreX(ship.y,layout.east));
-      if(i===240){
-        assert.equal(ship.leg,1);
-        assert.ok(Math.hypot(projected.x-ship.x,projected.y-ship.y)<.01);
-      }
-    }
-    assert.ok(ship.arrived);
+  test('III-2 • '+front+' • one pier is insufficient, second counts on the last turn',()=>{
+    const s=start(12,front),o=s.currentObjective;
+    s.groundUnits[0].alive=false;
+    assert.equal(c.MissionRules.outcome(s),null);
+    s.turn=o.limitTurn;
     assert.equal(c.MissionRules.outcome(s),axisWins);
-    ship.alive=false;
+    s.groundUnits[2].alive=false;
     assert.equal(c.MissionRules.outcome(s),alliedWins);
+    const fresh=start(12,front);
+    fresh.planes.filter(p=>o.bomberIds.includes(p.id)).forEach(p=>p.alive=false);
+    assert.equal(c.MissionRules.outcome(fresh),axisWins);
   });
   test('III-3 • '+front+' • both groups must be stopped',()=>{
     const s=start(13,front);
@@ -72,3 +67,21 @@ for(const front of ['allied','axis']){
     assert.equal(c.MissionRules.outcome(s),alliedWins);
   });
 }
+
+test('III-2 • separated formations and reachable independent piers',()=>{
+  const m=campaign[12];
+  assert.equal(m.id,'atto3-traghetto');
+  assert.equal(m.objective.type,'crossing');
+  for(const p of m.playerFleet)for(const e of m.enemyFleet)
+    assert.ok(Math.hypot(p.dx-e.dx,p.dy-e.dy)>535);
+  assert.equal(m.groundUnits.length,3);
+  assert.ok(m.groundUnits.every(g=>!g.motion));
+  const {aircraft}=loadContent();
+  const b=aircraft.b25;
+  for(const port of m.groundUnits){
+    const distances=m.playerFleet.filter(p=>p.planeClass==='b25').map(p=>
+      Math.hypot(port.x-1280-p.dx,port.y-960-p.dy));
+    const first=Math.min(...distances)-b.bombRadius;
+    assert.ok(first>2*b.maxSpeed && first<=m.objective.limitTurn*b.maxSpeed);
+  }
+});

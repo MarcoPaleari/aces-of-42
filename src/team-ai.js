@@ -4,7 +4,7 @@ function planEnemyTurnsTeam() {
   const enemies=state.planes.filter(p=>p.alive&&p.team==='enemy');
   const players=state.planes.filter(p=>p.alive&&p.team==='player');
   if(!enemies.length)return;
-  if(!players.length&&!state.currentObjective?.targetId)return;
+  if(!players.length&&!state.currentObjective?.targetId&&!state.currentObjective?.targetIds)return;
   const difficulty=document.getElementById('difficultySelect').value;
   // Non accedere neppure alla proprietà plan degli aerei del giocatore.
   const copy=p=>{const result={};for(const key of Object.keys(p))if(key!=='plan')result[key]=p[key];result.plan=null;result.abilityCooldowns={...p.abilityCooldowns};return result;};
@@ -23,6 +23,10 @@ function planEnemyTurnsTeam() {
       return {...ship,x:ship.x+dx*f,y:ship.y+dy*f};
     }
     const convoyTarget=shipAt(1);
+    // Ogni volo rivaluta la distanza dagli approdi aperti.
+    const crossing=objective?.type==='crossing';
+    const ports=crossing?state.groundUnits.filter(g=>g.alive&&objective.targetIds.includes(g.id)):[];
+    const priority=ports.sort((a,b)=>dist(enemy.x,enemy.y,a.x,a.y)-dist(enemy.x,enemy.y,b.x,b.y))[0];
     const samples=ship&&base.bombRadius>0 ? Array.from({length:13},(_,i)=>shipAt(i/12)) : null;
     const options=[];
     for(const id of abilities){
@@ -57,6 +61,18 @@ function planEnemyTurnsTeam() {
           targetScore=Math.max(targetScore,sum/3);
         }
         score+=targetScore+TacticalAI.abilityScore(ability,enemy,{shot,threat});
+        if(crossing && objective.attackerTeam==='enemy' && priority && objective.bomberIds.includes(enemy.id)){
+          const d=dist(plan.endX,plan.endY,priority.x,priority.y);
+          score-=d*1.5;
+          for(let i=1;i<=12;i++){
+            const p=cubicBezier(plan.p0,plan.p1,plan.p2,plan.p3,i/12);
+            if(dist(p.x,p.y,priority.x,priority.y)<=base.bombRadius){score+=1600;break;}
+          }
+        }
+        if(crossing && objective.attackerTeam==='player'){
+          const flights=opponents.filter(p=>objective.bomberIds.includes(p.id));
+          if(flights.length)score-=Math.min(...flights.map(p=>dist(plan.endX,plan.endY,p.x,p.y)))*.56;
+        }
         if(convoyTarget){
           const d=dist(plan.endX,plan.endY,convoyTarget.x,convoyTarget.y);
           if(objective.attackerTeam==='enemy'){

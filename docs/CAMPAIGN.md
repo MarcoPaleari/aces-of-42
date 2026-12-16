@@ -23,7 +23,7 @@ Il piano comprende **20 missioni in quattro atti**, cinque per atto. Sono giocab
 | III · Oltre lo Stretto (1943–44) | Alleati | Asse |
 |---|---|---|
 | 11. Una voce sul mare | Riportare almeno un disperso al punto d’incontro | Fermare i due dispersi |
-| 12. L’ultimo traghetto | Fermare il traghetto prima dell’approdo | Scortarlo fino al porto o eliminare gli attaccanti |
+| 12. La notte dello Stretto | Chiudere due approdi entro il turno 8 | Mantenere due approdi o fermare i B-25 |
 | 13. Pista di fortuna | Salvare la pista dai due gruppi | Distruggere la pista |
 | 14. Il valico | Bloccare le due vie di fuga | Portare almeno un velivolo al cerchio ovest |
 | 15. Risponde la squadriglia | Tenere in volo un disperso fino a fine turno 6 o eliminare gli inseguitori | Fermare i dispersi prima dell’arrivo della scorta |
@@ -63,7 +63,7 @@ Il contesto di luglio 1943 si basa sul [resoconto RAF della campagna siciliana](
 
 In Chrome da file, senza rete, sono state provate rotte programmate con le due prospettive. Esempi di esiti osservati durante il collaudo a difficoltà Veterano.
 
-- **12**. La curva cambia quale rotta raggiunge la nave. Con il seme 42 gli Alleati possono vincere al turno 2 anticipando la nave. Un passaggio mancato ha lasciato arrivare il traghetto al turno 7. Il test di percorso controlla le due rive a ogni passo.
+- **12**. L’[U.S. Army Center of Military History](https://history.army.mil/portals/143/Images/Publications/catalog/6-2.pdf#page=398) documenta il ripiegamento via mare. Il gioco rappresenta la traversata con tre approdi alternativi. Con semi 42, 73 e 125 e due percorsi programmati per parte, gli Alleati vincono 3 volte su 6 e l’Asse 2 su 6. Senza cambiare gli ordini iniziali entrambi i fronti perdono nei tre tentativi per parte. Primo contatto al turno 2 o 3. Campione limitato, da verificare con giocatori.
 - **13**. Con il seme 73 gli Alleati hanno salvato la pista al turno 8 dividendosi, mentre concentrandosi sul gruppo nord hanno perso al turno 12. Per l’Asse si sono osservate vittorie ai turni 5 e 6. La durata può superare i 4–6 turni previsti.
 - **14**. Inseguimento separato e concentrato hanno prodotto esiti opposti con seme 42. Il passaggio dei due fuggitivi su corridoi diversi è stato provato fino all’uscita. La partita può chiudersi già al secondo turno.
 - **15**. Con seme 125 sono state osservate sia la resistenza al turno 6 sia una vittoria anticipata degli inseguitori al turno 3. La scorta chiude l’episodio via radio. Le stelle del riepilogo sono i migliori punteggi per il fronte selezionato.

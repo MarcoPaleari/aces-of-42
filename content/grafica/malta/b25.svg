@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+  <defs>
+    <linearGradient id="wing" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#434a2d"/><stop offset=".34" stop-color="#8d9160"/><stop offset=".68" stop-color="#70784a"/><stop offset="1" stop-color="#3f492e"/></linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#3b442a"/><stop offset=".28" stop-color="#899064"/><stop offset=".48" stop-color="#a2a577"/><stop offset=".7" stop-color="#69734a"/><stop offset="1" stop-color="#333f2a"/></linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a6c8c0"/><stop offset=".32" stop-color="#557f7d"/><stop offset=".7" stop-color="#294d50"/><stop offset="1" stop-color="#172f31"/></linearGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#b6b9a2"/><stop offset=".45" stop-color="#616c56"/><stop offset="1" stop-color="#303d32"/></linearGradient>
+    <g id="star"><circle r="10" fill="#e6e5cf"/><circle r="8.5" fill="#253d61"/><path d="M0-7 1.65-2.2 6.7-2.2 2.6.8 4.2 5.7 0 2.7-4.2 5.7-2.6.8-6.7-2.2-1.65-2.2Z" fill="#f2f0db"/><path d="M-15-3h6v6h-6zM9-3h6v6H9z" fill="#e6e5cf"/><path d="M-15-.8h6v1.6h-6zM9-.8h6v1.6H9z" fill="#ae4840"/></g>
+    <g id="nacelle"><path d="M93 58 Q103 51 142 53 L158 56 Q165 59 164 65 L160 70 Q135 73 100 69 Q92 68 93 58Z" fill="url(#body)" stroke="#343d2a" stroke-width="1.3"/><path d="M99 58 Q122 55 149 57" fill="none" stroke="#b0b184" opacity=".55"/><path d="M150 54 Q159 53 163 57 L163 68 Q158 71 150 70Z" fill="url(#metal)" stroke="#354032"/><ellipse cx="163" cy="62" rx="4.5" ry="6" fill="#343d32"/><path d="M164 39 Q166 48 165 61 L163 61 Q162 48 164 39ZM164 85 Q162 76 163 63 L165 63 Q166 76 164 85Z" fill="#4a5142" opacity=".75"/><circle cx="164" cy="62" r="2.3" fill="#c5bfa0"/></g>
+  </defs>
+  <!-- Main wing and tailplane -->
+  <path d="M78 109 98 99 108 25 Q110 19 116 19 L132 20 Q136 21 137 27 L139 91 151 105 151 135 139 149 137 213 Q136 219 132 220 L116 221 Q110 221 108 215 L98 141 78 131Z" fill="url(#wing)" stroke="#303a29" stroke-width="1.5"/>
+  <path d="M105 48 132 44 131 68 103 77ZM103 163 131 172 132 196 106 192Z" fill="#555f3c" opacity=".6"/>
+  <path d="M108 32 115 24 129 25M108 208 115 216 129 215" fill="none" stroke="#bdbe8d" stroke-width="1.2" opacity=".6"/>
+  <path d="M133 27 134 88M133 152 133 213" stroke="#3b472d" stroke-width="1" opacity=".8"/>
+  <path d="M45 115 50 91 Q51 87 56 88 L79 108 92 112 92 128 79 132 56 152 Q51 153 50 149 L45 125Z" fill="url(#wing)" stroke="#303a29" stroke-width="1.4"/>
+  <!-- Twin vertical fins, seen from above -->
+  <path d="M48 91 Q48 85 54 84 L64 87 68 103 63 108 48 105Z M48 149 Q48 155 54 156 L64 153 68 137 63 132 48 135Z" fill="url(#body)" stroke="#303a29" stroke-width="1.2"/>
+  <path d="M53 88 61 91M53 152 61 149" stroke="#b9bb8c" opacity=".6"/>
+  <use href="#nacelle"/><use href="#nacelle" transform="translate(0 240) scale(1 -1)"/>
+  <!-- Fuselage and glazed nose -->
+  <path d="M42 117 Q53 114 70 114 L101 109 Q127 105 158 109 L187 111 Q198 112 204 117 Q207 120 204 123 Q198 128 187 129 L158 131 Q127 135 101 131 L70 126 Q53 126 42 123 Q39 120 42 117Z" fill="url(#body)" stroke="#303a29" stroke-width="1.4"/>
+  <path d="M49 117 Q83 115 109 112 M50 123 Q80 124 102 128" fill="none" stroke="#c2c39a" opacity=".38"/>
+  <path d="M166 111 Q179 109 189 112 Q196 114 197 120 Q196 126 189 128 Q179 131 166 129 Q160 126 160 120 Q160 114 166 111Z" fill="url(#glass)" stroke="#303d35" stroke-width="1.4"/>
+  <path d="M169 111 Q166 120 169 129 M181 111 Q178 120 181 129 M191 113 Q188 120 191 127 M161 120 H196" fill="none" stroke="#a0ae99" stroke-width="1" opacity=".8"/>
+  <path d="M198 115 Q204 116 205 120 Q204 124 198 125Z" fill="#78918a" stroke="#384b40" stroke-width=".8"/>
+  <path d="M125 111 Q130 108 137 109 L140 113 140 127 137 131 Q130 132 125 129Z" fill="url(#glass)" stroke="#343e31" stroke-width="1.2"/>
+  <path d="M131 110 V130 M125 120 H140" stroke="#a9b49b" stroke-width=".8"/>
+  <use href="#star" x="120" y="42"/><use href="#star" x="120" y="198"/>
+  <path d="M76 115 76 125 M94 112 94 128" stroke="#404a30" opacity=".55"/>
+</svg>

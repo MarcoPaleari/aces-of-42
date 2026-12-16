@@ -36,11 +36,11 @@ Inizio nel mezzo dell’inseguimento. Il giocatore deve capire subito quale dei 
 
 Verificare con giocatori se la rotta diretta è sempre troppo conveniente. Se ricongiungersi costa tempo senza offrire vantaggi, provare una stella per entrambi i dispersi salvi prima di aumentare la difficoltà. I risultati automatici sono in [Campagna](CAMPAIGN.md).
 
-### 12 · L’ultimo traghetto · Giocabile
+### 12 · La notte dello Stretto · Giocabile
 
-**Ritmo previsto di 6–8 turni.** Si vedono entrambe le rive e il traghetto è già in movimento. A metà traversata la rotta piega verso la seconda insenatura. La curva è segnata fin dal briefing. Chi anticipa l’arrivo rinuncia al primo incontro sul mare. Chi accompagna il traghetto deve decidere quando separarsi per proteggerne l’arrivo.
+Le luci sulla costa calabrese indicano tre approdi. Gli Alleati devono chiuderne due entro la fine del turno 8. L’Asse può conservare almeno due moli o eliminare i due B-25. Una coppia di rotte separate costringe a scegliere dove mandare la scorta. L’approdo centrale è più lontano e richiede una decisione anticipata.
 
-Riutilizzare il movimento di II-3 e rendere configurabili il nome della nave, l’annuncio di arrivo e la squadra di scorta. Verificare l’attracco senza sovrapposizioni e la risoluzione di arrivo e perdita nello stesso turno. Provare una stella per l’integrità del traghetto sull’Asse e una per la conclusione prima della curva sugli Alleati. Se la sorte della nave è già decisa, chiudere la partita.
+Il codice di salvataggio resta `atto3-traghetto`. Il traguardo raggiunto all’ultimo turno prevale sulla scadenza. La radio comunica l’esito prima delle stelle.
 
 ### 13 · Pista di fortuna · Giocabile
 

@@ -218,15 +218,15 @@ var CoastalPlan = (() => {
         const land=new Path2D(edge);
         land.lineTo(0,height);land.lineTo(0,0);land.closePath();
         pen.save();pen.clip(land);
-        if(layout.portY){pen.fillStyle='#96a882';pen.fillRect(0,0,width,height);}
+        if(layout.portY||layout.ports){pen.fillStyle='#96a882';pen.fillRect(0,0,width,height);}
         else pen.clearRect(0,0,width,height);
         draw(pen,width,height,layout,units);
         pen.strokeStyle='#e8dbb5';pen.lineWidth=15;pen.stroke(edge);
         pen.strokeStyle='#756f53';pen.lineWidth=3;pen.stroke(edge);
         pen.restore();
-        if(layout.portY){
+        for(const portY of layout.ports || (layout.portY?[layout.portY]:[])){
           pen.strokeStyle='#e6d6ad';pen.lineWidth=13;
-          for(const y of [layout.portY-55,layout.portY+60]){
+          for(const y of [portY-55,portY+60]){
             const x=TacticalPresentation.shoreX(y,layout);
             pen.beginPath();pen.moveTo(x-20,y);pen.lineTo(x+140,y);pen.stroke();
           }

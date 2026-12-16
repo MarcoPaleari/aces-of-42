@@ -1753,6 +1753,16 @@
           );
         }
 
+        if(state.currentObjective?.type==='crossing' && g.visualType==='chart_port'){
+          const point=worldToScreen(g.x,g.y), radar=miniRadarRect();
+          const below=point.y<radar.y+radar.h+60+48*state.camera.zoom && point.x>radar.x-35;
+          ctx.translate(g.x,g.y+(below?1:-1)*(48+15/state.camera.zoom));
+          ctx.scale(1/state.camera.zoom,1/state.camera.zoom);
+          ctx.fillStyle='#193436';ctx.strokeStyle=isAlly?'#b9e8d1':'#ffce87';ctx.lineWidth=2;
+          ctx.beginPath();ctx.roundRect(-31,-11,62,22,6);ctx.fill();ctx.stroke();
+          ctx.font='bold 12px Inter';ctx.textAlign='center';ctx.fillStyle='#fff0cc';
+          ctx.fillText(g.name,0,4);ctx.restore();continue;
+        }
         if (state.currentMissionData?.visualTheme === 'painted' && g.visualType === 'chart_port') {
           ctx.translate(g.x,g.y);
           const scale = 1/state.camera.zoom;
@@ -1886,6 +1896,13 @@
       });
 
       MissionRuntime.radar(x, y, w, h);
+      if(state.currentObjective?.type==='crossing'){
+        const o=state.currentObjective;
+        const closed=state.groundUnits.filter(g=>!g.alive&&o.targetIds.includes(g.id)).length;
+        ctx.fillStyle='#193436';ctx.fillRect(x,y+h,w,23);
+        ctx.font='bold 12px Inter';ctx.textAlign='center';ctx.fillStyle='#ffe4a0';
+        ctx.fillText('Moli chiusi '+closed+'/'+o.required,x+w/2,y+h+16);
+      }
       const topLeft = screenToWorld(0, 0);
       const botRight = screenToWorld(canvas.width, canvas.height);
       const visible=MiniMap.viewport(topLeft.x,topLeft.y,botRight.x,botRight.y,MAP_WIDTH,MAP_HEIGHT);

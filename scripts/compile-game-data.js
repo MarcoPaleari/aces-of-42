@@ -33,12 +33,21 @@ for(const m of missions){
       ids.add(unit.id);
     }
   }
-  if(!['eliminate_all','protect_ground','destroy_ground','assassinate_boss','protect_targets','engage_air','raid','pursuit','convoy','escape','survive'].includes(m.objective.type))throw Error(`Obiettivo sconosciuto: ${m.objective.type}`);
-  if(!['eliminate_all','engage_air','pursuit','escape','survive'].includes(m.objective.type)&&!ids.has(m.objective.targetId))throw Error(`Bersaglio inesistente: ${m.objective.targetId}`);
+  if(!['eliminate_all','protect_ground','destroy_ground','assassinate_boss','protect_targets','engage_air','raid','pursuit','convoy','escape','survive','crossing'].includes(m.objective.type))throw Error(`Obiettivo sconosciuto: ${m.objective.type}`);
+  if(!['eliminate_all','engage_air','pursuit','escape','survive','crossing'].includes(m.objective.type)&&!ids.has(m.objective.targetId))throw Error(`Bersaglio inesistente: ${m.objective.targetId}`);
   if(m.objective.type==='engage_air'&&(!Number.isInteger(m.objective.minTurns)||m.objective.minTurns<1))throw Error(`Turni di ingaggio non validi: ${m.title}`);
   const enemies=[...m.enemyFleet,...(m.reinforcements||[]).filter(w=>w.team==='enemy').flatMap(w=>w.fleet)];
   const allPlanes=[...m.playerFleet,...m.enemyFleet,...(m.reinforcements||[]).flatMap(w=>w.fleet)];
   const planeIds=new Set(allPlanes.map(p=>p.id));
+  if(m.objective.type==='crossing'){
+    const {targetIds,required,attackerTeam,bomberIds,limitTurn}=m.objective;
+    if(!['player','enemy'].includes(attackerTeam)||!Number.isInteger(limitTurn)||limitTurn<1||
+       !Array.isArray(targetIds)||new Set(targetIds).size!==targetIds.length||
+       !Number.isInteger(required)||required<1||required>targetIds.length||
+       targetIds.some(id=>!m.groundUnits.some(g=>g.id===id&&g.team!==attackerTeam))||
+       !Array.isArray(bomberIds)||!bomberIds.length||bomberIds.some(id=>!m[attackerTeam+'Fleet'].some(p=>p.id===id)))
+      throw Error('Approdi o formazione non validi: '+m.title);
+  }
   if(m.objective.type==='survive'){
     const {defenderTeam,survivorIds,limitTurn}=m.objective;
     const defenders=m[defenderTeam+'Fleet'];

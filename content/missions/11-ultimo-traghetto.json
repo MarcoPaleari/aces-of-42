@@ -1,30 +1,42 @@
 {
   "id": "atto3-traghetto",
-  "title": "III-2. L’ultimo traghetto",
+  "title": "III-2. La notte dello Stretto",
   "sectorTag": "ATTO III • AGOSTO 1943 • STRETTO DI MESSINA",
   "aircraftSet": "painted",
   "biome": "ocean",
   "visualTheme": "painted",
-  "history": "Nell’agosto 1943 le forze dell’Asse evacuarono uomini e mezzi dalla Sicilia attraverso lo Stretto di Messina, mentre l’aviazione alleata attaccava i collegamenti. Equipaggi, chiamate e traversata raccontati qui sono di fantasia.",
-  "story": "«Una scia, a dritta!» Il traghetto ha già lasciato la riva. La scorta vira verso di voi; oltre il mare si aprono due insenature. Il navigatore indica la seconda: «Se tagliamo la curva possiamo arrivare prima di lui».",
+  "history": "Agosto 1943. Palermo e Catania sono cadute. Le truppe tedesche e italiane ripiegano su Messina. Per sottrarre uomini, camion e materiali all’accerchiamento, i comandi dell’Asse organizzano un ponte di traghetti verso la Calabria. Di notte le colonne scendono alle spiagge d’imbarco. Sull’altra sponda ogni molo ancora aperto significa un altro viaggio prima dell’alba.",
+  "story": "«Martello, guardate la costa di fronte.» Tre file di fari si accendono sulle strade della Calabria. Dal comando arriva un ordine nuovo. «Lasciate stare le navi. Chiudete due approdi prima che faccia giorno.»",
   "objective": {
-    "type": "convoy",
-    "label": "Affonda il traghetto prima dell’approdo",
-    "targetId": "traghetto",
+    "type": "crossing",
+    "label": "Chiudi 2 dei 3 approdi entro il turno 8.",
     "attackerTeam": "player",
-    "finishOnSuccess": true,
-    "arrivalText": "Il traghetto è in salvo"
+    "targetIds": [
+      "nord",
+      "centro",
+      "sud"
+    ],
+    "required": 2,
+    "bomberIds": [
+      "p1",
+      "p2"
+    ],
+    "limitTurn": 8,
+    "finishOnSuccess": true
   },
   "axisBriefing": {
-    "label": "Scorta il traghetto fino all’approdo o elimina gli attaccanti",
-    "story": "Il capitano del traghetto rompe il silenzio: «Siamo partiti. Punto sulla seconda insenatura». La prima coppia nemica è già sul mare. Restare accanto alla nave o anticipare gli attaccanti?",
-    "tacticalTip": "La rotta piega verso la seconda insenatura. Proteggi il traghetto fino all’approdo.",
+    "label": "Mantieni aperti almeno 2 approdi fino a fine turno 8 o ferma tutti i B-25.",
+    "story": "«Messina chiama Calabria. Abbiamo ancora una colonna in attesa sulla spiaggia.» Dal molo centrale si vedono le luci dei traghetti in arrivo. Poi la torre segnala due formazioni sullo Stretto. «Con un solo approdo non faremo in tempo.»",
+    "tacticalTip": "Tre moli, due bombardieri. Il centro ti permette di cambiare lato. Se difendi le estremità, tieni d’occhio chi vira verso il centro.",
     "stars": [
       {
-        "type": "structure_health",
-        "targetId": "traghetto",
-        "minPercent": 70,
-        "label": "Traghetto con almeno il 70% di integrità"
+        "type": "structures_alive",
+        "ids": [
+          "nord",
+          "centro",
+          "sud"
+        ],
+        "label": "Tutti gli approdi aperti"
       },
       {
         "type": "max_losses",
@@ -34,27 +46,27 @@
     ],
     "radio": [
       {
-        "turn": 2,
-        "call": "PONTE · TRAGHETTO",
-        "text": "Vi vediamo sulla nostra sinistra. Gli attaccanti sono vicini."
+        "turn": 3,
+        "call": "MESSINA",
+        "text": "È in arrivo la prossima corsa. Confermate gli approdi liberi."
       },
       {
-        "turn": 4,
-        "call": "PONTE · TRAGHETTO",
-        "text": "Accostiamo verso la seconda insenatura. Teneteli lontani dal molo."
+        "turn": 7,
+        "call": "CALABRIA",
+        "text": "Ultimi due turni. Le colonne stanno lasciando la spiaggia."
       }
     ]
   },
   "stars": [
     {
       "type": "max_turn",
-      "max": 3,
-      "label": "Affonda il traghetto entro il turno 3"
+      "max": 7,
+      "label": "Chiudi due approdi entro il turno 7"
     },
     {
       "type": "max_losses",
-      "max": 1,
-      "label": "Al massimo una perdita"
+      "max": 0,
+      "label": "Riporta tutti a casa"
     }
   ],
   "playerFleet": [
@@ -62,25 +74,25 @@
       "id": "p1",
       "name": "Martello 1",
       "planeClass": "b25",
-      "dx": -100,
-      "dy": 0,
-      "angle": 3.141592653589793
+      "dx": -710,
+      "dy": -300,
+      "angle": 0
     },
     {
       "id": "p2",
       "name": "Martello 2",
       "planeClass": "b25",
-      "dx": -100,
-      "dy": 250,
-      "angle": 3.141592653589793
+      "dx": -730,
+      "dy": 320,
+      "angle": 0
     },
     {
       "id": "p3",
       "name": "Scorta",
       "planeClass": "spitfire",
-      "dx": -120,
-      "dy": -215,
-      "angle": 3.141592653589793
+      "dx": -435,
+      "dy": 0,
+      "angle": 0
     }
   ],
   "enemyFleet": [
@@ -88,54 +100,62 @@
       "id": "e1",
       "name": "Falco 1",
       "planeClass": "bf109",
-      "dx": -400,
-      "dy": -230,
-      "angle": 0.0015926535897929917
+      "dx": 490,
+      "dy": -255,
+      "angle": 3.141592653589793
     },
     {
       "id": "e2",
       "name": "Falco 2",
       "planeClass": "bf109",
-      "dx": -510,
-      "dy": 130,
-      "angle": 0.0015926535897929917
+      "dx": 510,
+      "dy": 315,
+      "angle": 3.141592653589793
     },
     {
       "id": "e3",
       "name": "Falco 3",
       "planeClass": "bf110",
-      "dx": -650,
-      "dy": -30,
-      "angle": 0.0015926535897929917
+      "dx": -990,
+      "dy": -785,
+      "angle": 0.79
+    },
+    {
+      "id": "e4",
+      "name": "Falco 4",
+      "planeClass": "bf109",
+      "dx": 410,
+      "dy": 600,
+      "angle": -2.3
     }
   ],
   "groundUnits": [
     {
-      "id": "traghetto",
-      "name": "Traghetto",
+      "id": "nord",
+      "name": "Nord",
+      "structure": "port",
       "team": "enemy",
-      "structure": "ship",
-      "hp": 104,
-      "x": 510,
-      "y": 1100,
-      "motion": {
-        "x": 2060,
-        "y": 650,
-        "speed": 240,
-        "arrivalRadius": 30,
-        "waypoints": [
-          {
-            "x": 1260,
-            "y": 1100
-          }
-        ]
-      },
-      "image": {
-        "src": "content/grafica/nave.svg",
-        "width": 120,
-        "height": 45,
-        "rotation": 0
-      }
+      "x": 1860,
+      "y": 390,
+      "hp": 55
+    },
+    {
+      "id": "centro",
+      "name": "Centro",
+      "structure": "port",
+      "team": "enemy",
+      "x": 2040,
+      "y": 960,
+      "hp": 55
+    },
+    {
+      "id": "sud",
+      "name": "Sud",
+      "structure": "port",
+      "team": "enemy",
+      "x": 1890,
+      "y": 1530,
+      "hp": 55
     }
   ],
   "terrainLayout": {
@@ -143,20 +163,18 @@
     "coastX": 300,
     "landName": "Sicilia",
     "east": {
-      "coastX": 620,
+      "coastX": 590,
       "bay": {
-        "centerY": 650,
-        "halfWidth": 230,
-        "depth": 200,
-        "headlands": [
-          {
-            "y": 1000,
-            "width": 150,
-            "projection": -110
-          }
-        ]
+        "centerY": 960,
+        "halfWidth": 270,
+        "depth": 160,
+        "headlands": []
       },
-      "portY": 650
+      "ports": [
+        390,
+        960,
+        1530
+      ]
     }
   },
   "islands": [],
@@ -182,18 +200,18 @@
       "gas"
     ]
   },
-  "tacticalTip": "Il traghetto parte da ovest e piega verso la seconda insenatura. Porta i B-25 davanti alla nave lungo la linea tratteggiata. Il rilascio è automatico.",
+  "tacticalTip": "Sorvola il cerchio di un approdo con un B-25 per chiuderlo. Puoi dividere i due aerei o tenerli insieme e virare sul secondo molo. Se perdi tutti i B-25 la missione finisce.",
   "turnSound": "flyby",
   "radio": [
     {
-      "turn": 2,
-      "call": "MARTELLO 1",
-      "text": "Traghetto in vista. La scorta sta arrivando: scegliete il vostro bersaglio."
+      "turn": 3,
+      "call": "MARTELLO 2",
+      "text": "Vedo i moli. Possiamo separarci qui o virare insieme verso il centro."
     },
     {
-      "turn": 4,
+      "turn": 7,
       "call": "NAVIGATORE",
-      "text": "Il traghetto accosta verso la seconda insenatura. Il molo è davanti a lui."
+      "text": "Comincia a schiarire. Restano due turni."
     }
   ]
 }

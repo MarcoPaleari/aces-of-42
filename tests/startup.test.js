@@ -146,9 +146,9 @@ for(const front of ['allied','axis'])test('Act III sequential unlock, radio and 
      if(o.type==='pursuit'){
        const group=state.planes.filter(p=>o.runnerIds.includes(p.id));
        if(allied)group[0].reachedRendezvous=true;else group.forEach(p=>p.alive=false);
-     }else if(o.type==='convoy'){
-       const ship=state.groundUnits.find(g=>g.id===o.targetId);
-       if(allied)ship.alive=false;else ship.arrived=true;
+     }else if(o.type==='crossing'){
+       if(allied)state.groundUnits.slice(0,2).forEach(g=>g.alive=false);
+       else state.turn=o.limitTurn;
      }else if(o.type==='raid'){
        if(allied)state.planes.filter(p=>o.bomberIds.includes(p.id)).forEach(p=>p.alive=false);
        else state.groundUnits.find(g=>g.id===o.targetId).alive=false;

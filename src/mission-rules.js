@@ -15,6 +15,12 @@ var MissionRules = (() => {
       if(s.turn>=o.limitTurn||(!planes.some(p=>p.alive&&p.team===attackers)&&!pending(s,attackers)))return result(o.defenderTeam);
       return null;
     }
+    if(o.type==='crossing'){
+      const closed=ground.filter(g=>o.targetIds.includes(g.id)&&!g.alive).length;
+      if(closed>=o.required)return result(o.attackerTeam);
+      if(s.turn>=o.limitTurn||!idsAlive(o.bomberIds))return result(other(o.attackerTeam));
+      return null;
+    }
     if(o.type==='raid'){
       if(!structure||!structure.alive)return result(o.attackerTeam);
       if(!idsAlive(o.bomberIds)&&!(s.pendingReinforcements||[]).some(w=>w.team===o.attackerTeam&&(w.fleet||[]).some(p=>(o.bomberIds||[]).includes(p.id))))return result(other(o.attackerTeam));

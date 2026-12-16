@@ -137,6 +137,14 @@ var MissionRuntime = (() => {
     }
     const outcome=MissionRules.outcome(state);
     const o=state.currentObjective;
+    if(outcome && o?.type==='crossing'&&!announced.has('final')){
+      const closed=state.groundUnits.filter(g=>o.targetIds.includes(g.id)&&!g.alive).length;
+      announced.add('final');
+      radioQueue.push({call:'STRETTO DI MESSINA',text:closed>=o.required
+        ? 'Due moli fuori servizio. Le ultime corse sono sospese.'
+        : 'La traversata continua. Le colonne stanno raggiungendo la Calabria.'});
+      pendingFinish=true;state.phase='radio';showRadio();return;
+    }
     if(outcome && o?.type==='survive' && !announced.has('final')){
       const held=(outcome==='victory')===(o.defenderTeam==='player');
       const count=state.planes.filter(p=>p.alive&&o.survivorIds.includes(p.id)).length;
