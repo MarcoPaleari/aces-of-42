@@ -32,7 +32,13 @@ var Act2World=(()=>{
    if(g.arrived){dock(g,turnFraction);continue;}
    Object.assign(g,project(g,turnFraction));
   }
-  const o=state.currentObjective;if(o?.type==='escape')for(const p of state.planes){
+  const o=state.currentObjective;
+  if(o?.type==='crossing'&&o.exit&&state.groundUnits.filter(g=>o.targetIds.includes(g.id)&&!g.alive).length>=o.required){
+    for(const p of state.planes)if(p.alive&&p.closedPier&&o.bomberIds.includes(p.id)&&Math.hypot(p.x-o.exit.x,p.y-o.exit.y)<=o.exit.radius){
+      p.escaped=true;p.alive=false;
+    }
+  }
+  if(o?.type==='escape')for(const p of state.planes){
    if(p.alive&&(o.bomberIds||[]).includes(p.id)&&Math.hypot(p.x-o.exit.x,p.y-o.exit.y)<=o.exit.radius){p.escaped=true;p.alive=false;}
   }
   if(o?.type==='pursuit'&&o.rendezvous)for(const p of state.planes){if(p.alive&&(o.runnerIds||[]).includes(p.id)&&Math.hypot(p.x-o.rendezvous.x,p.y-o.rendezvous.y)<=o.rendezvous.radius)p.reachedRendezvous=true;}
@@ -60,7 +66,9 @@ var Act2World=(()=>{
     ctx.beginPath();ctx.arc(d.x,d.y,d.arrivalRadius||8,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.font='bold '+Math.max(16,12*scale)+'px Inter, sans-serif';ctx.fillStyle='#f2e3b4';ctx.textAlign='center';ctx.fillText('PORTO',d.x,d.y-40-7*scale);
    }
   }
-  if(o?.rendezvous||o?.exit){const z=o.rendezvous||o.exit,scale=1/state.camera.zoom;ctx.beginPath();ctx.arc(z.x,z.y,z.radius,0,Math.PI*2);ctx.setLineDash([12*scale,8*scale]);ctx.strokeStyle='#e3c88a';ctx.lineWidth=3*scale;ctx.stroke();ctx.setLineDash([]);ctx.font='bold '+Math.max(20,14*scale)+'px sans-serif';ctx.fillStyle='#f2e3b4';ctx.textAlign='center';ctx.fillText(z.label||'USCITA',z.x,z.y-z.radius-12*scale);}
+  const z=o?.rendezvous||o?.exit;
+  const waiting=o?.type==='crossing'&&state.groundUnits.filter(g=>o.targetIds.includes(g.id)&&!g.alive).length<o.required;
+  if(z&&!waiting){const scale=1/state.camera.zoom;ctx.beginPath();ctx.arc(z.x,z.y,z.radius,0,Math.PI*2);ctx.setLineDash([12*scale,8*scale]);ctx.strokeStyle='#e3c88a';ctx.lineWidth=3*scale;ctx.stroke();ctx.setLineDash([]);ctx.font='bold '+Math.max(20,14*scale)+'px sans-serif';ctx.fillStyle='#f2e3b4';ctx.textAlign='center';ctx.fillText(z.label||'USCITA',z.x,z.y-z.radius-12*scale);}
   ctx.restore();
  }
  return {step,draw,project};

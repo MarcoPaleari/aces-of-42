@@ -22,11 +22,11 @@ Il piano comprende **20 missioni in quattro atti**, cinque per atto. Sono giocab
 
 | III · Oltre lo Stretto (1943–44) | Alleati | Asse |
 |---|---|---|
-| 11. Una voce sul mare | Riportare almeno un disperso al punto d’incontro | Fermare i due dispersi |
-| 12. La notte dello Stretto | Chiudere due approdi entro il turno 8 | Mantenere due approdi o fermare i B-25 |
-| 13. Pista di fortuna | Salvare la pista dai due gruppi | Distruggere la pista |
-| 14. Il valico | Bloccare le due vie di fuga | Portare almeno un velivolo al cerchio ovest |
-| 15. Risponde la squadriglia | Tenere in volo un disperso fino a fine turno 6 o eliminare gli inseguitori | Fermare i dispersi prima dell’arrivo della scorta |
+| 11. Una voce sul mare | Riunire i due dispersi ancora in volo o eliminare gli intercettori senza perderli | Fermare almeno un disperso |
+| 12. La notte dello Stretto | Chiudere due moli entro T8 e riportare un B-25 che ne ha chiuso uno al segnale entro T14 | Salvare due moli o impedire il rientro |
+| 13. Pista di fortuna | Difendere la pista per 13 turni o eliminare i due Ju 88 | Colpire la pista entro T13 |
+| 14. Fra le creste | Eliminare i quattro avversari | Eliminare i tre avversari |
+| 15. La finestra sul mare | A fine T9 avere uno Spitfire nel varco o eliminare tutti gli avversari | Negare il varco o eliminare la pattuglia |
 
 Le [schede di progetto](atti-iii-iv.md) descrivono anche le missioni 16–20, ancora da realizzare.
 
@@ -53,19 +53,20 @@ Il testo distingue il convoglio storico dalle tre navi della missione di fantasi
 - II-4 e II-5 usano lo stesso insieme di miniature. Il P-40 riutilizza il suo disegno SVG con la scala e le ombre comuni.
 - Chrome offline, verifica delle inquadrature di apertura su PC e controllo delle coordinate del velivolo selezionato sui due fronti a 390×844 simulati. Non sono state rigiocate per intero tutte le missioni.
 
-### Prima versione III-1
+### Prove sulle aperture e sull’Atto III
 
-«Una voce sul mare» si sblocca dopo II-5. Nel collaudo offline in Chrome su Veterano, con semi 42, 73 e 125, il primo contatto avviene al turno 1 e la partita finisce tra i turni 4 e 6. Per gli Alleati la rotta diretta vince 3 volte su 3 e il ricongiungimento iniziale 2 su 3. Per l’Asse l’inseguimento separato vince 3 volte su 3 e concentrare entrambi su Gabbiano 1 perde 3 volte su 3. Sono dodici simulazioni con ordini programmati, senza uso delle azioni speciali da parte del giocatore. Il bilanciamento resta da valutare con giocatori. Il punto d’incontro conta solo se almeno un disperso è vivo alla fine del turno. Se l’ultimo viene abbattuto dopo l’arrivo nello stesso turno, prevale l’Asse. La costa e la città sono interpretazioni grafiche, non una carta geografica esatta. La radio e gli equipaggi sono di fantasia.
+In Chrome offline, con ordini programmati per gli Alleati verso l’avversario più vicino e seme 42, il primo contatto nelle cinque aperture dell’Atto I avviene al turno 3. Nell’Atto II, invariato, avviene al turno 2 nelle prime tre e al turno 3 nelle ultime due. La prova si ferma dopo quattro turni.
+
+Per l’Atto III le prove seguenti usano i semi 42, 73 e 125 a difficoltà Veterano salvo diversa indicazione. Sono esempi di gioco, non stime della probabilità di vittoria. Il contatto iniziale osservato avviene dal turno 3, con possibili variazioni in base alle scelte di volo.
+
+- **11**. I due dispersi diretti al cerchio con la scorta verso il contatto più vicino vincono una volta su tre. Invertendo il fronte, varianti di inseguimento sul secondo disperso danno sia vittorie che sconfitte.
+- **12**. Puntare sui moli esterni senza rientrare perde tre volte su tre. Pianificando anche il ritorno e gestendo la scorta, gli esterni vincono una volta su tre e nord più centro vincono tre volte su tre. L’Asse ha vinto una prova su tre seguendo il primo B-25.
+- **13**. Inseguendo i bombardieri, gli Alleati vincono una volta su tre. Con i due Ju 88 diretti alla pista l’Asse vince una volta su tre. Un singolo passaggio può chiudere la pista.
+- **14**. Inseguire sempre il più vicino perde tre volte per parte. Usando il pianificatore del motore anche per la squadra del giocatore si sono osservati entrambi gli esiti per ciascun fronte, compresa una vittoria dell’Asse col seme 76. Alcuni scontri durano più di 20 turni.
+- **15**. Senza ordini gli Alleati perdono al nono turno con seme 42. Rientrando nel varco dal sesto turno vincono tre volte su tre. L’Asse ha vinto una volta su tre seguendo gli avversari più vicini.
+
+I test della progressione iniettano eventi conclusivi e verificano sblocchi e punteggi. Restano da valutare il ritmo e la difficoltà con giocatori.
 
 Il contesto di luglio 1943 si basa sul [resoconto RAF della campagna siciliana](https://www.raf.mod.uk/what-we-do/our-history/air-historical-branch/second-world-war-campaign-narratives/sicilian-campaign-june-august-1943/#page=43), che documenta gli Spitfire basati a Malta per Husky, e sullo [studio RAF sulla difesa degli aeroporti](https://www.raf.mod.uk/what-we-do/our-history/air-historical-branch/second-world-war-thematic-studies/ground-based-air-defences/#page=82), che registra Bf 109 sull'isola dopo lo sbarco.
 
-### Verifiche delle missioni 12–15
-
-In Chrome da file, senza rete, sono state provate rotte programmate con le due prospettive. Esempi di esiti osservati durante il collaudo a difficoltà Veterano.
-
-- **12**. L’[U.S. Army Center of Military History](https://history.army.mil/portals/143/Images/Publications/catalog/6-2.pdf#page=398) documenta il ripiegamento via mare. Il gioco rappresenta la traversata con tre approdi alternativi. Due Spitfire accompagnano i B-25 contro tre difensori. Una stella extra premia il molo centrale, una richiede che entrambe le scorte siano entro 220 unità dal rispettivo bombardiere a fine missione. Con semi 42, 73 e 125 il primo contatto avviene al turno 2. Puntando alla massima velocità sui moli esterni senza ordini alla scorta si vince con una stella al quinto turno in 3 prove su 3. Con nord e centro e le scorte sulle posizioni previste dei B-25 si ottengono tre stelle in 2 prove su 3 e due stelle nella terza. La vittoria base rimane facile.
-- **13**. Con il seme 73 gli Alleati hanno salvato la pista al turno 8 dividendosi, mentre concentrandosi sul gruppo nord hanno perso al turno 12. Per l’Asse si sono osservate vittorie ai turni 5 e 6. La durata può superare i 4–6 turni previsti.
-- **14**. Inseguimento separato e concentrato hanno prodotto esiti opposti con seme 42. Il passaggio dei due fuggitivi su corridoi diversi è stato provato fino all’uscita. La partita può chiudersi già al secondo turno.
-- **15**. Con seme 125 sono state osservate sia la resistenza al turno 6 sia una vittoria anticipata degli inseguitori al turno 3. La scorta chiude l’episodio via radio. Le stelle del riepilogo sono i migliori punteggi per il fronte selezionato.
-
-I test della progressione iniettano eventi conclusivi per controllare sblocchi, appello e punteggi dal capitolo precedente al termine del terzo atto. Le prove su schermo stretto sono simulazioni. Restano da valutare giocabilità e difficoltà con persone e dispositivi fisici.
+L’[U.S. Army Center of Military History](https://history.army.mil/portals/143/Images/Publications/catalog/6-2.pdf#page=398) documenta il ripiegamento via mare.

@@ -26,7 +26,8 @@ function planEnemyTurnsTeam() {
     // Ogni volo rivaluta la distanza dagli approdi aperti.
     const crossing=objective?.type==='crossing';
     const ports=crossing?state.groundUnits.filter(g=>g.alive&&objective.targetIds.includes(g.id)):[];
-    const priority=ports.sort((a,b)=>dist(enemy.x,enemy.y,a.x,a.y)-dist(enemy.x,enemy.y,b.x,b.y))[0];
+    const returning=crossing&&objective.exit&&objective.targetIds.length-ports.length>=objective.required;
+    const priority=returning?objective.exit:ports.sort((a,b)=>dist(enemy.x,enemy.y,a.x,a.y)-dist(enemy.x,enemy.y,b.x,b.y))[0];
     const samples=ship&&base.bombRadius>0 ? Array.from({length:13},(_,i)=>shipAt(i/12)) : null;
     const options=[];
     for(const id of abilities){
@@ -64,9 +65,13 @@ function planEnemyTurnsTeam() {
         if(crossing && objective.attackerTeam==='enemy' && priority && objective.bomberIds.includes(enemy.id)){
           const d=dist(plan.endX,plan.endY,priority.x,priority.y);
           score-=d*1.5;
+          if(returning){
+            const heading=Math.atan2(priority.y-plan.endY,priority.x-plan.endX);
+            score-=Math.abs(normalizeAngle(heading-plan.endAngle))*350;
+          }
           for(let i=1;i<=12;i++){
             const p=cubicBezier(plan.p0,plan.p1,plan.p2,plan.p3,i/12);
-            if(dist(p.x,p.y,priority.x,priority.y)<=base.bombRadius){score+=1600;break;}
+            if(dist(p.x,p.y,priority.x,priority.y)<=(returning?priority.radius:base.bombRadius)){score+=1600;break;}
           }
         }
         if(crossing && objective.attackerTeam==='player'){
@@ -89,6 +94,12 @@ function planEnemyTurnsTeam() {
         if(objective?.type==='survive'&&objective.defenderTeam==='enemy'&&opponents.length){
           const nearest=Math.min(...opponents.map(p=>dist(plan.endX,plan.endY,p.x,p.y)));
           score+=Math.min(nearest,650)*.45;
+          const zone=objective.rendezvous;
+          if(zone){
+            const turnsLeft=objective.limitTurn-state.turn-depth;
+            const distance=dist(plan.endX,plan.endY,zone.x,zone.y);
+            score-=Math.max(0,distance-zone.radius-Math.max(0,turnsLeft)*base.maxSpeed*.65)*2;
+          }
         }
         if(objective?.type==='escape'&&objective.attackerTeam==='enemy'&&(objective.bomberIds||[]).includes(enemy.id)){
           const exit=objective.exit;

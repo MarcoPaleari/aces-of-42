@@ -12,22 +12,37 @@ var MissionRules = (() => {
       const defenders=planes.some(p=>p.alive&&p.team===o.defenderTeam&&o.survivorIds.includes(p.id));
       if(!defenders)return result(other(o.defenderTeam));
       const attackers=other(o.defenderTeam);
-      if(s.turn>=o.limitTurn||(!planes.some(p=>p.alive&&p.team===attackers)&&!pending(s,attackers)))return result(o.defenderTeam);
+      if(!planes.some(p=>p.alive&&p.team===attackers)&&!pending(s,attackers))return result(o.defenderTeam);
+      if(s.turn>=o.limitTurn){
+        const z=o.rendezvous;
+        const held=!z||planes.some(p=>p.alive&&o.survivorIds.includes(p.id)&&Math.hypot(p.x-z.x,p.y-z.y)<=z.radius);
+        return result(held?o.defenderTeam:attackers);
+      }
       return null;
     }
     if(o.type==='crossing'){
       const closed=ground.filter(g=>o.targetIds.includes(g.id)&&!g.alive).length;
-      if(closed>=o.required)return result(o.attackerTeam);
+      if(closed>=o.required){
+        if(!o.exit||planes.some(p=>o.bomberIds.includes(p.id)&&p.escaped))return result(o.attackerTeam);
+        if(!planes.some(p=>p.alive&&p.closedPier&&o.bomberIds.includes(p.id)))return result(other(o.attackerTeam));
+      }else if(s.turn>=o.strikeTurn)return result(other(o.attackerTeam));
       if(s.turn>=o.limitTurn||!idsAlive(o.bomberIds))return result(other(o.attackerTeam));
       return null;
     }
     if(o.type==='raid'){
       if(!structure||!structure.alive)return result(o.attackerTeam);
+      if(o.limitTurn&&s.turn>=o.limitTurn)return result(other(o.attackerTeam));
       if(!idsAlive(o.bomberIds)&&!(s.pendingReinforcements||[]).some(w=>w.team===o.attackerTeam&&(w.fleet||[]).some(p=>(o.bomberIds||[]).includes(p.id))))return result(other(o.attackerTeam));
       if(!allies.length&&!pending(s,'player'))return 'defeat';
       return null;
     }
     if(o.type==='pursuit'){
+      if(o.requireAll&&o.rendezvous){
+        const group=o.runnerIds.map(id=>planes.find(p=>p.id===id&&p.alive));
+        if(group.some(p=>!p))return result(other(o.runnerTeam));
+        if(group.every(p=>p.reachedRendezvous)||(!planes.some(p=>p.team!==o.runnerTeam&&p.alive)&&!pending(s,other(o.runnerTeam))))return result(o.runnerTeam);
+        return null;
+      }
       if(!idsAlive(o.runnerIds))return result(other(o.runnerTeam));
       if(o.rendezvous){if((o.runnerIds||[]).some(id=>planes.some(p=>p.id===id&&p.alive&&p.reachedRendezvous)))return result(o.runnerTeam);if(!allies.length&&!pending(s,'player'))return 'defeat';return null;}
       if(idsAlive(o.reliefIds)||(!idsAlive(o.pursuerIds)&&!(s.pendingReinforcements||[]).some(w=>w.team===other(o.runnerTeam))))return result(o.runnerTeam);
@@ -62,10 +77,6 @@ var MissionRules = (() => {
     const results=conditions.slice(0,2).map(c=>{
       if(c.type==='max_turn')return s.turn<=c.max;
       if(c.type==='max_losses')return s.planes.filter(p=>p.team==='player'&&!p.alive&&!p.escaped).length<=c.max;
-      if(c.type==='escort_pairs')return c.pairs.every(pair=>{
-        const [a,b]=pair.map(id=>s.planes.find(p=>p.id===id&&p.team==='player'&&p.alive&&!p.escaped));
-        return a&&b&&Math.hypot(a.x-b.x,a.y-b.y)<=c.radius;
-      });
       if(c.type==='structures_destroyed')return c.ids.every(id=>s.groundUnits.some(g=>g.id===id&&!g.alive));
       if(c.type==='structures_alive')return c.ids.every(id=>s.groundUnits.some(g=>g.id===id&&g.alive));
       if(c.type==='structure_health'){const g=s.groundUnits.find(g=>g.id===c.targetId);return !!g&&g.maxHp>0&&g.hp/g.maxHp*100>=c.minPercent;}

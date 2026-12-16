@@ -120,7 +120,7 @@
       "id": "p1",
       "name": "Caccia 1",
       "planeClass": "spitfire",
-      "dx": -700,
+      "dx": -805,
       "dy": -120,
       "angle": 0.05
     },
@@ -128,7 +128,7 @@
       "id": "p2",
       "name": "Caccia 2",
       "planeClass": "spitfire",
-      "dx": -700,
+      "dx": -805,
       "dy": 120,
       "angle": -0.05
     }
@@ -138,7 +138,7 @@
       "id": "b1",
       "name": "Bombardiere 1",
       "planeClass": "ju88",
-      "dx": 900,
+      "dx": 1000,
       "dy": -100,
       "angle": 3.14
     },
@@ -146,7 +146,7 @@
       "id": "b2",
       "name": "Bombardiere 2",
       "planeClass": "ju88",
-      "dx": 900,
+      "dx": 1000,
       "dy": 100,
       "angle": 3.14
     },
@@ -154,7 +154,7 @@
       "id": "e1",
       "name": "Scorta",
       "planeClass": "bf109",
-      "dx": 720,
+      "dx": 820,
       "dy": 0,
       "angle": 3.14
     }

@@ -6,10 +6,10 @@
   "biome": "ocean",
   "visualTheme": "painted",
   "history": "Agosto 1943. Palermo e Catania sono cadute. Le truppe tedesche e italiane ripiegano su Messina. Per sottrarre uomini, camion e materiali all’accerchiamento, i comandi dell’Asse organizzano un ponte di traghetti verso la Calabria. Di notte le colonne scendono alle spiagge d’imbarco. Sull’altra sponda ogni molo ancora aperto significa un altro viaggio prima dell’alba.",
-  "story": "«Martello, guardate la costa di fronte.» Tre file di fari si accendono sulle strade della Calabria. Dal comando arriva un ordine nuovo. «Lasciate stare le navi. Chiudete due approdi prima che faccia giorno.»",
+  "story": "I fari dei camion spariscono uno a uno nelle stive. «Due approdi prima dell’alba. Poi tornate sullo Stretto. Dalla Sicilia vi aspettiamo al segnale.»",
   "objective": {
     "type": "crossing",
-    "label": "Chiudi 2 dei 3 approdi entro il turno 8.",
+    "label": "Chiudi due moli entro il turno 8. Riporta un B-25 che ne ha chiuso uno al cerchio entro il 14.",
     "attackerTeam": "player",
     "targetIds": [
       "nord",
@@ -21,13 +21,20 @@
       "p1",
       "p2"
     ],
-    "limitTurn": 8,
-    "finishOnSuccess": true
+    "limitTurn": 14,
+    "finishOnSuccess": true,
+    "strikeTurn": 8,
+    "exit": {
+      "x": 940,
+      "y": 960,
+      "radius": 290,
+      "label": "RIENTRO"
+    }
   },
   "axisBriefing": {
-    "label": "Mantieni aperti almeno 2 approdi fino a fine turno 8 o ferma tutti i B-25.",
+    "label": "Salva due moli fino a fine turno 8 o impedisci il rientro dei B-25 entro il 14.",
     "story": "«Messina chiama Calabria. Abbiamo ancora una colonna in attesa sulla spiaggia.» Dal molo centrale si vedono le luci dei traghetti in arrivo. Poi la torre segnala due formazioni sullo Stretto. «Con un solo approdo non faremo in tempo.»",
-    "tacticalTip": "Tre moli, due bombardieri. Il centro ti permette di cambiare lato. Se difendi le estremità, tieni d’occhio chi vira verso il centro.",
+    "tacticalTip": "Dopo la chiusura del secondo molo, basta che un B-25 di ritorno attraversi il cerchio per perdere.",
     "stars": [
       {
         "type": "structures_alive",
@@ -49,11 +56,6 @@
         "turn": 3,
         "call": "MESSINA",
         "text": "È in arrivo la prossima corsa. Confermate gli approdi liberi."
-      },
-      {
-        "turn": 7,
-        "call": "CALABRIA",
-        "text": "Ultimi due turni. Le colonne stanno lasciando la spiaggia."
       }
     ]
   },
@@ -66,25 +68,15 @@
       "label": "Chiudi il molo centrale"
     },
     {
-      "type": "escort_pairs",
-      "pairs": [
-        [
-          "p1",
-          "p3"
-        ],
-        [
-          "p2",
-          "p4"
-        ]
-      ],
-      "radius": 220,
-      "label": "Alla fine, ciascuna Scorta nel cerchio del proprio Martello (1 con 1, 2 con 2)"
+      "type": "max_losses",
+      "max": 1,
+      "label": "Al massimo una perdita"
     }
   ],
   "playerFleet": [
     {
       "id": "p1",
-      "name": "Martello 1",
+      "name": "B-25 · 1",
       "planeClass": "b25",
       "dx": -450,
       "dy": -300,
@@ -92,7 +84,7 @@
     },
     {
       "id": "p2",
-      "name": "Martello 2",
+      "name": "B-25 · 2",
       "planeClass": "b25",
       "dx": -450,
       "dy": 320,
@@ -102,7 +94,7 @@
       "id": "p3",
       "name": "Scorta 1",
       "planeClass": "spitfire",
-      "dx": -495,
+      "dx": -680,
       "dy": -125,
       "angle": 0
     },
@@ -110,7 +102,7 @@
       "id": "p4",
       "name": "Scorta 2",
       "planeClass": "spitfire",
-      "dx": -495,
+      "dx": -680,
       "dy": 145,
       "angle": 0
     }
@@ -118,26 +110,26 @@
   "enemyFleet": [
     {
       "id": "e1",
-      "name": "Falco 1",
+      "name": "Bf 109 · 1",
       "planeClass": "bf109",
-      "dx": 610,
-      "dy": -255,
+      "dx": 1160,
+      "dy": -445,
       "angle": 3.141592653589793
     },
     {
       "id": "e2",
-      "name": "Falco 2",
+      "name": "Bf 109 · 2",
       "planeClass": "bf109",
-      "dx": 690,
-      "dy": 210,
+      "dx": 1050,
+      "dy": -35,
       "angle": 2.9
     },
     {
       "id": "e3",
-      "name": "Falco 3",
+      "name": "Bf 109 · 3",
       "planeClass": "bf109",
-      "dx": 550,
-      "dy": 575,
+      "dx": 1140,
+      "dy": 565,
       "angle": 3.141592653589793
     }
   ],
@@ -210,18 +202,13 @@
       "overdrive"
     ]
   },
-  "tacticalTip": "Sorvola due approdi con i B-25. Due caccia difendono il sud. Il cerchio tratteggiato diventa verde se la Scorta finirà il turno vicino al suo Martello.",
+  "tacticalTip": "Decidi dove iniziare la virata di ritorno. Deve rientrare un B-25 che ha chiuso un molo. I caccia possono aspettarlo o accompagnarlo.",
   "turnSound": "flyby",
   "radio": [
     {
       "turn": 3,
-      "call": "MARTELLO 2",
-      "text": "Due caccia a sud. Scorta 1 con Martello 1, Scorta 2 con me. Restate vicini fino ai moli."
-    },
-    {
-      "turn": 7,
-      "call": "NAVIGATORE",
-      "text": "Luce sulla costa. Restano due turni."
+      "call": "SICILIA",
+      "text": "Fari accesi su tutti e tre i moli. Al ritorno cercate il segnale sullo Stretto."
     }
   ]
 }

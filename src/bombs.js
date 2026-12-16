@@ -10,7 +10,9 @@ var Bombs=(()=>{
       if(!target)continue;
       plane.bombLastTurn=state.turn;target.hp=Math.max(0,target.hp-bombDamage);
       triggerExplosion(target.x,target.y);spawnFloatingText(target.x,target.y-26,`BOMBA · -${bombDamage}`,'#ffb866');
-      if(target.hp===0){target.alive=false;spawnFloatingText(target.x,target.y-46,`${target.name} DISTRUTTO!`,'#fb923c');}
+      if(target.hp===0){
+        if(state.currentObjective?.type==='crossing'&&state.currentObjective.targetIds.includes(target.id))plane.closedPier=true;
+        target.alive=false;spawnFloatingText(target.x,target.y-46,`${target.name} DISTRUTTO!`,'#fb923c');}
     }
   }
   function draw(){

@@ -1,33 +1,39 @@
 {
   "id": "atto3-squadriglia",
-  "title": "III-5. Risponde la squadriglia",
+  "title": "III-5. La finestra sul mare",
   "sectorTag": "ATTO III • 1944 • COSTA LAZIALE",
   "aircraftSet": "painted",
   "biome": "ocean",
   "visualTheme": "painted",
   "history": "Nel 1944 la guerra aerea accompagna la campagna alleata lungo la costa laziale.",
-  "story": "«Sono sulla nostra coda!» Due Spitfire sbucano sopra la baia con tre caccia alle calcagna. La radio gracchia: «Qui Gabbiano, arriviamo con la scorta. Resistete sei turni!» Restare insieme offre copertura reciproca; separarsi può dividere gli inseguitori.",
+  "story": "La costa è sotto le nuvole. Per pochi minuti si aprirà un varco sul mare. «Quando arriveranno i nostri, qualcuno dovrà essere lì a guidarli.»",
   "objective": {
     "type": "survive",
-    "label": "Mantieni in volo almeno un disperso fino alla fine del turno 6",
+    "label": "A fine turno 9 tieni uno Spitfire nel cerchio, oppure elimina tutti i caccia avversari.",
     "defenderTeam": "player",
     "survivorIds": [
       "p1",
       "p2"
     ],
-    "limitTurn": 6,
+    "limitTurn": 9,
     "finishOnSuccess": true,
-    "successCall": "GABBIANO: Scorta in vista! Vi abbiamo trovati. A tutti i superstiti: rispondete all’appello, si torna insieme."
+    "successCall": "Contatto visivo. Vi seguiamo verso la costa.",
+    "rendezvous": {
+      "x": 1460,
+      "y": 960,
+      "radius": 395,
+      "label": "CONTATTO · T9"
+    }
   },
   "axisBriefing": {
-    "label": "Abbatti entrambi i dispersi prima dell’arrivo della scorta",
-    "story": "Due Spitfire fuggono sopra la baia. La loro scorta è attesa alla fine del sesto turno: tre caccia sono già sulle loro tracce. Concentratevi su un bersaglio o dividetevi per chiudere entrambe le vie.",
-    "tacticalTip": "Abbatti entrambi i velivoli iniziali entro la fine del turno 6, prima che la scorta possa ricongiungersi.",
+    "label": "Elimina i due Spitfire o tienili fuori dal cerchio a fine turno 9.",
+    "story": "La costa è coperta. I caccia alleati devono guidare i rinforzi attraverso il varco sul mare. Avete nove turni.",
+    "tacticalTip": "Se a fine turno 9 anche un solo Spitfire è nel cerchio, i rinforzi troveranno la costa.",
     "stars": [
       {
         "type": "max_turn",
-        "max": 5,
-        "label": "Concludi entro il turno 5"
+        "max": 8,
+        "label": "Concludi entro il turno 8"
       },
       {
         "type": "max_losses",
@@ -37,14 +43,9 @@
     ],
     "radio": [
       {
-        "turn": 2,
-        "call": "FALCO 1",
-        "text": "Due bersagli davanti, sopra la baia. Non lasciamoli separare senza seguirli."
-      },
-      {
-        "turn": 4,
-        "call": "FALCO 2",
-        "text": "La loro scorta si avvicina. Dobbiamo fermarli prima del ricongiungimento."
+        "turn": 7,
+        "call": "CONTROLLO",
+        "text": "Fra tre turni i rinforzi cercheranno la pattuglia nel varco."
       }
     ]
   },
@@ -52,55 +53,55 @@
     {
       "type": "max_losses",
       "max": 0,
-      "label": "Entrambi i dispersi salvi"
+      "label": "Entrambi gli Spitfire salvi"
     },
     {
       "type": "max_turn",
-      "max": 5,
-      "label": "Elimina gli inseguitori entro il turno 5"
+      "max": 8,
+      "label": "Concludi entro il turno 8"
     }
   ],
   "playerFleet": [
     {
       "id": "p1",
-      "name": "Rondine 1",
+      "name": "Spitfire 1",
       "planeClass": "spitfire",
-      "dx": 100,
-      "dy": -140,
-      "angle": 3.141593
+      "dx": -810,
+      "dy": -260,
+      "angle": 0
     },
     {
       "id": "p2",
-      "name": "Rondine 2",
+      "name": "Spitfire 2",
       "planeClass": "spitfire",
-      "dx": 230,
-      "dy": 150,
-      "angle": 3.141593
+      "dx": -810,
+      "dy": 260,
+      "angle": 0
     }
   ],
   "enemyFleet": [
     {
       "id": "e1",
-      "name": "Falco 1",
+      "name": "Bf 109 1",
       "planeClass": "bf109",
-      "dx": 450,
-      "dy": -130,
+      "dx": 960,
+      "dy": -260,
       "angle": 3.141593
     },
     {
       "id": "e2",
-      "name": "Falco 2",
+      "name": "Bf 109 2",
       "planeClass": "bf109",
-      "dx": 580,
-      "dy": 100,
+      "dx": 960,
+      "dy": 260,
       "angle": 3.141593
     },
     {
       "id": "e3",
-      "name": "Falco 3",
+      "name": "Bf 109 3",
       "planeClass": "bf109",
-      "dx": 650,
-      "dy": -310,
+      "dx": 960,
+      "dy": 0,
       "angle": 3.141593
     }
   ],
@@ -148,23 +149,13 @@
     "width": 2560,
     "height": 1920
   },
-  "tacticalTip": "Resisti fino alla fine del turno 6 con almeno uno dei due dispersi. Puoi restare in coppia o separarti per dividere gli inseguitori.",
+  "tacticalTip": "Puoi lasciare il cerchio durante il combattimento. Conta la posizione finale al turno 9.",
   "turnSound": "flyby",
   "radio": [
     {
-      "turn": 2,
-      "call": "RONDINE 2",
-      "text": "Li ho alle spalle! Restiamo vicini o li attiriamo su rotte diverse?"
-    },
-    {
-      "turn": 4,
-      "call": "GABBIANO",
-      "text": "Vi riceviamo. La scorta arriva alla fine del sesto turno: tenete duro."
-    },
-    {
-      "turn": 5,
-      "call": "RONDINE 1",
-      "text": "Penultimo giro. Gabbiano, aspettiamo la vostra chiamata!"
+      "turn": 7,
+      "call": "CONTROLLO",
+      "text": "Il varco si sta aprendo. Vi vogliamo nel cerchio a fine turno nove."
     }
   ]
 }

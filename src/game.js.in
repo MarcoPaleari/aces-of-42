@@ -1909,7 +1909,7 @@
         const closed=state.groundUnits.filter(g=>!g.alive&&o.targetIds.includes(g.id)).length;
         ctx.fillStyle='#193436';ctx.fillRect(x,y+h,w,23);
         ctx.font='bold 12px Inter';ctx.textAlign='center';ctx.fillStyle='#ffe4a0';
-        ctx.fillText('Moli chiusi '+closed+'/'+o.required,x+w/2,y+h+16);
+        ctx.fillText(closed>=o.required?'Rientro · T'+o.limitTurn:'Moli '+closed+'/'+o.required+' · T'+(o.strikeTurn||o.limitTurn),x+w/2,y+h+16);
       }
       const topLeft = screenToWorld(0, 0);
       const botRight = screenToWorld(canvas.width, canvas.height);
@@ -2027,23 +2027,6 @@
           ctx.restore();
         }
       });
-
-      const escortGoal=state.currentMissionData?.stars?.find(c=>c.type==='escort_pairs');
-      const pair=escortGoal?.pairs.find(ids=>ids.includes(state.selectedPlaneId));
-      if(pair){
-        const [lead,escort]=pair.map(id=>alivePlayers.find(p=>p.id===id)?.plan?.p3);
-        if(lead&&escort){
-          const near=Math.hypot(lead.x-escort.x,lead.y-escort.y)<=escortGoal.radius;
-          ctx.save();
-          ctx.strokeStyle=near?'#66f3c1':'#ffd079';
-          ctx.lineWidth=2/state.camera.zoom;
-          ctx.setLineDash([8,6]);
-          ctx.beginPath();
-          ctx.arc(lead.x,lead.y,escortGoal.radius,0,Math.PI*2);
-          ctx.stroke();
-          ctx.restore();
-        }
-      }
 
       // 2. Rotte pianificate, silhouette ghost, badge copertura/imboscata e maniglie di controllo dei velivoli alleati
       alivePlayers.forEach(player => {
@@ -2265,7 +2248,7 @@
         ctx.textAlign = 'center';
         ctx.fillStyle = plane.team === 'player' ? '#ecfdf5' : '#fecdd3';
         const name=painted && canvas.width<600 ? String(plane.id).toUpperCase() : plane.name;
-        const label=`${name} [${shortTag}]`;
+        const label=name.includes(shortTag)?name:`${name} [${shortTag}]`;
         if (painted) {
           ctx.save();ctx.lineJoin='round';ctx.lineWidth=3*markerScale;ctx.strokeStyle='#102832';
           ctx.strokeText(label,plane.x,by-5);ctx.restore();

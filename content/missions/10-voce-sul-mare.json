@@ -4,10 +4,10 @@
   "sectorTag": "ATTO III • LUGLIO 1943 • SICILIA",
   "aircraftSet": "painted",
   "biome": "ocean",
-  "story": "Il gregario è lontano. Nella cuffia gracchia una voce: «Qui Gabbiano, siamo sopra il mare». Raggiungete il punto d’incontro.",
+  "story": "«Vedo il bagliore della costa. Del secondo aereo, neanche l’ombra.» Due Spitfire separati sul mare devono ritrovarsi al largo della Sicilia. Dalla costa si alzano tre caccia.",
   "objective": {
     "type": "pursuit",
-    "label": "Porta almeno un disperso al punto d’incontro",
+    "label": "Porta i due dispersi al punto d’incontro senza perderne nessuno.",
     "runnerTeam": "player",
     "runnerIds": [
       "p1",
@@ -15,7 +15,8 @@
     ],
     "pursuerIds": [
       "e1",
-      "e2"
+      "e2",
+      "e3"
     ],
     "reliefIds": [
       "p3"
@@ -26,12 +27,14 @@
       "radius": 125,
       "kind": "meeting",
       "label": "INCONTRO"
-    }
+    },
+    "requireAll": true,
+    "finishOnSuccess": true
   },
   "axisBriefing": {
-    "label": "Abbatti entrambi i dispersi prima del ricongiungimento",
-    "story": "Due velivoli alleati cercano il punto d’incontro. Intercettali prima che raggiungano la scorta.",
-    "tacticalTip": "I due dispersi sono separati: intercetta quello più vicino alla meta.",
+    "label": "Ferma almeno uno dei due dispersi prima che si riuniscano.",
+    "story": "Due aerei separati, una scorta al centro. Dalla costa vedete il segnale di raccolta sul mare. Se manca uno dei due, il ricongiungimento è fallito.",
+    "tacticalTip": "Il primo che attraversa il cerchio è ancora in gioco finché non arriva il secondo.",
     "stars": [
       {
         "type": "max_losses",
@@ -40,8 +43,8 @@
       },
       {
         "type": "max_turn",
-        "max": 5,
-        "label": "Concludi entro il turno 5"
+        "max": 7,
+        "label": "Concludi entro il turno 7"
       }
     ],
     "eventRadio": {
@@ -63,52 +66,60 @@
     },
     {
       "type": "max_turn",
-      "max": 5,
-      "label": "Concludi entro il turno 5"
+      "max": 7,
+      "label": "Concludi entro il turno 7"
     }
   ],
   "playerFleet": [
     {
       "id": "p1",
-      "name": "Gabbiano 1",
+      "name": "Spitfire 1",
       "planeClass": "spitfire",
-      "dx": 450,
-      "dy": -170,
+      "dx": 990,
+      "dy": -480,
       "angle": 3.141592653589793
     },
     {
       "id": "p2",
-      "name": "Gabbiano 2",
+      "name": "Spitfire 2",
       "planeClass": "spitfire",
-      "dx": 850,
-      "dy": 260,
+      "dx": 890,
+      "dy": 450,
       "angle": 3.141592653589793
     },
     {
       "id": "p3",
       "name": "Scorta",
       "planeClass": "spitfire",
-      "dx": -400,
-      "dy": -70,
-      "angle": 0
+      "dx": 1100,
+      "dy": 0,
+      "angle": 3.141592653589793
     }
   ],
   "enemyFleet": [
     {
       "id": "e1",
-      "name": "E1",
+      "name": "Bf 109 1",
       "planeClass": "bf109",
-      "dx": 800,
-      "dy": -145,
-      "angle": 3.141592653589793
+      "dx": -830,
+      "dy": -720,
+      "angle": 0.45
     },
     {
       "id": "e2",
-      "name": "E2",
+      "name": "Bf 109 2",
       "planeClass": "bf109",
-      "dx": 1090,
-      "dy": 218,
-      "angle": 3.141592653589793
+      "dx": -830,
+      "dy": 720,
+      "angle": -0.45
+    },
+    {
+      "id": "e3",
+      "name": "Bf 109 3",
+      "planeClass": "bf109",
+      "dx": -760,
+      "dy": 0,
+      "angle": 0
     }
   ],
   "groundUnits": [],
@@ -147,15 +158,15 @@
     }
   },
   "history": "Nel luglio 1943 gli Alleati sbarcano in Sicilia. Gli Spitfire basati a Malta partecipano alla copertura aerea, mentre i Bf 109 dell’Asse operano nel teatro.",
-  "tacticalTip": "Almeno uno dei due dispersi deve raggiungere il punto d’incontro e restare in volo fino alla fine del turno.",
+  "tacticalTip": "Puoi attraversare il cerchio in turni diversi. Il primo ad arrivare deve sopravvivere finché passa il secondo. Se elimini tutti gli avversari con entrambi i dispersi vivi, il passaggio è libero.",
   "eventRadio": {
     "contact": {
-      "call": "GABBIANO",
-      "text": "Contatto! Ci inseguono. Cerchiamo il punto d’incontro."
+      "call": "PATTUGLIA",
+      "text": "Caccia nemici in avvicinamento. Proteggete le rotte verso il punto d’incontro."
     },
     "rendezvous": {
       "call": "SCORTA",
-      "text": "Gabbiano, vi vediamo. Siete al punto d’incontro."
+      "text": "Contatto sul mare. Controllate che ci siano entrambi gli aerei."
     }
   }
 }

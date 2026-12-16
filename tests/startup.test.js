@@ -125,8 +125,8 @@ test('II-5 unlocks III-1 on either front without changing earlier stars',()=>{
 });
 test('III-1 event radio waits for acknowledgement before resolving arrival',()=>{
  const {nodes,context}=startGame(),run=code=>vm.runInContext(code,context);play(nodes);
- run("initGame('11');state.lastAirEngagementTurn=1;state.planes.find(p=>p.id==='p1').reachedRendezvous=true;MissionRuntime.finish()");
- assert.equal(run('state.phase'),'radio');assert.equal(nodes.radioModal.hidden,false);assert.equal(nodes.radioTitle.textContent,'GABBIANO');
+ run("initGame('11');state.lastAirEngagementTurn=1;state.planes.filter(p=>state.currentObjective.runnerIds.includes(p.id)).forEach(p=>p.reachedRendezvous=true);MissionRuntime.finish()");
+ assert.equal(run('state.phase'),'radio');assert.equal(nodes.radioModal.hidden,false);assert.equal(nodes.radioTitle.textContent,'PATTUGLIA');
  nodes.radioContinue.onclick();assert.equal(nodes.radioTitle.textContent,'SCORTA');nodes.radioContinue.onclick();
  assert.equal(nodes.radioModal.hidden,true);assert.ok(['victory_choice','gameover'].includes(run('state.phase')));
 });
@@ -145,23 +145,23 @@ for(const front of ['allied','axis'])test('Act III sequential unlock, radio and 
      const o=state.currentObjective,allied=state.currentMissionData.front==='allied';
      if(o.type==='pursuit'){
        const group=state.planes.filter(p=>o.runnerIds.includes(p.id));
-       if(allied)group[0].reachedRendezvous=true;else group.forEach(p=>p.alive=false);
+       if(allied)group.forEach(p=>p.reachedRendezvous=true);else group.forEach(p=>p.alive=false);
      }else if(o.type==='crossing'){
-       if(allied)state.groundUnits.slice(0,2).forEach(g=>g.alive=false);
+       if(allied){state.groundUnits.slice(0,2).forEach(g=>g.alive=false);state.planes.find(p=>p.id===o.bomberIds[0]).escaped=true;}
        else state.turn=o.limitTurn;
      }else if(o.type==='raid'){
        if(allied)state.planes.filter(p=>o.bomberIds.includes(p.id)).forEach(p=>p.alive=false);
        else state.groundUnits.find(g=>g.id===o.targetId).alive=false;
-     }else if(o.type==='escape'){
-       const group=state.planes.filter(p=>o.bomberIds.includes(p.id));
-       if(allied)group.forEach(p=>p.alive=false);else group[0].escaped=true;
+     }else if(o.type==='eliminate_all'){
+       state.planes.filter(p=>p.team==='enemy').forEach(p=>p.alive=false);
      }else{
        state.turn=o.limitTurn;
+       if(allied)Object.assign(state.planes.find(p=>p.id===o.survivorIds[0]),o.rendezvous);
        if(!allied)state.planes.filter(p=>o.survivorIds.includes(p.id)).forEach(p=>p.alive=false);
      }
      MissionRuntime.finish();
    })()`);
-   if(i===15)assert.equal(nodes.radioTitle.textContent,'APPELLO FINALE');
+   if(i===15)assert.equal(nodes.radioTitle.textContent,'CONTROLLO COSTIERO');
    for(let j=0;j<4&&run("state.phase==='radio'");j++)nodes.radioContinue.onclick();
    assert.equal(run('state.victoryLocked'),true);
    assert.equal(run('CampaignMenu.hasNext('+i+')'),i<15);
@@ -183,7 +183,7 @@ test('III-2 • either B-25 can reach its nearer pier or the centre at cruise sp
        const plane={...start},stats=getPlaneStats(plane);
        const cruise=(stats.minSpeed+stats.maxSpeed)/2;
        let reached=false;
-       for(let turn=1;turn<=state.currentObjective.limitTurn;turn++){
+       for(let turn=1;turn<=state.currentObjective.strikeTurn;turn++){
          const angle=turn===1?.5:Math.atan2(target.y-plane.y,target.x-plane.x);
          const plan=computeFlightPlan(plane,plane.x+cruise*Math.cos(angle),plane.y+cruise*Math.sin(angle));
          if(plan.boundaryHit!==null||plan.terrainHit!==null)break;

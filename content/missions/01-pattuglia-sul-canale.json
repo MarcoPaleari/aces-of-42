@@ -30,7 +30,7 @@
       "id": "p1",
       "name": "Caccia 1",
       "planeClass": "spitfire",
-      "dx": -390,
+      "dx": -820,
       "dy": -120,
       "angle": 0.05
     },
@@ -38,7 +38,7 @@
       "id": "p2",
       "name": "Caccia 2",
       "planeClass": "spitfire",
-      "dx": -390,
+      "dx": -820,
       "dy": 120,
       "angle": -0.05
     }
@@ -48,7 +48,7 @@
       "id": "e1",
       "name": "Caccia nemico 1",
       "planeClass": "bf109",
-      "dx": 350,
+      "dx": 820,
       "dy": -120,
       "angle": 3.09
     },
@@ -56,7 +56,7 @@
       "id": "e2",
       "name": "Caccia nemico 2",
       "planeClass": "bf109",
-      "dx": 350,
+      "dx": 820,
       "dy": 120,
       "angle": 3.19
     }
@@ -74,8 +74,8 @@
     },
     {
       "type": "max_turn",
-      "max": 6,
-      "label": "Concludi entro il turno 6"
+      "max": 9,
+      "label": "Concludi entro il turno 9"
     }
   ],
   "gridRotation": 15,

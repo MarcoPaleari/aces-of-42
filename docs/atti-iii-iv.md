@@ -1,18 +1,18 @@
 # Aces of ’42 · Seconda metà della campagna
 
-Le missioni 11–15 sono giocabili. Le missioni 16–20 sono proposte. I titoli e le situazioni sono di fantasia. Prima di scrivere ciascuna introduzione, documentare luogo, data, reparti e mezzi disponibili come per [l’Atto I](fonti-atto-i.md). Inserire nel selettore soltanto missioni giocabili da entrambi i fronti.
+Le missioni 11–15 sono giocabili. Le missioni 16–20 sono proposte. Prima di scrivere ciascuna introduzione, documentare luogo, data, reparti e mezzi disponibili come per [l’Atto I](fonti-atto-i.md). Inserire nel selettore soltanto missioni giocabili da entrambi i fronti.
 
 ## III · Oltre lo Stretto · Italia, 1943–44
 
-La squadriglia lascia il mare aperto. Le prime voci radio sono quelle di un equipaggio disperso. Il suo nominativo torna nel finale dell’atto, stavolta tra i soccorritori.
+Cinque episodi indipendenti. Si conservano gli identificativi delle missioni per i salvataggi.
 
-| N. e titolo | Carta e decisione | Alleati | Asse | Regola |
-|---|---|---|---|---|
-| 11 · Una voce sul mare | Sicilia. Il gregario è lontano dal caposquadriglia. Riunirli costa tempo. | Portare almeno uno dei due al punto d’incontro. | Fermarli entrambi prima del contatto. | Inseguimento con punto d’incontro, in collaudo. |
-| 12 · L’ultimo traghetto | Stretto di Messina. La costa nasconde due insenature, la rotta è visibile dal primo turno. | Fermare il traghetto prima dell’approdo. | Scortarlo fino al molo o eliminare gli inseguitori. | Convoglio con un solo mezzo e ruoli invertiti rispetto a Malta. |
-| 13 · Pista di fortuna | Campi e agrumeti. Dividere la formazione fra i due accessi alla pista o restare uniti. | Salvare la pista fino alla fine dell’incursione. | Rendere inutilizzabile la pista. | Incursione in una sola ondata. |
-| 14 · Il valico | Appennino. Due passaggi conducono al medesimo bordo di uscita. | Intercettare entrambi i velivoli in fuga. | Farne uscire almeno uno. | Uscita dal settore. Verificare che entrambe le rotte siano praticabili. |
-| 15 · Risponde la squadriglia | Costa laziale. Decidere se tenere vicina la coppia iniziale fino all’arrivo dei rinforzi. | Conservare almeno un velivolo iniziale fino al ricongiungimento. | Impedire il ricongiungimento. | Sopravvivenza del gruppo iniziale fino al turno 6. |
+| Missione | Alleati | Asse |
+|---|---|---|
+| 11. Una voce sul mare | Riunire i due dispersi ancora in volo o eliminare gli intercettori senza perderli | Fermare almeno un disperso |
+| 12. La notte dello Stretto | Chiudere due moli entro T8 e riportare un B-25 che ne ha chiuso uno al segnale entro T14 | Salvare due moli o impedire il rientro |
+| 13. Pista di fortuna | Difendere la pista per 13 turni o eliminare i due Ju 88 | Colpire la pista entro T13 |
+| 14. Fra le creste | Eliminare i quattro avversari | Eliminare i tre avversari |
+| 15. La finestra sul mare | A fine T9 avere uno Spitfire nel varco o eliminare tutti gli avversari | Negare il varco o eliminare la pattuglia |
 
 ## IV · La strada di casa · Europa continentale, 1944–45
 
@@ -30,35 +30,13 @@ Il tema è il ritorno. Nel primo briefing si sente l’appello di tutti i nomina
 
 I [risultati del collaudo](CAMPAIGN.md) riportano gli esiti osservati. Le durate e le stelle qui sotto sono obiettivi di progettazione. La Scuola di volo resta separata e le missioni 16–20 sono riservate all’Atto IV.
 
-### 11 · Una voce sul mare · Giocabile, in collaudo
+### Decisioni da collaudare
 
-Inizio nel mezzo dell’inseguimento. Il giocatore deve capire subito quale dei due dispersi rischia di restare solo. L’arrivo vale se chi ha raggiunto il cerchio resta in volo alla fine del turno. Il primo contatto e il ricongiungimento attivano messaggi distinti. Una stella extra premia al massimo una perdita, l’altra la conclusione entro il quinto turno.
-
-Verificare con giocatori se la rotta diretta è sempre troppo conveniente. Se ricongiungersi costa tempo senza offrire vantaggi, provare una stella per entrambi i dispersi salvi prima di aumentare la difficoltà. I risultati automatici sono in [Campagna](CAMPAIGN.md).
-
-### 12 · La notte dello Stretto · Giocabile
-
-Le luci sulla costa calabrese indicano tre approdi. Gli Alleati devono chiuderne due entro la fine del turno 8. L’Asse può conservare almeno due moli o eliminare i due B-25. Una coppia di rotte separate costringe a scegliere dove mandare la scorta. L’approdo centrale è più lontano e richiede una decisione anticipata.
-
-Il codice di salvataggio resta `atto3-traghetto`. Il traguardo raggiunto all’ultimo turno prevale sulla scadenza. La radio comunica l’esito prima delle stelle.
-
-### 13 · Pista di fortuna · Giocabile
-
-**Partita breve di 4–6 turni.** Una pista obliqua divide gli agrumeti. Due gruppi convergono da direzioni diverse in una sola ondata. Il giocatore può dividere la formazione o tenere una coppia pronta a cambiare lato. Il briefing mostra entrambi gli accessi. Nessun arrivo a sorpresa.
-
-Usare la regola di incursione e verificare che lo stato della pista sia leggibile anche a zoom minimo. Provare una stella per la pista quasi intatta e, sull’altro fronte, una per la conclusione rapida. Scartare la disposizione se si vince sempre ignorando lo stesso lato.
-
-### 14 · Il valico · Giocabile
-
-**Inseguimento di 5–7 turni.** Una via corta passa tra i rilievi, l’altra è larga e lunga. I due fuggitivi possono separarsi. Il giocatore che li insegue deve scegliere se impegnare entrambi i passaggi. L’arrivo del primo chiude la missione.
-
-Provare prima la regola di uscita già disponibile. Usare un unico traguardo comune oltre i due passaggi. Le curve di livello devono coincidere con gli ostacoli effettivi. Collaudare ogni percorso separatamente con i mezzi più lenti e controllare che l’IA non si blocchi nei rilievi. Premiare la conservazione della formazione e la rapidità.
-
-### 15 · Risponde la squadriglia · Finale giocabile
-
-**Finale di 6–8 turni.** Si sente di nuovo Gabbiano, stavolta in arrivo con la scorta. Il conto alla rovescia è visibile dal primo ordine. La coppia iniziale può restare unita o separarsi per guadagnare tempo. Alla scadenza si risolve il turno e si contano solo i superstiti del gruppo iniziale. La scorta non può vincere al loro posto.
-
-Introdurre una regola parametrica per gruppo e turno limite. Provare la perdita dell’ultimo disperso al turno di arrivo, la vittoria anticipata in assenza di inseguitori e il replay del turno finale. Premiare entrambi i superstiti oppure, per l’Asse, l’anticipo sull’arrivo della scorta. Chiudere con l’appello radio e il riepilogo dell’atto. Nessuna missione supplementare.
+- **11**. Il primo arrivato deve restare in volo. Provare sia rotte separate sia il ricongiungimento anticipato.
+- **12**. Il secondo molo apre la fase di rientro. Un B-25 rimasto al punto di partenza non può completarla.
+- **13**. La pista fra gli agrumeti è esposta a due arrivi da direzioni opposte. Verificare che dividere il gruppo non sia sempre la soluzione migliore.
+- **14**. I rilievi sono sfalsati. Il combattimento può spostarsi tra le creste e sui fianchi senza alcuna uscita obbligata.
+- **15**. Si può lasciare il varco e tornare. La posizione conta a fine turno 9, salvo vittoria per eliminazione.
 
 ### Verifica prima di passare alla missione seguente
 
