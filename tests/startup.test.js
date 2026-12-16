@@ -171,3 +171,33 @@ for(const front of ['allied','axis'])test('Act III sequential unlock, radio and 
  assert.match(nodes.gameOverDesc.textContent,/su 15 stelle/);
  assert.equal(run("CHAPTERS[2].missions.length"),5);
 });
+
+test('III-2 • either B-25 can reach its nearer pier or the centre at cruise speed after a diversion',()=>{
+ const {context}=startGame();
+ const arrivals=vm.runInContext(`(()=>{
+   initGame('12','allied');
+   const arrivals=[];
+   for(const id of ['p1','p2']){
+     const start=state.planes.find(p=>p.id===id);
+     for(const target of state.groundUnits.filter(g=>g.id==='centro'||g.id===(id==='p1'?'nord':'sud'))){
+       const plane={...start},stats=getPlaneStats(plane);
+       const cruise=(stats.minSpeed+stats.maxSpeed)/2;
+       let reached=false;
+       for(let turn=1;turn<=state.currentObjective.limitTurn;turn++){
+         const angle=turn===1?.5:Math.atan2(target.y-plane.y,target.x-plane.x);
+         const plan=computeFlightPlan(plane,plane.x+cruise*Math.cos(angle),plane.y+cruise*Math.sin(angle));
+         if(plan.boundaryHit!==null||plan.terrainHit!==null)break;
+         for(let step=0;step<=60;step++){
+           const p=cubicBezier(plan.p0,plan.p1,plan.p2,plan.p3,step/60);
+           if(Math.hypot(p.x-target.x,p.y-target.y)<=stats.bombRadius){reached=true;break;}
+         }
+         if(reached){arrivals.push(turn);break;}
+         Object.assign(plane,{x:plan.endX,y:plan.endY,angle:plan.endAngle});
+       }
+     }
+   }
+   return arrivals;
+ })()`,context);
+ assert.equal(arrivals.length,4);
+ assert.ok(arrivals.every(t=>t>=5 && t<=8));
+});

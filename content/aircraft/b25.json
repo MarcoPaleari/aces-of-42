@@ -6,7 +6,7 @@
   "briefingDesc": "Bombardiere medio: colpisce automaticamente gli obiettivi a terra quando li sorvola. Le armi frontali sono poco efficaci contro le strutture.",
   "maxHp": 165,
   "minSpeed": 110,
-  "maxSpeed": 210,
+  "maxSpeed": 245,
   "maxTurnAngle": 0.91106186954104,
   "gunRange": 235,
   "gunHalfAngle": 0.33929200658769765,

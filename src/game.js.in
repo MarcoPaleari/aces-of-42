@@ -1494,6 +1494,7 @@
     }
 
 @@MODULE:coastal-plan.js@@
+@@MODULE:chart-light.js@@
 
     function drawCartographicMap() {
       const bounds=state.currentMissionData?.mapImage?.bounds;
@@ -1598,6 +1599,13 @@
       drawPortZones();
       state.windStreams.forEach(drawWindStream);
       if (!customMap) TacticalPresentation.chartDeskDetails(ctx, MAP_WIDTH, MAP_HEIGHT, state.currentMissionKey, state.currentMissionData?.gridRotation || 0);
+      const dawnTurns = state.terrainLayout?.dawnTurns;
+      if (dawnTurns > 0) {
+        const elapsed = replayActive
+          ? replayTurn - 1 + replayTime / TURN_DURATION
+          : state.turn - 1 + (state.phase === 'planning' ? 0 : state.simProgress);
+        ChartLight.draw(ctx, MAP_WIDTH, MAP_HEIGHT, state.terrainLayout, state.groundUnits, elapsed / dawnTurns);
+      }
       drawGroundUnits();
 
       ctx.restore(); // fine ritaglio carta

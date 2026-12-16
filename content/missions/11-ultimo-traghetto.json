@@ -74,7 +74,7 @@
       "id": "p1",
       "name": "Martello 1",
       "planeClass": "b25",
-      "dx": -710,
+      "dx": -450,
       "dy": -300,
       "angle": 0
     },
@@ -82,7 +82,7 @@
       "id": "p2",
       "name": "Martello 2",
       "planeClass": "b25",
-      "dx": -730,
+      "dx": -450,
       "dy": 320,
       "angle": 0
     },
@@ -90,7 +90,7 @@
       "id": "p3",
       "name": "Scorta",
       "planeClass": "spitfire",
-      "dx": -435,
+      "dx": -265,
       "dy": 0,
       "angle": 0
     }
@@ -100,7 +100,7 @@
       "id": "e1",
       "name": "Falco 1",
       "planeClass": "bf109",
-      "dx": 490,
+      "dx": 610,
       "dy": -255,
       "angle": 3.141592653589793
     },
@@ -108,25 +108,9 @@
       "id": "e2",
       "name": "Falco 2",
       "planeClass": "bf109",
-      "dx": 510,
-      "dy": 315,
-      "angle": 3.141592653589793
-    },
-    {
-      "id": "e3",
-      "name": "Falco 3",
-      "planeClass": "bf110",
-      "dx": -990,
-      "dy": -785,
-      "angle": 0.79
-    },
-    {
-      "id": "e4",
-      "name": "Falco 4",
-      "planeClass": "bf109",
-      "dx": 410,
-      "dy": 600,
-      "angle": -2.3
+      "dx": 690,
+      "dy": 210,
+      "angle": 2.9
     }
   ],
   "groundUnits": [
@@ -175,7 +159,8 @@
         960,
         1530
       ]
-    }
+    },
+    "dawnTurns": 7
   },
   "islands": [],
   "windStreams": [],
@@ -195,12 +180,9 @@
   "enemyAbilityLimits": {
     "bf109": [
       "overdrive"
-    ],
-    "bf110": [
-      "gas"
     ]
   },
-  "tacticalTip": "Sorvola il cerchio di un approdo con un B-25 per chiuderlo. Puoi dividere i due aerei o tenerli insieme e virare sul secondo molo. Se perdi tutti i B-25 la missione finisce.",
+  "tacticalTip": "Sorvola il cerchio con un B-25 per chiudere il molo. I due bombardieri possono scegliere approdi diversi. Il molo centrale è il più lontano.",
   "turnSound": "flyby",
   "radio": [
     {
@@ -211,7 +193,7 @@
     {
       "turn": 7,
       "call": "NAVIGATORE",
-      "text": "Comincia a schiarire. Restano due turni."
+      "text": "Luce sulla costa. Restano due turni."
     }
   ]
 }
