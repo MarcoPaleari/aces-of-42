@@ -1,5 +1,41 @@
 /* Valutazione delle posizioni di squadra per i piani nemici. */
 var TacticalAI = (() => {
+  // Solo posizioni effettivamente raggiunte. Ripianificare lo stesso turno non aggiunge osservazioni.
+  const flights=new WeakMap();
+  function observe(mission,turn,players){
+    let memory=flights.get(mission);
+    if(memory?.turn===turn)return memory;
+    const tracks=new Map();
+    for(const p of players){
+      const prev=memory?.turn===turn-1?memory.tracks.get(p.id):null;
+      const delta=prev?p.angle-prev.angle:0;
+      const bend=Math.atan2(Math.sin(delta),Math.cos(delta));
+      const repeated=prev&&bend*prev.bend>0&&Math.abs(prev.bend)>.1;
+      tracks.set(p.id,{x:p.x,y:p.y,angle:p.angle,bend,
+        drift:Math.max(-.7,Math.min(.7,bend*(repeated ? .72 : .25))),
+        travel:prev?Math.hypot(p.x-prev.x,p.y-prev.y):null});
+    }
+    const next={turn,tracks,flank:memory?.flank??(Math.random()<.5?-1:1)};
+    flights.set(mission,next);
+    return next;
+  }
+  function predict(p,stats,track,offset,confidence){
+    const cruise=(stats.minSpeed+stats.maxSpeed)/2;
+    const observed=Math.max(stats.minSpeed,Math.min(stats.maxSpeed,track?.travel??cruise));
+    const distance=cruise+(observed-cruise)*confidence;
+    const angle=p.angle+Math.max(-stats.maxTurnAngle,Math.min(stats.maxTurnAngle,
+      offset*stats.maxTurnAngle+(track?.drift||0)*confidence));
+    return {...p,x:p.x+Math.cos(angle)*distance,y:p.y+Math.sin(angle)*distance,angle,weaponTargets:{}};
+  }
+  function supportScore(option,others){
+    if(!option.mark)return 0;
+    const partners=others.filter(o=>o.mark===option.mark);
+    if(!partners.length)return 0;
+    // Un secondo caccia sul fianco può chiudere la fuga. Evita la fila dietro un unico bersaglio.
+    if(partners.length>=2)return -52;
+    const separation=Math.cos(option.bearing-partners[0].bearing);
+    return separation>.88?-28:separation<.45?32:8;
+  }
   function formationScore(plan, companions, width=2560, height=1920) {
     let score=0;
     const edge=Math.min(plan.endX,plan.endY,width-plan.endX,height-plan.endY);
@@ -51,5 +87,5 @@ var TacticalAI = (() => {
     }
     return {plans:completed[0].plans||[],score:completed[0].score,nodes};
   }
-  return {formationScore,abilityOptions,abilityScore,searchTeam};
+  return {observe,predict,supportScore,formationScore,abilityOptions,abilityScore,searchTeam};
 })();

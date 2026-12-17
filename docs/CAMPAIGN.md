@@ -57,7 +57,9 @@ Il testo distingue il convoglio storico dalle tre navi della missione di fantasi
 
 In Chrome offline, con ordini programmati per gli Alleati verso l’avversario più vicino e seme 42, il primo contatto nelle cinque aperture dell’Atto I avviene al turno 3. Nell’Atto II, invariato, avviene al turno 2 nelle prime tre e al turno 3 nelle ultime due. La prova si ferma dopo quattro turni.
 
-### Atto III · confronto fra ordini programmati
+### Atto III · confronto fra ordini programmati nella versione f64816b
+
+I risultati qui sotto precedono la revisione dell’IA di Veterano e Asso. Ripetendo le prove sulla versione attuale si possono ottenere scelte diverse.
 
 Dopo la build, con Chrome e Playwright disponibili nell’ambiente di sviluppo, eseguire `node scripts/prova-atto-iii.js`. Per una sola missione, per esempio la 13, aggiungere `13`. Nessuna dipendenza aggiuntiva per giocare. Ogni riga riporta missione, fronte e piano. Le tuple contengono seme, primo contatto, turno finale, esito (W vittoria, L sconfitta, ? incompleta dopo 35 turni), aerei rientrati.
 

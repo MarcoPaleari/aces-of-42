@@ -66,3 +66,44 @@ test('a destroyed convoy target does not influence aircraft routes',()=>{
  c.state.groundUnits=[{id:'ship',team:'enemy',alive:false,x:500,y:1500}];c.planEnemyTurnsTeam();const y=c.state.planes.find(p=>p.id==='e1').plan.endY;
  c.state.currentObjective={type:'eliminate_all'};c.planEnemyTurnsTeam();assert.equal(c.state.planes.find(p=>p.id==='e1').plan.endY,y);
 });
+
+test('AI osserva una sola volta per turno e non legge bonus o ordini privati',()=>{
+  const c=setup(),p=c.state.planes[0];
+  for(const key of ['activeAbilityId','fireAbilityId','customPlanned','weaponTargets']){
+    Object.defineProperty(p,key,{enumerable:true,get(){throw Error(key);}});
+  }
+  c.state.turn=1;c.planEnemyTurnsTeam();
+  const first=c.state.planes[1].plan;
+  c.planEnemyTurnsTeam();
+  assert.deepEqual(c.state.planes[1].plan,first);
+});
+test('Asso considera il fuoco durante un incrocio anche quando gli estremi sono liberi',()=>{
+  const c=setup(),original=c.Weapons.select;
+  c.state.planes[2].alive=false;
+  c.computeFlightPlan=(p,x,y)=>({p0:p,p1:p,p2:{x,y},p3:{x,y},endX:x,endY:y,endAngle:0,boundaryHit:null,terrainHit:null});
+  c.cubicBezier=(a,b,d,e)=>({x:(a.x+e.x)/2,y:(a.y+e.y)/2});
+  c.cubicBezierTangent=()=>0;
+  let midChecks=0;
+  c.Weapons.select=(p,w,air,...rest)=>{
+    if(p.id==='p'&&p.x===1025)midChecks++;
+    return original(p,w,air,...rest);
+  };
+  c.planEnemyTurnsTeam();
+  assert.ok(midChecks>0);
+});
+
+test('Asso sceglie intercettazioni diverse a parità di posizione se cambia la storia delle virate',()=>{
+  function intercept(sign){
+    const c=setup(),p=c.state.planes[0],e=c.state.planes[1];
+    c.state.planes[2].alive=false;
+    e.y=900;
+    for(let turn=1;turn<=3;turn++){
+      c.state.turn=turn;
+      p.x=1000+(3-turn)*170;
+      p.angle=Math.PI+sign*(3-turn)*.65;
+      c.planEnemyTurnsTeam();
+    }
+    return e.plan.endY;
+  }
+  assert.notEqual(intercept(1),intercept(-1));
+});
