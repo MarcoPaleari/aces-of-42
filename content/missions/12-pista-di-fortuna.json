@@ -6,28 +6,32 @@
   "biome": "land",
   "visualTheme": "painted",
   "history": "Nella campagna d’Italia le forze aeree operarono anche da aeroporti avanzati.",
-  "story": "Fra i filari c’è appena lo spazio per atterrare. Un Ju 88 arriva da nord-ovest. Dall’altro lato della pista la torre ne ha avvistato un secondo con due caccia.",
+  "story": "Una ruota affonda nel fango. Mezza squadra corre a liberare il caccia dalla pista, poi il rumore cambia. Tre Ju 88 scendono sui filari. Al centralino arriva una seconda chiamata, dalla parte opposta della valle.",
   "objective": {
     "type": "raid",
-    "label": "Difendi la pista per 13 turni o ferma i due Ju 88.",
+    "label": "Tieni aperta la pista per 15 turni o ferma tutti i Ju 88.",
     "targetId": "base",
     "attackerTeam": "enemy",
     "bomberIds": [
       "b1",
-      "b2"
+      "b2",
+      "b3",
+      "b4",
+      "b5"
     ],
     "finishOnSuccess": true,
-    "limitTurn": 13
+    "limitTurn": 15,
+    "interceptRaid": true
   },
   "axisBriefing": {
-    "label": "Rendi inutilizzabile la pista entro il turno 13.",
-    "story": "La pista si riconosce appena fra i filari. Dal lato opposto della valle il primo Ju 88 è già in avvicinamento.",
-    "tacticalTip": "Il bombardiere isolato è più vicino alla pista. Usa la scorta per aprire un varco al secondo: basta una bomba a distruggere l’obiettivo.",
+    "label": "Rendi inutilizzabile la pista entro il turno 15.",
+    "story": "Il primo gruppo segue la ferrovia, il secondo passa basso sugli agrumeti. Quando la torre si accorgerà dei bimotori a est, i suoi Spitfire saranno già impegnati dall’altra parte.",
+    "tacticalTip": "Tre centri chiudono la pista. I Bf 109 superano gli Hurricane in velocità e gittata. Usa il primo passaggio per attirarli lontano dal secondo gruppo.",
     "stars": [
       {
         "type": "max_turn",
-        "max": 9,
-        "label": "Concludi entro il turno 9"
+        "max": 12,
+        "label": "Chiudi la pista entro il turno 12"
       },
       {
         "type": "max_losses",
@@ -38,21 +42,22 @@
     "radio": [
       {
         "turn": 2,
-        "call": "CAPO VOLO",
-        "text": "La pista è fra i filari. Il primo bombardiere è avanti, il secondo è con noi."
+        "call": "CAPO FORMAZIONE",
+        "text": "Pista fra i filari. Tenete la formazione e cercate gli intercettori."
       },
       {
         "turn": 4,
-        "call": "SCORTA",
-        "text": "Intercettori in avvicinamento. Proteggete il bombardiere!"
+        "call": "SECONDO GRUPPO",
+        "text": "Siamo sull’altro lato della valle. Entriamo adesso!"
       }
     ]
   },
   "stars": [
     {
-      "type": "max_turn",
-      "max": 8,
-      "label": "Ferma entrambi entro il turno 8"
+      "type": "structure_health",
+      "targetId": "base",
+      "minPercent": 50,
+      "label": "Almeno metà pista operativa"
     },
     {
       "type": "max_losses",
@@ -65,32 +70,32 @@
       "id": "p1",
       "name": "Spitfire 1",
       "planeClass": "spitfire",
-      "dx": -80,
-      "dy": -100,
+      "dx": 100,
+      "dy": -10,
       "angle": 3.141593
     },
     {
       "id": "p2",
       "name": "Spitfire 2",
       "planeClass": "spitfire",
-      "dx": -80,
-      "dy": 100,
+      "dx": 100,
+      "dy": 190,
       "angle": 3.141593
     },
     {
       "id": "p3",
       "name": "Hurricane 1",
       "planeClass": "hurricane",
-      "dx": 80,
-      "dy": -100,
+      "dx": 260,
+      "dy": -10,
       "angle": 0
     },
     {
       "id": "p4",
       "name": "Hurricane 2",
       "planeClass": "hurricane",
-      "dx": 80,
-      "dy": 100,
+      "dx": 260,
+      "dy": 190,
       "angle": 0
     }
   ],
@@ -99,33 +104,41 @@
       "id": "b1",
       "name": "Ju 88 · 1",
       "planeClass": "ju88",
-      "dx": -1320,
-      "dy": -925,
-      "angle": 0.626
-    },
-    {
-      "id": "e1",
-      "name": "Scorta 1",
-      "planeClass": "bf109",
-      "dx": 1300,
-      "dy": 945,
-      "angle": 3.75
+      "dx": -1450,
+      "dy": -645,
+      "angle": 0.4185442272010744
     },
     {
       "id": "b2",
       "name": "Ju 88 · 2",
       "planeClass": "ju88",
-      "dx": 1550,
-      "dy": 990,
-      "angle": 3.762
+      "dx": -1370,
+      "dy": -865,
+      "angle": 0.5631789365820925
+    },
+    {
+      "id": "b3",
+      "name": "Ju 88 · 3",
+      "planeClass": "ju88",
+      "dx": -1240,
+      "dy": -1050,
+      "angle": 0.7026183337339665
+    },
+    {
+      "id": "e1",
+      "name": "Scorta 1",
+      "planeClass": "bf109",
+      "dx": -1500,
+      "dy": -395,
+      "angle": 0.2574877838785582
     },
     {
       "id": "e2",
       "name": "Scorta 2",
       "planeClass": "bf109",
-      "dx": 1470,
-      "dy": 700,
-      "angle": 3.72
+      "dx": -1420,
+      "dy": -1090,
+      "angle": 0.6546738282320237
     }
   ],
   "groundUnits": [
@@ -137,12 +150,12 @@
       "x": 1660,
       "y": 1140,
       "runwayAngle": -0.48,
-      "hp": 55
+      "hp": 150
     }
   ],
   "terrainLayout": {
     "type": "inland_plain",
-    "landName": "Campagna italiana",
+    "landName": "Italia",
     "flatAreas": [
       {
         "x": 1660,
@@ -155,7 +168,68 @@
   },
   "islands": [],
   "windStreams": [],
-  "reinforcements": [],
+  "reinforcements": [
+    {
+      "turn": 4,
+      "team": "enemy",
+      "edge": "east",
+      "x": 3320,
+      "y": 1510,
+      "message": "Un’altra formazione entra da est!",
+      "fleet": [
+        {
+          "id": "b4",
+          "name": "Ju 88 · 4",
+          "planeClass": "ju88",
+          "dx": 0,
+          "dy": -100,
+          "angle": 3.36
+        },
+        {
+          "id": "b5",
+          "name": "Ju 88 · 5",
+          "planeClass": "ju88",
+          "dx": 0,
+          "dy": 100,
+          "angle": 3.48
+        },
+        {
+          "id": "e3",
+          "name": "Scorta 3",
+          "planeClass": "bf109",
+          "dx": 0,
+          "dy": 0,
+          "angle": 3.4
+        }
+      ]
+    },
+    {
+      "turn": 4,
+      "team": "player",
+      "edge": "north",
+      "x": 1630,
+      "y": 0,
+      "message": "Nuovi intercettori entrano da nord!",
+      "fleet": [
+        {
+          "id": "p5",
+          "name": "Intercettore 1",
+          "planeClass": "spitfire",
+          "dx": -130,
+          "dy": 0,
+          "angle": 1.57
+        },
+        {
+          "id": "p6",
+          "name": "Intercettore 2",
+          "planeClass": "spitfire",
+          "dx": 130,
+          "dy": 0,
+          "angle": 1.57
+        }
+      ]
+    }
+  ],
   "gridRotation": 15,
   "aircraftStyle": "chart",
   "abilityLimits": {
@@ -169,29 +243,30 @@
   },
   "enemyAbilityLimits": {
     "bf109": [
-      "overdrive",
-      "turbo"
+      "overdrive"
     ],
     "ju88": [
       "evade"
     ]
   },
-  "tacticalTip": "Il bombardiere isolato è più vicino alla pista; l’altro è protetto da due caccia. Una sola bomba può distruggere la pista.",
+  "tacticalTip": "I Ju 88 sparano anche in coda. Taglia la loro rotta con gli Spitfire e conserva gli Hurricane per la seconda formazione. La pista regge due bombe se resta intatta.",
   "turnSound": "flyby",
   "radio": [
     {
       "turn": 2,
       "call": "TORRE",
-      "text": "Un bombardiere è avanti da solo. L’altro arriva con due caccia."
+      "text": "Tre bombardieri in formazione a nord-ovest. Non perdete d’occhio la valle a est."
     },
     {
       "turn": 4,
       "call": "TORRE",
-      "text": "Non lasciateli passare: una bomba basta a chiudere la pista."
+      "text": "Secondo gruppo da est! Intercettori, la pista è fra voi e loro."
     }
   ],
   "mapSize": {
     "width": 3320,
     "height": 2280
-  }
+  },
+  "groupRadio": true,
+  "showWaves": true
 }

@@ -139,7 +139,7 @@ var TacticalPresentation = (() => {
     if(poly.length){
       ctx.save();ctx.beginPath();poly.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();
       ctx.fillStyle='rgba(102,96,70,.36)';ctx.fill();ctx.strokeStyle='rgba(81,76,58,.65)';ctx.lineWidth=2;ctx.stroke();
-      ctx.font='700 14px Inter,sans-serif';ctx.textAlign='center';ctx.fillStyle='#f6ead3';chartLabel(ctx,'▲ RILIEVO',ridge.x,ridge.y+4,gridRotation);ctx.restore();
+      ctx.font='700 14px Inter,sans-serif';ctx.textAlign='center';ctx.fillStyle='#f6ead3';chartLabel(ctx,'▲ '+(ridge.name||'RILIEVO'),ridge.x,ridge.y+4,gridRotation);ctx.restore();
     }
   }
   // Geografia della carta notturna, nelle stesse coordinate degli obiettivi.

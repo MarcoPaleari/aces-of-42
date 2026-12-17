@@ -6,7 +6,7 @@
   "biome": "ocean",
   "visualTheme": "painted",
   "history": "Agosto 1943. Palermo e Catania sono cadute. Le truppe tedesche e italiane ripiegano su Messina. Per sottrarre uomini, camion e materiali all’accerchiamento, i comandi dell’Asse organizzano un ponte di traghetti verso la Calabria. Di notte le colonne scendono alle spiagge d’imbarco. Sull’altra sponda ogni molo ancora aperto significa un altro viaggio prima dell’alba.",
-  "story": "I fari dei camion spariscono uno a uno nelle stive. «Due approdi prima dell’alba. Poi tornate sullo Stretto. Dalla Sicilia vi aspettiamo al segnale.»",
+  "story": "I fari dei camion spariscono uno a uno nelle stive. «Due moli prima dell’alba. Per il ritorno vi mando i Mosquito.» Sul tavolo del controllo un ufficiale sposta due segnalini da sud. Puntano alla via di casa.",
   "objective": {
     "type": "crossing",
     "label": "Chiudi due moli entro il turno 8. Riporta un B-25 che ne ha chiuso uno al cerchio entro il 14.",
@@ -34,7 +34,7 @@
   "axisBriefing": {
     "label": "Salva due moli fino a fine turno 8 o impedisci il rientro dei B-25 entro il 14.",
     "story": "«Messina chiama Calabria. Abbiamo ancora una colonna in attesa sulla spiaggia.» Dal molo centrale si vedono le luci dei traghetti in arrivo. Poi la torre segnala due formazioni sullo Stretto. «Con un solo approdo non faremo in tempo.»",
-    "tacticalTip": "Dopo la chiusura del secondo molo, basta che un B-25 di ritorno attraversi il cerchio per perdere.",
+    "tacticalTip": "I Bf 109 superano gli Spitfire sul rettilineo. Puoi impegnare la scorta e lasciare ai Bf 110 il blocco del rientro a ovest.",
     "stars": [
       {
         "type": "structures_alive",
@@ -53,9 +53,9 @@
     ],
     "radio": [
       {
-        "turn": 3,
-        "call": "MESSINA",
-        "text": "È in arrivo la prossima corsa. Confermate gli approdi liberi."
+        "turn": 6,
+        "call": "BIMOTORI",
+        "text": "Siamo sullo Stretto. Lasciateci i bombardieri, tenete lontani i caccia."
       }
     ]
   },
@@ -184,7 +184,58 @@
   },
   "islands": [],
   "windStreams": [],
-  "reinforcements": [],
+  "reinforcements": [
+    {
+      "turn": 6,
+      "team": "enemy",
+      "edge": "south",
+      "x": 1180,
+      "y": 1920,
+      "fleet": [
+        {
+          "id": "i0",
+          "name": "Bf 110 · 1",
+          "planeClass": "bf110",
+          "dx": -150,
+          "dy": 0,
+          "angle": -1.45
+        },
+        {
+          "id": "i1",
+          "name": "Bf 110 · 2",
+          "planeClass": "bf110",
+          "dx": 150,
+          "dy": 0,
+          "angle": -1.45
+        }
+      ]
+    },
+    {
+      "turn": 7,
+      "team": "player",
+      "edge": "west",
+      "x": 0,
+      "y": 960,
+      "fleet": [
+        {
+          "id": "r0",
+          "name": "Mosquito 1",
+          "planeClass": "mosquito",
+          "dx": 0,
+          "dy": -185,
+          "angle": 0
+        },
+        {
+          "id": "r1",
+          "name": "Mosquito 2",
+          "planeClass": "mosquito",
+          "dx": 0,
+          "dy": 185,
+          "angle": 0
+        }
+      ]
+    }
+  ],
   "gridRotation": 15,
   "aircraftStyle": "chart",
   "abilityLimits": {
@@ -195,20 +246,35 @@
     "b25": [
       "evade",
       "repair"
+    ],
+    "mosquito": [
+      "looping",
+      "turbo"
     ]
   },
   "enemyAbilityLimits": {
     "bf109": [
       "overdrive"
+    ],
+    "bf110": [
+      "evade",
+      "turbo"
     ]
   },
-  "tacticalTip": "Decidi dove iniziare la virata di ritorno. Deve rientrare un B-25 che ha chiuso un molo. I caccia possono aspettarlo o accompagnarlo.",
+  "tacticalTip": "I Bf 110 in arrivo da sud possono aspettarti sulla via del ritorno. I Mosquito sono più veloci ma fragili. A decidere la missione è il rientro di un B-25 che ha chiuso un molo.",
   "turnSound": "flyby",
   "radio": [
     {
-      "turn": 3,
+      "turn": 4,
       "call": "SICILIA",
-      "text": "Fari accesi su tutti e tre i moli. Al ritorno cercate il segnale sullo Stretto."
+      "text": "Due tracce basse da sud. Stanno tagliando lo Stretto alle vostre spalle."
+    },
+    {
+      "turn": 7,
+      "call": "MOSQUITO",
+      "text": "Siamo sul mare. Segnalateci la vostra posizione con i fari."
     }
-  ]
+  ],
+  "groupRadio": true,
+  "showWaves": true
 }

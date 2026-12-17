@@ -8,6 +8,11 @@ var MissionRules = (() => {
     const result=team=>team==='player'?'victory':'defeat';
     const other=team=>team==='player'?'enemy':'player';
     const idsAlive=ids=>(ids||[]).some(id=>planes.some(p=>p.id===id&&p.alive));
+    if(o.type==='eliminate_all'&&o.lossLimit){
+      const lost=team=>planes.filter(p=>p.team===team&&!p.alive&&!p.escaped).length;
+      const ours=lost('player'),theirs=lost('enemy');
+      if(Math.max(ours,theirs)>=o.lossLimit&&ours!==theirs)return ours<theirs?'victory':'defeat';
+    }
     if(o.type==='survive'){
       const defenders=planes.some(p=>p.alive&&p.team===o.defenderTeam&&o.survivorIds.includes(p.id));
       if(!defenders)return result(other(o.defenderTeam));
@@ -54,8 +59,14 @@ var MissionRules = (() => {
       return null;
     }
     if(o.type==='escape'){
-      if((o.bomberIds||[]).some(id=>planes.some(p=>p.id===id&&p.escaped)))return result(o.attackerTeam);
-      if(!idsAlive(o.bomberIds))return result(other(o.attackerTeam));
+      const required=o.required||1;
+      const group=planes.filter(p=>o.bomberIds.includes(p.id));
+      const arrived=group.filter(p=>p.escaped).length;
+      const due=(s.pendingReinforcements||[]).flatMap(w=>w.fleet||[]).filter(p=>o.bomberIds.includes(p.id)).length;
+      if(arrived>=required)return result(o.attackerTeam);
+      if(arrived+due+group.filter(p=>p.alive&&!p.escaped).length<required||s.turn>=o.limitTurn)return result(other(o.attackerTeam));
+      if(!allies.length&&!pending(s,'player'))return 'defeat';
+      return null;
     }
     if((o.type==='protect_ground'||o.type==='protect_targets')&&(!structure||!structure.alive))return 'defeat';
     if(!allies.length)return pending(s,'player')?null:'defeat';

@@ -34,9 +34,11 @@ var MissionRuntime = (() => {
     for(const cue of reports()){
       if(cue.turn===state.turn&&!announced.has(cue)){announced.add(cue);radioQueue.push(cue);}
     }
-    for(const wave of Reinforcements.preview(state.pendingReinforcements||[],state.turn)){
-      if(!announced.has(wave)){announced.add(wave);radioQueue.push(wave);}
-    }
+    const incoming=Reinforcements.preview(state.pendingReinforcements||[],state.turn).filter(w=>!announced.has(w));
+    for(const wave of incoming)announced.add(wave);
+    if(state.currentMissionData?.groupRadio&&incoming.length>1){
+      if(!radioQueue.length)radioQueue.push({call:'CONTROLLO',text:incoming.map(w=>w.fleet.length+' '+(w.team==='player'?'amici':'nemici')+' da '+directionFor(w)+'.').join(' ')});
+    }else radioQueue.push(...incoming);
     if(radioQueue.length&&document.getElementById('radioModal').hidden)showRadio();
     else if(!radioQueue.length)document.getElementById('radioModal').hidden=true;
   }
@@ -100,7 +102,7 @@ var MissionRuntime = (() => {
     if(state.currentObjective?.type==='convoy'&&state.groundUnits?.find(g=>g.id===state.currentObjective.targetId)?.arrived)document.getElementById('gameOverTitle').textContent=state.currentObjective.arrivalText||'La petroliera è arrivata in porto';
     const stars=document.getElementById('victoryStars');stars.hidden=false;stars.setAttribute('aria-label',`${state.victoryStars} stelle su 3`);stars.innerHTML=Array.from({length:3},(_,i)=>`<span class="${i<state.victoryStars?'earned':'empty'}" aria-hidden="true">★</span>`).join('');
     document.getElementById('gameOverDesc').textContent=choice?'Scegli la prossima missione oppure continua a combattere.':'Obiettivo completato.';
-    if(state.currentObjective?.type==='survive'){
+    if(state.currentObjective?.type==='survive'||state.currentObjective?.type==='escape'){
       const m=state.currentMissionData;
       const chapter=CHAPTERS.find(c=>c.missions.at(-1)===m.id);
       if(chapter){
@@ -142,10 +144,19 @@ var MissionRuntime = (() => {
       if(closed>=o.required){
         announced.add('return');
         const names=state.planes.filter(p=>p.alive&&p.closedPier&&o.bomberIds.includes(p.id)).map(p=>p.name).join(', ');
-        const order=o.attackerTeam==='player'?'Almeno uno di voi deve raggiungere il cerchio':'Impedite il rientro nel cerchio';
-        radioQueue.push({call:'STRETTO DI MESSINA',text:names+'. '+order+' entro il turno '+o.limitTurn+'.'});
+        const order=o.attackerTeam==='player'?'Qui Sicilia. Virate verso il segnale sullo Stretto, vi aspettiamo.':'Stanno tornando sullo Stretto. Tagliate loro la strada.';
+        radioQueue.push({call:'STRETTO DI MESSINA',text:names+'. '+order});
         pendingFinish=true;state.phase='radio';showRadio();return;
       }
+    }
+    if(outcome&&o?.type==='escape'&&o.transit&&!announced.has('final')){
+      const through=state.planes.filter(p=>p.escaped&&o.bomberIds.includes(p.id)).length;
+      const passed=(outcome==='victory')===(o.attackerTeam==='player');
+      const text=passed?(through>=o.required?'Ho contato '+through+' quadrimotori sulla rotta sud. La formazione è fuori tiro.':'Abbiamo perso gli intercettori. La rotta verso sud è libera.')
+        :through?'Ne sono passati solo '+through+'. Abbiamo perso il resto della formazione.':'Nessun Liberator sul segnale. La rotta è chiusa.';
+      announced.add('final');
+      radioQueue.push({call:'POSTO COSTIERO',text});
+      pendingFinish=true;state.phase='radio';showRadio();return;
     }
     if(outcome && o?.type==='survive' && !announced.has('final')){
       const held=(outcome==='victory')===(o.defenderTeam==='player');
@@ -156,6 +167,11 @@ var MissionRuntime = (() => {
     }
     if(outcome==='defeat'){
       let reason;
+      if(o?.lossLimit)reason='La tua pattuglia ha subito troppe perdite e deve lasciare la gola.';
+      if(o?.type==='escape'&&o.transit){
+        const through=state.planes.filter(p=>p.escaped&&o.bomberIds.includes(p.id)).length;
+        reason='Liberator passati a sud: '+through+' su '+o.bomberIds.length+'. '+(o.attackerTeam==='player'?'Servivano almeno '+o.required+' rientri.':'Non siamo riusciti a chiudere la rotta a sud.');
+      }
       if(o?.type==='crossing'&&o.exit){
         const closed=state.groundUnits.filter(g=>o.targetIds.includes(g.id)&&!g.alive).length;
         reason=o.attackerTeam==='enemy'?'Due moli chiusi e un B-25 rientrato sullo Stretto.'

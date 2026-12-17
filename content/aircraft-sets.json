@@ -39,6 +39,11 @@
       "src": "content/grafica/malta/bf110.webp",
       "width": 110,
       "height": 110
+    },
+    "b24": {
+      "src": "content/grafica/malta/b24.svg",
+      "width": 148,
+      "height": 148
     }
   }
 }

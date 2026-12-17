@@ -10,7 +10,7 @@ test('all campaign fleets through III-5 use the shared miniature set',()=>{
  const missions=loadContent().campaign.slice(1,16);
  assert.equal(missions.length,15);
  for(const m of missions){
-   for(const p of [...m.playerFleet,...m.enemyFleet]){
+   for(const p of [...m.playerFleet,...m.enemyFleet,...(m.reinforcements||[]).flatMap(w=>w.fleet)]){
      assert.ok(m.aircraftImages[p.planeClass]?.src,m.title+' '+p.planeClass);
    }
  }

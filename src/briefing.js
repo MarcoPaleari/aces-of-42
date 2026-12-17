@@ -35,6 +35,14 @@ var MissionBriefing=(()=>{
     for(const [side,label,list] of [['player',m.front==='axis'?'LE TUE FORZE':'ALLEATI',data.allies],['enemy','NEMICI AVVISTATI',data.enemies]]){
       const section=document.createElement('section');section.className='briefing-force '+side;
       const title=document.createElement('h3');title.textContent=label;section.appendChild(title);
+      // Mostra a parte le formazioni annunciate, senza gonfiare la pattuglia iniziale.
+      if(m.showWaves&&!(side==='enemy'&&m.enemyTypesHidden)){
+        for(const wave of m.reinforcements.filter(w=>w.team===side)){
+          const counts=new Map();
+          for(const p of wave.fleet)counts.set(p.planeClass,(counts.get(p.planeClass)||0)+1);
+          for(const [type,count] of counts)list.push({type,count:side==='player'?count:null,wave});
+        }
+      }
       for(const entry of list){
         const row=document.createElement('div');row.className='briefing-force-row';
         const cls=entry.type&&catalog[entry.type],renderClass=cls?.renderClass||entry.type;
@@ -43,8 +51,18 @@ var MissionBriefing=(()=>{
         else if(!entry.type)icon.textContent='?';row.appendChild(icon);
         const details=document.createElement('div');const name=document.createElement('strong');
         name.textContent=!entry.type?'Tipo non identificato':side==='player'?(cls?.fullTitle||entry.type):(m.tutorial?'Bersaglio di addestramento':cls?.fullTitle||entry.type);
-        details.appendChild(name);const quantity=document.createElement('span');quantity.className='briefing-quantity';quantity.textContent=entry.count===null?'':` · ${entry.count} ${entry.count===1?'velivolo':'velivoli'}`;details.appendChild(quantity);
-        const info=document.createElement('p');info.textContent=!entry.type?'Nessun dato disponibile.':renderClass==='bomber'?'Rosso: arma frontale · Oro: torretta. Bombe sulla verticale.':(cls?.roleHint||'Caccia');details.appendChild(info);
+        details.appendChild(name);const quantity=document.createElement('span');quantity.className='briefing-quantity';quantity.textContent=entry.count===null?'':` · ${entry.count} ${entry.count===1?'velivolo':'velivoli'}`;if(entry.wave){
+          const from={west:'ovest',east:'est',north:'nord',south:'sud'};
+          quantity.textContent+=' · T'+entry.wave.turn+' da '+from[entry.wave.edge];
+        }
+        details.appendChild(quantity);
+        const info=document.createElement('p');info.textContent=!entry.type?'Nessun dato disponibile.':renderClass==='bomber'?'Rosso: arma frontale · Oro: torretta. Bombe sulla verticale.':(cls?.roleHint||'Caccia');if(m.showWaves&&cls){
+          const limits=side==='player'?m.abilityLimits:m.enemyAbilityLimits;
+          if(entry.type==='bf109')info.textContent='Più veloce dello Spitfire, apre il fuoco da più lontano. Perde terreno in virata stretta.';
+          if(entry.type==='bf110')info.textContent='Bimotore robusto, ampio tiro frontale. '+(limits?.bf110?.includes('gas')?'Lascia una scia che danneggia gli inseguitori.':'Fa fatica a seguire una virata stretta.');
+          if(entry.type==='b24')info.textContent=side==='player'?cls.briefingDesc:cls.intel;
+        }
+        details.appendChild(info);
         row.appendChild(details);section.appendChild(row);
       }
       container.appendChild(section);

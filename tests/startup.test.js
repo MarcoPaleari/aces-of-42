@@ -126,7 +126,7 @@ test('II-5 unlocks III-1 on either front without changing earlier stars',()=>{
 test('III-1 event radio waits for acknowledgement before resolving arrival',()=>{
  const {nodes,context}=startGame(),run=code=>vm.runInContext(code,context);play(nodes);
  run("initGame('11');state.lastAirEngagementTurn=1;state.planes.filter(p=>state.currentObjective.runnerIds.includes(p.id)).forEach(p=>p.reachedRendezvous=true);MissionRuntime.finish()");
- assert.equal(run('state.phase'),'radio');assert.equal(nodes.radioModal.hidden,false);assert.equal(nodes.radioTitle.textContent,'PATTUGLIA');
+ assert.equal(run('state.phase'),'radio');assert.equal(nodes.radioModal.hidden,false);assert.equal(nodes.radioTitle.textContent,'SCORTA');
  nodes.radioContinue.onclick();assert.equal(nodes.radioTitle.textContent,'SCORTA');nodes.radioContinue.onclick();
  assert.equal(nodes.radioModal.hidden,true);assert.ok(['victory_choice','gameover'].includes(run('state.phase')));
 });
@@ -143,6 +143,8 @@ for(const front of ['allied','axis'])test('Act III sequential unlock, radio and 
    // Inject terminal events to exercise progression independently from player choices.
    run(`(()=>{
      const o=state.currentObjective,allied=state.currentMissionData.front==='allied';
+     if(o.type==='escape'){state.turn=6;deployReinforcements();}
+     state.pendingReinforcements=[];
      if(o.type==='pursuit'){
        const group=state.planes.filter(p=>o.runnerIds.includes(p.id));
        if(allied)group.forEach(p=>p.reachedRendezvous=true);else group.forEach(p=>p.alive=false);
@@ -156,12 +158,11 @@ for(const front of ['allied','axis'])test('Act III sequential unlock, radio and 
        state.planes.filter(p=>p.team==='enemy').forEach(p=>p.alive=false);
      }else{
        state.turn=o.limitTurn;
-       if(allied)Object.assign(state.planes.find(p=>p.id===o.survivorIds[0]),o.rendezvous);
-       if(!allied)state.planes.filter(p=>o.survivorIds.includes(p.id)).forEach(p=>p.alive=false);
+       if(allied)for(const id of o.bomberIds.slice(0,o.required))Object.assign(state.planes.find(p=>p.id===id),{alive:false,escaped:true});
      }
      MissionRuntime.finish();
    })()`);
-   if(i===15)assert.equal(nodes.radioTitle.textContent,'CONTROLLO COSTIERO');
+   if(i===15)assert.equal(nodes.radioTitle.textContent,'POSTO COSTIERO');
    for(let j=0;j<4&&run("state.phase==='radio'");j++)nodes.radioContinue.onclick();
    assert.equal(run('state.victoryLocked'),true);
    assert.equal(run('CampaignMenu.hasNext('+i+')'),i<15);

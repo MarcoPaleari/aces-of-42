@@ -1,64 +1,77 @@
 {
   "id": "atto3-squadriglia",
-  "title": "III-5. La finestra sul mare",
-  "sectorTag": "ATTO III • 1944 • COSTA LAZIALE",
+  "title": "III-5. Quattro ombre sul mare",
+  "sectorTag": "ATTO III • 1944 • COSTA ITALIANA",
   "aircraftSet": "painted",
   "biome": "ocean",
   "visualTheme": "painted",
-  "history": "Nel 1944 la guerra aerea accompagna la campagna alleata lungo la costa laziale.",
-  "story": "La costa è sotto le nuvole. Per pochi minuti si aprirà un varco sul mare. «Quando arriveranno i nostri, qualcuno dovrà essere lì a guidarli.»",
+  "history": "1944. Dalle basi dell’Italia meridionale decollano i bombardieri pesanti della Fifteenth Air Force. La rotta di rientro può durare ore. Per chi ha perso la formazione, riconoscere la costa è soltanto il primo passo.",
+  "story": "«Controllo, qui il quattro. Sono in coda alla formazione. Vedo le scie degli altri tre.» Gli Spitfire prendono il largo. I Liberator scendono lungo la costa da nord, ma tra loro e casa stanno già salendo i caccia.",
   "objective": {
-    "type": "survive",
-    "label": "A fine turno 9 tieni uno Spitfire nel cerchio, oppure elimina tutti i caccia avversari.",
-    "defenderTeam": "player",
-    "survivorIds": [
-      "p1",
-      "p2"
+    "type": "escape",
+    "attackerTeam": "player",
+    "bomberIds": [
+      "l1",
+      "l2",
+      "l3",
+      "l4"
     ],
-    "limitTurn": 9,
+    "required": 3,
+    "limitTurn": 21,
+    "exit": {
+      "x": 1720,
+      "y": 2480,
+      "radius": 305,
+      "label": "ROTTA SUD"
+    },
     "finishOnSuccess": true,
-    "successCall": "Contatto visivo. Vi seguiamo verso la costa.",
-    "rendezvous": {
-      "x": 1460,
-      "y": 960,
-      "radius": 395,
-      "label": "CONTATTO · T9"
-    }
+    "label": "Porta almeno 3 dei 4 B-24 nel cerchio sud entro il turno 21. Entrano da nord al turno 6.",
+    "transit": true
   },
   "axisBriefing": {
-    "label": "Elimina i due Spitfire o tienili fuori dal cerchio a fine turno 9.",
-    "story": "La costa è coperta. I caccia alleati devono guidare i rinforzi attraverso il varco sul mare. Avete nove turni.",
-    "tacticalTip": "Se a fine turno 9 anche un solo Spitfire è nel cerchio, i rinforzi troveranno la costa.",
+    "label": "Ferma almeno due B-24 o impedisci che tre raggiungano il cerchio sud entro il turno 21.",
+    "story": "La prima pattuglia britannica ha lasciato la costa. Dietro di lei, quattro quadrimotori diretti a sud. «Se passiamo in coda ci prendono tutte le torrette. Voglio vedere i loro parabrezza.»",
+    "tacticalTip": "I Bf 109 possono precedere i bombardieri. I bimotori reggono più colpi ma virano larghi. Isola un Liberator o concentrati sul varco a sud.",
     "stars": [
       {
-        "type": "max_turn",
-        "max": 8,
-        "label": "Concludi entro il turno 8"
+        "type": "max_losses",
+        "max": 3,
+        "label": "Al massimo tre perdite"
       },
       {
-        "type": "max_losses",
-        "max": 1,
-        "label": "Al massimo una perdita"
+        "type": "max_turn",
+        "max": 15,
+        "label": "Ferma il gruppo entro il turno 15"
       }
     ],
     "radio": [
       {
-        "turn": 7,
-        "call": "CONTROLLO",
-        "text": "Fra tre turni i rinforzi cercheranno la pattuglia nel varco."
+        "turn": 4,
+        "call": "RADAR",
+        "text": "Quattro echi a nord. I caccia davanti a voi sono la scorta."
+      },
+      {
+        "turn": 6,
+        "call": "POSTO COSTIERO",
+        "text": "Li vedo adesso. Quattro quadrimotori al largo, rotta sud."
+      },
+      {
+        "turn": 10,
+        "call": "INTERCETTORI",
+        "text": "Saliamo dal largo. Lasciateci spazio per un passaggio frontale."
       }
     ]
   },
   "stars": [
     {
       "type": "max_losses",
-      "max": 0,
-      "label": "Entrambi gli Spitfire salvi"
+      "max": 2,
+      "label": "Al massimo due perdite"
     },
     {
       "type": "max_turn",
-      "max": 8,
-      "label": "Concludi entro il turno 8"
+      "max": 17,
+      "label": "Porta il terzo Liberator a sud entro il turno 17"
     }
   ],
   "playerFleet": [
@@ -66,52 +79,84 @@
       "id": "p1",
       "name": "Spitfire 1",
       "planeClass": "spitfire",
-      "dx": -810,
-      "dy": -260,
+      "dx": -1090,
+      "dy": -720,
       "angle": 0
     },
     {
       "id": "p2",
-      "name": "Spitfire 2",
+      "name": "Mosquito",
+      "planeClass": "mosquito",
+      "dx": -950,
+      "dy": -395,
+      "angle": 0
+    },
+    {
+      "id": "p3",
+      "name": "Spitfire 3",
       "planeClass": "spitfire",
-      "dx": -810,
-      "dy": 260,
+      "dx": -1090,
+      "dy": -70,
+      "angle": 0
+    },
+    {
+      "id": "p4",
+      "name": "Spitfire 4",
+      "planeClass": "spitfire",
+      "dx": -950,
+      "dy": 255,
       "angle": 0
     }
   ],
   "enemyFleet": [
     {
       "id": "e1",
-      "name": "Bf 109 1",
+      "name": "Bf 109 · 1",
       "planeClass": "bf109",
-      "dx": 960,
-      "dy": -260,
-      "angle": 3.141593
+      "dx": 1110,
+      "dy": -790,
+      "angle": 3.141592653589793
     },
     {
       "id": "e2",
-      "name": "Bf 109 2",
-      "planeClass": "bf109",
-      "dx": 960,
-      "dy": 260,
-      "angle": 3.141593
+      "name": "Bf 110 · 2",
+      "planeClass": "bf110",
+      "dx": 1300,
+      "dy": -425,
+      "angle": 3.141592653589793
     },
     {
       "id": "e3",
-      "name": "Bf 109 3",
+      "name": "Bf 109 · 3",
       "planeClass": "bf109",
-      "dx": 960,
-      "dy": 0,
-      "angle": 3.141593
+      "dx": 1110,
+      "dy": -60,
+      "angle": 3.141592653589793
+    },
+    {
+      "id": "e4",
+      "name": "Bf 110 · 4",
+      "planeClass": "bf110",
+      "dx": 1300,
+      "dy": 305,
+      "angle": 3.141592653589793
+    },
+    {
+      "id": "e5",
+      "name": "Bf 109 · 5",
+      "planeClass": "bf109",
+      "dx": 1110,
+      "dy": 670,
+      "angle": 3.141592653589793
     }
   ],
   "groundUnits": [],
   "terrainLayout": {
     "type": "coast_left",
     "coastX": 650,
-    "landName": "Costa laziale",
+    "landName": "Italia",
     "bay": {
-      "centerY": 960,
+      "centerY": 1240,
       "halfWidth": 300,
       "depth": 240,
       "headlands": [
@@ -121,7 +166,7 @@
           "projection": 100
         },
         {
-          "y": 1350,
+          "y": 1790,
           "width": 180,
           "projection": 100
         }
@@ -130,32 +175,195 @@
   },
   "islands": [],
   "windStreams": [],
-  "reinforcements": [],
+  "reinforcements": [
+    {
+      "turn": 5,
+      "team": "enemy",
+      "edge": "west",
+      "x": 0,
+      "y": 690,
+      "fleet": [
+        {
+          "id": "w0",
+          "name": "Bf 109 · 6",
+          "planeClass": "bf109",
+          "dx": 0,
+          "dy": -220,
+          "angle": 0
+        },
+        {
+          "id": "w1",
+          "name": "Bf 109 · 7",
+          "planeClass": "bf109",
+          "dx": 0,
+          "dy": 0,
+          "angle": 0
+        },
+        {
+          "id": "w2",
+          "name": "Bf 109 · 8",
+          "planeClass": "bf109",
+          "dx": 0,
+          "dy": 220,
+          "angle": 0
+        }
+      ]
+    },
+    {
+      "turn": 6,
+      "team": "player",
+      "edge": "north",
+      "x": 1660,
+      "y": 0,
+      "fleet": [
+        {
+          "id": "l1",
+          "name": "B-24 · 1",
+          "planeClass": "b24",
+          "dx": -585,
+          "dy": 0,
+          "angle": 1.5707963267948966
+        },
+        {
+          "id": "l2",
+          "name": "B-24 · 2",
+          "planeClass": "b24",
+          "dx": -195,
+          "dy": 0,
+          "angle": 1.5707963267948966
+        },
+        {
+          "id": "l3",
+          "name": "B-24 · 3",
+          "planeClass": "b24",
+          "dx": 195,
+          "dy": 0,
+          "angle": 1.5707963267948966
+        },
+        {
+          "id": "l4",
+          "name": "B-24 · 4",
+          "planeClass": "b24",
+          "dx": 585,
+          "dy": 0,
+          "angle": 1.5707963267948966
+        }
+      ]
+    },
+    {
+      "turn": 9,
+      "team": "player",
+      "edge": "south",
+      "x": 1710,
+      "y": 2700,
+      "fleet": [
+        {
+          "id": "s0",
+          "name": "P-40 · 1",
+          "planeClass": "p40",
+          "dx": -400,
+          "dy": 0,
+          "angle": -1.5707963267948966
+        },
+        {
+          "id": "s1",
+          "name": "P-40 · 2",
+          "planeClass": "p40",
+          "dx": 400,
+          "dy": 0,
+          "angle": -1.5707963267948966
+        }
+      ]
+    },
+    {
+      "turn": 10,
+      "team": "enemy",
+      "edge": "east",
+      "x": 3320,
+      "y": 2060,
+      "fleet": [
+        {
+          "id": "a0",
+          "name": "Bf 110 · 6",
+          "planeClass": "bf110",
+          "dx": 0,
+          "dy": -290,
+          "angle": 3.141592653589793
+        },
+        {
+          "id": "a1",
+          "name": "Bf 109 · 9",
+          "planeClass": "bf109",
+          "dx": 0,
+          "dy": 0,
+          "angle": 3.141592653589793
+        },
+        {
+          "id": "a2",
+          "name": "Bf 110 · 8",
+          "planeClass": "bf110",
+          "dx": 0,
+          "dy": 290,
+          "angle": 3.141592653589793
+        }
+      ]
+    }
+  ],
   "gridRotation": 15,
   "aircraftStyle": "chart",
   "abilityLimits": {
     "spitfire": [
       "tight_turn",
+      "overdrive",
       "turbo"
+    ],
+    "mosquito": [
+      "looping",
+      "turbo"
+    ],
+    "p40": [
+      "overdrive",
+      "turbo"
+    ],
+    "b24": [
+      "repair"
     ]
   },
   "enemyAbilityLimits": {
     "bf109": [
       "overdrive",
-      "turbo"
+      "turbo",
+      "immelmann"
+    ],
+    "bf110": [
+      "evade",
+      "turbo",
+      "looping"
     ]
   },
   "mapSize": {
-    "width": 2560,
-    "height": 1920
+    "width": 3320,
+    "height": 2700
   },
-  "tacticalTip": "Puoi lasciare il cerchio durante il combattimento. Conta la posizione finale al turno 9.",
+  "tacticalTip": "Gli Spitfire virano più stretti, ma i Bf 109 corrono e sparano da più lontano. Attirali lontano dalla costa o resta fra i Liberator. Le torrette coprono fianchi e coda, la prua resta esposta.",
   "turnSound": "flyby",
   "radio": [
     {
-      "turn": 7,
+      "turn": 4,
+      "call": "LIBERATOR",
+      "text": "Riconosco la baia. Tenete libero il tratto di mare a nord, arriviamo fra poco."
+    },
+    {
+      "turn": 6,
+      "call": "CAPO FORMAZIONE",
+      "text": "Siamo fuori dalle nuvole. Uno, due, tre… vedo anche il quattro. Tenete i caccia lontani dal muso!"
+    },
+    {
+      "turn": 10,
       "call": "CONTROLLO",
-      "text": "Il varco si sta aprendo. Vi vogliamo nel cerchio a fine turno nove."
+      "text": "Altri tre dal largo. Puntano alla testa della formazione!"
     }
-  ]
+  ],
+  "groupRadio": true,
+  "showWaves": true
 }

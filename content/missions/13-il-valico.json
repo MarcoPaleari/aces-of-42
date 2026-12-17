@@ -1,21 +1,22 @@
 {
   "id": "atto3-valico",
-  "title": "III-4. Fra le creste",
+  "title": "III-4. La gola del diavolo",
   "sectorTag": "ATTO III • 1943–1944 • APPENNINO",
   "aircraftSet": "painted",
   "biome": "land",
   "visualTheme": "painted",
   "history": "Durante la campagna d’Italia la guerra aerea si estese lungo la penisola e i suoi rilievi.",
-  "story": "Un riflesso nel fondovalle. Poi altri tre, più in alto. La radio tace mentre i caccia si separano ai due lati della conca.",
+  "story": "L’eco di un motore rimbalza da una parete all’altra. Davanti, la gola si stringe e si divide. Un Bf 110 occupa il centro. Dietro la cresta il rumore raddoppia.",
   "objective": {
     "type": "eliminate_all",
-    "label": "Elimina i quattro caccia nella conca.",
-    "finishOnSuccess": true
+    "label": "Costringi alla ritirata la pattuglia nemica. A tre perdite si lascia la gola. In parità si continua.",
+    "finishOnSuccess": true,
+    "lossLimit": 3
   },
   "axisBriefing": {
-    "label": "Elimina i tre caccia nella conca.",
-    "story": "Tre aerei in arrivo da ovest. Dalla cresta nord si vede il fondo della conca, ma a sud una seconda dorsale copre la pianura.",
-    "tacticalTip": "Puoi passare sopra o sotto il massiccio. Dietro le creste il contatto si interrompe.",
+    "label": "Costringi alla ritirata la pattuglia nemica. A tre perdite si lascia la gola. In parità si continua.",
+    "story": "Due Spitfire e un Mosquito emergono dalla foschia all’imbocco del canalone. Il Bf 110 prende quota mentre i Bf 109 si separano verso i due rami.",
+    "tacticalTip": "Il Mosquito può invertire la rotta. Chiudi un ramo con la scia del Bf 110 e copri l’altro con i 109. Attendi altre due coppie dagli imbocchi.",
     "stars": [
       {
         "type": "max_losses",
@@ -24,11 +25,17 @@
       },
       {
         "type": "max_turn",
-        "max": 13,
-        "label": "Concludi entro il turno 13"
+        "max": 18,
+        "label": "Concludi entro il turno 18"
       }
     ],
-    "radio": []
+    "radio": [
+      {
+        "turn": 3,
+        "call": "OSSERVATORIO",
+        "text": "Dal fondo non vedo il ramo nord. Se perdiamo tre apparecchi ci ritiriamo."
+      }
+    ]
   },
   "stars": [
     {
@@ -38,8 +45,8 @@
     },
     {
       "type": "max_turn",
-      "max": 13,
-      "label": "Concludi entro il turno 13"
+      "max": 18,
+      "label": "Concludi entro il turno 18"
     }
   ],
   "playerFleet": [
@@ -48,14 +55,14 @@
       "name": "Spitfire 1",
       "planeClass": "spitfire",
       "dx": -1220,
-      "dy": -490,
+      "dy": -200,
       "angle": 0
     },
     {
       "id": "p2",
-      "name": "Hurricane",
-      "planeClass": "hurricane",
-      "dx": -1070,
+      "name": "Mosquito",
+      "planeClass": "mosquito",
+      "dx": -1270,
       "dy": 0,
       "angle": 0
     },
@@ -64,7 +71,7 @@
       "name": "Spitfire 2",
       "planeClass": "spitfire",
       "dx": -1220,
-      "dy": 490,
+      "dy": 200,
       "angle": 0
     }
   ],
@@ -73,32 +80,24 @@
       "id": "e1",
       "name": "Bf 109 · 1",
       "planeClass": "bf109",
-      "dx": 1080,
-      "dy": -780,
+      "dx": 1220,
+      "dy": -200,
       "angle": 3.141592653589793
     },
     {
       "id": "e2",
-      "name": "Bf 109 · 2",
-      "planeClass": "bf109",
-      "dx": 1290,
-      "dy": -340,
+      "name": "Bf 110",
+      "planeClass": "bf110",
+      "dx": 1270,
+      "dy": 0,
       "angle": 3.141592653589793
     },
     {
       "id": "e3",
-      "name": "Bf 109 · 3",
+      "name": "Bf 109 · 2",
       "planeClass": "bf109",
-      "dx": 1290,
-      "dy": 380,
-      "angle": 3.141592653589793
-    },
-    {
-      "id": "e4",
-      "name": "Bf 109 · 4",
-      "planeClass": "bf109",
-      "dx": 1080,
-      "dy": 780,
+      "dx": 1220,
+      "dy": 200,
       "angle": 3.141592653589793
     }
   ],
@@ -111,39 +110,130 @@
         "x": 800,
         "y": 1140
       }
-    ]
+    ],
+    "fork": {
+      "x": 1580,
+      "y": 1160
+    }
   },
   "islands": [
     {
-      "x": 1120,
-      "y": 630,
-      "baseR": 325,
+      "x": 650,
+      "y": 490,
+      "baseR": 475,
       "peakScale": 0.65,
       "seed": 2.1,
-      "name": "Costa alta",
+      "name": "Creste di ponente",
       "landRidge": true
     },
     {
-      "x": 1970,
-      "y": 1250,
-      "baseR": 370,
+      "x": 650,
+      "y": 1820,
+      "baseR": 475,
+      "peakScale": 0.65,
+      "seed": 3.1,
+      "name": "Costone basso",
+      "landRidge": true
+    },
+    {
+      "x": 1390,
+      "y": 400,
+      "baseR": 500,
       "peakScale": 0.65,
       "seed": 4.2,
-      "name": "Monte lungo",
+      "name": "Dorsale nord",
       "landRidge": true
     },
     {
-      "x": 1380,
-      "y": 1790,
-      "baseR": 255,
+      "x": 1370,
+      "y": 1920,
+      "baseR": 500,
+      "peakScale": 0.65,
+      "seed": 5.3,
+      "name": "Dorsale sud",
+      "landRidge": true
+    },
+    {
+      "x": 1580,
+      "y": 1160,
+      "baseR": 270,
       "peakScale": 0.65,
       "seed": 7.1,
-      "name": "Dosso",
+      "name": "Sperone",
+      "landRidge": true
+    },
+    {
+      "x": 2210,
+      "y": 570,
+      "baseR": 500,
+      "peakScale": 0.65,
+      "seed": 6.4,
+      "name": "Creste di levante",
+      "landRidge": true
+    },
+    {
+      "x": 2240,
+      "y": 1840,
+      "baseR": 480,
+      "peakScale": 0.65,
+      "seed": 8.2,
+      "name": "Monte scuro",
       "landRidge": true
     }
   ],
   "windStreams": [],
-  "reinforcements": [],
+  "reinforcements": [
+    {
+      "turn": 6,
+      "team": "enemy",
+      "edge": "east",
+      "x": 3160,
+      "y": 1160,
+      "fleet": [
+        {
+          "id": "g0",
+          "name": "Bf 109 · 3",
+          "planeClass": "bf109",
+          "dx": 0,
+          "dy": -170,
+          "angle": 3.141592653589793
+        },
+        {
+          "id": "g1",
+          "name": "Bf 109 · 4",
+          "planeClass": "bf109",
+          "dx": 0,
+          "dy": 170,
+          "angle": 3.141592653589793
+        }
+      ]
+    },
+    {
+      "turn": 6,
+      "team": "player",
+      "edge": "west",
+      "x": 0,
+      "y": 1160,
+      "fleet": [
+        {
+          "id": "h0",
+          "name": "Spitfire 3",
+          "planeClass": "spitfire",
+          "dx": 0,
+          "dy": -165,
+          "angle": 0
+        },
+        {
+          "id": "h1",
+          "name": "Spitfire 4",
+          "planeClass": "spitfire",
+          "dx": 0,
+          "dy": 165,
+          "angle": 0
+        }
+      ]
+    }
+  ],
   "gridRotation": 15,
   "aircraftStyle": "chart",
   "abilityLimits": {
@@ -151,21 +241,32 @@
       "tight_turn",
       "turbo"
     ],
-    "hurricane": [
-      "overdrive"
+    "mosquito": [
+      "looping"
     ]
   },
   "enemyAbilityLimits": {
     "bf109": [
       "overdrive",
       "turbo"
+    ],
+    "bf110": [
+      "gas"
     ]
   },
   "mapSize": {
     "width": 3160,
     "height": 2320
   },
-  "tacticalTip": "Le creste interrompono il tiro. Usa la conca per virare e i fianchi per allontanarti. Non ci sono uscite da difendere.",
+  "tacticalTip": "La scia del Bf 110 danneggia chi la attraversa. Il Mosquito può invertire la rotta con un looping. Altre due coppie arriveranno dagli imbocchi.",
   "turnSound": "flyby",
-  "radio": []
+  "radio": [
+    {
+      "turn": 3,
+      "call": "OSSERVATORIO",
+      "text": "Il canalone si divide dietro la parete. Chi perde tre aerei deve sganciarsi."
+    }
+  ],
+  "groupRadio": true,
+  "showWaves": true
 }

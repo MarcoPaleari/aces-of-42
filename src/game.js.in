@@ -989,7 +989,12 @@
       if(due.length){
         const wave=due[due.length-1];
         const point=Reinforcements.entry(wave,{},MAP_WIDTH,MAP_HEIGHT);
-        state.camera.x=point.x;state.camera.y=point.y;
+        // Tieni visibili i nuovi arrivi senza centrare lo schermo sul bordo.
+        for(const [axis,size,limit] of [['x',canvas.width,MAP_WIDTH],['y',canvas.height,MAP_HEIGHT]]){
+          const half=size/(2*state.camera.zoom);
+          const inset=Math.max(0,half-65/state.camera.zoom);
+          state.camera[axis]=inset*2>=limit?limit/2:clamp(point[axis],inset,limit-inset);
+        }
         showToast(due.map(w=>w.message || (w.team==='player'?'Rinforzi alleati in arrivo!':'Rinforzi nemici in arrivo!')).join(' · '));
       }
       return due.length>0;
@@ -1904,6 +1909,20 @@
       });
 
       MissionRuntime.radar(x, y, w, h);
+      if(state.currentObjective?.lossLimit){
+        const lost=team=>state.planes.filter(p=>p.team===team&&!p.alive&&!p.escaped).length;
+        ctx.fillStyle='#193436';ctx.fillRect(x,y+h,w,23);
+        ctx.font='bold 11px Inter';ctx.textAlign='center';ctx.fillStyle='#ffe4a0';
+        ctx.fillText('Perdite '+lost('player')+' · Nemici '+lost('enemy'),x+w/2,y+h+16);
+      }
+      if(state.currentObjective?.type==='escape'&&state.currentObjective.transit){
+        const o=state.currentObjective;
+        const through=state.planes.filter(p=>p.escaped&&o.bomberIds.includes(p.id)).length;
+        const down=state.planes.filter(p=>!p.escaped&&!p.alive&&o.bomberIds.includes(p.id)).length;
+        ctx.fillStyle='#193436';ctx.fillRect(x,y+h,w,23);
+        ctx.font='bold 11px Inter';ctx.textAlign='center';ctx.fillStyle='#ffe4a0';
+        ctx.fillText('Sud '+through+'/'+o.required+' · Persi '+down,x+w/2,y+h+16);
+      }
       if(state.currentObjective?.type==='crossing'){
         const o=state.currentObjective;
         const closed=state.groundUnits.filter(g=>!g.alive&&o.targetIds.includes(g.id)).length;
@@ -1919,7 +1938,7 @@
       ctx.strokeStyle = 'rgba(251, 191, 36, 0.85)';
       ctx.lineWidth = 1.2;
       ctx.strokeRect(vx, vy, vw, vh);
-      const meeting = state.currentObjective?.rendezvous || state.currentObjective?.exit;
+      const meeting = state.currentObjective?.rendezvous || (!state.currentObjective?.transit&&state.currentObjective?.exit);
       if (meeting && (meeting.x < topLeft.x || meeting.x > botRight.x ||
           meeting.y < topLeft.y || meeting.y > botRight.y)) {
         const angle = Math.atan2(meeting.y-state.camera.y,meeting.x-state.camera.x);
@@ -1955,6 +1974,7 @@
       }
       drawCtx.save(); drawCtx.translate(x,y); drawCtx.rotate(angle);
       if (!isGhost) { const iconScale=miniature ? miniatureScale() : Math.max(1,.75/state.camera.zoom); drawCtx.scale(iconScale,iconScale); }
+      if (plane.isBriefing&&miniature?.width>115)drawCtx.scale(110/miniature.width,110/miniature.width);
       if (isGhost && !plane.isBriefing) drawCtx.globalAlpha=.45;
       if (selected || inspected) {
         drawCtx.strokeStyle=selected?'rgba(251,191,36,.9)':'rgba(251,113,133,.9)'; drawCtx.lineWidth=2.6;
@@ -2248,7 +2268,8 @@
         ctx.textAlign = 'center';
         ctx.fillStyle = plane.team === 'player' ? '#ecfdf5' : '#fecdd3';
         const name=painted && canvas.width<600 ? String(plane.id).toUpperCase() : plane.name;
-        const label=name.includes(shortTag)?name:`${name} [${shortTag}]`;
+        const runner=state.currentObjective?.requireAll&&state.currentObjective.runnerIds.includes(plane.id);
+        const label=runner?(plane.reachedRendezvous?'✓ ':'◆ ')+name:name.includes(shortTag)?name:name+' ['+shortTag+']';
         if (painted) {
           ctx.save();ctx.lineJoin='round';ctx.lineWidth=3*markerScale;ctx.strokeStyle='#102832';
           ctx.strokeText(label,plane.x,by-5);ctx.restore();

@@ -1,0 +1,126 @@
+{
+  "key": "b24",
+  "label": "B-24",
+  "fullTitle": "B-24 Liberator",
+  "roleHint": "Quadrimotore • Torrette di coda e laterali",
+  "briefingDesc": "Forte quando i settori di tiro si sovrappongono. La virata larga lo espone agli attacchi di prua.",
+  "maxHp": 185,
+  "minSpeed": 115,
+  "maxSpeed": 205,
+  "maxTurnAngle": 0.65,
+  "gunRange": 235,
+  "gunHalfAngle": 0.33929200658769765,
+  "damagePerHit": 1.95,
+  "groundDamageMult": 0.12,
+  "turretRange": 218,
+  "turretDamage": 1.45,
+  "renderClass": "bomber",
+  "abilityIds": [
+    "bomber.repair"
+  ],
+  "weapons": [
+    {
+      "id": "front",
+      "position": {
+        "forward": 22,
+        "right": 0
+      },
+      "angle": 0,
+      "halfAngle": 0.33929200658769765,
+      "range": 235,
+      "airDamage": 1.95,
+      "groundDamage": 0.23399999999999999,
+      "retarget": "when_invalid",
+      "allowFocus": true,
+      "abilityCone": true,
+      "abilityDamage": true,
+      "abilityNoFire": true,
+      "ambush": true
+    },
+    {
+      "id": "turret",
+      "position": {
+        "forward": -42,
+        "right": 0
+      },
+      "angle": 3.141592653589793,
+      "halfAngle": 0.84,
+      "range": 218,
+      "airDamage": 1.45,
+      "groundDamage": 0,
+      "retarget": "when_invalid",
+      "allowFocus": true,
+      "abilityCone": false,
+      "abilityDamage": false,
+      "abilityNoFire": false,
+      "ambush": false
+    },
+    {
+      "id": "port",
+      "position": {
+        "forward": -6,
+        "right": -8
+      },
+      "angle": -1.5707963267948966,
+      "halfAngle": 0.78,
+      "range": 188,
+      "airDamage": 1.05,
+      "groundDamage": 0,
+      "retarget": "when_invalid",
+      "allowFocus": true,
+      "abilityCone": false,
+      "abilityDamage": false,
+      "abilityNoFire": false,
+      "ambush": false
+    },
+    {
+      "id": "starboard",
+      "position": {
+        "forward": -6,
+        "right": 8
+      },
+      "angle": 1.5707963267948966,
+      "halfAngle": 0.78,
+      "range": 188,
+      "airDamage": 1.05,
+      "groundDamage": 0,
+      "retarget": "when_invalid",
+      "allowFocus": true,
+      "abilityCone": false,
+      "abilityDamage": false,
+      "abilityNoFire": false,
+      "ambush": false
+    }
+  ],
+  "intel": "Quattro motori e torrette sui fianchi e in coda. Tagliagli la strada e colpisci di prua.",
+  "visualSide": "player",
+  "image": {
+    "src": "content/grafica/malta/b24.svg",
+    "width": 148,
+    "height": 148
+  },
+  "propellers": [
+    {
+      "x": 21.58,
+      "y": -50.57,
+      "radius": 8
+    },
+    {
+      "x": 21.58,
+      "y": -26.52,
+      "radius": 8
+    },
+    {
+      "x": 21.58,
+      "y": 26.52,
+      "radius": 8
+    },
+    {
+      "x": 21.58,
+      "y": 50.57,
+      "radius": 8
+    }
+  ],
+  "bombDamage": 75,
+  "bombRadius": 60
+}

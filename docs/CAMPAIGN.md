@@ -24,9 +24,9 @@ Il piano comprende **20 missioni in quattro atti**, cinque per atto. Sono giocab
 |---|---|---|
 | 11. Una voce sul mare | Riunire i due dispersi ancora in volo o eliminare gli intercettori senza perderli | Fermare almeno un disperso |
 | 12. La notte dello Stretto | Chiudere due moli entro T8 e riportare un B-25 che ne ha chiuso uno al segnale entro T14 | Salvare due moli o impedire il rientro |
-| 13. Pista di fortuna | Difendere la pista per 13 turni o eliminare i due Ju 88 | Colpire la pista entro T13 |
-| 14. Fra le creste | Eliminare i quattro avversari | Eliminare i tre avversari |
-| 15. La finestra sul mare | A fine T9 avere uno Spitfire nel varco o eliminare tutti gli avversari | Negare il varco o eliminare la pattuglia |
+| 13. Pista di fortuna | Tenere aperta la pista fino a fine T15 o fermare i cinque Ju 88 | Chiudere la pista attaccando su due direttrici |
+| 14. La gola del diavolo | Infliggere tre perdite e restare in vantaggio a fine turno | Stessa regola. Se le perdite sono pari lo scontro continua |
+| 15. Quattro ombre sul mare | Riportare tre B-24 su quattro a sud entro T21 | Fermarne due o chiudere la rotta fino alla scadenza |
 
 Le [schede di progetto](atti-iii-iv.md) descrivono anche le missioni 16–20, ancora da realizzare.
 
@@ -57,16 +57,30 @@ Il testo distingue il convoglio storico dalle tre navi della missione di fantasi
 
 In Chrome offline, con ordini programmati per gli Alleati verso l’avversario più vicino e seme 42, il primo contatto nelle cinque aperture dell’Atto I avviene al turno 3. Nell’Atto II, invariato, avviene al turno 2 nelle prime tre e al turno 3 nelle ultime due. La prova si ferma dopo quattro turni.
 
-Per l’Atto III le prove seguenti usano i semi 42, 73 e 125 a difficoltà Veterano salvo diversa indicazione. Sono esempi di gioco, non stime della probabilità di vittoria. Il contatto iniziale osservato avviene dal turno 3, con possibili variazioni in base alle scelte di volo.
+### Atto III · confronto fra ordini programmati
 
-- **11**. I due dispersi diretti al cerchio con la scorta verso il contatto più vicino vincono una volta su tre. Invertendo il fronte, varianti di inseguimento sul secondo disperso danno sia vittorie che sconfitte.
-- **12**. Puntare sui moli esterni senza rientrare perde tre volte su tre. Pianificando anche il ritorno e gestendo la scorta, gli esterni vincono una volta su tre e nord più centro vincono tre volte su tre. L’Asse ha vinto una prova su tre seguendo il primo B-25.
-- **13**. Inseguendo i bombardieri, gli Alleati vincono una volta su tre. Con i due Ju 88 diretti alla pista l’Asse vince una volta su tre. Un singolo passaggio può chiudere la pista.
-- **14**. Inseguire sempre il più vicino perde tre volte per parte. Usando il pianificatore del motore anche per la squadra del giocatore si sono osservati entrambi gli esiti per ciascun fronte, compresa una vittoria dell’Asse col seme 76. Alcuni scontri durano più di 20 turni.
-- **15**. Senza ordini gli Alleati perdono al nono turno con seme 42. Rientrando nel varco dal sesto turno vincono tre volte su tre. L’Asse ha vinto una volta su tre seguendo gli avversari più vicini.
+Dopo la build, con Chrome e Playwright disponibili nell’ambiente di sviluppo, eseguire `node scripts/prova-atto-iii.js`. Per una sola missione, per esempio la 13, aggiungere `13`. Nessuna dipendenza aggiuntiva per giocare. Ogni riga riporta missione, fronte e piano. Le tuple contengono seme, primo contatto, turno finale, esito (W vittoria, L sconfitta, ? incompleta dopo 35 turni), aerei rientrati.
 
-I test della progressione iniettano eventi conclusivi e verificano sblocchi e punteggi. Restano da valutare il ritmo e la difficoltà con giocatori.
+Chrome offline, Veterano, tre semi (42, 73, 125) ripetuti per ciascun piano e fronte. Totale di 60 partite. La simulazione avanza a passi di 1/60 s. Il programma ordina le rotte tramite il pianificatore reale e tenta di evitare collisioni segnalate. Il nemico usa l’IA del gioco. Non vengono simulati i gesti del giocatore o la lettura del briefing. A e B sono ipotesi distinte, nessuna delle due rappresenta il giocatore medio. Ogni cella indica vittorie su tre. Durata e contatto sono espressi in turni.
+
+| Missione | Alleati A | Alleati B | Asse A | Asse B | Contatto | Durata |
+|---|---:|---:|---:|---:|---:|---:|
+| III-1 | 1 | 1 | 0 | 1 | 3 | 5–7 |
+| III-2 | 2 | 2 | 0 | 1 | 3 | 8–13 |
+| III-3 | 1 | 1 | 0 | 2 | 3 | 10–15 |
+| III-4 | 3 | 0 | 1 | 1 | 4 | 9–20 |
+| III-5 | 1 | 0 | 0 | 3 | 3–4 | 11–17 |
+
+- III-1. Gli Alleati puntano al cerchio oppure convergono prima. L’Asse insegue il più vicino o anticipa il secondo disperso con fuoco concentrato. Le due aperture alleate vincono con lo stesso seme. La scelta iniziale potrebbe incidere poco.
+- III-2. Moli esterni oppure nord e centro, poi rientro. L’Asse insegue il più vicino o anticipa il primo B-25. Una variante ulteriore con fuoco concentrato attivato in base alla sola distanza ha perso tutte e tre le prove. Il rientro resta difficile da impedire.
+- III-3. Gli Alleati inseguono il più vicino oppure danno priorità ai bombardieri. L’Asse punta alla pista con i bombardieri, mentre la scorta insegue il più vicino oppure precede il gruppo fino all’obiettivo. Prima di correggere la difesa IA, i due piani tedeschi vincevano tutte le prove.
+- III-4. Inseguimento con correzione degli impatti oppure divisione obbligata fra i due rami nelle prime quattro mosse. Il successo sistematico del primo piano alleato in questo piccolo campione merita una verifica manuale.
+- III-5. Rotta diretta a sud oppure deviazione iniziale a est, riparando i B-24 danneggiati in entrambi i casi. L’Asse insegue il più vicino oppure concentra il fuoco sui primi due quadrimotori. Verificare quanto sia praticabile difendere il lato esposto della formazione. Ai turni 5, 6, 9 e 10 entrano rispettivamente tre intercettori, quattro Liberator, due P-40 e tre altri intercettori.
+
+I test della progressione iniettano eventi conclusivi e verificano sblocchi e punteggi. Questi test e le prove delle rotte non dimostrano l’equilibrio o il divertimento. Le prove con persone dovrebbero registrare la prima scelta che cambia l’esito, la ragione percepita della sconfitta e la contromossa tentata al secondo volo.
 
 Il contesto di luglio 1943 si basa sul [resoconto RAF della campagna siciliana](https://www.raf.mod.uk/what-we-do/our-history/air-historical-branch/second-world-war-campaign-narratives/sicilian-campaign-june-august-1943/#page=43), che documenta gli Spitfire basati a Malta per Husky, e sullo [studio RAF sulla difesa degli aeroporti](https://www.raf.mod.uk/what-we-do/our-history/air-historical-branch/second-world-war-thematic-studies/ground-based-air-defences/#page=82), che registra Bf 109 sull'isola dopo lo sbarco.
 
 L’[U.S. Army Center of Military History](https://history.army.mil/portals/143/Images/Publications/catalog/6-2.pdf#page=398) documenta il ripiegamento via mare.
+
+Il [National Museum of the USAF](https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/1519665/fifteenth-air-forcestrategic-bombing-from-italy/) documenta la presenza della Fifteenth Air Force e dei B-24 nelle basi dell’Italia meridionale.

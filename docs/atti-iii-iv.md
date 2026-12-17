@@ -10,9 +10,9 @@ Cinque episodi indipendenti. Si conservano gli identificativi delle missioni per
 |---|---|---|
 | 11. Una voce sul mare | Riunire i due dispersi ancora in volo o eliminare gli intercettori senza perderli | Fermare almeno un disperso |
 | 12. La notte dello Stretto | Chiudere due moli entro T8 e riportare un B-25 che ne ha chiuso uno al segnale entro T14 | Salvare due moli o impedire il rientro |
-| 13. Pista di fortuna | Difendere la pista per 13 turni o eliminare i due Ju 88 | Colpire la pista entro T13 |
-| 14. Fra le creste | Eliminare i quattro avversari | Eliminare i tre avversari |
-| 15. La finestra sul mare | A fine T9 avere uno Spitfire nel varco o eliminare tutti gli avversari | Negare il varco o eliminare la pattuglia |
+| 13. Pista di fortuna | Tenere aperta la pista fino a fine T15 o fermare i cinque Ju 88 | Chiudere la pista attaccando su due direttrici |
+| 14. La gola del diavolo | Infliggere tre perdite e restare in vantaggio a fine turno | Stessa regola. Se le perdite sono pari lo scontro continua |
+| 15. Quattro ombre sul mare | Riportare tre B-24 su quattro a sud entro T21 | Fermarne due o chiudere la rotta fino alla scadenza |
 
 ## IV · La strada di casa · Europa continentale, 1944–45
 
@@ -32,11 +32,13 @@ I [risultati del collaudo](CAMPAIGN.md) riportano gli esiti osservati. Le durate
 
 ### Decisioni da collaudare
 
-- **11**. Il primo arrivato deve restare in volo. Provare sia rotte separate sia il ricongiungimento anticipato.
-- **12**. Il secondo molo apre la fase di rientro. Un B-25 rimasto al punto di partenza non può completarla.
-- **13**. La pista fra gli agrumeti è esposta a due arrivi da direzioni opposte. Verificare che dividere il gruppo non sia sempre la soluzione migliore.
-- **14**. I rilievi sono sfalsati. Il combattimento può spostarsi tra le creste e sui fianchi senza alcuna uscita obbligata.
-- **15**. Si può lasciare il varco e tornare. La posizione conta a fine turno 9, salvo vittoria per eliminazione.
+| Episodio | Novità e decisione | Riscontro in partita |
+|---|---|---|
+| III-1 | Tenaglia, Immelmann e due dispersi da riconoscere | Cinque contro cinque con due coppie in arrivo da est e da ovest |
+| III-2 | Il raid si trasforma in un rientro sotto intercettazione | Bf 110 da sud e Mosquito da ovest mentre cambia la luce |
+| III-3 | Dividere la difesa o concentrare gli intercettori sulla prima formazione | Quattordici velivoli, due ondate e pista da 150 punti |
+| III-4 | Usare lo sperone per spezzare il tiro e la scia per chiudere un ramo | Due coppie di rinforzo e ritirata per perdite |
+| III-5 | Aprire la rotta e poi proteggere i quadrimotori in transito | Ventuno velivoli, quattro ingressi, torrette laterali e di coda, rientri contati singolarmente |
 
 ### Verifica prima di passare alla missione seguente
 

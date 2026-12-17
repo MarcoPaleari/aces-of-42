@@ -188,7 +188,22 @@ var CoastalPlan = (() => {
           pen.moveTo(...segment.a);pen.lineTo(...segment.b);
         }
         pen.stroke();
-        for(const pass of layout.valley){
+        if(layout.fork){
+          // Carta di fondovalle. Il torrente e la strada si separano ai piedi dello sperone.
+          const {x,y}=layout.fork;
+          pen.save();pen.translate(x,y);
+          const water=new Path2D('M-1650 -100 C-1260 -250 -1190 120 -920 45 S-600 -90 -410 -205 S-65 -385 200 -270 S470 -40 770 -105 S1290 -170 1660 90');
+          const road=new Path2D('M-1650 100 Q-1300 -50 -850 142 T-340 235 Q-15 365 345 196 T880 65 Q1200 12 1680 226');
+          const bridge=new Path2D('M-880 130 L-960 -40 Q-1020 -145 -995 -290 M700 53 L785 -125 990 -218');
+          pen.lineJoin='round';
+          for(const [path,size,color] of [[water,31,'#afbea1'],[water,16,'#748e87'],[water,10,'#93b7ac'],[road,14,'#897f5a'],[road,10,'#dfd2ad'],[bridge,8,'#e1d7b6']]){
+            pen.lineWidth=size;pen.strokeStyle=color;pen.stroke(path);
+          }
+          district(pen,-960,-128,130,68,-.3);
+          district(pen,885,154,144,74,.32);
+          district(pen,478,-180,70,42,-.22);
+          pen.restore();
+        }else for(const pass of layout.valley){
           pen.strokeStyle='#eee0bba6';pen.lineWidth=6;
           pen.beginPath();pen.moveTo(0,height/2);
           pen.bezierCurveTo(width*.24,height/2,pass.x-380,pass.y,pass.x,pass.y);
