@@ -1,6 +1,6 @@
 # Aces of ’42 · Seconda metà della campagna
 
-Le missioni 11–15 sono giocabili. Le missioni 16–20 sono proposte. Prima di scrivere ciascuna introduzione, documentare luogo, data, reparti e mezzi disponibili come per [l’Atto I](fonti-atto-i.md). Inserire nel selettore soltanto missioni giocabili da entrambi i fronti.
+Le missioni 11–16 sono giocabili. Le missioni 17–20 sono proposte. Prima di scrivere ciascuna introduzione, documentare luogo, data, reparti e mezzi disponibili come per [l’Atto I](fonti-atto-i.md). Inserire nel selettore soltanto missioni giocabili da entrambi i fronti.
 
 ## III · Oltre lo Stretto · Italia, 1943–44
 
@@ -20,11 +20,13 @@ Il tema è il ritorno. Nel primo briefing si sente l’appello di tutti i nomina
 
 | N. e titolo | Carta e decisione | Alleati | Asse | Regola proposta |
 |---|---|---|---|---|
-| 16 · Finestra sul Canale | Costa normanna. Una seconda formazione arriva da un lato già indicato nel briefing. | Proteggere lo sbarco da entrambe le ondate. | Interrompere lo sbarco. | Incursione con riserve. Evitare la vittoria anticipata tra le ondate. |
-| 17 · Il negativo | Campagna francese. Il ricognitore deve attraversare una zona prima di poter rientrare. | Riportare le fotografie oltre il bordo amico. | Impedire il rientro con le fotografie. | Nuova sequenza di due traguardi sullo stesso velivolo. |
-| 18 · Due rive | Fiume e città gemelle. Scegliere quale attraversamento presidiare. | Mantenere aperto almeno un ponte fino alla fine dell’incursione. | Chiudere entrambi i passaggi. | Nuova regola per più strutture e soglia minima. |
-| 19 · Tra le nuvole | Colline e boschi. Un gruppo separato cerca di raggiungere la scorta già in volo. | Impedire il contatto. | Portare almeno un disperso al punto d’incontro. | Ripresa della 11 a parti invertite, con distanze diverse. |
-| 20 · Ultimo appello | Una pista, un fiume e il bordo di casa. Dopo il primo rientro, scegliere se aspettare i dispersi. | Portare a casa almeno un velivolo designato. Ogni altro rientro conta per le stelle. | Impedire ogni rientro. Se uno passa, limitare i successivi per il rapporto finale. | Separare esito acquisito e fine della partita. Riutilizzabile per il rientro opzionale dell’Asse a Malta. |
+| 16 · Il giorno più lungo | Normandia. Dividere i caccia tra il corridoio degli alianti e le spiagge. | Portare a terra 3 Horsa su 5 e almeno 2 mezzi su 4. | Fermare uno dei due sbarchi. | Traini autonomi e autonomia residua di planata se il C-47 cade. |
+| 17 · L’occhio del cielo | Francia, siti da identificare. | Fotografare e rientrare con il Mosquito. | Intercettare il ricognitore. | Passaggio rettilineo e fotografie. |
+| 18 · Un ponte troppo lontano | Paesi Bassi, due attraversamenti. | Scegliere una rotta per la colonna. | Chiudere i ponti o fermare la colonna. | Treno blindato con locomotiva danneggiabile. |
+| 19 · Il rumore del futuro | Valle innevata e banchi di nubi. | Difendere il rientro dei bombardieri. | Attaccare a più riprese con il Me 262. | Prima apparizione del reattore. |
+| 20 · Ultimo appello | Due aeroporti e un fiume. | Aprire il corridoio e recuperare i dispersi. | Interdire il passaggio. | Battaglia in quattro fasi e appello finale. |
+
+Per IV-1 i riferimenti visivi e storici sono la [fotografia dell’Horsa sul canale di Caen, RAF Museum](https://www.rafmuseum.org.uk/documents/Research/RAF-Historical-Society-Journals/Journal-42.pdf#page=104) e la [documentazione del National Army Museum sulla testa di ponte](https://collection.nam.ac.uk/detail.php?acc=1975-03-63-18-154).
 
 ## Criteri di progettazione per l’Atto III
 

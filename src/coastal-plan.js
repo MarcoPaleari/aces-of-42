@@ -239,6 +239,24 @@ var CoastalPlan = (() => {
         pen.strokeStyle='#e8dbb5';pen.lineWidth=15;pen.stroke(edge);
         pen.strokeStyle='#756f53';pen.lineWidth=3;pen.stroke(edge);
         pen.restore();
+        if(layout.beach){
+          const {from,to}=layout.beach;
+          const shoreX=y=>TacticalPresentation.shoreX(y,layout);
+          pen.save();pen.lineCap='round';
+          for(const [offset,weight,color] of [[-31,65,'#dfc99e'],[-12,23,'#ecd9ad'],[11,5,'#fbedd0']]){
+            pen.beginPath();
+            for(let y=from;y<=to;y+=8)pen.lineTo(shoreX(y)+offset,y);
+            pen.lineWidth=weight;pen.strokeStyle=color;pen.stroke();
+          }
+          for(let row=0;row<2;row++)for(let y=from+15+row*32;y<to;y+=64){
+            const x=shoreX(y)-44+row*30+6*Math.sin(y);
+            pen.beginPath();pen.moveTo(x-6,y-6);pen.lineTo(x+6,y+6);pen.moveTo(x-6,y+6);pen.lineTo(x+6,y-6);
+            pen.strokeStyle='#836f55';pen.lineWidth=3;pen.stroke();
+            pen.beginPath();pen.moveTo(x+76,y-8);pen.lineTo(x+80,y+7);pen.lineTo(x+78,y+18);
+            pen.lineWidth=2;pen.strokeStyle='#fff5ceaa';pen.stroke();
+          }
+          pen.restore();
+        }
         for(const portY of layout.ports || (layout.portY?[layout.portY]:[])){
           pen.strokeStyle='#e6d6ad';pen.lineWidth=13;
           for(const y of [portY-55,portY+60]){

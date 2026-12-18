@@ -15,6 +15,9 @@ test('bombs do not affect friendly, distant or airborne units',()=>{const {c,sta
 test('only bombers have powerful bombs and forward guns are weak against structures',()=>{
  const aircraft=loadContent().aircraft;
  for(const p of Object.values(aircraft)){
+  if(p.renderClass==='transport'){
+    assert.deepEqual(p.weapons,[]);assert.equal(p.bombDamage,undefined);continue;
+  }
   const front=p.weapons.find(w=>w.id==='front');
   assert.ok(front.groundDamage<front.airDamage*.2);
   if(p.renderClass==='bomber')assert.ok(p.bombDamage>=50&&p.bombRadius>0);else assert.equal(p.bombDamage,undefined);

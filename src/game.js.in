@@ -588,6 +588,8 @@
     }
 
 
+@@MODULE:airlift.js@@
+@@MODULE:formation-orders.js@@
     function initGame(missionKeyOverride = null, front = document.getElementById('frontSelect').value) {
       resetReplay();
       if (missionKeyOverride !== null) {
@@ -643,6 +645,8 @@
         })
       ];
 
+      Airlift.init(state,createPlane);
+      FormationOrders.init();
       state.selectedPlaneId = state.planes.find(p => p.team === 'player').id;
       planEnemyTurns();
       updateHUD();
@@ -679,6 +683,10 @@
     }
 
     // --- GESTIONE UNDO & RESET DELLE ROTTE ---
+    function pushGroupSnapshot(planes){
+      state.undoStack.push({group:planes.map(p=>({id:p.id,plan:p.plan,customPlanned:p.customPlanned}))});
+      if(state.undoStack.length>30)state.undoStack.shift();
+    }
     function pushUndoSnapshot(plane) {
       if (!plane) return;
       state.undoStack.push({
@@ -696,6 +704,13 @@
     function undoLastAction() {
       if (state.phase !== 'planning' || state.undoStack.length === 0) return;
       const snap = state.undoStack.pop();
+      if(snap.group){
+        for(const entry of snap.group){
+          const p=state.planes.find(p=>p.id===entry.id&&p.alive);
+          if(p){p.plan=entry.plan;p.customPlanned=entry.customPlanned;}
+        }
+        updateHUD();return;
+      }
       const plane = state.planes.find(p => p.id === snap.planeId && p.alive);
       if (plane) {
         state.selectedPlaneId = plane.id;
@@ -884,7 +899,7 @@
           else if (event.type === 'text') spawnFloatingText(event.x, event.y, event.text, event.color);
           else if (event.type === 'toast') showToast(event.text);
         },
-        worldStep: (seconds, fraction) => Act2World.step(seconds, fraction),
+        worldStep: (seconds, fraction) => {Act2World.step(seconds, fraction);Airlift.step(state,fraction);},
         missileStep: seconds => MissileRuntime.step(seconds),
         bombStep: () => Bombs.step(), combatStep: () => resolveCombatStep(),
         afterStep: current => replayFrames.push(TurnReplay.capture(current))
@@ -1055,8 +1070,9 @@
           }
         } else {
           state.camera.x = MAP_WIDTH/2;
-          state.camera.y = MAP_HEIGHT*.42;
-          state.camera.zoom = clamp(Math.min(canvas.width/MAP_WIDTH, (canvas.height-104)/(MAP_HEIGHT*.87)),.36,1.05);
+          const landing=!!state.currentObjective?.airlift;
+          state.camera.y = MAP_HEIGHT*(landing ? .48 : .42);
+          state.camera.zoom = clamp(Math.min(canvas.width/MAP_WIDTH, (canvas.height-104)/(MAP_HEIGHT*.87)),landing ? .29 : .36,1.05);
         }
       }
       const header = document.querySelector('header').getBoundingClientRect();
@@ -1259,7 +1275,7 @@
         if (!sel) return;
 
         if (!state.pointer.dragSnapshotTaken) {
-          pushUndoSnapshot(sel);
+          if(!FormationOrders.snapshot(sel))pushUndoSnapshot(sel);
           state.pointer.dragSnapshotTaken = true;
         }
 
@@ -1267,6 +1283,7 @@
         const targetWorld = screenToWorld(e.clientX, e.clientY + offsetScreenY);
         sel.plan = computeFlightPlan(sel, targetWorld.x, targetWorld.y);
         sel.customPlanned = true;
+        FormationOrders.follow(sel);
         updateHUD();
       } else if (state.pointer.mode === 'pan') {
         const dx = (e.clientX - state.pointer.lastX) / state.camera.zoom;
@@ -1611,7 +1628,7 @@
         const elapsed = replayActive
           ? replayTurn - 1 + replayTime / TURN_DURATION
           : state.turn - 1 + (state.phase === 'planning' ? 0 : state.simProgress);
-        ChartLight.draw(ctx, MAP_WIDTH, MAP_HEIGHT, state.terrainLayout, state.groundUnits, elapsed / dawnTurns);
+        ChartLight.draw(ctx, MAP_WIDTH, MAP_HEIGHT, state.terrainLayout, state.groundUnits, (state.terrainLayout.dawnStart||0)+(1-(state.terrainLayout.dawnStart||0))*elapsed / dawnTurns);
       }
       drawGroundUnits();
 
@@ -1895,7 +1912,7 @@
     function miniRadarRect() {
       const w = canvas.width < 520 ? 116 : 152;
       const h = Math.round(w * (MAP_HEIGHT / MAP_WIDTH));
-      const x = canvas.width - w - 12;
+      const x = state.currentObjective?.airlift&&canvas.width>=980 ? (canvas.width-w)/2 : canvas.width - w - 12;
       const y = Math.max(66, (parseInt(getComputedStyle(document.documentElement).getPropertyValue('--sat')) || 0) + 64);
       return { x, y, w, h };
     }
@@ -1925,6 +1942,14 @@
       });
 
       MissionRuntime.radar(x, y, w, h);
+      if(state.currentObjective?.type==='overlord'){
+        const o=state.currentObjective;
+        const {landed,arrived}=MissionRules.landingStatus(state);
+        ctx.fillStyle='#193436';ctx.fillRect(x,y+h,w,36);
+        ctx.font='bold 11px Inter';ctx.fillStyle='#ffe4a0';ctx.textAlign='center';
+        ctx.fillText('Horsa '+landed+'/'+o.requiredGliders+' · T'+o.limitTurn,x+w/2,y+h+14);
+        ctx.fillText('Sbarco '+arrived+'/'+o.requiredShips,x+w/2,y+h+29);
+      }
       if(state.currentObjective?.type==='battery_hunt'){
         const o=state.currentObjective;
         const bombs=state.planes.filter(p=>p.alive&&o.strikeIds.includes(p.id)&&!p.released).length;
@@ -2016,7 +2041,7 @@
         drawCtx.strokeStyle='#eee1b6';drawCtx.lineWidth=2;drawCtx.beginPath();drawCtx.arc(0,0,9,0,Math.PI*2);drawCtx.stroke();
       } else if (!painted && !plane.isBriefing && state.phase==='simulating') {
         drawCtx.strokeStyle='rgba(232,223,191,.9)';drawCtx.lineWidth=1.5;
-        for (const prop of cls.propellers || []) {
+        for (const prop of miniature?.propellers || cls.propellers || []) {
           const span=prop.radius*(.3+.7*Math.abs(Math.sin(state.propellerPhase)));
           drawCtx.beginPath();drawCtx.moveTo(prop.x,prop.y-span);drawCtx.lineTo(prop.x,prop.y+span);drawCtx.stroke();
         }
@@ -2235,6 +2260,7 @@
 
       drawCartographicMap();
       Act2World.draw();
+      Airlift.draw(state,ctx);
       for (const plane of state.planes) {
         const image=miniatureFor(plane);
         if (image && plane.alive) TacticalPresentation.aircraftShadow(ctx,image,plane.x,plane.y,plane.angle,miniatureScale());
@@ -2420,6 +2446,7 @@
 
     // --- AGGIORNAMENTO HUD & INTERAZIONE UI ---
     function updateHUD() {
+      FormationOrders.refresh();
       const limit=state.currentObjective?.limitTurn;
       document.getElementById('turnNumber').textContent = limit ? state.turn+'/'+limit : state.turn;
       const phaseEl = document.getElementById('phaseLabel');
@@ -2436,7 +2463,7 @@
 
       const rosterEl = document.getElementById('rosterContainer');
       rosterEl.innerHTML = '';
-      const playerPlanes = state.planes.filter(p => p.team === 'player');
+      const playerPlanes = state.planes.filter(p => p.team === 'player' && !p.autonomous);
       playerPlanes.forEach(p => {
         const cls = PLANE_CLASSES[p.planeClass];
         const isSel = p.id === state.selectedPlaneId && p.alive;

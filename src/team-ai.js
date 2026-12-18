@@ -1,10 +1,10 @@
 /* Pianificazione di squadra: proiezione tattica approssimata, non simulazione del combattimento. */
 const TEAM_SEARCH_CONFIG = {horizon:2, beamWidth:3, maxNodes:36, choicesPerPlane:3, combinations:3};
 function planEnemyTurnsTeam() {
-  const enemies=state.planes.filter(p=>p.alive&&p.team==='enemy');
+  const enemies=state.planes.filter(p=>p.alive&&!p.autonomous&&p.team==='enemy');
   const players=state.planes.filter(p=>p.alive&&p.team==='player');
   if(!enemies.length)return;
-  if(!players.length&&!state.currentObjective?.targetId&&!state.currentObjective?.targetIds&&!state.currentObjective?.exit&&!state.currentObjective?.extractSurvivors&&state.currentObjective?.type!=='battery_hunt')return;
+  if(!players.length&&!state.currentObjective?.shipIds&&!state.currentObjective?.targetId&&!state.currentObjective?.targetIds&&!state.currentObjective?.exit&&!state.currentObjective?.extractSurvivors&&state.currentObjective?.type!=='battery_hunt')return;
   const difficulty=document.getElementById('difficultySelect').value;
   const ace=difficulty==='barone',advanced=ace||difficulty==='asso';
   // Non copiare né leggere ordini, abilità selezionate o bersagli privati del giocatore.
@@ -71,7 +71,12 @@ function planEnemyTurnsTeam() {
     const base=getPlaneStats({...enemy,activeAbilityId:null});
     const abilities=TacticalAI.abilityOptions(base.abilities||[],enemy.abilityCooldowns,state.enemyAbilityLimits,enemy.planeClass);
     const objective=state.currentObjective;
-    const ship=objective?.type==='convoy'&&state.groundUnits.find(g=>g.id===objective.targetId&&g.alive&&!g.arrived);
+    const invasion=objective?.type==='overlord'&&!state.victoryLocked;
+    const barges=invasion?state.groundUnits.filter(g=>g.alive&&!g.arrived&&objective.shipIds.includes(g.id)):[];
+    const nearestBarge=barges.sort((a,b)=>dist(enemy.x,enemy.y,a.x,a.y)-dist(enemy.x,enemy.y,b.x,b.y))[0];
+    const gliders=invasion?opponents.filter(p=>p.planeClass==='horsa'):[];
+    const attackLandings=invasion&&objective.attackerTeam==='enemy';
+    const ship=invasion?(base.renderClass==='bomber'||enemy.y>MAP_HEIGHT*.55||!gliders.length?nearestBarge:null):objective?.type==='convoy'&&state.groundUnits.find(g=>g.id===objective.targetId&&g.alive&&!g.arrived);
     // Compare both game pieces at the same fraction of each projected turn.
     function shipAt(t){
       if(!ship?.motion)return ship;
@@ -240,14 +245,24 @@ function planEnemyTurnsTeam() {
             score-=Math.min(...cost)*.38;
           }
         }
+        if(attackLandings&&!ship&&gliders.length){
+          const nearest=Math.min(...gliders.map(p=>dist(plan.endX,plan.endY,p.x-150,p.y)));
+          score-=nearest*.52;
+        }
+        if(invasion&&!attackLandings&&opponents.length){
+          const guards=squad.filter(p=>!p.autonomous);
+          const north=state.planes.some(p=>p.alive&&p.planeClass==='horsa')&&guards.indexOf(enemy)<Math.ceil(guards.length*.55);
+          const threats=opponents.filter(p=>north?p.y<MAP_HEIGHT*.58:p.y>=MAP_HEIGHT*.48);
+          if(threats.length)score-=Math.min(...threats.map(p=>dist(plan.endX,plan.endY,p.x,p.y)+(p.planeClass==='ju88'?0:360)))*.45;
+        }
         if(convoyTarget){
           const d=dist(plan.endX,plan.endY,convoyTarget.x,convoyTarget.y);
           if(objective.attackerTeam==='enemy'){
             if(base.renderClass!=='bomber')score-=d*.35;
           }else if(ship.team==='enemy')score-=Math.max(0,d-250)*.45;
         }
-        if(base.renderClass==='bomber'&&(['protect_ground','protect_targets'].includes(objective?.type)||(['raid','convoy'].includes(objective?.type)&&objective.attackerTeam==='enemy'))){
-          const target=objective.type==='convoy'?convoyTarget:state.groundUnits.find(g=>g.alive&&g.team==='player'&&g.id===objective.targetId);
+        if(base.renderClass==='bomber'&&(['protect_ground','protect_targets'].includes(objective?.type)||(['raid','convoy','overlord'].includes(objective?.type)&&objective.attackerTeam==='enemy'))){
+          const target=invasion||objective.type==='convoy'?convoyTarget:state.groundUnits.find(g=>g.alive&&g.team==='player'&&g.id===objective.targetId);
           if(target&&target.team==='player'){const d=dist(plan.endX,plan.endY,target.x,target.y),projected={...enemy,x:plan.endX,y:plan.endY,angle:plan.endAngle,weaponTargets:{...(enemy.weaponTargets||{})}};const predicted=opponents.map(p=>{const ps=getPlaneStats({...p,activeAbilityId:null}),d=(ps.minSpeed+ps.maxSpeed)*.5;return {...p,x:p.x+Math.cos(p.angle)*d,y:p.y+Math.sin(p.angle)*d};});
             if(base.bombRadius>0){let closest=Infinity;for(let i=0;i<=12;i++){const p=cubicBezier(plan.p0,plan.p1,plan.p2,plan.p3,i/12);const point=samples?.[i]||target;closest=Math.min(closest,dist(p.x,p.y,point.x,point.y));}score-=d*.6;if(closest<=base.bombRadius)score+=350;}
             else {score-=d*.12;if(Weapons.select(projected,weapons,predicted,[target],hasClearLineOfSight).some(hit=>hit.kind==='ground'))score+=140;}

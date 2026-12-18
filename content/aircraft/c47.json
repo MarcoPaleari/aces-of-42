@@ -1,0 +1,39 @@
+{
+  "key": "c47",
+  "label": "C-47",
+  "fullTitle": "Douglas C-47",
+  "roleHint": "Trasporto disarmato · Traino automatico",
+  "briefingDesc": "Trasporto disarmato · Traino automatico",
+  "maxHp": 148,
+  "minSpeed": 138,
+  "maxSpeed": 185,
+  "maxTurnAngle": 0.65,
+  "gunRange": 0,
+  "gunHalfAngle": 0,
+  "damagePerHit": 0,
+  "groundDamageMult": 0,
+  "turretRange": 0,
+  "turretDamage": 0,
+  "renderClass": "transport",
+  "abilityIds": [],
+  "weapons": [],
+  "intel": "Trasporto disarmato · Traino automatico",
+  "visualSide": "player",
+  "image": {
+    "src": "content/grafica/malta/c47.svg",
+    "width": 125,
+    "height": 125
+  },
+  "propellers": [
+    {
+      "x": 25,
+      "y": -24.5,
+      "radius": 6
+    },
+    {
+      "x": 25,
+      "y": 24.5,
+      "radius": 6
+    }
+  ]
+}

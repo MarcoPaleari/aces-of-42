@@ -1,7 +1,7 @@
 // Luce sulla carta, da disegnare dopo il terreno e prima delle pedine.
 var ChartLight = (() => {
   function draw(ctx, width, height, layout, units, progress) {
-    if (!ctx || !layout || layout.type !== 'coast_left' || !layout.east || width <= 0 || height <= 0) return;
+    if (!ctx || !layout || layout.type !== 'coast_left' || (!layout.east && !layout.dawnTurns) || width <= 0 || height <= 0) return;
     const t = Math.max(0, Math.min(1, Number.isFinite(progress) ? progress : 0));
     const dawn = t * t * (3 - 2 * t);
     const night = 1 - dawn;

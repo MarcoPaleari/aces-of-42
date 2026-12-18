@@ -1,0 +1,28 @@
+{
+  "key": "horsa",
+  "label": "Horsa",
+  "fullTitle": "Airspeed Horsa",
+  "roleHint": "Aliante disarmato · Un solo atterraggio",
+  "briefingDesc": "Aliante disarmato · Un solo atterraggio",
+  "maxHp": 95,
+  "minSpeed": 138,
+  "maxSpeed": 185,
+  "maxTurnAngle": 0.65,
+  "gunRange": 0,
+  "gunHalfAngle": 0,
+  "damagePerHit": 0,
+  "groundDamageMult": 0,
+  "turretRange": 0,
+  "turretDamage": 0,
+  "renderClass": "transport",
+  "abilityIds": [],
+  "weapons": [],
+  "intel": "Aliante disarmato · Un solo atterraggio",
+  "visualSide": "player",
+  "image": {
+    "src": "content/grafica/malta/horsa.svg",
+    "width": 130,
+    "height": 130
+  },
+  "propellers": []
+}

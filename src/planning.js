@@ -2,7 +2,7 @@
 var PlanningControls = (() => {
   function pickPlanningTarget(planes, x, y, zoom) {
     const scale = Math.max(zoom, 0.01);
-    const alive = planes.filter(p => p.alive);
+    const alive = planes.filter(p => p.alive && !(p.autonomous&&p.team==='player'));
     const distance = (a, b) => Math.hypot(x - a, y - b) * scale;
     const nearest = candidates => candidates.sort((a,b) => a.distance - b.distance)[0] || null;
     const aircraft = alive.map(plane => ({type:plane.team === 'player' ? 'plane' : 'enemy',plane,distance:distance(plane.x,plane.y)}));

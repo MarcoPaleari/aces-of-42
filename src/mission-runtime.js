@@ -118,8 +118,8 @@ var MissionRuntime = (() => {
     state.turn++;
     for(const g of state.groundUnits||[])if(g.readyTurn===state.turn)g.alive=true;
     const arrivals=deployReinforcements();state.phase='planning';state.undoStack=[];
-    state.planes.forEach(p=>{if(!p.alive)return;p.activeAbilityId=null;p.fireAbilityId=null;p.customPlanned=false;const c=getPlaneStats(p),d=(c.minSpeed+c.maxSpeed)*.5;p.plan=computeFlightPlan(p,p.x+Math.cos(p.angle)*d,p.y+Math.sin(p.angle)*d);});
-    if(!state.planes.some(p=>p.id===state.selectedPlaneId&&p.alive))state.selectedPlaneId=state.planes.find(p=>p.alive&&p.team==='player')?.id||null;
+    state.planes.forEach(p=>{if(!p.alive||p.autonomous)return;p.activeAbilityId=null;p.fireAbilityId=null;p.customPlanned=false;const c=getPlaneStats(p),d=(c.minSpeed+c.maxSpeed)*.5;p.plan=computeFlightPlan(p,p.x+Math.cos(p.angle)*d,p.y+Math.sin(p.angle)*d);});
+    if(!state.planes.some(p=>p.id===state.selectedPlaneId&&p.alive))state.selectedPlaneId=state.planes.find(p=>p.alive&&!p.autonomous&&p.team==='player')?.id||null;
     planEnemyTurns();updateHUD();document.getElementById('finishAfterVictory').hidden=!state.continuingVictory;
     if(!state.victoryLocked&&state.currentObjective?.type==='pursuit'){const reached=MissionRules.outcome(state);if(reached){state.victoryAtStart=reached==='victory';finish();return;}}
     if(typeof CampaignMusic!=='undefined')CampaignMusic.turn(state);
@@ -141,6 +141,11 @@ var MissionRuntime = (() => {
     }
     const outcome=MissionRules.outcome(state);
     const o=state.currentObjective;
+    if(!outcome&&o?.airlift&&!announced.has('release')&&state.planes.some(p=>p.alive&&p.planeClass==='horsa'&&p.released)){
+      announced.add('release');
+      radioQueue.push({call:o.attackerTeam==='player'?'OSSERVATORIO':'TRAINO',text:o.attackerTeam==='player'?'Primi alianti in volo libero. Lasciate i traini e puntate agli Horsa!':'Primo cavo sganciato. Coprite gli alianti fino ai campi!'});
+      pendingFinish=true;state.phase='radio';showRadio();return;
+    }
     if(!outcome&&o?.type==='battery_hunt'&&!announced.has('scan'+state.turn)){
       const report=BatteryHunt.report(state);
       if(report){
@@ -191,6 +196,10 @@ var MissionRuntime = (() => {
           :'Nessuno dei B-25 che hanno chiuso i moli è tornato al segnale.';
       }
       if(o?.type==='pursuit'&&o.requireAll)reason=o.runnerTeam==='player'?'Uno dei due dispersi è caduto prima del ricongiungimento.':'I due dispersi hanno superato il blocco.';
+      if(o?.type==='overlord'){
+        const r=MissionRules.landingStatus(state);
+        reason=o.attackerTeam==='player'?'Gli Alleati sono a terra in entrambi i settori.':r.possibleAir<o.requiredGliders?'Troppi alianti perduti.':r.possibleSea<o.requiredShips?'Lo sbarco è stato respinto.':'Tempo scaduto prima del ricongiungimento.';
+      }
       if(o?.type==='raid'&&o.limitTurn)reason=o.attackerTeam==='enemy'?
         (state.groundUnits.some(g=>g.id===o.targetId&&g.alive)?'Nessun difensore è rimasto in volo.':'La pista è fuori uso.'):'La pista è ancora operativa.';
       if(o?.type==='survive'&&o.rendezvous)reason=o.defenderTeam==='player'?'Nessuno dei due Spitfire ha potuto guidare i rinforzi.':'I rinforzi hanno trovato la via per la costa.';
@@ -200,7 +209,7 @@ var MissionRuntime = (() => {
     if(outcome==='victory'){
       state.victoryLocked=true;state.victoryStars=MissionRules.stars(state,state.currentMissionData?.stars||[],state.currentMissionData?.cumulativeStars===true);saveBest();
       const remaining=state.planes.some(p=>p.team==='enemy'&&p.alive)||(state.pendingReinforcements||[]).some(w=>w.team==='enemy'&&w.fleet?.length);
-      const canFight=state.planes.some(p=>p.team==='player'&&p.alive)||(state.pendingReinforcements||[]).some(w=>w.team==='player'&&w.fleet?.length);
+      const canFight=state.planes.some(p=>p.team==='player'&&p.alive&&!p.autonomous)||(state.pendingReinforcements||[]).some(w=>w.team==='player'&&w.fleet?.length);
       result(remaining && canFight && !state.currentObjective?.finishOnSuccess);return;
     }
     advance();

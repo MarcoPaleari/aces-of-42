@@ -1,0 +1,456 @@
+{
+  "id": "atto4-giorno-piu-lungo",
+  "title": "IV-1. Il giorno più lungo",
+  "sectorTag": "ATTO IV • 6 GIUGNO 1944 • NORMANDIA",
+  "aircraftSet": "painted",
+  "biome": "ocean",
+  "visualTheme": "painted",
+  "history": "6 giugno 1944. Prima che le prime ondate tocchino le spiagge della Normandia, gli alianti britannici atterrano vicino ai ponti sull’Orne e sul canale di Caen. Sulla costa, le truppe che sbarcano devono raggiungere gli uomini rimasti isolati nell’entroterra.",
+  "story": "«Uno, due, tre, quattro, cinque. Vi sento tutti.» I cavi si tendono sopra il Canale. A sud, le scie bianche dei mezzi da sbarco arrivano fino all’orizzonte. La radio di bordo crepita. «Scorta, quando ci sganciamo avremo una sola possibilità.»",
+  "objective": {
+    "type": "overlord",
+    "attackerTeam": "enemy",
+    "shipIds": [
+      "ship1",
+      "ship2",
+      "ship3",
+      "ship4"
+    ],
+    "requiredShips": 2,
+    "requiredGliders": 3,
+    "limitTurn": 20,
+    "label": "Porta a terra 3 Horsa su 5 e fai arrivare 2 mezzi da sbarco su 4 entro il turno 20.",
+    "airlift": {
+      "startX": 2930,
+      "releaseX": 1440,
+      "gap": 225,
+      "glideRange": 1170,
+      "towSpeed": 185,
+      "glideSpeed": 138,
+      "lanes": [
+        {
+          "x": 585,
+          "y": 330
+        },
+        {
+          "x": 650,
+          "y": 560
+        },
+        {
+          "x": 585,
+          "y": 790
+        },
+        {
+          "x": 650,
+          "y": 1020
+        },
+        {
+          "x": 585,
+          "y": 1250
+        }
+      ]
+    }
+  },
+  "axisBriefing": {
+    "label": "Ferma almeno 3 Horsa o 3 mezzi da sbarco prima che arrivino a terra.",
+    "story": "Dalla costa si distinguono due colonne. A nord, dietro ogni bimotore si allunga il cavo di un aliante. A sud i mezzi da sbarco attraversano la foschia. «I bombardieri sono in arrivo. Dove vi serve la scorta?»",
+    "tacticalTip": "Colpisci i traini al largo. Vicino alla costa gli alianti possono planare da soli. Per attaccare a sud, porta i Ju 88 sulla verticale dei mezzi evitando le navi di scorta.",
+    "stars": [
+      {
+        "type": "max_losses",
+        "max": 3,
+        "label": "Al massimo tre perdite"
+      },
+      {
+        "type": "max_turn",
+        "max": 14,
+        "label": "Ferma lo sbarco entro il turno 14"
+      }
+    ],
+    "radio": [
+      {
+        "turn": 4,
+        "call": "POSTO COSTIERO",
+        "text": "Cinque traini al largo. Finché sono sul mare, puntate ai bimotori."
+      },
+      {
+        "turn": 7,
+        "call": "BOMBARDIERI",
+        "text": "I mezzi da sbarco sono davanti alla spiaggia. Attenti al fuoco delle navi di scorta."
+      }
+    ]
+  },
+  "stars": [
+    {
+      "type": "max_losses",
+      "max": 3,
+      "label": "Al massimo tre perdite, compresi traini e alianti"
+    },
+    {
+      "type": "structures_alive",
+      "ids": [
+        "ship1",
+        "ship2",
+        "ship3",
+        "ship4"
+      ],
+      "label": "Nessun mezzo da sbarco perduto"
+    }
+  ],
+  "playerFleet": [
+    {
+      "id": "p1",
+      "name": "Spitfire 1",
+      "planeClass": "spitfire",
+      "dx": 500,
+      "dy": -830,
+      "angle": 3.141592653589793
+    },
+    {
+      "id": "p2",
+      "name": "Spitfire 2",
+      "planeClass": "spitfire",
+      "dx": 550,
+      "dy": -450,
+      "angle": 3.141592653589793
+    },
+    {
+      "id": "p3",
+      "name": "P-47 1",
+      "planeClass": "p47",
+      "dx": 400,
+      "dy": 0,
+      "angle": 3.141592653589793
+    },
+    {
+      "id": "p4",
+      "name": "P-47 2",
+      "planeClass": "p47",
+      "dx": 650,
+      "dy": 350,
+      "angle": 3.141592653589793
+    },
+    {
+      "id": "p5",
+      "name": "Spitfire 3",
+      "planeClass": "spitfire",
+      "dx": 650,
+      "dy": 700,
+      "angle": 3.141592653589793
+    }
+  ],
+  "enemyFleet": [
+    {
+      "id": "e1",
+      "name": "Bf 109 1",
+      "planeClass": "bf109",
+      "dx": -1300,
+      "dy": -830,
+      "angle": 0
+    },
+    {
+      "id": "e2",
+      "name": "Fw 190 1",
+      "planeClass": "fw190",
+      "dx": -1200,
+      "dy": -400,
+      "angle": 0
+    },
+    {
+      "id": "e3",
+      "name": "Bf 109 2",
+      "planeClass": "bf109",
+      "dx": -1300,
+      "dy": 50,
+      "angle": 0
+    },
+    {
+      "id": "e4",
+      "name": "Fw 190 2",
+      "planeClass": "fw190",
+      "dx": -1200,
+      "dy": 600,
+      "angle": 0
+    }
+  ],
+  "groundUnits": [
+    {
+      "id": "ship1",
+      "name": "Mezzo da sbarco 1",
+      "team": "player",
+      "structure": "ship",
+      "hp": 100,
+      "x": 3000,
+      "y": 1500,
+      "motion": {
+        "x": 1139,
+        "y": 1500,
+        "speed": 112,
+        "arrivalRadius": 10
+      },
+      "image": {
+        "src": "content/grafica/malta/lcvp.svg",
+        "width": 90,
+        "height": 38,
+        "rotation": 180
+      }
+    },
+    {
+      "id": "ship2",
+      "name": "Mezzo da sbarco 2",
+      "team": "player",
+      "structure": "ship",
+      "hp": 100,
+      "x": 3000,
+      "y": 1720,
+      "motion": {
+        "x": 1118,
+        "y": 1720,
+        "speed": 112,
+        "arrivalRadius": 10
+      },
+      "image": {
+        "src": "content/grafica/malta/lcvp.svg",
+        "width": 90,
+        "height": 38,
+        "rotation": 180
+      }
+    },
+    {
+      "id": "ship3",
+      "name": "Mezzo da sbarco 3",
+      "team": "player",
+      "structure": "ship",
+      "hp": 100,
+      "x": 3000,
+      "y": 1940,
+      "motion": {
+        "x": 1085,
+        "y": 1940,
+        "speed": 112,
+        "arrivalRadius": 10
+      },
+      "image": {
+        "src": "content/grafica/malta/lcvp.svg",
+        "width": 90,
+        "height": 38,
+        "rotation": 180
+      }
+    },
+    {
+      "id": "ship4",
+      "name": "Mezzo da sbarco 4",
+      "team": "player",
+      "structure": "ship",
+      "hp": 100,
+      "x": 3000,
+      "y": 2160,
+      "motion": {
+        "x": 1169,
+        "y": 2160,
+        "speed": 112,
+        "arrivalRadius": 10
+      },
+      "image": {
+        "src": "content/grafica/malta/lcvp.svg",
+        "width": 90,
+        "height": 38,
+        "rotation": 180
+      }
+    },
+    {
+      "id": "escort1",
+      "name": "Scorta navale 1",
+      "team": "player",
+      "structure": "ship",
+      "unitType": "flak",
+      "hp": 150,
+      "range": 310,
+      "damage": 1.25,
+      "x": 2900,
+      "y": 1560,
+      "motion": {
+        "x": 1350,
+        "y": 1560,
+        "speed": 90,
+        "arrivalRadius": 10
+      },
+      "image": {
+        "src": "content/grafica/nave.svg",
+        "width": 120,
+        "height": 45,
+        "rotation": 180
+      }
+    },
+    {
+      "id": "escort2",
+      "name": "Scorta navale 2",
+      "team": "player",
+      "structure": "ship",
+      "unitType": "flak",
+      "hp": 150,
+      "range": 310,
+      "damage": 1.25,
+      "x": 2900,
+      "y": 2050,
+      "motion": {
+        "x": 1350,
+        "y": 2050,
+        "speed": 90,
+        "arrivalRadius": 10
+      },
+      "image": {
+        "src": "content/grafica/nave.svg",
+        "width": 120,
+        "height": 45,
+        "rotation": 180
+      }
+    },
+    {
+      "id": "battery1",
+      "name": "Batteria costiera 1",
+      "team": "enemy",
+      "unitType": "flak",
+      "hp": 110,
+      "range": 300,
+      "damage": 1.25,
+      "x": 980,
+      "y": 1560,
+      "structure": "flak"
+    },
+    {
+      "id": "battery2",
+      "name": "Batteria costiera 2",
+      "team": "enemy",
+      "unitType": "flak",
+      "hp": 110,
+      "range": 300,
+      "damage": 1.25,
+      "x": 980,
+      "y": 2070,
+      "structure": "flak"
+    }
+  ],
+  "terrainLayout": {
+    "type": "coast_left",
+    "coastX": 1100,
+    "landName": "Normandia",
+    "dawnStart": 0.53,
+    "dawnTurns": 10,
+    "beach": {
+      "from": 1350,
+      "to": 2330
+    }
+  },
+  "islands": [],
+  "windStreams": [],
+  "reinforcements": [
+    {
+      "team": "player",
+      "turn": 7,
+      "edge": "east",
+      "x": 3600,
+      "y": 1650,
+      "fleet": [
+        {
+          "id": "p6",
+          "name": "P-47 3",
+          "planeClass": "p47",
+          "dx": 0,
+          "dy": -180,
+          "angle": 3.141592653589793
+        },
+        {
+          "id": "p7",
+          "name": "Spitfire 4",
+          "planeClass": "spitfire",
+          "dx": 0,
+          "dy": 180,
+          "angle": 3.141592653589793
+        }
+      ]
+    },
+    {
+      "team": "enemy",
+      "turn": 7,
+      "edge": "west",
+      "x": 0,
+      "y": 1950,
+      "fleet": [
+        {
+          "id": "e5",
+          "name": "Fw 190 3",
+          "planeClass": "fw190",
+          "dx": 0,
+          "dy": -300,
+          "angle": 0
+        },
+        {
+          "id": "e6",
+          "name": "Ju 88 1",
+          "planeClass": "ju88",
+          "dx": 0,
+          "dy": 0,
+          "angle": 0
+        },
+        {
+          "id": "e7",
+          "name": "Ju 88 2",
+          "planeClass": "ju88",
+          "dx": 0,
+          "dy": 300,
+          "angle": 0
+        }
+      ]
+    }
+  ],
+  "gridRotation": 15,
+  "aircraftStyle": "chart",
+  "abilityLimits": {
+    "spitfire": [
+      "tight_turn",
+      "turbo"
+    ],
+    "p47": [
+      "overdrive",
+      "turbo"
+    ]
+  },
+  "enemyAbilityLimits": {
+    "bf109": [
+      "overdrive",
+      "turbo"
+    ],
+    "fw190": [
+      "overdrive",
+      "turbo"
+    ],
+    "ju88": [
+      "evade"
+    ]
+  },
+  "mapSize": {
+    "width": 3600,
+    "height": 2500
+  },
+  "tacticalTip": "I C-47 e gli Horsa volano da soli. Proteggi i traini fino allo sgancio e gli alianti fino ai campi segnati. A sud i P-47 possono tenere lontani i bombardieri. Usa Formazione per dividere la scorta.",
+  "radio": [
+    {
+      "turn": 3,
+      "call": "SCORTA",
+      "text": "Scorta, tenete i caccia lontani dai cavi. A questa distanza non arriviamo a terra da soli."
+    },
+    {
+      "turn": 8,
+      "call": "MARINA",
+      "text": "Mezzi da sbarco in avvicinamento. Chiediamo copertura sul settore sud."
+    },
+    {
+      "turn": 14,
+      "call": "MARINA",
+      "text": "La spiaggia è in vista. Coprite gli ultimi metri!"
+    }
+  ],
+  "groupRadio": true,
+  "showWaves": true
+}

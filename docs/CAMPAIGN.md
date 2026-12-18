@@ -1,6 +1,6 @@
 # Campagna di Aces of ’42
 
-Il piano comprende **20 missioni in quattro atti**, cinque per atto. Sono giocabili le prime quindici su entrambi i fronti. La Scuola di volo è separata. I cinque scenari «Prova» appartengono al laboratorio.
+Il piano comprende **20 missioni in quattro atti**, cinque per atto. Sono giocabili le prime sedici su entrambi i fronti. La Scuola di volo è separata. I cinque scenari «Prova» appartengono al laboratorio.
 
 ## Atti e obiettivi attuali
 
@@ -28,7 +28,11 @@ Il piano comprende **20 missioni in quattro atti**, cinque per atto. Sono giocab
 | 14. La gola del diavolo | Infliggere tre perdite e restare in vantaggio a fine turno | Stessa regola. Se le perdite sono pari lo scontro continua |
 | 15. Quattro ombre sul mare | Salvare almeno tre B-24 a sud entro T21, con un bonus per tutti e quattro | Fermarne due o chiudere la rotta fino alla scadenza |
 
-Le [schede di progetto](atti-iii-iv.md) descrivono anche le missioni 16–20, ancora da realizzare.
+| IV · La strada di casa (1944–45) | Alleati | Asse |
+|---|---|---|
+| 16. Il giorno più lungo | Far atterrare tre dei cinque Horsa e sbarcare almeno due dei quattro mezzi entro T20 | Fermare tre alianti o tre mezzi da sbarco |
+
+Le [schede di progetto](atti-iii-iv.md) distinguono la prima missione giocabile dalle quattro successive ancora da realizzare.
 
 Per II-3 si possono [confrontare la carta A e la planimetria giocabile](../malta.html). La costa, le profondità e la città sono interpretazioni grafiche. La carta occupa le stesse coordinate del mondo di gioco, da (0, 0) a (2560, 1920).
 

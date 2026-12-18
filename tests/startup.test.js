@@ -173,7 +173,7 @@ for(const front of ['allied','axis'])test('Act III sequential unlock, radio and 
    if(i===15)assert.equal(nodes.radioTitle.textContent,'POSTO COSTIERO');
    for(let j=0;j<4&&run("state.phase==='radio'");j++)nodes.radioContinue.onclick();
    assert.equal(run('state.victoryLocked'),true);
-   assert.equal(run('CampaignMenu.hasNext('+i+')'),i<15);
+   assert.equal(run('CampaignMenu.hasNext('+i+')'),true);
    if(i<15)nodes.nextMissionBtn.onclick();
  }
  assert.match(nodes.gameOverTitle.textContent,/Atto completato/);
@@ -287,5 +287,34 @@ test('finali ordinari • un solo asso, sempre avversario, anche nei replay',()=
      assert.ok(planes.filter(p=>p.team==='player').every(p=>!p.livery&&!/Falco Rosso|Asso RAF/.test(p.name)));
      if(axis&&key===15)assert.equal(planes.find(p=>p.id==='a1').planeClass,'bf109');
    }
+ }
+});
+
+for(const front of ['allied','axis'])test('IV-1 • '+front+' • tow, release and beach landings',()=>{
+ const {context}=startGame(),run=code=>vm.runInContext(code,context);
+ run("initGame('16','"+front+"')");
+ const win=front==='allied'?'victory':'defeat';
+ assert.equal(run("state.planes.filter(p=>p.autonomous&&!p.plan).length"),10);
+ assert.equal(run("state.planes.filter(p=>p.team==='player'&&!p.autonomous).length"),front==='allied'?5:4);
+ assert.equal(run("state.planes.filter(p=>p.autonomous).every(p=>p.team!==state.currentObjective.attackerTeam)"),true);
+ run("startTurnSimulation();stepSimulation(TURN_DURATION)");
+ assert.equal(run("state.turn"),2);
+ assert.equal(run("state.planes.filter(p=>p.autonomous&&!p.plan).length"),10);
+ run("state.planes.find(p=>p.id==='c470').alive=false");
+ run("for(let t=0;t<60*9;t++)Airlift.step(state,1/60)");
+ assert.ok(run("state.planes.find(p=>p.id==='horsa0').short"));
+ assert.ok(run("state.planes.find(p=>p.id==='horsa1').released"));
+ run("for(let t=0;t<60*8;t++)Airlift.step(state,1/60)");
+ assert.equal(run("MissionRules.landingStatus(state).landed"),4);
+ assert.equal(run("MissionRules.outcome(state)"),null);
+ run("state.turn=18;for(let t=0;t<60*17;t++)Act2World.step(1/60,1/60)");
+ assert.equal(run("MissionRules.landingStatus(state).arrived"),4);
+ assert.equal(run("MissionRules.outcome(state)"),win);
+});
+test('IV-1 • failure in either sector ends the operation',()=>{
+ const {context}=startGame(),run=code=>vm.runInContext(code,context);
+ for(const failure of ["state.planes.filter(p=>p.planeClass==='horsa').slice(0,3).forEach(p=>p.alive=false)","state.groundUnits.filter(g=>state.currentObjective.shipIds.includes(g.id)).slice(0,3).forEach(g=>g.alive=false)","state.turn=20"]){
+   run("initGame('16','allied');"+failure);
+   assert.equal(run("MissionRules.outcome(state)"),'defeat');
  }
 });

@@ -43,5 +43,16 @@
     "period": "ATTO III · 1943–1944 · ITALIA",
     "story": "Dalla Sicilia alla costa laziale, cinque battaglie nei cieli d’Italia.",
     "axisStory": "Dallo Stretto alle dorsali dell’Appennino, la guerra risale la penisola."
+  },
+  {
+    "id": "la-strada-di-casa",
+    "firstMission": "atto4-giorno-piu-lungo",
+    "missions": [
+      "atto4-giorno-piu-lungo"
+    ],
+    "title": "La strada di casa",
+    "period": "ATTO IV · 1944–1945 · EUROPA OCCIDENTALE",
+    "story": "La costa della Francia affiora nella prima luce. Sotto le ali, migliaia di uomini aspettano che il mare finisca. Sulla frequenza della scorta comincia l’appello.",
+    "axisStory": "All’alba le vedette chiamano da tutta la costa. Dietro i primi aerei ce ne sono altri, e dietro ancora le navi. La pista si svuota in pochi minuti."
   }
 ]

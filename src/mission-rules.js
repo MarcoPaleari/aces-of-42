@@ -1,6 +1,13 @@
 /* Regole indipendenti dall'interfaccia, utilizzabili anche nei test. */
 var MissionRules = (() => {
   const pending=(s,team)=>(s.pendingReinforcements||[]).some(w=>w.team===team&&w.fleet?.length);
+  function landingStatus(s){
+    const o=s.currentObjective;
+    const gliders=s.planes.filter(p=>p.autonomous&&p.planeClass==='horsa');
+    const ships=s.groundUnits.filter(g=>o.shipIds.includes(g.id));
+    return {landed:gliders.filter(p=>p.landed).length,arrived:ships.filter(g=>g.arrived).length,
+      possibleAir:gliders.filter(p=>p.landed||p.alive).length,possibleSea:ships.filter(g=>g.arrived||g.alive).length};
+  }
   function outcome(s){
     const o=s.currentObjective, planes=s.planes, ground=s.groundUnits;
     const allies=planes.filter(p=>p.team==='player'&&p.alive), enemies=planes.filter(p=>p.team==='enemy'&&p.alive);
@@ -41,6 +48,12 @@ var MissionRules = (() => {
         if(airborne.every(p=>p.reachedRendezvous)&&!pending(s,o.attackerTeam))return result(o.attackerTeam);
       }else if(s.turn>=o.strikeTurn||!idsAlive(o.bomberIds))return result(other(o.attackerTeam));
       if(s.turn>=o.limitTurn)return result(other(o.attackerTeam));
+      return null;
+    }
+    if(o.type==='overlord'){
+      const {landed,arrived,possibleAir,possibleSea}=landingStatus(s);
+      if(landed>=o.requiredGliders&&arrived>=o.requiredShips)return result(other(o.attackerTeam));
+      if(possibleAir<o.requiredGliders||possibleSea<o.requiredShips||s.turn>=o.limitTurn)return result(o.attackerTeam);
       return null;
     }
     if(o.type==='raid'){
@@ -114,5 +127,5 @@ var MissionRules = (() => {
     });
     return 1+(cumulative ? results.findIndex(v=>!v)===-1?results.length:results.findIndex(v=>!v) : results.filter(Boolean).length);
   }
-  return {outcome,stars};
+  return {outcome,stars,landingStatus};
 })();

@@ -1,6 +1,6 @@
 // Compila e valida i dati del gioco senza dipendere dal template HTML.
 export function compileGameData({aircraft, abilityCatalog, missions, reinforcementRules}) {
-const renderTypes=new Set(['fighter','bomber','scout','thunderbolt','jet']);
+const renderTypes=new Set(['fighter','bomber','scout','thunderbolt','jet','transport']);
 const runtimeClasses={};
 for(const [id,plane] of Object.entries(aircraft)){
   if(plane.key!==id||!renderTypes.has(plane.renderClass)||!Array.isArray(plane.abilityIds))throw Error(`Definizione aereo non valida: ${id}`);
@@ -33,8 +33,8 @@ for(const m of missions){
       ids.add(unit.id);
     }
   }
-  if(!['eliminate_all','protect_ground','destroy_ground','assassinate_boss','protect_targets','engage_air','raid','pursuit','convoy','escape','survive','crossing','battery_hunt'].includes(m.objective.type))throw Error(`Obiettivo sconosciuto: ${m.objective.type}`);
-  if(!['eliminate_all','engage_air','pursuit','escape','survive','crossing','battery_hunt'].includes(m.objective.type)&&!ids.has(m.objective.targetId))throw Error(`Bersaglio inesistente: ${m.objective.targetId}`);
+  if(!['eliminate_all','protect_ground','destroy_ground','assassinate_boss','protect_targets','engage_air','raid','pursuit','convoy','escape','survive','crossing','overlord','battery_hunt'].includes(m.objective.type))throw Error(`Obiettivo sconosciuto: ${m.objective.type}`);
+  if(!['eliminate_all','engage_air','pursuit','escape','survive','crossing','overlord','battery_hunt'].includes(m.objective.type)&&!ids.has(m.objective.targetId))throw Error(`Bersaglio inesistente: ${m.objective.targetId}`);
   if(m.objective.lossLimit!==undefined&&(!Number.isInteger(m.objective.lossLimit)||m.objective.lossLimit<1||m.objective.type!=='eliminate_all'))throw Error('Soglia di ritirata non valida: '+m.title);
   if(m.objective.type==='engage_air'&&(!Number.isInteger(m.objective.minTurns)||m.objective.minTurns<1))throw Error(`Turni di ingaggio non validi: ${m.title}`);
   const enemies=[...m.enemyFleet,...(m.reinforcements||[]).filter(w=>w.team==='enemy').flatMap(w=>w.fleet)];
@@ -44,6 +44,17 @@ for(const m of missions){
   if(zone&&(!(zone.x>=0&&zone.x<=mapWidth&&zone.y>=0&&zone.y<=mapHeight&&zone.radius>0)||
     (m.objective.type==='crossing'&&(!Number.isInteger(m.objective.strikeTurn)||m.objective.strikeTurn<1||m.objective.strikeTurn>=m.objective.limitTurn))))
     throw Error('Zona o scadenza non valida: '+m.title);
+  if(m.objective.type==='overlord'){
+    const {airlift:a,shipIds,requiredShips,requiredGliders,limitTurn}=m.objective;
+    if(!a?.lanes?.length||!shipIds?.length||new Set(shipIds).size!==shipIds.length||
+       ![requiredShips,requiredGliders,limitTurn].every(n=>Number.isInteger(n)&&n>0)||
+       requiredShips>shipIds.length||requiredGliders>a.lanes.length||
+       shipIds.some(id=>!m.groundUnits.some(g=>g.id===id&&g.motion&&g.team!==m.objective.attackerTeam))||
+       ![a.towSpeed,a.glideSpeed,a.releaseX,a.startX,a.gap,a.glideRange].every(n=>Number.isFinite(n)&&n>0)||
+       a.startX+a.gap+110>=mapWidth||a.releaseX>=a.startX||
+       a.lanes.some(({x,y},i)=>!(x>0&&x<a.releaseX&&y>0&&y<mapHeight)||x+a.glideRange<a.releaseX+a.gap||ids.has('c47'+i)||ids.has('horsa'+i)))
+      throw Error('Sbarco non valido: '+m.title);
+  }
   if(m.objective.type==='battery_hunt'){
     const {pairs,strikeIds,scanRadius,dropRadius,limitTurn,attackerTeam}=m.objective;
     const fleet=m[attackerTeam+'Fleet'];

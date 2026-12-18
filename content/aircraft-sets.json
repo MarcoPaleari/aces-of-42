@@ -54,6 +54,28 @@
       "src": "content/grafica/malta/fw190.svg",
       "width": 89,
       "height": 89
+    },
+    "c47": {
+      "src": "content/grafica/malta/c47.svg",
+      "width": 125,
+      "height": 125
+    },
+    "horsa": {
+      "src": "content/grafica/malta/horsa.svg",
+      "width": 130,
+      "height": 130
+    },
+    "p47": {
+      "src": "content/grafica/malta/p47.svg",
+      "width": 101,
+      "height": 101,
+      "propellers": [
+        {
+          "x": 38.3,
+          "y": 0,
+          "radius": 7
+        }
+      ]
     }
   }
 }
