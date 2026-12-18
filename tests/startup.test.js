@@ -240,3 +240,24 @@ test('III-5 • briefing only gives own wave times on both fronts',()=>{
    assert.doesNotMatch(times,front==='allied'?/T(5|10) da/:/T(6|9) da/);
  }
 });
+
+test('III-3 • live planner assigns a bomber screen or two interception pairs on the selected front',()=>{
+ const {context,nodes}=startGame();
+ const run=code=>vm.runInContext(code,context);
+ run(`const realCoordinate=TacticalAI.coordinate;
+   let sections;
+   TacticalAI.coordinate=(...args)=>{sections=realCoordinate(...args);return sections;};`);
+ for(const level of ['asso','barone']){
+   nodes.difficultySelect.value=level;
+   run("initGame('13','allied')");
+   assert.equal(run("sections.size"),2);
+   assert.ok(run("[...sections.values()].every(o=>o.partner&&state.currentObjective.bomberIds.includes(o.guard))"));
+   run("initGame('13','axis')");
+   assert.equal(run("sections.size"),4);
+   assert.ok(run("[...sections.values()].every(o=>o.intercept&&sections.get(o.partner).target===o.target)"));
+   assert.equal(run("new Set([...sections.values()].map(o=>o.target)).size"),2);
+ }
+ nodes.difficultySelect.value='cadetto';
+ run("sections=null;initGame('13','allied')");
+ assert.equal(run('sections'),null);
+});

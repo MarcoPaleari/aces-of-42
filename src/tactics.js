@@ -15,7 +15,7 @@ var TacticalAI = (() => {
         drift:Math.max(-.7,Math.min(.7,bend*(repeated ? .72 : .25))),
         travel:prev?Math.hypot(p.x-prev.x,p.y-prev.y):null});
     }
-    const next={turn,tracks,flank:memory?.flank??(Math.random()<.5?-1:1)};
+    const next={turn,tracks,previousOrders:memory?.turn===turn-1?memory.orders:undefined,flank:memory?.flank??(Math.random()<.5?-1:1)};
     flights.set(mission,next);
     return next;
   }
@@ -26,6 +26,75 @@ var TacticalAI = (() => {
     const angle=p.angle+Math.max(-stats.maxTurnAngle,Math.min(stats.maxTurnAngle,
       offset*stats.maxTurnAngle+(track?.drift||0)*confidence));
     return {...p,x:p.x+Math.cos(angle)*distance,y:p.y+Math.sin(angle)*distance,angle,weaponTargets:{}};
+  }
+  // Le coppie vengono decise una volta per turno, prima di scartare rotte individuali.
+  function coordinate(fighters,bombers,contacts,field,previous=new Map()){
+    const orders=new Map(),claimed=new Set(),covered=new Set();
+    if(!contacts.length)return orders;
+    const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+    const closest=(list,cost)=>list.reduce((best,p)=>!best||cost(p)<cost(best)?p:best,null);
+    const inbound=field?contacts.filter(p=>p.bomber):[];
+    for(const lead of fighters){
+      if(orders.has(lead.id))continue;
+      const last=previous.get(lead.id);
+      const wing=closest(fighters.filter(p=>!orders.has(p.id)&&p!==lead&&distance(p,lead)<850),
+        p=>distance(p,lead)-(p.id===last?.partner?300:0));
+      const pair=wing?[lead,wing]:[lead];
+      const center=wing?{x:(lead.x+wing.x)/2,y:(lead.y+wing.y)/2}:lead;
+      // Una scorta resta tra il gruppo da proteggere e gli intercettori in avvicinamento.
+      const guard=closest(bombers,p=>distance(center,p)+(covered.has(p.id)?500:0));
+      if(guard)covered.add(guard.id);
+      const threatened=guard?[...pair,guard]:pair;
+      const danger=p=>threatened.some(friend=>{
+        const d=distance(friend,p);
+        return !p.bomber&&d<420&&Math.cos(p.angle)*(friend.x-p.x)+Math.sin(p.angle)*(friend.y-p.y)>d*.78;
+      });
+      const target=closest(contacts,p=>{
+        const urgent=danger(p);
+        const raid=inbound.length?(p.bomber?distance(p,field)*.48:1300):0;
+        const spread=claimed.has(p.id)&&!urgent?520:0;
+        const proximity=guard?distance(guard,p)*.8+distance(center,p)*.2:distance(center,p);
+        return proximity+raid+spread-(urgent?950:0)-(last?.target===p.id?140:0)-(p.hp<p.maxHp*.4?100:0);
+      });
+      claimed.add(target.id);
+      const axis=Math.atan2(target.y-center.y,target.x-center.x);
+      const side=(lead.y-center.y)*Math.cos(axis)-(lead.x-center.x)*Math.sin(axis)<0?-1:1;
+      pair.forEach((p,i)=>orders.set(p.id,{
+        partner:pair[1-i]?.id,target:target.id,guard:guard?.id,
+        intercept:!!field&&target.bomber,side:wing?(i?-side:side):0,axis
+      }));
+    }
+    return orders;
+  }
+  function station(order,plane,target,guard,field,range){
+    let x=target.x,y=target.y;
+    if(order.intercept){
+      const d=Math.hypot(field.x-x,field.y-y);
+      const ahead=Math.min(1,Math.hypot(plane.x-x,plane.y-y)*.32/Math.max(1,d));
+      x+=(field.x-x)*ahead;y+=(field.y-y)*ahead;
+    }
+    if(guard){
+      const d=Math.hypot(x-guard.x,y-guard.y);
+      // Se il contatto è lontano, non abbandonare i bombardieri per inseguirlo.
+      const screen=Math.min(1,350/Math.max(1,d));
+      x=guard.x+(x-guard.x)*screen;y=guard.y+(y-guard.y)*screen;
+    }
+    const gap=Math.hypot(plane.x-x,plane.y-y);
+    const offset=order.side*Math.min(210,Math.max(guard?130:0,(gap-range)*.42));
+    return {x:x-Math.sin(order.axis)*offset,y:y+Math.cos(order.axis)*offset};
+  }
+  function pairScore(option,others){
+    if(!option.partner)return 0;
+    const wing=others.find(o=>o.pilot===option.partner);
+    if(!wing)return 0;
+    const a=option.plan,b=wing.plan;
+    // Fuoco simultaneo nella stessa ipotesi di volo, non solo due musi verso lo stesso contatto.
+    const volley=option.fireMask & wing.fireMask;
+    if(volley)return 55+15*((volley&1)+((volley>>1)&1)+((volley>>2)&1));
+    if(option.fireMask||wing.fireMask)return 0;
+    const gap=Math.hypot(a.endX-b.endX,a.endY-b.endY);
+    const heading=Math.cos(a.endAngle-b.endAngle);
+    return Math.max(-65,16*heading-Math.abs(gap-300)*.12);
   }
   function supportScore(option,others){
     if(!option.mark)return 0;
@@ -87,5 +156,5 @@ var TacticalAI = (() => {
     }
     return {plans:completed[0].plans||[],score:completed[0].score,nodes};
   }
-  return {observe,predict,supportScore,formationScore,abilityOptions,abilityScore,searchTeam};
+  return {observe,predict,coordinate,station,pairScore,supportScore,formationScore,abilityOptions,abilityScore,searchTeam};
 })();
