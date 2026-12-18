@@ -1,9 +1,12 @@
 /* Ordini del giocatore e simulazione dei missili durante i sottopassi. */
 var MissileRuntime = (() => {
   let selecting=false;
+  const cloudVisible=(a,b)=>typeof Clouds==='undefined'||Clouds.visible(a,b,state);
+  const cloudHidden=p=>typeof Clouds!=='undefined'&&Clouds.hidden(p.x,p.y,state);
   function init(m){state.missileConfig=m.missileSystem||null;state.missileLoadout=m.missileLoadout||{};state.missiles=[];state.missileOrders={};selecting=false;}
   function equip(p){p.missilesRemaining=state.missileLoadout?.[p.id]||0;}
   function launchProblem(p,target,c){
+    if(!cloudVisible(p,target))return 'Bersaglio nascosto dalle nubi';
     if(dist(p.x,p.y,target.x,target.y)>c.launchRange)return 'Bersaglio fuori portata di lancio';
     if(Math.abs(normalizeAngle(Math.atan2(target.y-p.y,target.x-p.x)-p.angle))>c.launchHalfAngle)return 'Bersaglio fuori dal settore di lancio';
     if(c.requireLineOfSight&&!hasClearLineOfSight(p.x,p.y,target.x,target.y))return 'Rilievo tra aereo e bersaglio';
@@ -17,7 +20,7 @@ var MissileRuntime = (() => {
   }
   function selectAt(x,y){
     if(!selecting)return false;
-    const hit=PlanningControls.pickPlanningTarget(state.planes,x,y,state.camera.zoom),p=getSelectedPlane();
+    const hit=PlanningControls.pickPlanningTarget(state.planes.filter(t=>t.team==='player'||!cloudHidden(t)),x,y,state.camera.zoom),p=getSelectedPlane();
     if(hit?.type==='enemy'&&p){const problem=launchProblem(p,hit.plane,state.missileConfig);if(problem){showToast(problem);return true;}state.missileOrders[p.id]=hit.plane.id;selecting=false;showToast('Bersaglio selezionato: il lancio sarà verificato a inizio turno');}
     else showToast('Tocca un aereo nemico per il missile');
     update();return true;
@@ -26,7 +29,7 @@ var MissileRuntime = (() => {
     const c=state.missileConfig;if(!c)return;
     for(const p of state.planes){
       const target=p.team==='enemy'&&c.enemyAutoFire
-        ? state.planes.filter(t=>t.team==='player'&&t.alive).sort((a,b)=>dist(p.x,p.y,a.x,a.y)-dist(p.x,p.y,b.x,b.y))[0]
+        ? state.planes.filter(t=>t.team==='player'&&t.alive&&cloudVisible(p,t)).sort((a,b)=>dist(p.x,p.y,a.x,a.y)-dist(p.x,p.y,b.x,b.y))[0]
         : state.planes.find(t=>t.id===state.missileOrders[p.id]&&t.alive&&t.team!==p.team);
       if(!p.alive||!target||!(p.missilesRemaining>0))continue;
       if(launchProblem(p,target,c)){
@@ -38,7 +41,7 @@ var MissileRuntime = (() => {
   }
   function step(dt){
     for(const m of state.missiles||[]){
-      if(!m.alive)continue;const target=state.planes.find(p=>p.id===m.targetId&&p.alive);
+      if(!m.alive)continue;const target=state.planes.find(p=>p.id===m.targetId&&p.alive&&cloudVisible(m,p));
       const x=m.x,y=m.y,hit=Missiles.step(m,target,dt);
       if(getTerrainImpactPoint(x,y,m.x,m.y)){m.alive=false;m.reason='terrain';continue;}
       if(m.x<0||m.y<0||m.x>MAP_WIDTH||m.y>MAP_HEIGHT){m.alive=false;m.reason='boundary';continue;}

@@ -6,7 +6,7 @@ var Bombs=(()=>{
       if(!plane.alive||plane.bombLastTurn===state.turn)continue;
       const {bombDamage,bombRadius}=getPlaneStats(plane);
       if(!(bombDamage>0&&bombRadius>0))continue;
-      const target=state.groundUnits.filter(g=>g.unitType!=='recon_site'&&g.alive&&!g.arrived&&g.team!==plane.team&&Math.hypot(g.x-plane.x,g.y-plane.y)<=bombRadius)
+      const target=state.groundUnits.filter(g=>g.unitType!=='recon_site'&&g.alive&&!g.arrived&&g.team!==plane.team&&(!state.currentMissionData?.cloudBanks?.length||Clouds.visible(plane,g,state))&&Math.hypot(g.x-plane.x,g.y-plane.y)<=bombRadius)
         .sort((a,b)=>Math.hypot(a.x-plane.x,a.y-plane.y)-Math.hypot(b.x-plane.x,b.y-plane.y))[0];
       if(!target)continue;
       plane.bombLastTurn=state.turn;target.hp=Math.max(0,target.hp-bombDamage);

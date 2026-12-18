@@ -44,6 +44,7 @@ for(const m of missions){
   if(zone&&(!(zone.x>=0&&zone.x<=mapWidth&&zone.y>=0&&zone.y<=mapHeight&&zone.radius>0)||
     (m.objective.type==='crossing'&&(!Number.isInteger(m.objective.strikeTurn)||m.objective.strikeTurn<1||m.objective.strikeTurn>=m.objective.limitTurn))))
     throw Error('Zona o scadenza non valida: '+m.title);
+  if(m.cloudBanks!==undefined&&(!Array.isArray(m.cloudBanks)||m.cloudBanks.some(b=>!Number.isFinite(b.x)||!Number.isFinite(b.y)||!Number.isFinite(b.rx)||!Number.isFinite(b.ry)||b.rx<=0||b.ry<=0||b.x<0||b.x>mapWidth||b.y<0||b.y>mapHeight)))throw Error('Nubi operative non valide: '+m.title);
   if(m.objective.type==='bridges'){
     const {attackerTeam,targetId,bridgeIds,engineId,trainIds,routes,limitTurn}=m.objective;
     const ground=m.groundUnits||[],unit=id=>ground.find(g=>g.id===id),motion=r=>r&&Number.isFinite(r.x)&&Number.isFinite(r.y)&&r.x>=0&&r.x<=mapWidth&&r.y>=0&&r.y<=mapHeight&&Number.isFinite(r.speed)&&r.speed>0&&(!r.waypoints||Array.isArray(r.waypoints)&&r.waypoints.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=0&&p.x<=mapWidth&&p.y>=0&&p.y<=mapHeight));

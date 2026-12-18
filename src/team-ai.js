@@ -8,7 +8,9 @@ function planEnemyTurnsTeam() {
   const difficulty=document.getElementById('difficultySelect').value;
   const ace=difficulty==='barone',advanced=ace||difficulty==='asso';
   // Non copiare né leggere ordini, abilità selezionate o bersagli privati del giocatore.
-  const visible=players.map(({id,team,planeClass,x,y,angle,hp,maxHp,alive,isBoss,released})=>
+  const canSee=(observer,contact)=>typeof Clouds==='undefined'||Clouds.visible(observer,contact,state);
+  const observedBy=new Map(enemies.map(p=>[p.id,new Set(players.filter(q=>canSee(p,q)).map(q=>q.id))]));
+  const visible=players.filter(p=>enemies.some(q=>observedBy.get(q.id).has(p.id))).map(({id,team,planeClass,x,y,angle,hp,maxHp,alive,isBoss,released})=>
     ({id,team,planeClass,x,y,angle,hp,maxHp,alive,isBoss,released}));
   const memory=advanced?TacticalAI.observe(state.currentMissionData||state.planes,state.turn??1,visible):null;
   const initial={enemies:enemies.map(p=>({...p,plan:null,abilityCooldowns:{...p.abilityCooldowns}})),players:visible};
@@ -108,10 +110,12 @@ function planEnemyTurnsTeam() {
       const guards=raid&&mission.attackerTeam==='enemy'?enemies.filter(bomber):[];
       const contacts=visible.map(p=>({...p,bomber:bomber(p)}));
       orders=TacticalAI.coordinate(fighters,guards,contacts,field,memory.previousOrders);
+      for(const [id,order] of orders)if(!observedBy.get(id)?.has(order.target))orders.delete(id);
       memory.orders=orders;
     }
   }
   function candidates(enemy, opponents, depth, squad){
+    opponents=opponents.filter(p=>observedBy.get(enemy.id)?.has(p.id)&&canSee(enemy,p));
     const base=getPlaneStats({...enemy,activeAbilityId:null});
     const abilities=TacticalAI.abilityOptions(base.abilities||[],enemy.abilityCooldowns,state.enemyAbilityLimits,enemy.planeClass);
     const objective=state.currentObjective;
@@ -140,6 +144,20 @@ function planEnemyTurnsTeam() {
     // Le tre ipotesi di volo dipendono solo dallo stato pubblico, non dalla manovra in esame.
     const forecasts=[-.3,0,.3].map(offset=>opponents.map(p=>forecast(p,offset,depth)));
     const assignment=assignments.get(enemy.id);
+    const jet=objective?.type==='escape'&&objective.attackerTeam==='player'&&enemy.planeClass==='me262';
+    const jetContact=jet?opponents.filter(p=>(objective.bomberIds||[]).includes(p.id))
+      .reduce((best,p)=>!best||dist(enemy.x,enemy.y,p.x,p.y)<dist(enemy.x,enemy.y,best.x,best.y)?p:best,null):null;
+    // Il jet conserva una rotta di uscita quando il contatto è già alle spalle.
+    const jetGoal=jetContact?(()=>{
+      const dx=jetContact.x-enemy.x,dy=jetContact.y-enemy.y,d=Math.hypot(dx,dy);
+      const forward=dx*Math.cos(enemy.angle)+dy*Math.sin(enemy.angle);
+      if(d<700&&forward<0)return {x:enemy.x+Math.cos(enemy.angle)*500,y:enemy.y+Math.sin(enemy.angle)*500};
+      const lead=getPlaneStats(jetContact).maxSpeed*.9;
+      return {x:jetContact.x+Math.cos(jetContact.angle)*lead,y:jetContact.y+Math.sin(jetContact.angle)*lead};
+    })():null;
+    const escapeGuard=objective?.type==='escape'&&objective.attackerTeam==='enemy'&&!(objective.bomberIds||[]).includes(enemy.id)?
+      squad.filter(p=>(objective.bomberIds||[]).includes(p.id)).reduce((best,p)=>
+        !best||dist(enemy.x,enemy.y,p.x,p.y)<dist(enemy.x,enemy.y,best.x,best.y)?p:best,null):null;
     const bridgeTarget=bridgeTargets.find(g=>g.id===bridgeAssignments.get(enemy.id));
     const bridgeEscort=bridges?.attackerTeam==='enemy'&&!bridgeTarget&&!(base.bombRadius>0)?
       squad.filter(p=>bridgeAssignments.has(p.id)).reduce((best,p)=>
@@ -189,7 +207,7 @@ function planEnemyTurnsTeam() {
       const turn=normalizeAngle(Math.atan2(g.y-enemy.y,g.x-enemy.x)-enemy.angle)/base.maxTurnAngle;
       if(Math.abs(turn)<1)turns.push(turn);
     }
-    const reconAim=reconTarget||reconStation||reconIntercept||bridgeAim||bridgeScreen;
+    const reconAim=reconTarget||reconStation||reconIntercept||bridgeAim||bridgeScreen||jetGoal;
     if(reconAim&&base.maxTurnAngle>0){
       const turn=normalizeAngle(Math.atan2(reconAim.y-enemy.y,reconAim.x-enemy.x)-enemy.angle)/base.maxTurnAngle;
       if(Math.abs(turn)<=1)turns.push(turn);
@@ -288,6 +306,15 @@ function planEnemyTurnsTeam() {
         }
         if(reconStation)score-=Math.max(0,dist(plan.endX,plan.endY,reconStation.x,reconStation.y)-100)*.8;
         if(reconIntercept)score-=dist(plan.endX,plan.endY,reconIntercept.x,reconIntercept.y)*.9;
+        if(jetGoal){
+          score-=dist(plan.endX,plan.endY,jetGoal.x,jetGoal.y)*.85;
+          score-=Math.abs(normalizeAngle(Math.atan2(jetGoal.y-enemy.y,jetGoal.x-enemy.x)-plan.endAngle))*90;
+        }
+        if(escapeGuard){
+          const d=(getPlaneStats(escapeGuard).minSpeed+getPlaneStats(escapeGuard).maxSpeed)*.25;
+          const x=escapeGuard.x+Math.cos(escapeGuard.angle)*d,y=escapeGuard.y+Math.sin(escapeGuard.angle)*d;
+          score-=Math.max(0,dist(plan.endX,plan.endY,x,y)-220)*.55;
+        }
         if(bridgeTarget){
           const at=bridgePosition(bridgeTarget,depth+1);
           score-=dist(plan.endX,plan.endY,at.x,at.y)*1.3;
@@ -390,7 +417,7 @@ function planEnemyTurnsTeam() {
             score-=Math.max(0,distance-zone.radius-Math.max(0,turnsLeft)*base.maxSpeed*.65)*2;
           }
         }
-        if(objective?.type==='escape'&&objective.attackerTeam==='player'){
+        if(objective?.type==='escape'&&objective.attackerTeam==='player'&&!jetGoal){
           const transports=opponents.filter(p=>objective.bomberIds.includes(p.id));
           if(transports.length){
             // I caccia veloci puntano davanti alla formazione. I pesanti incidono sul fianco.
@@ -461,8 +488,8 @@ function planEnemyTurnsTeam() {
     // Copertura: premia la presenza vicino a minacce distinte e la scorta ai bombardieri.
     for(const group of combinations){
       for(const player of snapshot.players){
-        const nearest=Math.min(...group.plans.map(c=>dist(c.plan.endX,c.plan.endY,player.x,player.y)));
-        group.score+=Math.max(0,40-nearest*.06);
+        const eligible=group.plans.filter((c,i)=>observedBy.get(snapshot.enemies[i].id)?.has(player.id)&&canSee(snapshot.enemies[i],player));
+        if(eligible.length){const nearest=Math.min(...eligible.map(c=>dist(c.plan.endX,c.plan.endY,player.x,player.y)));group.score+=Math.max(0,40-nearest*.06);}
       }
       snapshot.enemies.forEach((plane,i)=>{
         if(getPlaneStats(plane).renderClass!=='bomber')return;

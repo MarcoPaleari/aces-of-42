@@ -59,6 +59,14 @@
         source.start(now);
       }
 
+      playJet(duration) {
+        if(!this.enabled)return;this.init();if(!this.ctx)return;
+        const ctx=this.ctx,buffer=ctx.createBuffer(1,Math.floor(ctx.sampleRate*duration),ctx.sampleRate),data=buffer.getChannelData(0);
+        let rumble=0,phase=0;
+        for(let i=0;i<data.length;i++){const t=i/data.length;rumble=.95*rumble+.05*this.noise();phase+=2*Math.PI*(800-220*Math.tanh((t-.5)*8))/ctx.sampleRate;data[i]=Math.sin(Math.PI*t)**2*(.22*rumble+.018*Math.sin(phase));}
+        const source=ctx.createBufferSource();source.buffer=buffer;source.connect(ctx.destination);source.start(ctx.currentTime);
+      }
+
       playRadio() {
         if (!this.enabled) return;
         this.init();
@@ -259,7 +267,7 @@
     }
 
     function hasClearLineOfSight(x1, y1, x2, y2) {
-      return getTerrainImpactPoint(x1, y1, x2, y2) === null;
+      return getTerrainImpactPoint(x1, y1, x2, y2) === null && Clouds.visible({x:x1,y:y1},{x:x2,y:y2},state);
     }
 
     function getRayBlockedDistance(x1, y1, angle, maxRange) {
@@ -748,12 +756,12 @@
     function planEnemyTurnsLegacy() {
       const difficulty = document.getElementById('difficultySelect').value;
       const enemies = state.planes.filter(p => p.alive && p.team === 'enemy');
-      const players = state.planes.filter(p => p.alive && p.team === 'player');
-
-      if (players.length === 0) return;
+      const allPlayers = state.planes.filter(p => p.alive && p.team === 'player');
 
       const plannedCompanions = [];
       enemies.forEach(enemy => {
+        const players=allPlayers.filter(p=>Clouds.visible(enemy,p,state));
+        if(!players.length){const cls=getPlaneStats(enemy),d=(cls.minSpeed+cls.maxSpeed)*.5;enemy.activeAbilityId=null;enemy.plan=computeFlightPlan(enemy,enemy.x+Math.cos(enemy.angle)*d,enemy.y+Math.sin(enemy.angle)*d);plannedCompanions.push(enemy);return;}
         enemy.activeAbilityId = null;
         const cls = getPlaneStats(enemy);
         let bestPlan = null;
@@ -837,6 +845,7 @@
     function startTurnSimulation() {
       if (state.phase !== 'planning') return;
       if(state.currentMissionData?.turnSound==='flyby')audio.playFlyby(TURN_DURATION);
+      if(state.currentMissionData?.turnSound==='jet'&&state.planes.some(p=>p.alive&&p.planeClass==='me262'))audio.playJet(TURN_DURATION);
       else audio.playClick(640);
       state.radialMenuPlaneId = null;
       state.radialBubbles = [];
@@ -947,7 +956,7 @@
         for (const target of alivePlanes) {
           if (flak.team === target.team || !target.alive) continue;
           const d = dist(flak.x, flak.y, target.x, target.y);
-          if (d <= minAirDist && !getTerrainImpactPoint(flak.x, flak.y, target.x, target.y)) {
+          if (d <= minAirDist && hasClearLineOfSight(flak.x, flak.y, target.x, target.y)) {
             minAirDist = d;
             closestAir = target;
           }
@@ -1129,7 +1138,7 @@
     }
 
     function findTouchedHandleOrPlane(wx, wy) {
-      return PlanningControls.pickPlanningTarget(state.planes, wx, wy, state.camera.zoom);
+      return PlanningControls.pickPlanningTarget(state.planes.filter(p=>p.team==='player'||!Clouds.hidden(p.x,p.y,state)), wx, wy, state.camera.zoom);
     }
 
     function checkRadarClick(sx, sy) {
@@ -1775,6 +1784,7 @@
 
     function drawGroundUnits() {
       for (const g of state.groundUnits) {
+        if(g.team==='enemy'&&Clouds.hidden(g.x,g.y,state))continue;
         if (!g.alive) {
           if(state.currentObjective?.type==='bridges'&&state.currentObjective.bridgeIds.includes(g.id))Bridges.drawRuined(g,state);
           if(state.currentObjective?.type==='bridges'&&state.currentObjective.engineId===g.id)Bridges.drawStoppedEngine(g,state);
@@ -1934,10 +1944,11 @@
       ctx.fill();
       ctx.stroke();
 
-      MiniMap.draw(ctx,{x,y,w,h},{width:MAP_WIDTH,height:MAP_HEIGHT,layout:state.terrainLayout,islands:state.islands,objective:state.currentObjective,groundUnits:state.groundUnits,mapImage:state.currentMissionData?.mapImage},TacticalPresentation.shoreX);
+      MiniMap.draw(ctx,{x,y,w,h},{width:MAP_WIDTH,height:MAP_HEIGHT,layout:state.terrainLayout,islands:state.islands,objective:state.currentObjective,groundUnits:state.groundUnits.filter(g=>g.team==='player'||!Clouds.hidden(g.x,g.y,state)),mapImage:state.currentMissionData?.mapImage},TacticalPresentation.shoreX);
 
+      Clouds.drawMini(ctx,state,{x,y,w,h},MAP_WIDTH,MAP_HEIGHT);
       state.planes.forEach(p => {
-        if (!p.alive) return;
+        if (!p.alive || (p.team==='enemy'&&Clouds.hidden(p.x,p.y,state))) return;
         const px = x + (p.x / MAP_WIDTH) * w;
         const py = y + (p.y / MAP_HEIGHT) * h;
         ctx.fillStyle = p.team === 'player' ? '#34d399' : '#f87171';
@@ -2065,7 +2076,7 @@
       const difficulty = document.getElementById('difficultySelect').value;
       const showEnemyPlans = (difficulty === 'cadetto');
       const alivePlayers = state.planes.filter(p => p.alive && p.team === 'player');
-      const aliveEnemies = state.planes.filter(p => p.alive && p.team === 'enemy');
+      const aliveEnemies = state.planes.filter(p => p.alive && p.team === 'enemy' && !Clouds.hidden(p.x,p.y,state));
 
       // 1. Rotte IA: visibili solo in modalità Recluta (facile); negli altri livelli si vede solo il vettore inerziale stimato
       aliveEnemies.forEach(enemy => {
@@ -2273,7 +2284,9 @@
       Act2World.draw();
       Bridges.draw(state);
       Airlift.draw(state,ctx);
+      Clouds.draw(ctx,state);
       for (const plane of state.planes) {
+        if(plane.team==='enemy'&&Clouds.hidden(plane.x,plane.y,state))continue;
         const image=miniatureFor(plane);
         if (image && plane.alive) TacticalPresentation.aircraftShadow(ctx,image,plane.x,plane.y,plane.angle,miniatureScale());
       }
@@ -2295,7 +2308,7 @@
       });
 
       state.planes.forEach(plane => {
-        if (!plane.alive) return;
+        if (!plane.alive || (plane.team==='enemy'&&Clouds.hidden(plane.x,plane.y,state))) return;
         const cls = PLANE_CLASSES[plane.planeClass];
         const shortTag = plane.team === 'player' ? cls.label : (cls.label);
         drawBiplane(plane, plane.x, plane.y, plane.angle, false);
@@ -2508,7 +2521,7 @@
 
       const sel = getSelectedPlane();
       MissileRuntime.update();
-      const inspectedEnemy = state.planes.find(p => p.id === state.inspectedEnemyId && p.alive);
+      const inspectedEnemy = state.planes.find(p => p.id === state.inspectedEnemyId && p.alive && !Clouds.hidden(p.x,p.y,state));
       const abilityBtn = document.getElementById('abilityBtn');
       const execBtn = document.getElementById('executeTurnBtn');
       const classBadge = document.getElementById('selectedClassBadge');

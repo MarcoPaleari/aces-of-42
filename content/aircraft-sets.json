@@ -81,6 +81,11 @@
       "src": "content/grafica/malta/mosquito.webp",
       "width": 110,
       "height": 110
+    },
+    "me262": {
+      "src": "content/grafica/malta/me262.svg",
+      "width": 101,
+      "height": 101
     }
   }
 }

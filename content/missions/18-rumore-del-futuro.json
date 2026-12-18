@@ -1,0 +1,312 @@
+{
+  "id": "atto4-rumore-futuro",
+  "title": "IV-4. Il rumore del futuro",
+  "sectorTag": "ATTO IV • INVERNO 1944–45 • GERMANIA",
+  "aircraftSet": "painted",
+  "biome": "ocean",
+  "visualTheme": "painted",
+  "history": "Inverno 1944–45. Le formazioni alleate rientrano dalle missioni sulla Germania. Le valli innevate e la copertura di nubi rendono difficile mantenere il contatto fra gli equipaggi.",
+  "story": "La valle è bianca fino al fiume. Quattro Mitchell riemergono dalla foschia, con la neve sulle ali. «Controllo, siamo sulla rotta di casa.» Gli Spitfire si avvicinano alla formazione. Tra le creste scendono banchi di nube bassa.",
+  "objective": {
+    "type": "escape",
+    "attackerTeam": "player",
+    "bomberIds": [
+      "b1",
+      "b2",
+      "b3",
+      "b4"
+    ],
+    "required": 3,
+    "limitTurn": 18,
+    "exit": {
+      "x": 3300,
+      "y": 1200,
+      "radius": 270,
+      "label": "CORRIDOIO"
+    },
+    "label": "Riporta almeno tre dei quattro B-25 al segnale entro il turno 18.",
+    "transit": true
+  },
+  "tacticalTip": "Proteggi i Mitchell fino al segnale di rientro. Le nubi basse interrompono la visibilità nel gioco. Usa la carta per seguire la formazione tra le creste.",
+  "axisBriefing": {
+    "label": "Impedisci a tre Mitchell di raggiungere il segnale di rientro.",
+    "story": "La torre segnala una formazione in ritirata. «Gli apparecchi nuovi saranno pronti tra poco.» Oltre la pista innevata si sente un fischio sottile.",
+    "tacticalTip": "I Me 262 arrivano dopo l’apertura. La loro velocità è alta e le virate sono ampie. Coordina le ondate per mantenere la pressione.",
+    "stars": [
+      {
+        "type": "max_losses",
+        "max": 3,
+        "label": "Al massimo tre perdite"
+      },
+      {
+        "type": "max_turn",
+        "max": 15,
+        "label": "Ferma la formazione entro il turno 15"
+      }
+    ],
+    "radio": [
+      {
+        "turn": 5,
+        "call": "TORRE",
+        "text": "Prima coppia in volo. Confermate il contatto con la formazione."
+      },
+      {
+        "turn": 9,
+        "call": "TORRE",
+        "text": "La seconda coppia è in arrivo."
+      }
+    ]
+  },
+  "stars": [
+    {
+      "type": "escaped",
+      "min": 4,
+      "label": "Riporta a casa tutti e quattro i Mitchell"
+    },
+    {
+      "type": "max_losses",
+      "max": 2,
+      "label": "Al massimo due perdite"
+    }
+  ],
+  "playerFleet": [
+    {
+      "id": "b1",
+      "name": "B-25 · 1",
+      "planeClass": "b25",
+      "dx": -1300,
+      "dy": -300,
+      "angle": 0
+    },
+    {
+      "id": "b2",
+      "name": "B-25 · 2",
+      "planeClass": "b25",
+      "dx": -1160,
+      "dy": -100,
+      "angle": 0
+    },
+    {
+      "id": "b3",
+      "name": "B-25 · 3",
+      "planeClass": "b25",
+      "dx": -1300,
+      "dy": 100,
+      "angle": 0
+    },
+    {
+      "id": "b4",
+      "name": "B-25 · 4",
+      "planeClass": "b25",
+      "dx": -1160,
+      "dy": 300,
+      "angle": 0
+    },
+    {
+      "id": "p1",
+      "name": "Spitfire 1",
+      "planeClass": "spitfire",
+      "dx": -1050,
+      "dy": -470,
+      "angle": 0
+    },
+    {
+      "id": "p2",
+      "name": "Spitfire 2",
+      "planeClass": "spitfire",
+      "dx": -1050,
+      "dy": 470,
+      "angle": 0
+    }
+  ],
+  "enemyFleet": [
+    {
+      "id": "e1",
+      "name": "Fw 190 1",
+      "planeClass": "fw190",
+      "dx": 680,
+      "dy": -650,
+      "angle": 3.141592653589793
+    },
+    {
+      "id": "e2",
+      "name": "Bf 109 2",
+      "planeClass": "bf109",
+      "dx": 760,
+      "dy": -210,
+      "angle": 3.141592653589793
+    },
+    {
+      "id": "e3",
+      "name": "Fw 190 3",
+      "planeClass": "fw190",
+      "dx": 760,
+      "dy": 210,
+      "angle": 3.141592653589793
+    },
+    {
+      "id": "e4",
+      "name": "Bf 109 4",
+      "planeClass": "bf109",
+      "dx": 680,
+      "dy": 650,
+      "angle": 3.141592653589793
+    }
+  ],
+  "groundUnits": [],
+  "terrainLayout": null,
+  "islands": [],
+  "windStreams": [],
+  "cloudBanks": [
+    {
+      "x": 1350,
+      "y": 850,
+      "rx": 380,
+      "ry": 140
+    },
+    {
+      "x": 2050,
+      "y": 1370,
+      "rx": 450,
+      "ry": 180
+    },
+    {
+      "x": 2750,
+      "y": 850,
+      "rx": 350,
+      "ry": 140
+    }
+  ],
+  "reinforcements": [
+    {
+      "turn": 5,
+      "team": "enemy",
+      "edge": "east",
+      "x": 3600,
+      "y": 1050,
+      "fleet": [
+        {
+          "id": "j1",
+          "name": "Me 262 · 1",
+          "planeClass": "me262",
+          "dx": 0,
+          "dy": -170,
+          "angle": 3.141592653589793
+        },
+        {
+          "id": "j2",
+          "name": "Me 262 · 2",
+          "planeClass": "me262",
+          "dx": 0,
+          "dy": 170,
+          "angle": 3.141592653589793
+        }
+      ]
+    },
+    {
+      "turn": 9,
+      "team": "enemy",
+      "edge": "north",
+      "x": 2450,
+      "y": 0,
+      "fleet": [
+        {
+          "id": "j3",
+          "name": "Me 262 · 3",
+          "planeClass": "me262",
+          "dx": -170,
+          "dy": 0,
+          "angle": 1.5707963267948966
+        },
+        {
+          "id": "j4",
+          "name": "Me 262 · 4",
+          "planeClass": "me262",
+          "dx": 170,
+          "dy": 0,
+          "angle": 1.5707963267948966
+        }
+      ]
+    },
+    {
+      "turn": 11,
+      "team": "enemy",
+      "edge": "east",
+      "x": 3600,
+      "y": 1450,
+      "fleet": [
+        {
+          "id": "e5",
+          "name": "Fw 190 5",
+          "planeClass": "fw190",
+          "dx": 0,
+          "dy": -150,
+          "angle": 3.141592653589793
+        },
+        {
+          "id": "e6",
+          "name": "Bf 109 6",
+          "planeClass": "bf109",
+          "dx": 0,
+          "dy": 150,
+          "angle": 3.141592653589793
+        }
+      ]
+    }
+  ],
+  "radio": [
+    {
+      "turn": 5,
+      "call": "SCORTA",
+      "text": "Cristo… non ha eliche!"
+    },
+    {
+      "turn": 9,
+      "call": "MITCHELL",
+      "text": "Altri contatti sopra la cresta. Restiamo insieme!"
+    }
+  ],
+  "turnSound": "jet",
+  "gridRotation": 15,
+  "aircraftStyle": "chart",
+  "mapSize": {
+    "width": 3600,
+    "height": 2400
+  },
+  "mapImage": {
+    "src": "content/grafica/inverno/carta.svg",
+    "showGrid": false,
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 3600,
+      "height": 2400
+    }
+  },
+  "abilityLimits": {
+    "b25": [
+      "repair",
+      "evade"
+    ],
+    "spitfire": [
+      "tight_turn",
+      "turbo"
+    ]
+  },
+  "enemyAbilityLimits": {
+    "fw190": [
+      "overdrive",
+      "immelmann"
+    ],
+    "bf109": [
+      "overdrive",
+      "turbo"
+    ],
+    "me262": [
+      "turbo",
+      "overdrive"
+    ]
+  },
+  "groupRadio": true,
+  "showWaves": true
+}

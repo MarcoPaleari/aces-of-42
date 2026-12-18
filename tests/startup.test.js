@@ -351,3 +351,18 @@ for(const front of ['allied','axis'])test(`IV-3 unlock, startup and route progre
  for(const name of ["carta","colonna","ponte","locomotiva","vagone"])assert.ok(readFileSync("gioco.html","utf8").includes(readFileSync("content/grafica/olanda/"+name+".svg").toString("base64")));
  assert.equal(run('CampaignMenu.hasNext(18)'),false);
 });
+
+for(const front of ['allied','axis'])test(`IV-4 unlock, cloud cover and jet arrival - ${front}`,()=>{
+ const saved={[starsKey]:JSON.stringify({'atto4-ponte-troppo-lontano':2})};
+ const {nodes,context}=startGame(saved),run=code=>vm.runInContext(code,context);
+ nodes.frontSelect.value=front;nodes.frontSelect.onchange();run("CampaignMenu.open();CampaignMenu.launch('19')");
+ assert.equal(run('state.currentMissionData.id'),'atto4-rumore-futuro');assert.equal(run('state.currentMissionData.front'),front);
+ assert.equal(run('MissionRules.outcome(state)'),null);assert.equal(run('state.currentMissionData.cloudBanks.length'),3);
+ assert.equal(run("state.planes.some(p=>p.planeClass==='me262')"),false);
+ run('startTurnSimulation();stepSimulation(TURN_DURATION)');assert.equal(run('state.turn'),2);
+ run('state.turn=5;deployReinforcements()');assert.equal(run("state.planes.filter(p=>p.planeClass==='me262').length"),2);
+ assert.equal(run("state.planes.find(p=>p.planeClass==='me262').team"),front==='axis'?'player':'enemy');
+ assert.equal(run("Clouds.visible({x:1000,y:850},{x:1700,y:850},state)"),false);
+ for(const file of ['content/grafica/inverno/carta.svg','content/grafica/malta/me262.svg'])assert.ok(readFileSync('gioco.html','utf8').includes(readFileSync(file).toString('base64')));
+ assert.equal(run('CampaignMenu.hasNext(19)'),false);
+});

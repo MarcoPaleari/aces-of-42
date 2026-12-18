@@ -1,6 +1,6 @@
 # Aces of ’42 · Seconda metà della campagna
 
-Le missioni 11–18 sono disponibili. Le missioni 19–20 sono proposte. Prima di scrivere ciascuna introduzione, documentare luogo, data, reparti e mezzi disponibili come per [l’Atto I](fonti-atto-i.md). Inserire nel selettore soltanto missioni giocabili da entrambi i fronti.
+Le missioni 11–19 sono disponibili. La missione 20 è proposta. Prima di scrivere ciascuna introduzione, documentare luogo, data, reparti e mezzi disponibili come per [l’Atto I](fonti-atto-i.md). Inserire nel selettore soltanto missioni giocabili da entrambi i fronti.
 
 ## III · Oltre lo Stretto · Italia, 1943–44
 
@@ -65,3 +65,11 @@ Settembre 1944, Paesi Bassi. [National Army Museum](https://www.nam.ac.uk/explor
 Il giocatore sceglie la rotta mentre la colonna si avvicina al bivio. La via ovest è difesa; a est la strada è esposta, con una batteria amica. Sul binario meridionale corre un treno tedesco con due vagoni di contraerea. La locomotiva ferma l’intero treno quando viene neutralizzata. I ponti possono essere chiusi dall’Asse.
 
 Restano da verificare in partita la leggibilità dei due percorsi, il ritmo delle ondate e l’esito sui due fronti.
+
+## IV-4 · Il rumore del futuro
+
+Inverno 1944–45, Germania. Il [National Museum of the United States Air Force](https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/196266/messerschmitt-me-262a-schwalbe/) documenta il primo impiego in combattimento del Me 262 nel luglio 1944. Il [RAF Museum](https://www.rafmuseum.org.uk/documents/press_releases/cosford/2017/Me_262_Arrival.pdf#page=1) colloca l’entrata in servizio dei primi esemplari nell’autunno 1944.
+
+La valle, i Mitchell e le ondate sono di fantasia. Tre dei quattro bombardieri devono raggiungere il corridoio. Le nubi basse interrompono la visibilità nel gioco. L’arrivo dei nuovi velivoli interrompe il rientro e obbliga la scorta a riconsiderare la rotta.
+
+Restano da verificare in partita la leggibilità delle nubi, il ritmo dell’arrivo e il bilanciamento sui due fronti.
