@@ -1,6 +1,6 @@
 # Aces of ’42 · Seconda metà della campagna
 
-Le missioni 11–16 sono giocabili. Le missioni 17–20 sono proposte. Prima di scrivere ciascuna introduzione, documentare luogo, data, reparti e mezzi disponibili come per [l’Atto I](fonti-atto-i.md). Inserire nel selettore soltanto missioni giocabili da entrambi i fronti.
+Le missioni 11–17 sono giocabili. Le missioni 18–20 sono proposte. Prima di scrivere ciascuna introduzione, documentare luogo, data, reparti e mezzi disponibili come per [l’Atto I](fonti-atto-i.md). Inserire nel selettore soltanto missioni giocabili da entrambi i fronti.
 
 ## III · Oltre lo Stretto · Italia, 1943–44
 
@@ -49,3 +49,11 @@ Per ciascun fronte provare due scelte iniziali con gli stessi semi e annotare pr
 ## Assi nei finali
 
 Nei finali ordinari compare soltanto l’asso avversario. Con gli Alleati si incontra il Falco Rosso, su Bf 109 in I-5 e II-5 e su Fw 190 in III-5. Con l’Asse si incontra lo Spitfire blu dell’asso RAF. Gli aerei del giocatore restano di serie. Per IV-5 è previsto un Me 262 per il Falco. Gli scontri diretti fra i due assi sono riservati a future missioni speciali.
+
+## IV-2 · L’occhio del cielo
+
+Francia, agosto 1944. La [storia operativa della RAF](https://www.raf.mod.uk/what-we-do/our-history/air-historical-branch/second-world-war-campaign-narratives/liberation-of-north-west-europe-vol-iv-the-breakout-and-advance-to-the-lower-rhine-12-jun-30-sep-1944/#page=133) documenta la ricognizione fotografica dei movimenti tedeschi sulla Senna e il lavoro diurno e notturno dei Mosquito del 140 Squadron. I quattro siti e la sortita della missione sono di fantasia.
+
+La carta presenta quattro siti possibili. Due sono autentici a ogni partita. Il Mosquito disarmato raccoglie le fotografie durante un passaggio rettilineo e deve tornare al segnale con almeno una foto valida. Cercare il secondo sito vale una stella aggiuntiva. Sul fronte dell’Asse l’obiettivo è impedire il rientro del ricognitore con le foto. La scorta e gli intercettori hanno il compito di rendere difficile la scelta.
+
+Restano da verificare in partita leggibilità dei passaggi, ritmo, possibilità di rientro e bilanciamento sui due fronti.

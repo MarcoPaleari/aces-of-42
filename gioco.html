@@ -2288,7 +2288,7 @@ var MiniMap=(()=>{
    else for(let i=0;i<=24;i++){const a=i/24*Math.PI*2,seed=island.seed||0,r=island.baseR*(1+.16*Math.sin(a*3+seed)+.09*Math.cos(a*5-seed*1.7));const xx=px(island.x+Math.cos(a)*r),yy=py(island.y+Math.sin(a)*r*.84);if(i)ctx.lineTo(xx,yy);else ctx.moveTo(xx,yy);}
    ctx.closePath();ctx.fillStyle=island.landRidge?'#747c60':'#b8b094';ctx.fill();ctx.strokeStyle='#626c58';ctx.lineWidth=.7;ctx.stroke();
   }
-  for(const g of groundUnits){if(!g.alive)continue;ctx.fillStyle=g.team==='player'?'#dcebd0':'#edb0a5';ctx.fillRect(px(g.x)-2,py(g.y)-2,4,4);}
+  for(const g of groundUnits){if(!g.alive)continue;ctx.fillStyle=g.unitType==='recon_site'?'#eee2b8':g.team==='player'?'#dcebd0':'#edb0a5';ctx.fillRect(px(g.x)-2,py(g.y)-2,4,4);}
   if(objective?.rendezvous||objective?.exit){const z=objective.rendezvous||objective.exit;ctx.strokeStyle='#ffe17c';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(px(z.x),py(z.y),Math.max(3,z.radius/width*w),0,Math.PI*2);ctx.stroke();}
   ctx.restore();
  }
@@ -3210,6 +3210,12 @@ var MissionRules = (() => {
       const ours=lost('player'),theirs=lost('enemy');
       if(Math.max(ours,theirs)>=o.lossLimit&&ours!==theirs)return ours<theirs?'victory':'defeat';
     }
+    if(o.type==='recon'){
+      const scout=planes.find(p=>p.id===o.scoutId&&p.team===o.attackerTeam);
+      if(scout?.alive&&scout.reconReturned)return result(o.attackerTeam);
+      if(!scout?.alive||s.turn>=o.limitTurn)return result(other(o.attackerTeam));
+      return null;
+    }
     if(o.type==='battery_hunt'){
       const left=ground.filter(g=>g.bombOnly&&!g.decoy&&g.alive).length;
       if(!left)return result(o.attackerTeam);
@@ -3307,6 +3313,7 @@ var MissionRules = (() => {
   }
   function stars(s,conditions=[],cumulative=false){
     const results=conditions.slice(0,2).map(c=>{
+      if(c.type==='recon_photos')return (s.reconPhotos||[]).filter(id=>(s.reconTrueIds||[]).includes(id)).length>=c.min;
       if(c.type==='escaped')return s.planes.filter(p=>p.escaped&&s.currentObjective.bomberIds.includes(p.id)).length>=c.min;
       if(c.type==='max_turn')return s.turn<=c.max;
       if(c.type==='max_losses')return s.planes.filter(p=>p.team==='player'&&!p.alive&&!p.escaped).length<=c.max;
@@ -3615,6 +3622,7 @@ var MissionRuntime = (() => {
     }
     if(outcome==='defeat'){
       let reason;
+      if(o?.type==='recon')reason=o.attackerTeam==='player'?'Il ricognitore non è rientrato con fotografie valide entro la scadenza.':'Il ricognitore avversario è rientrato con fotografie valide.';
       if(o?.type==='battery_hunt')reason=o.attackerTeam==='enemy'?'Le due batterie hanno smesso di sparare.':
         state.turn>=o.limitTurn?'I mezzi da sbarco sono ancora sotto tiro.':'I Lightning rimasti non hanno abbastanza bombe.';
       if(o?.lossLimit)reason='La tua pattuglia ha subito troppe perdite e deve lasciare la gola.';
@@ -3735,6 +3743,50 @@ var BatteryHunt=(()=>{
   return {init,step,report,drawSite};
 })();
 
+/* Ricognizione: i siti sono indistinguibili finché non vengono fotografati. */
+var Recon=(()=>{
+  const norm=a=>Math.atan2(Math.sin(a),Math.cos(a));
+  function straight(plan){
+    if(!plan)return false;
+    const tangent=t=>{const u=1-t;return Math.atan2(3*u*u*(plan.p1.y-plan.p0.y)+6*u*t*(plan.p2.y-plan.p1.y)+3*t*t*(plan.p3.y-plan.p2.y),3*u*u*(plan.p1.x-plan.p0.x)+6*u*t*(plan.p2.x-plan.p1.x)+3*t*t*(plan.p3.x-plan.p2.x));};
+    let previous=tangent(0),angle=0,low=0,high=0;
+    for(let i=1;i<=60;i++){const next=tangent(i/60);angle+=norm(next-previous);previous=next;low=Math.min(low,angle);high=Math.max(high,angle);if(high-low>.22)return false;}
+    return true;
+  }
+  function intersects(a,b,site,r){const dx=b.x-a.x,dy=b.y-a.y,d=dx*dx+dy*dy,t=d?Math.max(0,Math.min(1,((site.x-a.x)*dx+(site.y-a.y)*dy)/d)):0;return Math.hypot(a.x+t*dx-site.x,a.y+t*dy-site.y)<=r;}
+  function init(s,random=Math.random){
+    s.reconTrueIds=[];s.reconPhotos=[];
+    const o=s.currentObjective;if(o?.type!=='recon')return;
+    const ids=[...o.siteIds];while(s.reconTrueIds.length<2)s.reconTrueIds.push(ids.splice(Math.floor(random()*ids.length),1)[0]);
+    for(const g of s.groundUnits.filter(g=>o.siteIds.includes(g.id))){delete g.photographed;delete g.authentic;}
+  }
+  function step(s,previous,emit=()=>{}){
+    const o=s.currentObjective;if(o?.type!=='recon')return;
+    const p=s.planes.find(p=>p.id===o.scoutId&&p.team===o.attackerTeam&&p.alive);if(!p)return;
+    if(straight(p.plan))for(const g of s.groundUnits.filter(g=>o.siteIds.includes(g.id)&&!g.photographed)){
+      if(!intersects(previous||p,p,g,o.photoRadius))continue;
+      g.photographed=true;g.authentic=s.reconTrueIds.includes(g.id);s.reconPhotos.push(g.id);
+      emit({type:'text',x:g.x,y:g.y-35,text:g.id+' · '+(g.authentic?'FOTO VALIDA':'FALSO SITO'),color:g.authentic?'#aaf4c4':'#f3d9a1'});
+      emit({type:'toast',text:'Sito '+g.id+': '+(g.authentic?'foto valida acquisita':'falso sito fotografato')});
+    }
+    if(s.reconPhotos.some(id=>s.reconTrueIds.includes(id))&&intersects(previous||p,p,o.exit,o.exit.radius))p.reconReturned=true;
+  }
+  function preview(s,p,bezier){
+    const o=s.currentObjective;if(o?.type!=='recon'||p.id!==o.scoutId||p.team!=='player'||!p.plan)return;
+    const valid=straight(p.plan),limit=Math.min(p.plan.boundaryHit??1,p.plan.terrainHit?.t??1);
+    for(const g of s.groundUnits.filter(g=>o.siteIds.includes(g.id)&&!g.photographed)){
+      let prev=bezier(p.plan.p0,p.plan.p1,p.plan.p2,p.plan.p3,0),hit=false;
+      for(let i=1;i<=60;i++){const t=limit*i/60,next=bezier(p.plan.p0,p.plan.p1,p.plan.p2,p.plan.p3,t);if(intersects(prev,next,g,o.photoRadius))hit=true;prev=next;}
+      if(!hit)continue;
+      ctx.save();ctx.translate(g.x,g.y);ctx.scale(1/s.camera.zoom,1/s.camera.zoom);ctx.textAlign='center';ctx.font='bold 12px sans-serif';ctx.fillStyle=valid?'#aaf4c4':'#ffb3a5';ctx.fillText(valid?'FOTO PREVISTA':'ROTTA TROPPO CURVA',0,-32);ctx.restore();
+    }
+  }
+  function drawSite(g,o){
+    ctx.save();ctx.translate(g.x,g.y);ctx.beginPath();ctx.arc(0,0,o.photoRadius,0,Math.PI*2);ctx.strokeStyle='#e7dfb5';ctx.lineWidth=2/state.camera.zoom;ctx.setLineDash([8/state.camera.zoom,6/state.camera.zoom]);ctx.stroke();ctx.setLineDash([]);ctx.scale(1/state.camera.zoom,1/state.camera.zoom);ctx.fillStyle='#243a38';ctx.strokeStyle='#eee2b8';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,17,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='#fff0c8';ctx.textAlign='center';ctx.font='bold 14px sans-serif';ctx.fillText(g.id,0,5);if(g.photographed){ctx.font='bold 10px sans-serif';ctx.fillText(g.authentic?'FOTO VALIDA':'FALSO SITO',0,32);}ctx.restore();
+  }
+  return {init,step,straight,intersects,preview,drawSite};
+})();
+
 /* Bombardamento automatico: un rilascio per velivolo e turno, solo sul bersaglio sorvolato. */
 var Bombs=(()=>{
   function step(){
@@ -3743,7 +3795,7 @@ var Bombs=(()=>{
       if(!plane.alive||plane.bombLastTurn===state.turn)continue;
       const {bombDamage,bombRadius}=getPlaneStats(plane);
       if(!(bombDamage>0&&bombRadius>0))continue;
-      const target=state.groundUnits.filter(g=>g.alive&&!g.arrived&&g.team!==plane.team&&Math.hypot(g.x-plane.x,g.y-plane.y)<=bombRadius)
+      const target=state.groundUnits.filter(g=>g.unitType!=='recon_site'&&g.alive&&!g.arrived&&g.team!==plane.team&&Math.hypot(g.x-plane.x,g.y-plane.y)<=bombRadius)
         .sort((a,b)=>Math.hypot(a.x-plane.x,a.y-plane.y)-Math.hypot(b.x-plane.x,b.y-plane.y))[0];
       if(!target)continue;
       plane.bombLastTurn=state.turn;target.hp=Math.max(0,target.hp-bombDamage);
@@ -3758,7 +3810,7 @@ var Bombs=(()=>{
     const plane=getSelectedPlane();if(!plane||plane.team!=='player'||!plane.alive)return;
     const {bombRadius}=getPlaneStats(plane);if(!(bombRadius>0))return;
     ctx.save();ctx.strokeStyle='#ffcb7a';ctx.lineWidth=2/state.camera.zoom;ctx.setLineDash([6/state.camera.zoom,4/state.camera.zoom]);
-    for(const target of state.groundUnits.filter(g=>g.alive&&!g.arrived&&g.team!==plane.team)){
+    for(const target of state.groundUnits.filter(g=>g.unitType!=='recon_site'&&g.alive&&!g.arrived&&g.team!==plane.team)){
       ctx.beginPath();ctx.arc(target.x,target.y,bombRadius,0,Math.PI*2);ctx.stroke();
     }
     ctx.restore();
@@ -3887,7 +3939,7 @@ var Weapons = (() => {
     });
   }
   function valid(plane,w,t,kind,clear){
-    if(t.bombOnly||!plane.alive||w.disabled||!t.alive||t.arrived||t.team===plane.team)return false;
+    if(t.bombOnly||t.unitType==='recon_site'||!plane.alive||w.disabled||!t.alive||t.arrived||t.team===plane.team)return false;
     const damage=kind==='ground'?w.groundDamage:w.airDamage;if(!(damage>0))return false;
     const p=origin(plane,w),dx=t.x-p.x,dy=t.y-p.y,range=kind==='ground'?(w.groundRange??w.range):w.range;
     if(Math.hypot(dx,dy)>range)return false;
@@ -5204,6 +5256,56 @@ var WeaponVisuals = (() => {
       }
     ]
   },
+  "mosquitopr": {
+    "key": "mosquitopr",
+    "label": "Mosquito PR",
+    "fullTitle": "Mosquito da ricognizione fotografica",
+    "roleHint": "Ricognitore veloce disarmato",
+    "briefingDesc": "Bimotore veloce disarmato, con apparecchi fotografici.",
+    "maxHp": 85,
+    "minSpeed": 175,
+    "maxSpeed": 340,
+    "maxTurnAngle": 1.5,
+    "gunRange": 0,
+    "gunHalfAngle": 0,
+    "damagePerHit": 0,
+    "groundDamageMult": 0,
+    "turretRange": 0,
+    "turretDamage": 0,
+    "renderClass": "transport",
+    "weapons": [],
+    "intel": "Ricognitore veloce disarmato",
+    "visualSide": "player",
+    "image": {
+      "src": "content/grafica/aerei/mosquito.svg",
+      "width": 90,
+      "height": 90
+    },
+    "propellers": [
+      {
+        "x": 17,
+        "y": -17,
+        "radius": 6
+      },
+      {
+        "x": 17,
+        "y": 17,
+        "radius": 6
+      }
+    ],
+    "abilities": [
+      {
+        "id": "turbo",
+        "name": "Spinta Merlin",
+        "shortLabel": "Spinta",
+        "icon": "⚡",
+        "desc": "+40% velocità ma cono tiro -25%",
+        "cooldown": 2,
+        "speedMult": 1.4,
+        "coneMult": 0.75
+      }
+    ]
+  },
   "p38": {
     "key": "p38",
     "label": "P-38",
@@ -5987,6 +6089,11 @@ var WeaponVisuals = (() => {
             "radius": 7
           }
         ]
+      },
+      "mosquitopr": {
+        "src": "content/grafica/malta/mosquito.webp",
+        "width": 110,
+        "height": 110
       }
     }
   },
@@ -6182,6 +6289,11 @@ var WeaponVisuals = (() => {
             "radius": 7
           }
         ]
+      },
+      "mosquitopr": {
+        "src": "content/grafica/malta/mosquito.webp",
+        "width": 110,
+        "height": 110
       }
     }
   },
@@ -6420,6 +6532,11 @@ var WeaponVisuals = (() => {
             "radius": 7
           }
         ]
+      },
+      "mosquitopr": {
+        "src": "content/grafica/malta/mosquito.webp",
+        "width": 110,
+        "height": 110
       }
     }
   },
@@ -6713,6 +6830,11 @@ var WeaponVisuals = (() => {
             "radius": 7
           }
         ]
+      },
+      "mosquitopr": {
+        "src": "content/grafica/malta/mosquito.webp",
+        "width": 110,
+        "height": 110
       }
     }
   },
@@ -6949,6 +7071,11 @@ var WeaponVisuals = (() => {
             "radius": 7
           }
         ]
+      },
+      "mosquitopr": {
+        "src": "content/grafica/malta/mosquito.webp",
+        "width": 110,
+        "height": 110
       }
     }
   },
@@ -7544,6 +7671,11 @@ var WeaponVisuals = (() => {
             "radius": 7
           }
         ]
+      },
+      "mosquitopr": {
+        "src": "content/grafica/malta/mosquito.webp",
+        "width": 110,
+        "height": 110
       }
     }
   },
@@ -7821,6 +7953,11 @@ var WeaponVisuals = (() => {
             "radius": 7
           }
         ]
+      },
+      "mosquitopr": {
+        "src": "content/grafica/malta/mosquito.webp",
+        "width": 110,
+        "height": 110
       }
     }
   },
@@ -8122,6 +8259,11 @@ var WeaponVisuals = (() => {
             "radius": 7
           }
         ]
+      },
+      "mosquitopr": {
+        "src": "content/grafica/malta/mosquito.webp",
+        "width": 110,
+        "height": 110
       }
     }
   },
@@ -8565,6 +8707,11 @@ var WeaponVisuals = (() => {
             "radius": 7
           }
         ]
+      },
+      "mosquitopr": {
+        "src": "content/grafica/malta/mosquito.webp",
+        "width": 110,
+        "height": 110
       }
     }
   },
@@ -8859,6 +9006,11 @@ var WeaponVisuals = (() => {
             "radius": 7
           }
         ]
+      },
+      "mosquitopr": {
+        "src": "content/grafica/malta/mosquito.webp",
+        "width": 110,
+        "height": 110
       }
     }
   },
@@ -9303,6 +9455,11 @@ var WeaponVisuals = (() => {
             "radius": 7
           }
         ]
+      },
+      "mosquitopr": {
+        "src": "content/grafica/malta/mosquito.webp",
+        "width": 110,
+        "height": 110
       }
     }
   },
@@ -9687,6 +9844,11 @@ var WeaponVisuals = (() => {
             "radius": 7
           }
         ]
+      },
+      "mosquitopr": {
+        "src": "content/grafica/malta/mosquito.webp",
+        "width": 110,
+        "height": 110
       }
     }
   },
@@ -10095,6 +10257,11 @@ var WeaponVisuals = (() => {
             "radius": 7
           }
         ]
+      },
+      "mosquitopr": {
+        "src": "content/grafica/malta/mosquito.webp",
+        "width": 110,
+        "height": 110
       }
     }
   },
@@ -10462,6 +10629,11 @@ var WeaponVisuals = (() => {
             "radius": 7
           }
         ]
+      },
+      "mosquitopr": {
+        "src": "content/grafica/malta/mosquito.webp",
+        "width": 110,
+        "height": 110
       }
     }
   },
@@ -10812,6 +10984,11 @@ var WeaponVisuals = (() => {
             "radius": 7
           }
         ]
+      },
+      "mosquitopr": {
+        "src": "content/grafica/malta/mosquito.webp",
+        "width": 110,
+        "height": 110
       }
     }
   },
@@ -11343,6 +11520,11 @@ var WeaponVisuals = (() => {
             "radius": 7
           }
         ]
+      },
+      "mosquitopr": {
+        "src": "content/grafica/malta/mosquito.webp",
+        "width": 110,
+        "height": 110
       }
     }
   },
@@ -11898,6 +12080,363 @@ var WeaponVisuals = (() => {
             "radius": 7
           }
         ]
+      },
+      "mosquitopr": {
+        "src": "content/grafica/malta/mosquito.webp",
+        "width": 110,
+        "height": 110
+      }
+    }
+  },
+  {
+    "id": "atto4-occhio-del-cielo",
+    "title": "IV-2. L’occhio del cielo",
+    "sectorTag": "ATTO IV • AGOSTO 1944 • FRANCIA",
+    "aircraftSet": "painted",
+    "biome": "ocean",
+    "visualTheme": "painted",
+    "history": "Francia, agosto 1944. Durante l’avanzata alleata, le unità di ricognizione della RAF fotografano i movimenti delle forze tedesche. I Mosquito del 140 Squadron svolgono ricognizioni fotografiche diurne e notturne.",
+    "story": "Il laboratorio ha lasciato sul tavolo quattro cerchi a matita. Solo due contengono ciò che il comando cerca. Il Mosquito è pronto, con le macchine fotografiche al posto delle armi. «Una buona fotografia ci basta per tornare. Con due sapremo molto di più.»",
+    "objective": {
+      "type": "recon",
+      "attackerTeam": "player",
+      "scoutId": "p1",
+      "siteIds": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "exit": {
+        "x": 200,
+        "y": 1200,
+        "radius": 290,
+        "label": "RIENTRO"
+      },
+      "limitTurn": 18,
+      "photoRadius": 180,
+      "label": "Fotografa almeno un sito autentico e riporta il Mosquito al segnale di rientro."
+    },
+    "tacticalTip": "Il Mosquito fotografa durante un passaggio rettilineo vicino a un sito. Dopo una foto valida puoi rientrare o cercare il secondo sito per la stella. La scorta può proteggere il ricognitore.",
+    "axisBriefing": {
+      "label": "Impedisci al Mosquito di rientrare con almeno una fotografia valida.",
+      "story": "La vedetta ha segnalato un bimotore in avvicinamento. Sul tavolo della sala operativa restano quattro punti segnati a matita. «Se torna con la pellicola, domani sapranno dove siamo.»",
+      "tacticalTip": "Il Mosquito da ricognizione è disarmato. Tieni d’occhio il bimotore e il segnale di rientro.",
+      "stars": [
+        {
+          "type": "max_losses",
+          "max": 2,
+          "label": "Al massimo due perdite"
+        },
+        {
+          "type": "max_turn",
+          "max": 12,
+          "label": "Ferma la ricognizione entro il turno 12"
+        }
+      ],
+      "radio": [
+        {
+          "turn": 4,
+          "call": "VEDETTA",
+          "text": "Bimotore in vista. Chiediamo conferma alla vostra formazione."
+        }
+      ]
+    },
+    "stars": [
+      {
+        "type": "recon_photos",
+        "min": 2,
+        "label": "Riporta le fotografie di entrambi i siti autentici"
+      },
+      {
+        "type": "max_losses",
+        "max": 2,
+        "label": "Al massimo due perdite"
+      }
+    ],
+    "playerFleet": [
+      {
+        "id": "p1",
+        "name": "Mosquito ricognitore",
+        "planeClass": "mosquitopr",
+        "dx": -1450,
+        "dy": 0,
+        "angle": 0
+      },
+      {
+        "id": "p2",
+        "name": "Spitfire 1",
+        "planeClass": "spitfire",
+        "dx": -1300,
+        "dy": -400,
+        "angle": 0
+      },
+      {
+        "id": "p3",
+        "name": "Spitfire 2",
+        "planeClass": "spitfire",
+        "dx": -1300,
+        "dy": 400,
+        "angle": 0
+      }
+    ],
+    "enemyFleet": [
+      {
+        "id": "e1",
+        "name": "Fw 190 1",
+        "planeClass": "fw190",
+        "dx": -50,
+        "dy": -700,
+        "angle": 0
+      },
+      {
+        "id": "e2",
+        "name": "Bf 109 2",
+        "planeClass": "bf109",
+        "dx": 80,
+        "dy": -250,
+        "angle": 0
+      },
+      {
+        "id": "e3",
+        "name": "Fw 190 3",
+        "planeClass": "fw190",
+        "dx": 80,
+        "dy": 250,
+        "angle": 0
+      },
+      {
+        "id": "e4",
+        "name": "Bf 109 4",
+        "planeClass": "bf109",
+        "dx": -50,
+        "dy": 700,
+        "angle": 0
+      }
+    ],
+    "groundUnits": [
+      {
+        "unitType": "recon_site",
+        "visualType": "chart_airfield",
+        "hp": 100,
+        "range": 0,
+        "damage": 0,
+        "id": "A",
+        "name": "Sito A",
+        "structure": "airfield",
+        "team": "enemy",
+        "x": 1450,
+        "y": 440
+      },
+      {
+        "unitType": "recon_site",
+        "visualType": "chart_airfield",
+        "hp": 100,
+        "range": 0,
+        "damage": 0,
+        "id": "B",
+        "name": "Sito B",
+        "structure": "airfield",
+        "team": "enemy",
+        "x": 1050,
+        "y": 900
+      },
+      {
+        "unitType": "recon_site",
+        "visualType": "chart_airfield",
+        "hp": 100,
+        "range": 0,
+        "damage": 0,
+        "id": "C",
+        "name": "Sito C",
+        "structure": "airfield",
+        "team": "enemy",
+        "x": 1450,
+        "y": 1500
+      },
+      {
+        "unitType": "recon_site",
+        "visualType": "chart_airfield",
+        "hp": 100,
+        "range": 0,
+        "damage": 0,
+        "id": "D",
+        "name": "Sito D",
+        "structure": "airfield",
+        "team": "enemy",
+        "x": 1050,
+        "y": 1970
+      }
+    ],
+    "terrainLayout": {
+      "type": "coast_left",
+      "coastX": 1850,
+      "landName": "Francia",
+      "dawnStart": 0.8,
+      "dawnTurns": 10
+    },
+    "islands": [],
+    "windStreams": [],
+    "reinforcements": [
+      {
+        "turn": 6,
+        "team": "enemy",
+        "edge": "east",
+        "x": 3600,
+        "y": 1200,
+        "fleet": [
+          {
+            "id": "e5",
+            "name": "Fw 190 5",
+            "planeClass": "fw190",
+            "dx": 0,
+            "dy": -230,
+            "angle": 3.141592653589793
+          },
+          {
+            "id": "e6",
+            "name": "Bf 109 6",
+            "planeClass": "bf109",
+            "dx": 0,
+            "dy": 230,
+            "angle": 3.141592653589793
+          }
+        ]
+      },
+      {
+        "turn": 7,
+        "team": "player",
+        "edge": "west",
+        "x": 0,
+        "y": 1200,
+        "fleet": [
+          {
+            "id": "p4",
+            "name": "Spitfire 3",
+            "planeClass": "spitfire",
+            "dx": 0,
+            "dy": 0,
+            "angle": 0
+          }
+        ]
+      }
+    ],
+    "gridRotation": 15,
+    "aircraftStyle": "chart",
+    "mapSize": {
+      "width": 3600,
+      "height": 2400
+    },
+    "abilityLimits": {
+      "spitfire": [
+        "tight_turn",
+        "turbo"
+      ],
+      "mosquitopr": [
+        "turbo"
+      ]
+    },
+    "enemyAbilityLimits": {
+      "bf109": [
+        "overdrive",
+        "turbo"
+      ],
+      "fw190": [
+        "overdrive",
+        "immelmann"
+      ]
+    },
+    "radio": [
+      {
+        "turn": 4,
+        "call": "RICOGNITORE",
+        "text": "La luce è buona. Tenetevi pronti, sto cercando il primo punto."
+      }
+    ],
+    "groupRadio": true,
+    "showWaves": true,
+    "aircraftImages": {
+      "spitfire": {
+        "src": "content/grafica/malta/spitfire.webp",
+        "width": 101,
+        "height": 101
+      },
+      "hurricane": {
+        "src": "content/grafica/malta/hurricane.webp",
+        "width": 101,
+        "height": 101
+      },
+      "mosquito": {
+        "src": "content/grafica/malta/mosquito.webp",
+        "width": 110,
+        "height": 110
+      },
+      "ju88": {
+        "src": "content/grafica/malta/ju88.webp",
+        "width": 120,
+        "height": 120
+      },
+      "bf109": {
+        "src": "content/grafica/malta/bf109.webp",
+        "width": 101,
+        "height": 101
+      },
+      "b25": {
+        "src": "content/grafica/malta/b25.svg",
+        "width": 109,
+        "height": 109
+      },
+      "p40": {
+        "src": "content/grafica/aerei/p40.svg",
+        "width": 101,
+        "height": 101
+      },
+      "bf110": {
+        "src": "content/grafica/malta/bf110.webp",
+        "width": 110,
+        "height": 110
+      },
+      "b24": {
+        "src": "content/grafica/malta/b24.svg",
+        "width": 148,
+        "height": 148
+      },
+      "p38": {
+        "src": "content/grafica/malta/p38.svg",
+        "width": 112,
+        "height": 112
+      },
+      "fw190": {
+        "src": "content/grafica/malta/fw190.svg",
+        "width": 89,
+        "height": 89
+      },
+      "c47": {
+        "src": "content/grafica/malta/c47.svg",
+        "width": 125,
+        "height": 125
+      },
+      "horsa": {
+        "src": "content/grafica/malta/horsa.svg",
+        "width": 130,
+        "height": 130
+      },
+      "p47": {
+        "src": "content/grafica/malta/p47.svg",
+        "width": 101,
+        "height": 101,
+        "propellers": [
+          {
+            "x": 38.3,
+            "y": 0,
+            "radius": 7
+          }
+        ]
+      },
+      "mosquitopr": {
+        "src": "content/grafica/malta/mosquito.webp",
+        "width": 110,
+        "height": 110
       }
     }
   },
@@ -12597,6 +13136,7 @@ var FormationOrders = (() => {
 
       initCartographicWorld(missionData);
       BatteryHunt.init(state);
+      Recon.init(state);
       MissionRuntime.init(missionData);
       CampaignMusic.forMission();
       MissileRuntime.init(missionData);
@@ -12864,6 +13404,27 @@ function planEnemyTurnsTeam() {
     if(open.length)while(available.length)assign(available,open,true);
   }
   const mission=state.currentObjective;
+  const recon=mission?.type==='recon'&&!state.victoryLocked?mission:null;
+  // La squadra conosce soltanto le coordinate dei siti e le foto già raccolte.
+  const reconPhotos=new Set(state.reconPhotos||[]);
+  const reconSites=recon?(recon.siteIds||[]).map(id=>state.groundUnits.find(g=>g.id===id)).filter(Boolean):[];
+  const reconReturning=!!recon&&reconSites.some(g=>reconPhotos.has(g.id)&&g.authentic===true);
+  function reconGoal(plane){
+    if(reconReturning)return recon.exit;
+    const remaining=reconSites.filter(g=>!reconPhotos.has(g.id)&&!(plane.reconVisited||[]).includes(g.id));
+    const cost=g=>dist(plane.x,plane.y,g.x,g.y)+150*Math.abs(normalizeAngle(Math.atan2(g.y-plane.y,g.x-plane.x)-plane.angle));
+    return remaining.reduce((best,g)=>!best||cost(g)<cost(best)?g:best,null);
+  }
+  function reconContact(plan,point,radius){
+    for(let i=0;i<=16;i++){
+      const p=cubicBezier(plan.p0,plan.p1,plan.p2,plan.p3,i/16);
+      if(dist(p.x,p.y,point.x,point.y)<=radius)return true;
+    }
+    return false;
+  }
+  function reconStraight(plan,angle){
+    return typeof Recon!=='undefined'?Recon.straight(plan):Math.abs(normalizeAngle(plan.endAngle-angle))<=.22;
+  }
   const raid=mission?.type==='raid'&&!state.victoryLocked;
   const field=raid&&mission.attackerTeam==='player'?state.groundUnits.find(g=>g.id===mission.targetId&&g.alive):null;
   let orders=new Map();
@@ -12906,6 +13467,20 @@ function planEnemyTurnsTeam() {
     // Le tre ipotesi di volo dipendono solo dallo stato pubblico, non dalla manovra in esame.
     const forecasts=[-.3,0,.3].map(offset=>opponents.map(p=>forecast(p,offset,depth)));
     const assignment=assignments.get(enemy.id);
+    const reconScout=recon?.attackerTeam==='enemy'&&enemy.id===recon.scoutId;
+    const reconEscort=recon?.attackerTeam==='enemy'&&!reconScout?squad.find(p=>p.id===recon.scoutId&&p.alive):null;
+    const reconContactPlane=recon?.attackerTeam==='player'?opponents.find(p=>p.id===recon.scoutId):null;
+    const reconTarget=reconScout?reconGoal(enemy):null;
+    const reconIntercept=reconContactPlane?(()=>{
+      const p=reconContactPlane,s=getPlaneStats(p),d=(s.minSpeed+s.maxSpeed)*.7;
+      return {x:p.x+Math.cos(p.angle)*d,y:p.y+Math.sin(p.angle)*d};
+    })():null;
+    const reconStation=reconEscort?(()=>{
+      const p=reconEscort,s=getPlaneStats(p),d=(s.minSpeed+s.maxSpeed)*.25;
+      const side=squad.filter(q=>q.id!==p.id).findIndex(q=>q.id===enemy.id)%2?1:-1;
+      return {x:p.x+Math.cos(p.angle)*d-Math.sin(p.angle)*side*160,
+        y:p.y+Math.sin(p.angle)*d+Math.cos(p.angle)*side*160};
+    })():null;
     const fighter=advanced&&!assignment&&base.renderClass!=='bomber';
     const halfway=ace&&depth===0?opponents.map((p,i)=>{
       const end=forecasts[1][i];
@@ -12927,6 +13502,14 @@ function planEnemyTurnsTeam() {
       const g=assignment.site;
       const turn=normalizeAngle(Math.atan2(g.y-enemy.y,g.x-enemy.x)-enemy.angle)/base.maxTurnAngle;
       if(Math.abs(turn)<1)turns.push(turn);
+    }
+    const reconAim=reconTarget||reconStation||reconIntercept;
+    if(reconAim&&base.maxTurnAngle>0){
+      const turn=normalizeAngle(Math.atan2(reconAim.y-enemy.y,reconAim.x-enemy.x)-enemy.angle)/base.maxTurnAngle;
+      if(Math.abs(turn)<=1)turns.push(turn);
+      if(reconScout&&!reconReturning)for(const delta of [-.2,.2]){
+        if(Math.abs(delta/base.maxTurnAngle)<=1)turns.push(delta/base.maxTurnAngle);
+      }
     }
     const responseWeapons=opponents.map(p=>Weapons.effective(getPlaneStats({...p,activeAbilityId:null}),p.team,null));
     const options=[];
@@ -13009,6 +13592,16 @@ function planEnemyTurnsTeam() {
           if(fireMask)score+=ace?65:45;
         }
         score+=targetScore+TacticalAI.abilityScore(ability,enemy,{shot,threat});
+        if(reconTarget){
+          const d=dist(plan.endX,plan.endY,reconTarget.x,reconTarget.y);
+          const heading=Math.atan2(reconTarget.y-plan.endY,reconTarget.x-plan.endX);
+          score-=d*2;
+          score-=Math.abs(normalizeAngle(heading-plan.endAngle))*130;
+          if(reconContact(plan,reconTarget,reconReturning?reconTarget.radius:recon.photoRadius)
+            &&(reconReturning||reconStraight(plan,enemy.angle)))score+=2200;
+        }
+        if(reconStation)score-=Math.max(0,dist(plan.endX,plan.endY,reconStation.x,reconStation.y)-100)*.8;
+        if(reconIntercept)score-=dist(plan.endX,plan.endY,reconIntercept.x,reconIntercept.y)*.9;
         if(assignment){
           const {site:g,loaded}=assignment;
           const ready=loaded&&g.scannedAt!=null;
@@ -13172,7 +13765,12 @@ function planEnemyTurnsTeam() {
     return combinations.slice(0,remaining).map(group=>({
       plans:group.plans,
       score:group.score,
-      state:{enemies:snapshot.enemies.map((p,i)=>{const choice=group.plans[i], cooldowns={...p.abilityCooldowns};for(const id of Object.keys(cooldowns))cooldowns[id]=Math.max(0,cooldowns[id]-1);const ab=(getPlaneStats({...p,activeAbilityId:null}).abilities||[]).find(a=>a.id===choice.id);if(ab)cooldowns[ab.id]=ab.cooldown;return {...p,x:choice.plan.endX,y:choice.plan.endY,angle:choice.plan.endAngle,activeAbilityId:null,abilityCooldowns:cooldowns};}),
+      state:{enemies:snapshot.enemies.map((p,i)=>{const choice=group.plans[i], cooldowns={...p.abilityCooldowns};for(const id of Object.keys(cooldowns))cooldowns[id]=Math.max(0,cooldowns[id]-1);const ab=(getPlaneStats({...p,activeAbilityId:null}).abilities||[]).find(a=>a.id===choice.id);if(ab)cooldowns[ab.id]=ab.cooldown;
+        let visited=p.reconVisited||[];
+        if(recon&&!reconReturning&&p.id===recon.scoutId&&recon.attackerTeam==='enemy'&&reconStraight(choice.plan,p.angle)){
+          visited=[...visited,...reconSites.filter(g=>!reconPhotos.has(g.id)&&!visited.includes(g.id)&&reconContact(choice.plan,g,recon.photoRadius)).map(g=>g.id)];
+        }
+        return {...p,x:choice.plan.endX,y:choice.plan.endY,angle:choice.plan.endAngle,activeAbilityId:null,abilityCooldowns:cooldowns,reconVisited:visited};}),
         players:snapshot.players.map(p=>{
           const next=forecast(p,0,depth);
           return {...next,x:Math.max(0,Math.min(MAP_WIDTH,next.x)),y:Math.max(0,Math.min(MAP_HEIGHT,next.y))};
@@ -13249,6 +13847,8 @@ const TurnSimulation = (() => {
       worldStep, missileStep, bombStep, combatStep, afterStep = () => {}} = deps;
     for (let s = fromStep + 1; s <= Math.min(steps, toStep); s++) {
       const t = s / steps;
+        const scout=state.currentObjective?.type==='recon'?state.planes.find(p=>p.id===state.currentObjective.scoutId):null;
+        const scoutPrevious=scout?{x:scout.x,y:scout.y}:null;
         state.planes.forEach(p => {
           if (!p.alive || !p.plan) return;
           const terrainT = p.plan.terrainHit?.t ?? null;
@@ -13291,6 +13891,7 @@ const TurnSimulation = (() => {
           }
         });
 
+        if(scout)Recon.step(state,scoutPrevious,emit);
         worldStep(duration / steps, 1 / steps);
         missileStep(duration / steps);
         bombStep();
@@ -14523,6 +15124,7 @@ var ChartLight = (() => {
         const isAlly = g.team === 'player';
         ctx.save();
 
+        if(g.unitType==='recon_site'){Recon.drawSite(g,state.currentObjective);ctx.restore();continue;}
         if(g.bombOnly){
           BatteryHunt.drawSite(g,state.currentObjective);
           ctx.restore();continue;
@@ -14686,6 +15288,11 @@ var ChartLight = (() => {
         ctx.fillText('Horsa '+landed+'/'+o.requiredGliders+' · T'+o.limitTurn,x+w/2,y+h+14);
         ctx.fillText('Sbarco '+arrived+'/'+o.requiredShips,x+w/2,y+h+29);
       }
+      if(state.currentObjective?.type==='recon'){
+        const o=state.currentObjective,n=state.groundUnits.filter(g=>g.photographed&&g.authentic).length;
+        ctx.fillStyle='#193436';ctx.fillRect(x,y+h,w,23);ctx.font='bold 11px Inter';ctx.textAlign='center';ctx.fillStyle='#ffe4a0';
+        ctx.fillText('Foto valide '+n+'/2 · T'+o.limitTurn,x+w/2,y+h+16);
+      }
       if(state.currentObjective?.type==='battery_hunt'){
         const o=state.currentObjective;
         const bombs=state.planes.filter(p=>p.alive&&o.strikeIds.includes(p.id)&&!p.released).length;
@@ -14841,6 +15448,7 @@ var ChartLight = (() => {
         const cls = getPlaneStats(player);
         const p = player.plan;
         const isSelected = player.id === state.selectedPlaneId;
+        Recon.preview(state,player,cubicBezier);
 
         // Curva di Bézier della rotta alleata
         ctx.save();
@@ -15659,7 +16267,7 @@ MissionRuntime.connect();
 FormationOrders.connect();
 MissileRuntime.connect();
 </script>
-<script>var CHAPTERS=[{"id":"battaglia-inghilterra","firstMission":"aurora-canale","missions":["aurora-canale","capitolo1-allarme","aurora-porto","capitolo1-corridoio","capitolo1-blitz"],"title":"I cieli d'Inghilterra","period":"ATTO I · 1940–1941 · EUROPA OCCIDENTALE","story":"L'estate del 1940 porta la guerra nei cieli sopra il Canale. Mentre la Battaglia d'Inghilterra infuria, le squadriglie britanniche intercettano incursioni dirette verso la costa e le città.","axisStory":"Nel cielo sopra il Canale, le formazioni tedesche aprono la strada ai bombardieri diretti verso la costa britannica. La battaglia per il controllo dell’aria è cominciata."},{"id":"mediterraneo","firstMission":"atto2-malta","missions":["atto2-malta","atto2-ritorno","atto2-convoglio","atto2-torch","atto2-fuga"],"title":"Il Mediterraneo in fiamme","period":"ATTO II · 1942 · MEDITERRANEO","story":"Il mare è diventato una via di rifornimento e un campo di battaglia. Ogni nave che raggiunge un porto tiene aperta la resistenza; ogni pista perduta allontana la speranza. Nel Mediterraneo, nuovi alleati stanno arrivando.","axisStory":"Ogni rotta può decidere il destino della battaglia. Le formazioni partono verso isole, convogli e coste lontane; il tempo per colpire e tornare si fa sempre più breve. All’orizzonte compaiono nuove insegne."},{"id":"oltre-stretto","firstMission":"atto3-voce","missions":["atto3-voce","atto3-traghetto","atto3-pista","atto3-valico","atto3-squadriglia"],"title":"Oltre lo Stretto","period":"ATTO III · 1943–1944 · ITALIA","story":"Dalla Sicilia alla costa laziale, cinque battaglie nei cieli d’Italia.","axisStory":"Dallo Stretto alle dorsali dell’Appennino, la guerra risale la penisola."},{"id":"la-strada-di-casa","firstMission":"atto4-giorno-piu-lungo","missions":["atto4-giorno-piu-lungo"],"title":"La strada di casa","period":"ATTO IV · 1944–1945 · EUROPA OCCIDENTALE","story":"La costa della Francia affiora nella prima luce. Sotto le ali, migliaia di uomini aspettano che il mare finisca. Sulla frequenza della scorta comincia l’appello.","axisStory":"All’alba le vedette chiamano da tutta la costa. Dietro i primi aerei ce ne sono altri, e dietro ancora le navi. La pista si svuota in pochi minuti."}];
+<script>var CHAPTERS=[{"id":"battaglia-inghilterra","firstMission":"aurora-canale","missions":["aurora-canale","capitolo1-allarme","aurora-porto","capitolo1-corridoio","capitolo1-blitz"],"title":"I cieli d'Inghilterra","period":"ATTO I · 1940–1941 · EUROPA OCCIDENTALE","story":"L'estate del 1940 porta la guerra nei cieli sopra il Canale. Mentre la Battaglia d'Inghilterra infuria, le squadriglie britanniche intercettano incursioni dirette verso la costa e le città.","axisStory":"Nel cielo sopra il Canale, le formazioni tedesche aprono la strada ai bombardieri diretti verso la costa britannica. La battaglia per il controllo dell’aria è cominciata."},{"id":"mediterraneo","firstMission":"atto2-malta","missions":["atto2-malta","atto2-ritorno","atto2-convoglio","atto2-torch","atto2-fuga"],"title":"Il Mediterraneo in fiamme","period":"ATTO II · 1942 · MEDITERRANEO","story":"Il mare è diventato una via di rifornimento e un campo di battaglia. Ogni nave che raggiunge un porto tiene aperta la resistenza; ogni pista perduta allontana la speranza. Nel Mediterraneo, nuovi alleati stanno arrivando.","axisStory":"Ogni rotta può decidere il destino della battaglia. Le formazioni partono verso isole, convogli e coste lontane; il tempo per colpire e tornare si fa sempre più breve. All’orizzonte compaiono nuove insegne."},{"id":"oltre-stretto","firstMission":"atto3-voce","missions":["atto3-voce","atto3-traghetto","atto3-pista","atto3-valico","atto3-squadriglia"],"title":"Oltre lo Stretto","period":"ATTO III · 1943–1944 · ITALIA","story":"Dalla Sicilia alla costa laziale, cinque battaglie nei cieli d’Italia.","axisStory":"Dallo Stretto alle dorsali dell’Appennino, la guerra risale la penisola."},{"id":"la-strada-di-casa","firstMission":"atto4-giorno-piu-lungo","missions":["atto4-giorno-piu-lungo","atto4-occhio-del-cielo"],"title":"La strada di casa","period":"ATTO IV · 1944–1945 · EUROPA OCCIDENTALE","story":"La costa della Francia affiora nella prima luce. Sotto le ali, migliaia di uomini aspettano che il mare finisca. Sulla frequenza della scorta comincia l’appello.","axisStory":"All’alba le vedette chiamano da tutta la costa. Dietro i primi aerei ce ne sono altri, e dietro ancora le navi. La pista si svuota in pochi minuti."}];
 /* Presentazione narrativa e scheda operativa restano due momenti distinti. */
 var ChapterIntro=(()=>{
   let current=null,currentMission=null;

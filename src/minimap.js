@@ -31,7 +31,7 @@ var MiniMap=(()=>{
    else for(let i=0;i<=24;i++){const a=i/24*Math.PI*2,seed=island.seed||0,r=island.baseR*(1+.16*Math.sin(a*3+seed)+.09*Math.cos(a*5-seed*1.7));const xx=px(island.x+Math.cos(a)*r),yy=py(island.y+Math.sin(a)*r*.84);if(i)ctx.lineTo(xx,yy);else ctx.moveTo(xx,yy);}
    ctx.closePath();ctx.fillStyle=island.landRidge?'#747c60':'#b8b094';ctx.fill();ctx.strokeStyle='#626c58';ctx.lineWidth=.7;ctx.stroke();
   }
-  for(const g of groundUnits){if(!g.alive)continue;ctx.fillStyle=g.team==='player'?'#dcebd0':'#edb0a5';ctx.fillRect(px(g.x)-2,py(g.y)-2,4,4);}
+  for(const g of groundUnits){if(!g.alive)continue;ctx.fillStyle=g.unitType==='recon_site'?'#eee2b8':g.team==='player'?'#dcebd0':'#edb0a5';ctx.fillRect(px(g.x)-2,py(g.y)-2,4,4);}
   if(objective?.rendezvous||objective?.exit){const z=objective.rendezvous||objective.exit;ctx.strokeStyle='#ffe17c';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(px(z.x),py(z.y),Math.max(3,z.radius/width*w),0,Math.PI*2);ctx.stroke();}
   ctx.restore();
  }

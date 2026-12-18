@@ -1,0 +1,41 @@
+{
+  "key": "mosquitopr",
+  "label": "Mosquito PR",
+  "fullTitle": "Mosquito da ricognizione fotografica",
+  "roleHint": "Ricognitore veloce disarmato",
+  "briefingDesc": "Bimotore veloce disarmato, con apparecchi fotografici.",
+  "maxHp": 85,
+  "minSpeed": 175,
+  "maxSpeed": 340,
+  "maxTurnAngle": 1.5,
+  "gunRange": 0,
+  "gunHalfAngle": 0,
+  "damagePerHit": 0,
+  "groundDamageMult": 0,
+  "turretRange": 0,
+  "turretDamage": 0,
+  "renderClass": "transport",
+  "abilityIds": [
+    "scout.turbo"
+  ],
+  "weapons": [],
+  "intel": "Ricognitore veloce disarmato",
+  "visualSide": "player",
+  "image": {
+    "src": "content/grafica/aerei/mosquito.svg",
+    "width": 90,
+    "height": 90
+  },
+  "propellers": [
+    {
+      "x": 17,
+      "y": -17,
+      "radius": 6
+    },
+    {
+      "x": 17,
+      "y": 17,
+      "radius": 6
+    }
+  ]
+}

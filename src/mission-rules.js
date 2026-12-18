@@ -20,6 +20,12 @@ var MissionRules = (() => {
       const ours=lost('player'),theirs=lost('enemy');
       if(Math.max(ours,theirs)>=o.lossLimit&&ours!==theirs)return ours<theirs?'victory':'defeat';
     }
+    if(o.type==='recon'){
+      const scout=planes.find(p=>p.id===o.scoutId&&p.team===o.attackerTeam);
+      if(scout?.alive&&scout.reconReturned)return result(o.attackerTeam);
+      if(!scout?.alive||s.turn>=o.limitTurn)return result(other(o.attackerTeam));
+      return null;
+    }
     if(o.type==='battery_hunt'){
       const left=ground.filter(g=>g.bombOnly&&!g.decoy&&g.alive).length;
       if(!left)return result(o.attackerTeam);
@@ -117,6 +123,7 @@ var MissionRules = (() => {
   }
   function stars(s,conditions=[],cumulative=false){
     const results=conditions.slice(0,2).map(c=>{
+      if(c.type==='recon_photos')return (s.reconPhotos||[]).filter(id=>(s.reconTrueIds||[]).includes(id)).length>=c.min;
       if(c.type==='escaped')return s.planes.filter(p=>p.escaped&&s.currentObjective.bomberIds.includes(p.id)).length>=c.min;
       if(c.type==='max_turn')return s.turn<=c.max;
       if(c.type==='max_losses')return s.planes.filter(p=>p.team==='player'&&!p.alive&&!p.escaped).length<=c.max;

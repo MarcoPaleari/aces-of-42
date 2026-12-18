@@ -180,6 +180,7 @@ var MissionRuntime = (() => {
     }
     if(outcome==='defeat'){
       let reason;
+      if(o?.type==='recon')reason=o.attackerTeam==='player'?'Il ricognitore non è rientrato con fotografie valide entro la scadenza.':'Il ricognitore avversario è rientrato con fotografie valide.';
       if(o?.type==='battery_hunt')reason=o.attackerTeam==='enemy'?'Le due batterie hanno smesso di sparare.':
         state.turn>=o.limitTurn?'I mezzi da sbarco sono ancora sotto tiro.':'I Lightning rimasti non hanno abbastanza bombe.';
       if(o?.lossLimit)reason='La tua pattuglia ha subito troppe perdite e deve lasciare la gola.';

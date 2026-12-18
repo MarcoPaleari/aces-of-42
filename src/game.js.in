@@ -618,6 +618,7 @@
 
       initCartographicWorld(missionData);
       BatteryHunt.init(state);
+      Recon.init(state);
       MissionRuntime.init(missionData);
       CampaignMusic.forMission();
       MissileRuntime.init(missionData);
@@ -1787,6 +1788,7 @@
         const isAlly = g.team === 'player';
         ctx.save();
 
+        if(g.unitType==='recon_site'){Recon.drawSite(g,state.currentObjective);ctx.restore();continue;}
         if(g.bombOnly){
           BatteryHunt.drawSite(g,state.currentObjective);
           ctx.restore();continue;
@@ -1950,6 +1952,11 @@
         ctx.fillText('Horsa '+landed+'/'+o.requiredGliders+' · T'+o.limitTurn,x+w/2,y+h+14);
         ctx.fillText('Sbarco '+arrived+'/'+o.requiredShips,x+w/2,y+h+29);
       }
+      if(state.currentObjective?.type==='recon'){
+        const o=state.currentObjective,n=state.groundUnits.filter(g=>g.photographed&&g.authentic).length;
+        ctx.fillStyle='#193436';ctx.fillRect(x,y+h,w,23);ctx.font='bold 11px Inter';ctx.textAlign='center';ctx.fillStyle='#ffe4a0';
+        ctx.fillText('Foto valide '+n+'/2 · T'+o.limitTurn,x+w/2,y+h+16);
+      }
       if(state.currentObjective?.type==='battery_hunt'){
         const o=state.currentObjective;
         const bombs=state.planes.filter(p=>p.alive&&o.strikeIds.includes(p.id)&&!p.released).length;
@@ -2105,6 +2112,7 @@
         const cls = getPlaneStats(player);
         const p = player.plan;
         const isSelected = player.id === state.selectedPlaneId;
+        Recon.preview(state,player,cubicBezier);
 
         // Curva di Bézier della rotta alleata
         ctx.save();

@@ -54,6 +54,27 @@ function planEnemyTurnsTeam() {
     if(open.length)while(available.length)assign(available,open,true);
   }
   const mission=state.currentObjective;
+  const recon=mission?.type==='recon'&&!state.victoryLocked?mission:null;
+  // La squadra conosce soltanto le coordinate dei siti e le foto già raccolte.
+  const reconPhotos=new Set(state.reconPhotos||[]);
+  const reconSites=recon?(recon.siteIds||[]).map(id=>state.groundUnits.find(g=>g.id===id)).filter(Boolean):[];
+  const reconReturning=!!recon&&reconSites.some(g=>reconPhotos.has(g.id)&&g.authentic===true);
+  function reconGoal(plane){
+    if(reconReturning)return recon.exit;
+    const remaining=reconSites.filter(g=>!reconPhotos.has(g.id)&&!(plane.reconVisited||[]).includes(g.id));
+    const cost=g=>dist(plane.x,plane.y,g.x,g.y)+150*Math.abs(normalizeAngle(Math.atan2(g.y-plane.y,g.x-plane.x)-plane.angle));
+    return remaining.reduce((best,g)=>!best||cost(g)<cost(best)?g:best,null);
+  }
+  function reconContact(plan,point,radius){
+    for(let i=0;i<=16;i++){
+      const p=cubicBezier(plan.p0,plan.p1,plan.p2,plan.p3,i/16);
+      if(dist(p.x,p.y,point.x,point.y)<=radius)return true;
+    }
+    return false;
+  }
+  function reconStraight(plan,angle){
+    return typeof Recon!=='undefined'?Recon.straight(plan):Math.abs(normalizeAngle(plan.endAngle-angle))<=.22;
+  }
   const raid=mission?.type==='raid'&&!state.victoryLocked;
   const field=raid&&mission.attackerTeam==='player'?state.groundUnits.find(g=>g.id===mission.targetId&&g.alive):null;
   let orders=new Map();
@@ -96,6 +117,20 @@ function planEnemyTurnsTeam() {
     // Le tre ipotesi di volo dipendono solo dallo stato pubblico, non dalla manovra in esame.
     const forecasts=[-.3,0,.3].map(offset=>opponents.map(p=>forecast(p,offset,depth)));
     const assignment=assignments.get(enemy.id);
+    const reconScout=recon?.attackerTeam==='enemy'&&enemy.id===recon.scoutId;
+    const reconEscort=recon?.attackerTeam==='enemy'&&!reconScout?squad.find(p=>p.id===recon.scoutId&&p.alive):null;
+    const reconContactPlane=recon?.attackerTeam==='player'?opponents.find(p=>p.id===recon.scoutId):null;
+    const reconTarget=reconScout?reconGoal(enemy):null;
+    const reconIntercept=reconContactPlane?(()=>{
+      const p=reconContactPlane,s=getPlaneStats(p),d=(s.minSpeed+s.maxSpeed)*.7;
+      return {x:p.x+Math.cos(p.angle)*d,y:p.y+Math.sin(p.angle)*d};
+    })():null;
+    const reconStation=reconEscort?(()=>{
+      const p=reconEscort,s=getPlaneStats(p),d=(s.minSpeed+s.maxSpeed)*.25;
+      const side=squad.filter(q=>q.id!==p.id).findIndex(q=>q.id===enemy.id)%2?1:-1;
+      return {x:p.x+Math.cos(p.angle)*d-Math.sin(p.angle)*side*160,
+        y:p.y+Math.sin(p.angle)*d+Math.cos(p.angle)*side*160};
+    })():null;
     const fighter=advanced&&!assignment&&base.renderClass!=='bomber';
     const halfway=ace&&depth===0?opponents.map((p,i)=>{
       const end=forecasts[1][i];
@@ -117,6 +152,14 @@ function planEnemyTurnsTeam() {
       const g=assignment.site;
       const turn=normalizeAngle(Math.atan2(g.y-enemy.y,g.x-enemy.x)-enemy.angle)/base.maxTurnAngle;
       if(Math.abs(turn)<1)turns.push(turn);
+    }
+    const reconAim=reconTarget||reconStation||reconIntercept;
+    if(reconAim&&base.maxTurnAngle>0){
+      const turn=normalizeAngle(Math.atan2(reconAim.y-enemy.y,reconAim.x-enemy.x)-enemy.angle)/base.maxTurnAngle;
+      if(Math.abs(turn)<=1)turns.push(turn);
+      if(reconScout&&!reconReturning)for(const delta of [-.2,.2]){
+        if(Math.abs(delta/base.maxTurnAngle)<=1)turns.push(delta/base.maxTurnAngle);
+      }
     }
     const responseWeapons=opponents.map(p=>Weapons.effective(getPlaneStats({...p,activeAbilityId:null}),p.team,null));
     const options=[];
@@ -199,6 +242,16 @@ function planEnemyTurnsTeam() {
           if(fireMask)score+=ace?65:45;
         }
         score+=targetScore+TacticalAI.abilityScore(ability,enemy,{shot,threat});
+        if(reconTarget){
+          const d=dist(plan.endX,plan.endY,reconTarget.x,reconTarget.y);
+          const heading=Math.atan2(reconTarget.y-plan.endY,reconTarget.x-plan.endX);
+          score-=d*2;
+          score-=Math.abs(normalizeAngle(heading-plan.endAngle))*130;
+          if(reconContact(plan,reconTarget,reconReturning?reconTarget.radius:recon.photoRadius)
+            &&(reconReturning||reconStraight(plan,enemy.angle)))score+=2200;
+        }
+        if(reconStation)score-=Math.max(0,dist(plan.endX,plan.endY,reconStation.x,reconStation.y)-100)*.8;
+        if(reconIntercept)score-=dist(plan.endX,plan.endY,reconIntercept.x,reconIntercept.y)*.9;
         if(assignment){
           const {site:g,loaded}=assignment;
           const ready=loaded&&g.scannedAt!=null;
@@ -362,7 +415,12 @@ function planEnemyTurnsTeam() {
     return combinations.slice(0,remaining).map(group=>({
       plans:group.plans,
       score:group.score,
-      state:{enemies:snapshot.enemies.map((p,i)=>{const choice=group.plans[i], cooldowns={...p.abilityCooldowns};for(const id of Object.keys(cooldowns))cooldowns[id]=Math.max(0,cooldowns[id]-1);const ab=(getPlaneStats({...p,activeAbilityId:null}).abilities||[]).find(a=>a.id===choice.id);if(ab)cooldowns[ab.id]=ab.cooldown;return {...p,x:choice.plan.endX,y:choice.plan.endY,angle:choice.plan.endAngle,activeAbilityId:null,abilityCooldowns:cooldowns};}),
+      state:{enemies:snapshot.enemies.map((p,i)=>{const choice=group.plans[i], cooldowns={...p.abilityCooldowns};for(const id of Object.keys(cooldowns))cooldowns[id]=Math.max(0,cooldowns[id]-1);const ab=(getPlaneStats({...p,activeAbilityId:null}).abilities||[]).find(a=>a.id===choice.id);if(ab)cooldowns[ab.id]=ab.cooldown;
+        let visited=p.reconVisited||[];
+        if(recon&&!reconReturning&&p.id===recon.scoutId&&recon.attackerTeam==='enemy'&&reconStraight(choice.plan,p.angle)){
+          visited=[...visited,...reconSites.filter(g=>!reconPhotos.has(g.id)&&!visited.includes(g.id)&&reconContact(choice.plan,g,recon.photoRadius)).map(g=>g.id)];
+        }
+        return {...p,x:choice.plan.endX,y:choice.plan.endY,angle:choice.plan.endAngle,activeAbilityId:null,abilityCooldowns:cooldowns,reconVisited:visited};}),
         players:snapshot.players.map(p=>{
           const next=forecast(p,0,depth);
           return {...next,x:Math.max(0,Math.min(MAP_WIDTH,next.x)),y:Math.max(0,Math.min(MAP_HEIGHT,next.y))};

@@ -318,3 +318,17 @@ test('IV-1 • failure in either sector ends the operation',()=>{
    assert.equal(run("MissionRules.outcome(state)"),'defeat');
  }
 });
+
+for(const front of ['allied','axis'])test(`IV-2 unlock and startup - ${front}`,()=>{
+ const saved={[starsKey]:JSON.stringify({'atto4-giorno-piu-lungo':2})};
+ const {nodes,context}=startGame(saved),run=code=>vm.runInContext(code,context);
+ nodes.frontSelect.value=front;nodes.frontSelect.onchange();
+ run("CampaignMenu.open();CampaignMenu.launch('17')");
+ assert.equal(run('state.currentMissionData.id'),'atto4-occhio-del-cielo');
+ assert.equal(run('state.currentMissionData.front'),front);
+ assert.equal(run('state.reconTrueIds.length'),2);
+ assert.equal(run('state.groundUnits.filter(g=>g.unitType===\'recon_site\'&&!g.photographed).length'),4);
+ assert.equal(run('MissionRules.outcome(state)'),null);
+ assert.equal(run('state.planes.find(p=>p.id===state.currentObjective.scoutId).team'),front==='allied'?'player':'enemy');
+ assert.equal(run('CampaignMenu.hasNext(17)'),false);
+});

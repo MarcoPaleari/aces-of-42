@@ -6,6 +6,8 @@ const TurnSimulation = (() => {
       worldStep, missileStep, bombStep, combatStep, afterStep = () => {}} = deps;
     for (let s = fromStep + 1; s <= Math.min(steps, toStep); s++) {
       const t = s / steps;
+        const scout=state.currentObjective?.type==='recon'?state.planes.find(p=>p.id===state.currentObjective.scoutId):null;
+        const scoutPrevious=scout?{x:scout.x,y:scout.y}:null;
         state.planes.forEach(p => {
           if (!p.alive || !p.plan) return;
           const terrainT = p.plan.terrainHit?.t ?? null;
@@ -48,6 +50,7 @@ const TurnSimulation = (() => {
           }
         });
 
+        if(scout)Recon.step(state,scoutPrevious,emit);
         worldStep(duration / steps, 1 / steps);
         missileStep(duration / steps);
         bombStep();

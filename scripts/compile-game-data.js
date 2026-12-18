@@ -33,8 +33,8 @@ for(const m of missions){
       ids.add(unit.id);
     }
   }
-  if(!['eliminate_all','protect_ground','destroy_ground','assassinate_boss','protect_targets','engage_air','raid','pursuit','convoy','escape','survive','crossing','overlord','battery_hunt'].includes(m.objective.type))throw Error(`Obiettivo sconosciuto: ${m.objective.type}`);
-  if(!['eliminate_all','engage_air','pursuit','escape','survive','crossing','overlord','battery_hunt'].includes(m.objective.type)&&!ids.has(m.objective.targetId))throw Error(`Bersaglio inesistente: ${m.objective.targetId}`);
+  if(!['eliminate_all','protect_ground','destroy_ground','assassinate_boss','protect_targets','engage_air','raid','pursuit','convoy','escape','survive','crossing','overlord','battery_hunt','recon'].includes(m.objective.type))throw Error(`Obiettivo sconosciuto: ${m.objective.type}`);
+  if(!['eliminate_all','engage_air','pursuit','escape','survive','crossing','overlord','battery_hunt','recon'].includes(m.objective.type)&&!ids.has(m.objective.targetId))throw Error(`Bersaglio inesistente: ${m.objective.targetId}`);
   if(m.objective.lossLimit!==undefined&&(!Number.isInteger(m.objective.lossLimit)||m.objective.lossLimit<1||m.objective.type!=='eliminate_all'))throw Error('Soglia di ritirata non valida: '+m.title);
   if(m.objective.type==='engage_air'&&(!Number.isInteger(m.objective.minTurns)||m.objective.minTurns<1))throw Error(`Turni di ingaggio non validi: ${m.title}`);
   const enemies=[...m.enemyFleet,...(m.reinforcements||[]).filter(w=>w.team==='enemy').flatMap(w=>w.fleet)];
@@ -44,6 +44,10 @@ for(const m of missions){
   if(zone&&(!(zone.x>=0&&zone.x<=mapWidth&&zone.y>=0&&zone.y<=mapHeight&&zone.radius>0)||
     (m.objective.type==='crossing'&&(!Number.isInteger(m.objective.strikeTurn)||m.objective.strikeTurn<1||m.objective.strikeTurn>=m.objective.limitTurn))))
     throw Error('Zona o scadenza non valida: '+m.title);
+  if(m.objective.type==='recon'){
+    const {attackerTeam,scoutId,siteIds,exit,photoRadius,limitTurn}=m.objective;
+    if(!['player','enemy'].includes(attackerTeam)||!m[attackerTeam+'Fleet'].some(p=>p.id===scoutId)||!Array.isArray(siteIds)||siteIds.length<2||new Set(siteIds).size!==siteIds.length||siteIds.some(id=>!m.groundUnits?.some(g=>g.id===id&&g.unitType==='recon_site'&&g.team!==attackerTeam))||!exit||!(exit.x>=0&&exit.x<=mapWidth&&exit.y>=0&&exit.y<=mapHeight&&exit.radius>0)||!(Number.isFinite(photoRadius)&&photoRadius>0)||!Number.isInteger(limitTurn)||limitTurn<1)throw Error('Ricognizione non valida: '+m.title);
+  }
   if(m.objective.type==='overlord'){
     const {airlift:a,shipIds,requiredShips,requiredGliders,limitTurn}=m.objective;
     if(!a?.lanes?.length||!shipIds?.length||new Set(shipIds).size!==shipIds.length||
@@ -94,7 +98,8 @@ for(const m of missions){
   if(m.axisBriefing&&(!m.axisBriefing.label||!Array.isArray(m.axisBriefing.stars)))throw Error(`Fronte Asse non valido: ${m.title}`);
   if(m.objective.type==='protect_targets'&&(!Array.isArray(m.objective.requiredIds)||!m.objective.requiredIds.length||m.objective.requiredIds.some(id=>!enemies.some(p=>p.id===id))))throw Error(`Bersagli richiesti non validi: ${m.title}`);
   if(m.objective.type==='protect_targets'&&!(m.groundUnits||[]).some(g=>g.id===m.objective.targetId&&g.team==='player'))throw Error(`Struttura protetta non valida: ${m.title}`);
-  if((m.stars||[]).length>2||(m.stars||[]).some(s=>!['escaped','max_turn','max_losses','structure_health','structures_alive','structures_destroyed'].includes(s.type)||
+  if((m.stars||[]).length>2||(m.stars||[]).some(s=>!['escaped','max_turn','max_losses','structure_health','structures_alive','structures_destroyed','recon_photos'].includes(s.type)||
+    (s.type==='recon_photos'&&(m.objective.type!=='recon'||!Number.isInteger(s.min)||s.min<1||s.min>2))||
     (s.type==='escaped'&&(m.objective.type!=='escape'||!Number.isInteger(s.min)||s.min<1||s.min>m.objective.bomberIds.length))||
     (['structures_alive','structures_destroyed'].includes(s.type)&&(!Array.isArray(s.ids)||!s.ids.length||s.ids.some(id=>!m.groundUnits?.some(g=>g.id===id))))||(s.type==='max_turn'&&(!Number.isInteger(s.max)||s.max<1))||(s.type==='max_losses'&&(!Number.isInteger(s.max)||s.max<0))||(s.type==='structure_health'&&(!(m.groundUnits||[]).some(g=>g.id===s.targetId)||!Number.isFinite(s.minPercent)||s.minPercent<0||s.minPercent>100))))throw Error(`Condizioni stelle non valide: ${m.title}`);
   if(m.missileSystem){const c=m.missileSystem;for(const k of ['speed','maxLifetime','maxDistance','damage','hitRadius','launchRange'])if(!Number.isFinite(c[k])||c[k]<=0)throw Error(`Parametro missile non valido: ${k}`);if(!Number.isFinite(c.maxTurnRate)||c.maxTurnRate<0||!Number.isFinite(c.launchHalfAngle)||c.launchHalfAngle<0||c.launchHalfAngle>Math.PI||!['self_destruct','straight'].includes(c.lostTarget)||!['continue','self_destruct','straight'].includes(c.unreachable||'continue'))throw Error('Comportamento missile non valido');for(const [id,count] of Object.entries(m.missileLoadout||{}))if(!allPlanes.some(p=>p.id===id)||!Number.isInteger(count)||count<0)throw Error(`Dotazione missili non valida: ${id}`);}

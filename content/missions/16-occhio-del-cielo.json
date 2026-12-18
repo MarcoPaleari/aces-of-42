@@ -1,0 +1,256 @@
+{
+  "id": "atto4-occhio-del-cielo",
+  "title": "IV-2. L’occhio del cielo",
+  "sectorTag": "ATTO IV • AGOSTO 1944 • FRANCIA",
+  "aircraftSet": "painted",
+  "biome": "ocean",
+  "visualTheme": "painted",
+  "history": "Francia, agosto 1944. Durante l’avanzata alleata, le unità di ricognizione della RAF fotografano i movimenti delle forze tedesche. I Mosquito del 140 Squadron svolgono ricognizioni fotografiche diurne e notturne.",
+  "story": "Il laboratorio ha lasciato sul tavolo quattro cerchi a matita. Solo due contengono ciò che il comando cerca. Il Mosquito è pronto, con le macchine fotografiche al posto delle armi. «Una buona fotografia ci basta per tornare. Con due sapremo molto di più.»",
+  "objective": {
+    "type": "recon",
+    "attackerTeam": "player",
+    "scoutId": "p1",
+    "siteIds": [
+      "A",
+      "B",
+      "C",
+      "D"
+    ],
+    "exit": {
+      "x": 200,
+      "y": 1200,
+      "radius": 290,
+      "label": "RIENTRO"
+    },
+    "limitTurn": 18,
+    "photoRadius": 180,
+    "label": "Fotografa almeno un sito autentico e riporta il Mosquito al segnale di rientro."
+  },
+  "tacticalTip": "Il Mosquito fotografa durante un passaggio rettilineo vicino a un sito. Dopo una foto valida puoi rientrare o cercare il secondo sito per la stella. La scorta può proteggere il ricognitore.",
+  "axisBriefing": {
+    "label": "Impedisci al Mosquito di rientrare con almeno una fotografia valida.",
+    "story": "La vedetta ha segnalato un bimotore in avvicinamento. Sul tavolo della sala operativa restano quattro punti segnati a matita. «Se torna con la pellicola, domani sapranno dove siamo.»",
+    "tacticalTip": "Il Mosquito da ricognizione è disarmato. Tieni d’occhio il bimotore e il segnale di rientro.",
+    "stars": [
+      {
+        "type": "max_losses",
+        "max": 2,
+        "label": "Al massimo due perdite"
+      },
+      {
+        "type": "max_turn",
+        "max": 12,
+        "label": "Ferma la ricognizione entro il turno 12"
+      }
+    ],
+    "radio": [
+      {
+        "turn": 4,
+        "call": "VEDETTA",
+        "text": "Bimotore in vista. Chiediamo conferma alla vostra formazione."
+      }
+    ]
+  },
+  "stars": [
+    {
+      "type": "recon_photos",
+      "min": 2,
+      "label": "Riporta le fotografie di entrambi i siti autentici"
+    },
+    {
+      "type": "max_losses",
+      "max": 2,
+      "label": "Al massimo due perdite"
+    }
+  ],
+  "playerFleet": [
+    {
+      "id": "p1",
+      "name": "Mosquito ricognitore",
+      "planeClass": "mosquitopr",
+      "dx": -1450,
+      "dy": 0,
+      "angle": 0
+    },
+    {
+      "id": "p2",
+      "name": "Spitfire 1",
+      "planeClass": "spitfire",
+      "dx": -1300,
+      "dy": -400,
+      "angle": 0
+    },
+    {
+      "id": "p3",
+      "name": "Spitfire 2",
+      "planeClass": "spitfire",
+      "dx": -1300,
+      "dy": 400,
+      "angle": 0
+    }
+  ],
+  "enemyFleet": [
+    {
+      "id": "e1",
+      "name": "Fw 190 1",
+      "planeClass": "fw190",
+      "dx": -50,
+      "dy": -700,
+      "angle": 0
+    },
+    {
+      "id": "e2",
+      "name": "Bf 109 2",
+      "planeClass": "bf109",
+      "dx": 80,
+      "dy": -250,
+      "angle": 0
+    },
+    {
+      "id": "e3",
+      "name": "Fw 190 3",
+      "planeClass": "fw190",
+      "dx": 80,
+      "dy": 250,
+      "angle": 0
+    },
+    {
+      "id": "e4",
+      "name": "Bf 109 4",
+      "planeClass": "bf109",
+      "dx": -50,
+      "dy": 700,
+      "angle": 0
+    }
+  ],
+  "groundUnits": [
+    {
+      "id": "A",
+      "name": "Sito A",
+      "structure": "airfield",
+      "unitType": "recon_site",
+      "team": "enemy",
+      "x": 1450,
+      "y": 440,
+      "hp": 100
+    },
+    {
+      "id": "B",
+      "name": "Sito B",
+      "structure": "airfield",
+      "unitType": "recon_site",
+      "team": "enemy",
+      "x": 1050,
+      "y": 900,
+      "hp": 100
+    },
+    {
+      "id": "C",
+      "name": "Sito C",
+      "structure": "airfield",
+      "unitType": "recon_site",
+      "team": "enemy",
+      "x": 1450,
+      "y": 1500,
+      "hp": 100
+    },
+    {
+      "id": "D",
+      "name": "Sito D",
+      "structure": "airfield",
+      "unitType": "recon_site",
+      "team": "enemy",
+      "x": 1050,
+      "y": 1970,
+      "hp": 100
+    }
+  ],
+  "terrainLayout": {
+    "type": "coast_left",
+    "coastX": 1850,
+    "landName": "Francia",
+    "dawnStart": 0.8,
+    "dawnTurns": 10
+  },
+  "islands": [],
+  "windStreams": [],
+  "reinforcements": [
+    {
+      "turn": 6,
+      "team": "enemy",
+      "edge": "east",
+      "x": 3600,
+      "y": 1200,
+      "fleet": [
+        {
+          "id": "e5",
+          "name": "Fw 190 5",
+          "planeClass": "fw190",
+          "dx": 0,
+          "dy": -230,
+          "angle": 3.141592653589793
+        },
+        {
+          "id": "e6",
+          "name": "Bf 109 6",
+          "planeClass": "bf109",
+          "dx": 0,
+          "dy": 230,
+          "angle": 3.141592653589793
+        }
+      ]
+    },
+    {
+      "turn": 7,
+      "team": "player",
+      "edge": "west",
+      "x": 0,
+      "y": 1200,
+      "fleet": [
+        {
+          "id": "p4",
+          "name": "Spitfire 3",
+          "planeClass": "spitfire",
+          "dx": 0,
+          "dy": 0,
+          "angle": 0
+        }
+      ]
+    }
+  ],
+  "gridRotation": 15,
+  "aircraftStyle": "chart",
+  "mapSize": {
+    "width": 3600,
+    "height": 2400
+  },
+  "abilityLimits": {
+    "spitfire": [
+      "tight_turn",
+      "turbo"
+    ],
+    "mosquitopr": [
+      "turbo"
+    ]
+  },
+  "enemyAbilityLimits": {
+    "bf109": [
+      "overdrive",
+      "turbo"
+    ],
+    "fw190": [
+      "overdrive",
+      "immelmann"
+    ]
+  },
+  "radio": [
+    {
+      "turn": 4,
+      "call": "RICOGNITORE",
+      "text": "La luce è buona. Tenetevi pronti, sto cercando il primo punto."
+    }
+  ],
+  "groupRadio": true,
+  "showWaves": true
+}

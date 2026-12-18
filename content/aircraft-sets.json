@@ -76,6 +76,11 @@
           "radius": 7
         }
       ]
+    },
+    "mosquitopr": {
+      "src": "content/grafica/malta/mosquito.webp",
+      "width": 110,
+      "height": 110
     }
   }
 }

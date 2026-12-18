@@ -1,6 +1,6 @@
 # Campagna di Aces of ’42
 
-Il piano comprende **20 missioni in quattro atti**, cinque per atto. Sono giocabili le prime sedici su entrambi i fronti. La Scuola di volo è separata. I cinque scenari «Prova» appartengono al laboratorio.
+Il piano comprende **20 missioni in quattro atti**, cinque per atto. Sono giocabili le prime diciassette su entrambi i fronti. La Scuola di volo è separata. I cinque scenari «Prova» appartengono al laboratorio.
 
 ## Atti e obiettivi attuali
 
@@ -31,8 +31,9 @@ Il piano comprende **20 missioni in quattro atti**, cinque per atto. Sono giocab
 | IV · La strada di casa (1944–45) | Alleati | Asse |
 |---|---|---|
 | 16. Il giorno più lungo | Far atterrare tre dei cinque Horsa e sbarcare almeno due dei quattro mezzi entro T20 | Fermare tre alianti o tre mezzi da sbarco |
+| 17. L’occhio del cielo | Riportare almeno una fotografia valida | Impedire il rientro del ricognitore |
 
-Le [schede di progetto](atti-iii-iv.md) distinguono la prima missione giocabile dalle quattro successive ancora da realizzare.
+Le [schede di progetto](atti-iii-iv.md) distinguono le missioni giocabili da quelle successive ancora da realizzare.
 
 Per II-3 si possono [confrontare la carta A e la planimetria giocabile](../malta.html). La costa, le profondità e la città sono interpretazioni grafiche. La carta occupa le stesse coordinate del mondo di gioco, da (0, 0) a (2560, 1920).
 
@@ -96,3 +97,7 @@ Il contesto di luglio 1943 si basa sul [resoconto RAF della campagna siciliana](
 L’[U.S. Army Center of Military History](https://history.army.mil/portals/143/Images/Publications/catalog/6-2.pdf#page=398) documenta il ripiegamento via mare.
 
 Il [National Museum of the USAF](https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/1519665/fifteenth-air-forcestrategic-bombing-from-italy/) documenta la presenza della Fifteenth Air Force e dei B-24 nelle basi dell’Italia meridionale.
+
+### IV-2 · L’occhio del cielo
+
+La missione di fantasia è ambientata in Francia nell’agosto 1944. La [storia operativa della RAF](https://www.raf.mod.uk/what-we-do/our-history/air-historical-branch/second-world-war-campaign-narratives/liberation-of-north-west-europe-vol-iv-the-breakout-and-advance-to-the-lower-rhine-12-jun-30-sep-1944/#page=133) documenta l’attività fotografica dei Mosquito del 140 Squadron sulla Senna. La verifica del bilanciamento resta da svolgere.
