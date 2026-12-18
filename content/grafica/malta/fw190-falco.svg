@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+  <defs>
+    <linearGradient id="wing" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#131e25"/><stop offset=".32" stop-color="#39484e"/><stop offset=".66" stop-color="#2c383e"/><stop offset="1" stop-color="#131c23"/></linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#131e25"/><stop offset=".3" stop-color="#39484e"/><stop offset=".5" stop-color="#657276"/><stop offset=".72" stop-color="#2c383e"/><stop offset="1" stop-color="#131c23"/></linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b3ceca"/><stop offset=".4" stop-color="#638783"/><stop offset="1" stop-color="#283f40"/></linearGradient>
+    <linearGradient id="cowling" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#771623"/><stop offset=".45" stop-color="#ff5e40"/><stop offset="1" stop-color="#710f1a"/></linearGradient>
+    <g id="cross"><path d="M-3.8-11h7.6v7.2H11v7.6H3.8V11h-7.6V3.8H-11v-7.6h7.2Z" fill="#e6e8df"/><path d="M-2.2-11h4.4v8.8H11v4.4H2.2V11h-4.4V2.2H-11v-4.4h8.8Z" fill="#303b39"/></g>
+  <linearGradient id="scarlet" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#771623"/><stop offset=".3" stop-color="#d32e2e"/><stop offset=".5" stop-color="#ff5e40"/><stop offset=".72" stop-color="#b31924"/><stop offset="1" stop-color="#710f1a"/></linearGradient>
+    <clipPath id="wingEdge"><path d="M91 110 106 86 119 28 Q121 21 128 20 L141 23 Q145 24 146 30 L151 89 161 105 161 135 151 151 146 210 Q145 216 141 217 L128 220 Q121 219 119 212 L106 154 91 130Z" fill="url(#wing)" stroke="#303b39" stroke-width="1.5"/></clipPath>
+  </defs>
+  <!-- Broad, tapered wings and tailplane -->
+  <path d="M91 110 106 86 119 28 Q121 21 128 20 L141 23 Q145 24 146 30 L151 89 161 105 161 135 151 151 146 210 Q145 216 141 217 L128 220 Q121 219 119 212 L106 154 91 130Z" fill="url(#wing)" stroke="#303b39" stroke-width="1.5"/>
+  <path d="M113 61 119 35 133 25 139 27 140 57 128 74ZM113 179 119 205 133 215 139 213 140 183 128 166Z" fill="#596963" opacity=".12"/>
+  <path d="M107 86 125 71 145 79 150 97 131 103ZM107 154 125 169 145 161 150 143 131 137Z" fill="#929a8b" opacity=".12"/>
+  <g clip-path="url(#wingEdge)">
+    <g id="band"><path d="M96 0H158V65L96 76Z" fill="#d42b29"/><path d="M96 76L158 65V75L96 86Z" fill="#fce9be"/></g>
+    <use href="#band" transform="translate(0 240) scale(1 -1)"/>
+  </g>
+  <path d="M142 32 148 87 M142 208 148 153 M116 51 139 54 M116 189 139 186" fill="none" stroke="#34423e" stroke-width="1" opacity=".65"/>
+  <path d="M119 34 Q122 25 129 25 M119 206 Q122 215 129 215" fill="none" stroke="#c2c7b5" stroke-width="1.2" opacity=".6"/>
+  <path d="M46 115 56 93 Q58 89 62 90 L77 96 87 111 98 114 98 126 87 129 77 144 62 150 Q58 151 56 147 L46 125Z" fill="url(#scarlet)" stroke="#303b39" stroke-width="1.4"/>
+  <path d="M58 96 75 101 M58 144 75 139" stroke="#c1c7b7" opacity=".55"/>
+  <!-- Fuselage and radial cowling; the propeller is drawn by the game -->
+  <path d="M38 116 Q48 113 68 113 L96 109 Q117 106 142 108 L170 109 Q186 110 193 114 L197 120 193 126 Q186 130 170 131 L142 132 Q117 134 96 131 L68 127 Q48 127 38 124 Q34 120 38 116Z" fill="url(#body)" stroke="#303b39" stroke-width="1.5"/>
+  <path d="M48 116 Q74 115 100 112 M48 124 Q73 125 100 128" fill="none" stroke="#c6ccbb" opacity=".45"/>
+  <path d="M75 112 83 111 83 129 75 128Z" fill="#fff2ce" opacity=".88"/>
+  <path d="M167 109 Q180 107 190 109 Q201 110 205 114 Q208 120 205 126 Q201 130 190 131 Q180 133 167 131 Q170 120 167 109Z" fill="url(#cowling)" stroke="#303b39" stroke-width="1.5"/>
+  <path d="M190 109 Q195 120 190 131 L197 129 Q201 120 197 111Z" fill="#fff2ce" opacity=".9"/>
+  <path d="M173 111 Q178 120 173 129 M185 110 Q190 120 185 130" fill="none" stroke="#374440" opacity=".55"/>
+  <ellipse cx="207" cy="120" rx="3" ry="5" fill="#303a39"/>
+  <path d="M123 109 Q130 106 141 108 Q148 110 150 115 L150 125 Q148 130 141 132 Q130 134 123 131 Q119 127 119 120 Q119 113 123 109Z" fill="url(#glass)" stroke="#354341" stroke-width="1.3"/>
+  <path d="M128 109 Q125 120 128 131 M141 109 Q138 120 141 131 M120 120 H149" fill="none" stroke="#b6c6ba" stroke-width=".9" opacity=".8"/>
+  <path d="M97 110 97 130 M106 109 106 131" stroke="#44514c" opacity=".6"/>
+  <use href="#cross" x="132" y="51"/><use href="#cross" x="132" y="189"/>
+  <path fill="#fff0ca" d="M88 111L105 116L111 114L115 118L109 118L106 121L113 125L104 124L88 129L97 121L92 120L97 118Z"/>
+</svg>

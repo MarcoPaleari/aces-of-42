@@ -261,3 +261,23 @@ test('III-3 • live planner assigns a bomber screen or two interception pairs o
  run("sections=null;initGame('13','allied')");
  assert.equal(run('sections'),null);
 });
+
+test('Falco Rosso • only the named reinforcement wears the livery on either front and in replay',()=>{
+ const {context}=startGame(),run=code=>vm.runInContext(code,context);
+ for(const [key,turn,model] of [[5,5,'bf109'],[10,9,'bf109'],[15,10,'fw190']]){
+   for(const front of ['allied','axis']){
+     run("initGame('"+key+"','"+front+"');state.turn="+(turn-1)+";deployReinforcements()");
+     assert.equal(run("state.planes.some(p=>p.livery)"),false);
+     run('state.turn++;deployReinforcements()');
+     const aces=run('TurnReplay.capture(state).planes.filter(p=>p.livery)');
+     assert.equal(aces.length,1);
+     const [ace]=aces;
+     assert.equal(ace.name,'Falco Rosso');
+     assert.equal(ace.planeClass,model);
+     assert.equal(ace.team,front==='axis'?'player':'enemy');
+     assert.equal(ace.isBoss,false);
+     assert.equal(context.miniatureFor(ace).src,'content/grafica/malta/'+model+'-falco.svg');
+     assert.ok(run("state.planes.filter(p=>!p.livery).every(p=>!miniatureFor(p)?.src.includes('-falco'))"));
+   }
+ }
+});

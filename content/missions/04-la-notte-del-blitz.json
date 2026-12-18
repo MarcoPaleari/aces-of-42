@@ -374,11 +374,16 @@
         },
         {
           "id": "e2",
-          "name": "Scorta 2",
+          "name": "Falco Rosso",
           "planeClass": "bf109",
           "dx": 0,
           "dy": -70,
-          "angle": 3.141592653589793
+          "angle": 3.141592653589793,
+          "livery": {
+            "src": "content/grafica/malta/bf109-falco.svg",
+            "width": 101,
+            "height": 101
+          }
         }
       ]
     },
@@ -416,6 +421,11 @@
       "turn": 3,
       "call": "DIFESA DI LONDRA",
       "text": "Qui Londra. Dalle stazioni della metropolitana non si sente la sirena. Avvisateci quando sarà finita."
+    },
+    {
+      "turn": 5,
+      "call": "SCORTA",
+      "text": "Fra gli Junkers, un caccia con le punte delle ali rosse. È il Falco. Occhio alla coda!"
     }
   ],
   "axisBriefing": {
@@ -426,6 +436,11 @@
         "turn": 3,
         "call": "CAPO FORMAZIONE",
         "text": "Qui capofila. Per qualche secondo la frequenza è rimasta muta. Adesso vi ricevo."
+      },
+      {
+        "turn": 5,
+        "call": "FALCO ROSSO",
+        "text": "Qui Falco Rosso. Ho la seconda ondata in vista. Mi metto in coda agli Junkers."
       }
     ],
     "objective": {

@@ -33,6 +33,13 @@
         "max": 12,
         "label": "Concludi entro il turno 12"
       }
+    ],
+    "radio": [
+      {
+        "turn": 9,
+        "call": "FALCO ROSSO",
+        "text": "Qui Falco Rosso. Vedo il porto tra le nuvole. Copro io la picchiata dello Junkers."
+      }
     ]
   },
   "stars": [
@@ -246,11 +253,16 @@
         },
         {
           "id": "e5",
-          "name": "Scorta",
+          "name": "Falco Rosso",
           "planeClass": "bf109",
           "dx": 0,
           "dy": 100,
-          "angle": 3.141592653589793
+          "angle": 3.141592653589793,
+          "livery": {
+            "src": "content/grafica/malta/bf109-falco.svg",
+            "width": 101,
+            "height": 101
+          }
         }
       ]
     },
@@ -318,6 +330,13 @@
       "text": "Il Mosquito può usare la spinta per intercettare o allontanarsi rapidamente.",
       "planeClass": "mosquito",
       "side": "player"
+    }
+  ],
+  "radio": [
+    {
+      "turn": 9,
+      "call": "SCORTA",
+      "text": "Lo riconosco, quelle fasce chiare sulle ali rosse… Il Falco è tornato. Tenete d’occhio il porto!"
     }
   ]
 }

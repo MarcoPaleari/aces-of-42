@@ -23,6 +23,8 @@ export function compileVisualImages(structures,missions,aircraft){
     if(plane.image!==undefined){if(!plane.image||typeof plane.image!=='object'||Array.isArray(plane.image))throw Error(`Immagine aereo non valida: ${name}`);extra.push({image:plane.image});}
   }
   for(const mission of missions){
+    const units=[...mission.playerFleet||[],...mission.enemyFleet||[],...(mission.reinforcements||[]).flatMap(w=>w.fleet)];
+    for(const pilot of units)if(pilot.livery!=null)extra.push({image:pilot.livery});
     if(mission.aircraftImages!==undefined){
       const images=mission.aircraftImages;
       if(!images||typeof images!=='object'||Array.isArray(images))throw Error(`Immagini aerei missione non valide: ${mission.title}`);

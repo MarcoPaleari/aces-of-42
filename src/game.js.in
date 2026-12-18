@@ -526,7 +526,7 @@
       };
     }
 
-    function createPlane(id, name, team, planeClass, x, y, angle, isBoss = false) {
+    function createPlane(id, name, team, planeClass, x, y, angle, isBoss = false, livery = null) {
       const baseCls = PLANE_CLASSES[planeClass] || PLANE_CLASSES.spitfire;
       const stats = baseCls;
       const bossMult = isBoss ? 1.45 : 1.0;
@@ -535,6 +535,7 @@
         name,
         team,
         planeClass: baseCls.key,
+        livery,
         isBoss,
         x,
         y,
@@ -635,10 +636,10 @@
       const cy = MAP_HEIGHT * 0.5;
 
       state.planes = [
-        ...missionData.playerFleet.map(p => createPlane(p.id, p.name, 'player', p.planeClass, cx + p.dx, cy + p.dy, p.angle, !!p.isBoss)),
+        ...missionData.playerFleet.map(p => createPlane(p.id, p.name, 'player', p.planeClass, cx + p.dx, cy + p.dy, p.angle, !!p.isBoss,p.livery)),
         ...missionData.enemyFleet.map(e => {
           state.seenEnemyClasses.add(e.planeClass);
-          return createPlane(e.id, e.name, 'enemy', e.planeClass, cx + e.dx, cy + e.dy, e.angle, !!e.isBoss);
+          return createPlane(e.id, e.name, 'enemy', e.planeClass, cx + e.dx, cy + e.dy, e.angle, !!e.isBoss,e.livery);
         })
       ];
 
@@ -984,7 +985,7 @@
         for(const p of wave.fleet) {
           if(wave.team==='enemy')state.seenEnemyClasses.add(p.planeClass);
           const point=Reinforcements.entry(wave,p,MAP_WIDTH,MAP_HEIGHT);
-          state.planes.push(createPlane(p.id,p.name || p.id,wave.team,p.planeClass,point.x,point.y,p.angle,!!p.isBoss));
+          state.planes.push(createPlane(p.id,p.name || p.id,wave.team,p.planeClass,point.x,point.y,p.angle,!!p.isBoss,p.livery));
         }
       }
       if(due.length){
@@ -1979,7 +1980,7 @@
     }
 
     function miniatureFor(plane) {
-      return state.currentMissionData?.aircraftImages?.[plane.planeClass];
+      return plane.livery ?? state.currentMissionData?.aircraftImages?.[plane.planeClass];
     }
     function miniatureScale() {
       const zoom=state.camera.zoom;

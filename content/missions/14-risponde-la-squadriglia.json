@@ -56,8 +56,8 @@
       },
       {
         "turn": 10,
-        "call": "POSTO COSTIERO",
-        "text": "Navi alleate in risalita verso il corridoio sud. Attenzione al fuoco contraereo sui fianchi."
+        "call": "FALCO ROSSO",
+        "text": "Qui Falco Rosso. Prendo il quadrimotore di coda. State fuori dal tiro delle navi."
       }
     ]
   },
@@ -340,11 +340,16 @@
         },
         {
           "id": "a1",
-          "name": "Bf 109 · 9",
-          "planeClass": "bf109",
+          "name": "Falco Rosso",
+          "planeClass": "fw190",
           "dx": 0,
           "dy": 0,
-          "angle": 3.141592653589793
+          "angle": 3.141592653589793,
+          "livery": {
+            "src": "content/grafica/malta/fw190-falco.svg",
+            "width": 89,
+            "height": 89
+          }
         },
         {
           "id": "a2",
@@ -387,6 +392,11 @@
       "evade",
       "turbo",
       "looping"
+    ],
+    "fw190": [
+      "overdrive",
+      "turbo",
+      "immelmann"
     ]
   },
   "mapSize": {
@@ -408,8 +418,8 @@
     },
     {
       "turn": 10,
-      "call": "MARINA",
-      "text": "Cacciatorpediniere in rotta verso i lati del corridoio sud. Portate i bombardieri sotto la nostra copertura."
+      "call": "SCORTA",
+      "text": "È il Falco, stavolta su un Focke-Wulf! Liberator, stringetevi. Le navi vi coprono sui fianchi."
     },
     {
       "turn": 15,
