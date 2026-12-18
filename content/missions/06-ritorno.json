@@ -4,10 +4,10 @@
   "sectorTag": "ATTO II • 1942 • MEDITERRANEO",
   "aircraftSet": "painted",
   "biome": "ocean",
-  "story": "Inseguiti sul mare, scegli se attraversare l’isola o aggirarla. Porta almeno un velivolo all’uscita a ovest.",
+  "story": "Inseguiti sul mare, scegli se attraversare l’isola o aggirarla. All’uscita ovest ogni aereo è al sicuro. Copri la ritirata fino al passaggio dell’ultimo superstite.",
   "objective": {
     "type": "pursuit",
-    "label": "Porta almeno un velivolo all’uscita a ovest",
+    "label": "Porta tutti i superstiti della formazione in fuga all’uscita ovest.",
     "runnerTeam": "player",
     "runnerIds": [
       "p1",
@@ -29,10 +29,12 @@
       "x": 170,
       "y": 1280,
       "radius": 90
-    }
+    },
+    "extractSurvivors": true,
+    "finishOnSuccess": true
   },
   "axisBriefing": {
-    "label": "Abbatti tutti i velivoli prima che raggiungano l’uscita",
+    "label": "Ferma tutti i fuggitivi prima che raggiungano l’uscita ovest.",
     "story": "Intercetta la formazione in fuga. I caccia a sud possono tagliare le rotte intorno all’isola.",
     "stars": [
       {

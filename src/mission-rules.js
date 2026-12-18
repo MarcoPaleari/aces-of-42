@@ -35,10 +35,12 @@ var MissionRules = (() => {
     if(o.type==='crossing'){
       const closed=ground.filter(g=>o.targetIds.includes(g.id)&&!g.alive).length;
       if(closed>=o.required){
-        if(!o.exit||planes.some(p=>o.bomberIds.includes(p.id)&&p.escaped))return result(o.attackerTeam);
-        if(!planes.some(p=>p.alive&&p.closedPier&&o.bomberIds.includes(p.id)))return result(other(o.attackerTeam));
-      }else if(s.turn>=o.strikeTurn)return result(other(o.attackerTeam));
-      if(s.turn>=o.limitTurn||!idsAlive(o.bomberIds))return result(other(o.attackerTeam));
+        if(!o.exit)return result(o.attackerTeam);
+        const struck=planes.filter(p=>p.closedPier&&o.bomberIds.includes(p.id));
+        if(!struck.some(p=>p.alive||p.escaped))return result(other(o.attackerTeam));
+        if(struck.some(p=>p.escaped)&&!planes.some(p=>p.team===o.attackerTeam&&p.alive)&&!pending(s,o.attackerTeam))return result(o.attackerTeam);
+      }else if(s.turn>=o.strikeTurn||!idsAlive(o.bomberIds))return result(other(o.attackerTeam));
+      if(s.turn>=o.limitTurn)return result(other(o.attackerTeam));
       return null;
     }
     if(o.type==='raid'){
@@ -49,6 +51,10 @@ var MissionRules = (() => {
       return null;
     }
     if(o.type==='pursuit'){
+      if(o.extractSurvivors&&o.rendezvous){
+        if(idsAlive(o.runnerIds))return null;
+        return result(planes.some(p=>p.escaped&&o.runnerIds.includes(p.id))?o.runnerTeam:other(o.runnerTeam));
+      }
       if(o.requireAll&&o.rendezvous){
         const group=o.runnerIds.map(id=>planes.find(p=>p.id===id&&p.alive));
         if(group.some(p=>!p))return result(other(o.runnerTeam));

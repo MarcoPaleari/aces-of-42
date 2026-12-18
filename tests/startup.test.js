@@ -153,9 +153,11 @@ for(const front of ['allied','axis'])test('Act III sequential unlock, radio and 
        else state.turn=o.limitTurn;
      }else if(o.type==='pursuit'){
        const group=state.planes.filter(p=>o.runnerIds.includes(p.id));
-       if(allied)group.forEach(p=>p.reachedRendezvous=true);else group.forEach(p=>p.alive=false);
+       if(allied)group.forEach(p=>Object.assign(p,{escaped:true,alive:false,reachedRendezvous:true}));else group.forEach(p=>p.alive=false);
      }else if(o.type==='crossing'){
-       if(allied){state.groundUnits.slice(0,2).forEach(g=>g.alive=false);state.planes.find(p=>p.id===o.bomberIds[0]).escaped=true;}
+       if(allied){state.groundUnits.slice(0,2).forEach(g=>g.alive=false);state.planes.find(p=>p.id===o.bomberIds[0]).closedPier=true;
+         for(const p of state.planes)if(p.team===o.attackerTeam)Object.assign(p,{escaped:true,alive:false});
+         state.pendingReinforcements=[];}
        else state.turn=o.limitTurn;
      }else if(o.type==='raid'){
        if(allied)state.planes.filter(p=>o.bomberIds.includes(p.id)).forEach(p=>p.alive=false);

@@ -6,7 +6,7 @@
   "biome": "land",
   "visualTheme": "painted",
   "history": "Nella campagna d’Italia le forze aeree operarono anche da aeroporti avanzati.",
-  "story": "Una ruota affonda nel fango. Mezza squadra corre a liberare il caccia dalla pista, poi il rumore cambia. Tre Ju 88 scendono sui filari. Al centralino arriva una seconda chiamata, dalla parte opposta della valle.",
+  "story": "Una ruota affonda nel fango. Mezza squadra corre a liberare il caccia dalla pista. Dalla torre avvistano tre Ju 88 a nord-ovest. «Altre tracce intermittenti sulla valle. Tenete d’occhio anche gli altri settori. Da sud vi mandiamo altri due caccia.»",
   "objective": {
     "type": "raid",
     "label": "Tieni aperta la pista per 15 turni o ferma tutti i Ju 88.",
@@ -25,8 +25,8 @@
   },
   "axisBriefing": {
     "label": "Rendi inutilizzabile la pista entro il turno 15.",
-    "story": "Il primo gruppo segue la ferrovia, il secondo passa basso sugli agrumeti. Quando la torre si accorgerà dei bimotori a est, i suoi Spitfire saranno già impegnati dall’altra parte.",
-    "tacticalTip": "Tre centri chiudono la pista. I Bf 109 superano gli Hurricane in velocità e gittata. Usa il primo passaggio per attirarli lontano dal secondo gruppo.",
+    "story": "Il primo gruppo segue la ferrovia, il secondo passa basso sugli agrumeti. La pista è difesa da una batteria contraerea. Una pattuglia di caccia e altri intercettori si avvicinano da sud.",
+    "tacticalTip": "Tre centri chiudono la pista. Attenzione alla contraerea e ai caccia da sud. Usa i Bf 109 per proteggere entrambi i gruppi.",
     "stars": [
       {
         "type": "max_turn",
@@ -43,12 +43,12 @@
       {
         "turn": 2,
         "call": "CAPO FORMAZIONE",
-        "text": "Pista fra i filari. Tenete la formazione e cercate gli intercettori."
+        "text": "Contraerea presso la pista. Scorta, controllate il cielo a sud."
       },
       {
         "turn": 4,
         "call": "SECONDO GRUPPO",
-        "text": "Siamo sull’altro lato della valle. Entriamo adesso!"
+        "text": "Siamo a est della valle. Altri intercettori arrivano da sud!"
       }
     ]
   },
@@ -70,33 +70,33 @@
       "id": "p1",
       "name": "Spitfire 1",
       "planeClass": "spitfire",
-      "dx": 100,
-      "dy": -10,
-      "angle": 3.141593
+      "dx": -220,
+      "dy": 630,
+      "angle": -1.570796
     },
     {
       "id": "p2",
       "name": "Spitfire 2",
       "planeClass": "spitfire",
-      "dx": 100,
-      "dy": 190,
-      "angle": 3.141593
+      "dx": -75,
+      "dy": 510,
+      "angle": -1.570796
     },
     {
       "id": "p3",
       "name": "Hurricane 1",
       "planeClass": "hurricane",
-      "dx": 260,
-      "dy": -10,
-      "angle": 0
+      "dx": 75,
+      "dy": 510,
+      "angle": -1.570796
     },
     {
       "id": "p4",
       "name": "Hurricane 2",
       "planeClass": "hurricane",
-      "dx": 260,
-      "dy": 190,
-      "angle": 0
+      "dx": 220,
+      "dy": 630,
+      "angle": -1.570796
     }
   ],
   "enemyFleet": [
@@ -151,6 +151,15 @@
       "y": 1140,
       "runwayAngle": -0.48,
       "hp": 150
+    },
+    {
+      "id": "flak",
+      "name": "Contraerea della pista",
+      "team": "player",
+      "structure": "flak",
+      "x": 1810,
+      "y": 1230,
+      "range": 270
     }
   ],
   "terrainLayout": {
@@ -206,10 +215,10 @@
     {
       "turn": 4,
       "team": "player",
-      "edge": "north",
-      "x": 1630,
-      "y": 0,
-      "message": "Nuovi intercettori entrano da nord!",
+      "edge": "south",
+      "x": 1660,
+      "y": 2280,
+      "message": "Intercettori in arrivo da sud!",
       "fleet": [
         {
           "id": "p5",
@@ -217,7 +226,7 @@
           "planeClass": "spitfire",
           "dx": -130,
           "dy": 0,
-          "angle": 1.57
+          "angle": -1.570796
         },
         {
           "id": "p6",
@@ -225,7 +234,7 @@
           "planeClass": "spitfire",
           "dx": 130,
           "dy": 0,
-          "angle": 1.57
+          "angle": -1.570796
         }
       ]
     }
@@ -249,18 +258,18 @@
       "evade"
     ]
   },
-  "tacticalTip": "I Ju 88 sparano anche in coda. Taglia la loro rotta con gli Spitfire e conserva gli Hurricane per la seconda formazione. La pista regge due bombe se resta intatta.",
+  "tacticalTip": "Arrivi da sud con quattro caccia. Puoi puntare a nord-ovest con tutti o tenere una coppia sopra la pista, sotto la copertura della contraerea.",
   "turnSound": "flyby",
   "radio": [
     {
       "turn": 2,
       "call": "TORRE",
-      "text": "Tre bombardieri in formazione a nord-ovest. Non perdete d’occhio la valle a est."
+      "text": "Tre bombardieri a nord-ovest. Possibili incursioni da altre direzioni. Batteria, pronti al fuoco!"
     },
     {
       "turn": 4,
-      "call": "TORRE",
-      "text": "Secondo gruppo da est! Intercettori, la pista è fra voi e loro."
+      "call": "INTERCETTORI",
+      "text": "Rinforzi in arrivo da sud. Vediamo il secondo gruppo a est!"
     }
   ],
   "mapSize": {

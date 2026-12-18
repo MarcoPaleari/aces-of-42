@@ -10,32 +10,60 @@ for(const name of ['perspective','mission-rules','act2-world','presentation'])
 function start(i,front){
   const m=c.MissionPerspective.apply(campaign[i],front);
   const planes=['player','enemy'].flatMap(team=>m[team+'Fleet'].map(p=>({...p,alive:true,team})));
-  c.state={planes,currentObjective:m.objective,groundUnits:m.groundUnits.map(g=>({...g,alive:true})),
+  c.state={planes,currentObjective:m.objective,groundUnits:m.groundUnits.map(g=>({...g,alive:!g.deployOnReturn})),
     turn:1,pendingReinforcements:m.reinforcements};
   assert.equal(c.MissionRules.outcome(c.state),null);
   return c.state;
 }
 for(const front of ['allied','axis']){
   const alliedWins=front==='allied'?'victory':'defeat',axisWins=front==='axis'?'victory':'defeat';
-  test('III-2 • '+front+' • closing piers alone never wins, only a participant can return',()=>{
+  test('II-2 • '+front+' • wait for the surviving runners, excluding relief',()=>{
+    const s=start(7,front),o=s.currentObjective;
+    const [a,b,d]=s.planes.filter(p=>o.runnerIds.includes(p.id));
+    Object.assign(a,o.rendezvous);
+    c.Act2World.step(1/60,1/60);
+    assert.ok(a.escaped&&!a.alive);
+    assert.equal(c.MissionRules.outcome(s),null);
+    b.alive=false;
+    Object.assign(d,o.rendezvous);
+    c.Act2World.step(1/60,1/60);
+    assert.equal(c.MissionRules.outcome(s),alliedWins);
+  });
+  test('III-2 • '+front+' • all survivors must return including one successful bomber',()=>{
     const s=start(12,front),o=s.currentObjective;
     const [a,b]=s.planes.filter(p=>o.bomberIds.includes(p.id));
     s.turn=o.strikeTurn;
     s.groundUnits[0].alive=false;
     assert.equal(c.MissionRules.outcome(s),axisWins);
+    const boats=s.groundUnits.filter(g=>g.deployOnReturn);
+    c.Act2World.step(1/60,1/60);
+    assert.equal(boats.length,2);
+    assert.ok(boats.every(g=>!g.alive&&g.team===o.attackerTeam&&g.unitType==='flak'));
     s.groundUnits[1].alive=false;
     a.closedPier=true;
     Object.assign(b,o.exit);
     c.Act2World.step(1/60,1/60);
-    assert.ok(!b.escaped);
+    assert.ok(b.escaped&&boats.every(g=>g.alive));
+    a.alive=false;
+    assert.equal(c.MissionRules.outcome(s),axisWins);
+    a.alive=true;
+    boats[0].alive=false;
+    Object.assign(a,o.exit);
+    c.Act2World.step(1/60,1/60);
+    assert.ok(a.escaped&&!boats[0].alive);
     assert.equal(c.MissionRules.outcome(s),null);
     s.turn=o.limitTurn;
     assert.equal(c.MissionRules.outcome(s),axisWins);
-    Object.assign(a,o.exit);
+    s.turn=o.strikeTurn;
+    const escort=s.planes.filter(p=>p.alive&&p.team===o.attackerTeam);
+    escort[0].alive=false;
+    Object.assign(escort[1],o.exit);
     c.Act2World.step(1/60,1/60);
-    assert.ok(a.escaped);
+    assert.equal(c.MissionRules.outcome(s),null);
+    s.pendingReinforcements=[];
+    s.turn=o.limitTurn;
     assert.equal(c.MissionRules.outcome(s),alliedWins);
-    a.escaped=false;s.turn=o.strikeTurn;
+    a.escaped=false;
     assert.equal(c.MissionRules.outcome(s),axisWins);
   });
   test('III-3 • '+front+' • both groups must be stopped',()=>{
@@ -100,16 +128,25 @@ test('III-2 • separated formations and reachable independent piers',()=>{
   assert.equal(m.objective.type,'crossing');
   for(const p of m.playerFleet)for(const e of m.enemyFleet)
     assert.ok(Math.hypot(p.dx-e.dx,p.dy-e.dy)>535);
-  assert.equal(m.groundUnits.length,3);
+  const ports=m.groundUnits.filter(g=>m.objective.targetIds.includes(g.id));
+  assert.equal(ports.length,3);
   assert.ok(m.groundUnits.every(g=>!g.motion));
   const {aircraft}=loadContent();
   const b=aircraft.b25;
-  for(const port of m.groundUnits){
+  for(const port of ports){
     const distances=m.playerFleet.filter(p=>p.planeClass==='b25').map(p=>
       Math.hypot(port.x-1280-p.dx,port.y-960-p.dy));
     const first=Math.min(...distances)-b.bombRadius;
     assert.ok(first>2*b.maxSpeed && first<=m.objective.strikeTurn*b.maxSpeed);
   }
+});
+test('III-3 • southern formation and relief, flak covers the runway',()=>{
+  const m=campaign[13],field=m.groundUnits.find(g=>g.id===m.objective.targetId);
+  const aa=m.groundUnits.find(g=>g.team===field.team&&g.unitType==='flak');
+  assert.ok(Math.hypot(aa.x-field.x,aa.y-field.y)<aa.range);
+  assert.equal(m.playerFleet.length,4);
+  assert.ok(m.playerFleet.every(p=>p.dy>0&&Math.sin(p.angle)<-.99));
+  assert.equal(m.reinforcements.find(w=>w.team==='player').edge,'south');
 });
 test('Act III • formations start at least 1450 units apart',()=>{
   for(const m of campaign.slice(11,16))for(const p of m.playerFleet)for(const e of m.enemyFleet)

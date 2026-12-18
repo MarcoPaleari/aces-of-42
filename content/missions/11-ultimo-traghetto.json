@@ -9,7 +9,7 @@
   "story": "I fari dei camion spariscono uno a uno nelle stive. «Due moli prima dell’alba. Per il ritorno vi mando i Mosquito.» Sul tavolo del controllo un ufficiale sposta due segnalini da sud. Puntano alla via di casa.",
   "objective": {
     "type": "crossing",
-    "label": "Chiudi due moli entro il turno 8. Riporta un B-25 che ne ha chiuso uno al cerchio entro il 14.",
+    "label": "Chiudi due moli entro il turno 11. Entro il 18 riporta al segnale tutti i superstiti, compreso almeno un B-25 che ha colpito.",
     "attackerTeam": "player",
     "targetIds": [
       "nord",
@@ -21,9 +21,9 @@
       "p1",
       "p2"
     ],
-    "limitTurn": 14,
+    "limitTurn": 18,
     "finishOnSuccess": true,
-    "strikeTurn": 8,
+    "strikeTurn": 11,
     "exit": {
       "x": 940,
       "y": 960,
@@ -32,9 +32,9 @@
     }
   },
   "axisBriefing": {
-    "label": "Salva due moli fino a fine turno 8 o impedisci il rientro dei B-25 entro il 14.",
+    "label": "Difendi due moli fino a fine turno 11 o impedisci alla formazione di rientrare al completo entro il 18.",
     "story": "«Messina chiama Calabria. Abbiamo ancora una colonna in attesa sulla spiaggia.» Dal molo centrale si vedono le luci dei traghetti in arrivo. Poi la torre segnala due formazioni sullo Stretto. «Con un solo approdo non faremo in tempo.»",
-    "tacticalTip": "I Bf 109 superano gli Spitfire sul rettilineo. Puoi impegnare la scorta e lasciare ai Bf 110 il blocco del rientro a ovest.",
+    "tacticalTip": "Intercetta i B-25 che hanno colpito prima che raggiungano le vedette contraeree. Se ne passa uno, trattieni la scorta lontano dal segnale.",
     "stars": [
       {
         "type": "structures_alive",
@@ -160,6 +160,32 @@
       "x": 1890,
       "y": 1530,
       "hp": 55
+    },
+    {
+      "id": "aa-n",
+      "name": "Vedetta",
+      "structure": "ship",
+      "unitType": "flak",
+      "team": "player",
+      "x": 990,
+      "y": 750,
+      "hp": 85,
+      "range": 320,
+      "damage": 1.25,
+      "deployOnReturn": true
+    },
+    {
+      "id": "aa-s",
+      "name": "Vedetta",
+      "structure": "ship",
+      "unitType": "flak",
+      "team": "player",
+      "x": 990,
+      "y": 1170,
+      "hp": 85,
+      "range": 320,
+      "damage": 1.25,
+      "deployOnReturn": true
     }
   ],
   "terrainLayout": {
@@ -180,7 +206,7 @@
         1530
       ]
     },
-    "dawnTurns": 7
+    "dawnTurns": 10
   },
   "islands": [],
   "windStreams": [],
@@ -261,7 +287,7 @@
       "turbo"
     ]
   },
-  "tacticalTip": "I Bf 110 in arrivo da sud possono aspettarti sulla via del ritorno. I Mosquito sono più veloci ma fragili. A decidere la missione è il rientro di un B-25 che ha chiuso un molo.",
+  "tacticalTip": "Dopo il secondo centro due vedette copriranno il rientro sullo Stretto. Anche Spitfire e Mosquito devono passare nel cerchio. Chi lo attraversa è al sicuro.",
   "turnSound": "flyby",
   "radio": [
     {

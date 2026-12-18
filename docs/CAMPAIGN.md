@@ -15,7 +15,7 @@ Il piano comprende **20 missioni in quattro atti**, cinque per atto. Sono giocab
 | II · Mediterraneo (1942) | Alleati | Asse |
 |---|---|---|
 | 1. L’isola sotto attacco | Difendere la pista di Malta | Distruggere la pista |
-| 2. Ritorno alla base | Portare almeno un velivolo all’uscita ovest | Fermare tutti i fuggitivi prima dell’uscita |
+| 2. Ritorno alla base | Portare all’uscita ovest tutti i superstiti dei tre fuggitivi | Fermare tutti i fuggitivi prima dell’uscita |
 | 3. La rotta dei rifornimenti | Salvare la petroliera fino all’arrivo o eliminare gli attaccanti | Affondare la petroliera prima dell’arrivo |
 | 4. Nuove insegne | Proteggere lo sbarco | Distruggere la zona di sbarco |
 | 5. Tempesta sul porto | Difendere il porto eliminando i bombardieri | Distruggere il porto |
@@ -23,8 +23,8 @@ Il piano comprende **20 missioni in quattro atti**, cinque per atto. Sono giocab
 | III · Oltre lo Stretto (1943–44) | Alleati | Asse |
 |---|---|---|
 | 11. I cannoni di paglia | Riconoscere e bombardare due batterie con tre P-38 entro T16 | Conservare almeno una batteria o fermare i Lightning armati |
-| 12. La notte dello Stretto | Chiudere due moli entro T8 e riportare un B-25 che ne ha chiuso uno al segnale entro T14 | Salvare due moli o impedire il rientro |
-| 13. Pista di fortuna | Tenere aperta la pista fino a fine T15 o fermare i cinque Ju 88 | Chiudere la pista attaccando su due direttrici |
+| 12. La notte dello Stretto | Chiudere due moli entro T11 e riportare tutti i superstiti alle vedette entro T18, compreso almeno un B-25 che ha colpito | Salvare due moli o impedire il rientro |
+| 13. Pista di fortuna | Con quattro caccia da sud e la contraerea, difendere la pista fino a fine T15 o fermare i cinque Ju 88 | Chiudere la pista attaccando su due direttrici |
 | 14. La gola del diavolo | Infliggere tre perdite e restare in vantaggio a fine turno | Stessa regola. Se le perdite sono pari lo scontro continua |
 | 15. Quattro ombre sul mare | Riportare tre B-24 su quattro a sud entro T21 | Fermarne due o chiudere la rotta fino alla scadenza |
 

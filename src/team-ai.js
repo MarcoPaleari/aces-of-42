@@ -4,7 +4,7 @@ function planEnemyTurnsTeam() {
   const enemies=state.planes.filter(p=>p.alive&&p.team==='enemy');
   const players=state.planes.filter(p=>p.alive&&p.team==='player');
   if(!enemies.length)return;
-  if(!players.length&&!state.currentObjective?.targetId&&!state.currentObjective?.targetIds&&!state.currentObjective?.exit&&state.currentObjective?.type!=='battery_hunt')return;
+  if(!players.length&&!state.currentObjective?.targetId&&!state.currentObjective?.targetIds&&!state.currentObjective?.exit&&!state.currentObjective?.extractSurvivors&&state.currentObjective?.type!=='battery_hunt')return;
   const difficulty=document.getElementById('difficultySelect').value;
   const ace=difficulty==='barone',advanced=ace||difficulty==='asso';
   // Non copiare né leggere ordini, abilità selezionate o bersagli privati del giocatore.
@@ -57,7 +57,8 @@ function planEnemyTurnsTeam() {
     const crossing=objective?.type==='crossing';
     const ports=crossing?state.groundUnits.filter(g=>g.alive&&objective.targetIds.includes(g.id)):[];
     const returning=crossing&&objective.exit&&objective.targetIds.length-ports.length>=objective.required;
-    const priority=returning?objective.exit:ports.sort((a,b)=>dist(enemy.x,enemy.y,a.x,a.y)-dist(enemy.x,enemy.y,b.x,b.y))[0];
+    const fleeing=objective?.extractSurvivors&&objective.runnerTeam==='enemy'&&objective.runnerIds.includes(enemy.id);
+    const priority=fleeing?objective.rendezvous:returning?objective.exit:ports.sort((a,b)=>dist(enemy.x,enemy.y,a.x,a.y)-dist(enemy.x,enemy.y,b.x,b.y))[0];
     const samples=ship&&base.bombRadius>0 ? Array.from({length:13},(_,i)=>shipAt(i/12)) : null;
     // Le tre ipotesi di volo dipendono solo dallo stato pubblico, non dalla manovra in esame.
     const forecasts=[-.3,0,.3].map(offset=>opponents.map(p=>forecast(p,offset,depth)));
@@ -167,20 +168,20 @@ function planEnemyTurnsTeam() {
           const loaded=opponents.filter(p=>hunt.strikeIds.includes(p.id)&&!p.released);
           if(loaded.length)score-=Math.min(...loaded.map(p=>dist(plan.endX,plan.endY,p.x+180*Math.cos(p.angle),p.y+180*Math.sin(p.angle))))*.4;
         }
-        if(crossing && objective.attackerTeam==='enemy' && priority && objective.bomberIds.includes(enemy.id)){
+        if(fleeing || (crossing && objective.attackerTeam==='enemy' && priority && (returning||objective.bomberIds.includes(enemy.id)))){
           const d=dist(plan.endX,plan.endY,priority.x,priority.y);
           score-=d*1.5;
-          if(returning){
+          if(returning||fleeing){
             const heading=Math.atan2(priority.y-plan.endY,priority.x-plan.endX);
             score-=Math.abs(normalizeAngle(heading-plan.endAngle))*350;
           }
           for(let i=1;i<=12;i++){
             const p=cubicBezier(plan.p0,plan.p1,plan.p2,plan.p3,i/12);
-            if(dist(p.x,p.y,priority.x,priority.y)<=(returning?priority.radius:base.bombRadius)){score+=1600;break;}
+            if(dist(p.x,p.y,priority.x,priority.y)<=(returning||fleeing?priority.radius:base.bombRadius)){score+=1600;break;}
           }
         }
         if(crossing && objective.attackerTeam==='player'){
-          const flights=opponents.filter(p=>objective.bomberIds.includes(p.id));
+          const flights=returning?opponents:opponents.filter(p=>objective.bomberIds.includes(p.id));
           if(flights.length)score-=Math.min(...flights.map(p=>dist(plan.endX,plan.endY,p.x,p.y)))*.56;
         }
         if(objective?.interceptRaid&&objective.attackerTeam==='player'){
@@ -241,7 +242,7 @@ function planEnemyTurnsTeam() {
           if(objective.transit)score-=Math.abs(normalizeAngle(Math.atan2(goal.y-enemy.y,goal.x-enemy.x)-plan.endAngle))*160;
           if(goal===exit && d<exit.radius)score+=2000;
         }
-        if(objective?.type==='pursuit'&&objective.runnerTeam==='enemy'&&(objective.runnerIds||[]).includes(enemy.id)&&opponents.length){
+        if(!fleeing&&objective?.type==='pursuit'&&objective.runnerTeam==='enemy'&&(objective.runnerIds||[]).includes(enemy.id)&&opponents.length){
           const nearest=Math.min(...opponents.map(p=>dist(plan.endX,plan.endY,p.x,p.y)));score+=Math.min(nearest,900)*.25;if(objective.rendezvous&&!enemy.reachedRendezvous)score-=dist(plan.endX,plan.endY,objective.rendezvous.x,objective.rendezvous.y)*.65;
         }
         if(objective?.type==='pursuit'&&objective.rendezvous?.kind==='meeting'){

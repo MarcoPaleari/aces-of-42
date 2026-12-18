@@ -582,7 +582,7 @@
       state.groundUnits = (missionData.groundUnits || []).map(g => ({
         ...g,
         maxHp: g.hp,
-        alive: true
+        alive: !g.deployOnReturn
       }));
     }
 
@@ -1941,7 +1941,9 @@
         const closed=state.groundUnits.filter(g=>!g.alive&&o.targetIds.includes(g.id)).length;
         ctx.fillStyle='#193436';ctx.fillRect(x,y+h,w,23);
         ctx.font='bold 12px Inter';ctx.textAlign='center';ctx.fillStyle='#ffe4a0';
-        ctx.fillText(closed>=o.required?'Rientro · T'+o.limitTurn:'Moli '+closed+'/'+o.required+' · T'+(o.strikeTurn||o.limitTurn),x+w/2,y+h+16);
+        const left=state.planes.filter(p=>p.alive&&p.team===o.attackerTeam).length+
+          (state.pendingReinforcements||[]).reduce((n,w)=>n+(w.team===o.attackerTeam?w.fleet.length:0),0);
+        ctx.fillText(closed>=o.required?'Mancano '+left+' · T'+o.limitTurn:'Moli '+closed+'/'+o.required+' · T'+(o.strikeTurn||o.limitTurn),x+w/2,y+h+16);
       }
       const topLeft = screenToWorld(0, 0);
       const botRight = screenToWorld(canvas.width, canvas.height);
@@ -2281,7 +2283,7 @@
         ctx.textAlign = 'center';
         ctx.fillStyle = plane.team === 'player' ? '#ecfdf5' : '#fecdd3';
         const name=painted && canvas.width<600 ? String(plane.id).toUpperCase() : plane.name;
-        const runner=state.currentObjective?.requireAll&&state.currentObjective.runnerIds.includes(plane.id);
+        const runner=(state.currentObjective?.requireAll||state.currentObjective?.extractSurvivors)&&state.currentObjective.runnerIds.includes(plane.id);
         const loaded=state.currentObjective?.strikeIds?.includes(plane.id)&&!plane.released;
         const label=loaded?'◆ '+name:runner?(plane.reachedRendezvous?'✓ ':'◆ ')+name:name.includes(shortTag)?name:name+' ['+shortTag+']';
         if (painted) {
