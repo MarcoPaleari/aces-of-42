@@ -41,6 +41,10 @@ var Act2World=(()=>{
       p.reachedRendezvous=true;
     }
   }
+  if(o?.type==='finale'){
+   state.finaleCorridorOpen=Finale.corridorOpen(state);
+   if(state.finaleCorridorOpen)for(const p of state.planes)if(p.alive&&p.team===o.runnerTeam&&[...o.bomberIds,...o.missingIds].includes(p.id)&&Math.hypot(p.x-o.exit.x,p.y-o.exit.y)<=o.exit.radius){p.escaped=true;p.alive=false;}
+  }
   if(o?.type==='escape')for(const p of state.planes){
    if(p.alive&&(o.bomberIds||[]).includes(p.id)&&Math.hypot(p.x-o.exit.x,p.y-o.exit.y)<=o.exit.radius){p.escaped=true;p.alive=false;}
   }

@@ -36,7 +36,7 @@ const TurnSimulation = (() => {
             }
           }
 
-          if (p.hp < p.maxHp * 0.5 && s % 4 === 0) {
+          if (p.hp <= p.maxHp * 0.5 && s % 4 === 0) {
             state.particles.push({
               x: p.x - Math.cos(p.angle) * 18,
               y: p.y - Math.sin(p.angle) * 18,

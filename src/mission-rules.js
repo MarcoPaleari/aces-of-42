@@ -20,6 +20,7 @@ var MissionRules = (() => {
       const ours=lost('player'),theirs=lost('enemy');
       if(Math.max(ours,theirs)>=o.lossLimit&&ours!==theirs)return ours<theirs?'victory':'defeat';
     }
+    if(o.type==='finale')return Finale.outcome(s);
     if(o.type==='bridges'){
       const column=ground.find(g=>g.id===o.targetId);
       const bridges=o.bridgeIds.map(id=>ground.find(g=>g.id===id));
@@ -131,6 +132,7 @@ var MissionRules = (() => {
   }
   function stars(s,conditions=[],cumulative=false){
     const results=conditions.slice(0,2).map(c=>{
+      if(c.type==='finale_missing')return Finale.missingCount(s)>=c.min;
       if(c.type==='recon_photos')return (s.reconPhotos||[]).filter(id=>(s.reconTrueIds||[]).includes(id)).length>=c.min;
       if(c.type==='escaped')return s.planes.filter(p=>p.escaped&&s.currentObjective.bomberIds.includes(p.id)).length>=c.min;
       if(c.type==='max_turn')return s.turn<=c.max;

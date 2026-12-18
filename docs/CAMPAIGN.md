@@ -1,6 +1,6 @@
 # Campagna di Aces of ’42
 
-Il piano comprende **20 missioni in quattro atti**, cinque per atto. Sono giocabili le prime diciannove su entrambi i fronti. La Scuola di volo è separata. I cinque scenari «Prova» appartengono al laboratorio.
+Il piano comprende **20 missioni in quattro atti**, cinque per atto. Sono giocabili tutte le venti su entrambi i fronti. La Scuola di volo è separata. I cinque scenari «Prova» appartengono al laboratorio.
 
 ## Atti e obiettivi attuali
 
@@ -34,6 +34,7 @@ Il piano comprende **20 missioni in quattro atti**, cinque per atto. Sono giocab
 | 17. L’occhio del cielo | Riportare almeno una fotografia valida | Impedire il rientro del ricognitore |
 | 18. Un ponte troppo lontano | Portare la colonna oltre un ponte | Fermare la colonna o chiudere entrambi i ponti |
 | 19. Il rumore del futuro | Riportare almeno tre Mitchell | Fermare i bombardieri |
+| 20. Ultimo appello | Aprire il corridoio e riportare i bombardieri | Impedire il rientro |
 
 Le [schede di progetto](atti-iii-iv.md) distinguono le missioni giocabili da quelle successive ancora da realizzare.
 
@@ -111,3 +112,7 @@ La carta illustrata dei Paesi Bassi è una ricostruzione di fantasia. Il [Nation
 ### IV-4 · Il rumore del futuro
 
 La valle invernale è una carta di fantasia. Il [RAF Museum](https://www.rafmuseum.org.uk/documents/press_releases/cosford/2017/Me_262_Arrival.pdf#page=1) documenta l’entrata in servizio del Me 262 nell’autunno 1944. La missione introduce il velivolo durante il rientro dei bombardieri. Il bilanciamento resta da verificare in partita.
+
+### IV-5 · Ultimo appello
+
+La carta della Germania primaverile è una ricostruzione di fantasia. La [storia ufficiale degli aeroporti USAAF](https://www.dafhistory.af.mil/Portals/16/documents/Timelines/World%20War%20II/usaaf_european_airfields.pdf?ver=2016-08-30-150750-583#page=13) documenta l’uso delle piste tedesche per rifornimento ed evacuazione nel 1945. La missione conclude la campagna con la scelta di cercare i dispersi dopo il rientro principale. Il bilanciamento e l’esperienza sui due fronti restano da verificare.

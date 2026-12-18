@@ -1,7 +1,7 @@
 /* Ciclo di missione, messaggi di rinforzo e risultato persistente. */
 var MissionRuntime = (() => {
   const desc=c=>c.label||({max_losses:`Perdite massime: ${c.max}`,max_turn:`Entro il turno ${c.max}`,structure_health:`Struttura almeno al ${c.minPercent}%`}[c.type]||c.type);
-  let radioQueue=[],announced=new Set(),pendingFinish=false;
+  let radioQueue=[],announced=new Set(),pendingFinish=false,finaleResolution=null;
   function directionFor(w){
     const side=Reinforcements.edge(w,MAP_WIDTH,MAP_HEIGHT);
     if(side==='east'||side==='west'){
@@ -68,7 +68,7 @@ var MissionRuntime = (() => {
     }
     ctx.restore();
   }
-  function init(m){radioQueue=[];announced=new Set();pendingFinish=false;document.getElementById('radioModal').hidden=true;state.lastAirEngagementTurn=0;state.gasClouds=[];state.victoryAtStart=false;state.currentMissionData=m;state.victoryLocked=false;state.victoryStars=0;state.continuingVictory=false;const b=document.getElementById('finishAfterVictory');if(b)b.hidden=true;}
+  function init(m){radioQueue=[];announced=new Set();pendingFinish=false;finaleResolution=null;state.finaleOptional=false;state.finaleCorridorOpen=false;document.getElementById('radioModal').hidden=true;state.lastAirEngagementTurn=0;state.gasClouds=[];state.victoryAtStart=false;state.currentMissionData=m;state.victoryLocked=false;state.victoryStars=0;state.continuingVictory=false;const b=document.getElementById('finishAfterVictory');if(b)b.hidden=true;}
   const scoreKey='aces.missionStars.v1', sessionScores={};
   function scores(){
     try { return JSON.parse(localStorage.getItem(scoreKey)) || {}; }
@@ -92,6 +92,9 @@ var MissionRuntime = (() => {
     document.getElementById('restartGameBtn').hidden=false;
     document.getElementById('nextMissionBtn').hidden=false;
     document.getElementById('victoryChoice').hidden=!choice;
+    const finale=state.currentObjective?.type==='finale';document.getElementById('finishFinale').hidden=!(finale&&choice);
+    document.getElementById('resultActions').hidden=!!(finale&&choice);
+    document.getElementById('continueVictory').textContent=finale?(state.currentObjective.runnerTeam==='player'?'RISCHIA PER I DISPERSI':'INTERCETTA I DISPERSI'):'CONTINUA A COMBATTERE';
   }
   function result(choice){
     state.phase=choice?'victory_choice':'gameover';
@@ -102,6 +105,7 @@ var MissionRuntime = (() => {
     if(state.currentObjective?.type==='convoy'&&state.groundUnits?.find(g=>g.id===state.currentObjective.targetId)?.arrived)document.getElementById('gameOverTitle').textContent=state.currentObjective.arrivalText||'La petroliera è arrivata in porto';
     const stars=document.getElementById('victoryStars');stars.hidden=false;stars.setAttribute('aria-label',`${state.victoryStars} stelle su 3`);stars.innerHTML=Array.from({length:3},(_,i)=>`<span class="${i<state.victoryStars?'earned':'empty'}" aria-hidden="true">★</span>`).join('');
     document.getElementById('gameOverDesc').textContent=choice?'Scegli la prossima missione oppure continua a combattere.':'Obiettivo completato.';
+    if(state.currentObjective?.type==='finale'&&choice)document.getElementById('gameOverDesc').textContent=state.currentObjective.runnerTeam==='player'?'Risultato acquisito. Concludi oppure resta in volo per i tre dispersi.':'Risultato acquisito. Concludi oppure resta in volo per intercettare i tre dispersi.';
     if(state.currentObjective?.type==='survive'||state.currentObjective?.type==='escape'){
       const m=state.currentMissionData;
       const chapter=CHAPTERS.find(c=>c.missions.at(-1)===m.id);
@@ -118,7 +122,7 @@ var MissionRuntime = (() => {
     state.turn++;
     for(const g of state.groundUnits||[])if(g.readyTurn===state.turn)g.alive=true;
     const arrivals=deployReinforcements();state.phase='planning';state.undoStack=[];
-    state.planes.forEach(p=>{if(!p.alive||p.autonomous)return;p.activeAbilityId=null;p.fireAbilityId=null;p.customPlanned=false;const c=getPlaneStats(p),d=(c.minSpeed+c.maxSpeed)*.5;p.plan=computeFlightPlan(p,p.x+Math.cos(p.angle)*d,p.y+Math.sin(p.angle)*d);});
+    state.planes.forEach(p=>{if(!p.alive)return;if(p.autonomous){if(state.currentObjective?.type==='finale')planFinaleAutonomous(p);return;}p.activeAbilityId=null;p.fireAbilityId=null;p.customPlanned=false;const c=getPlaneStats(p),d=(c.minSpeed+c.maxSpeed)*.5;p.plan=computeFlightPlan(p,p.x+Math.cos(p.angle)*d,p.y+Math.sin(p.angle)*d);});
     if(!state.planes.some(p=>p.id===state.selectedPlaneId&&p.alive))state.selectedPlaneId=state.planes.find(p=>p.alive&&!p.autonomous&&p.team==='player')?.id||null;
     planEnemyTurns();updateHUD();document.getElementById('finishAfterVictory').hidden=!state.continuingVictory;
     if(!state.victoryLocked&&state.currentObjective?.type==='pursuit'){const reached=MissionRules.outcome(state);if(reached){state.victoryAtStart=reached==='victory';finish();return;}}
@@ -132,6 +136,10 @@ var MissionRuntime = (() => {
       const events={contact:state.lastAirEngagementTurn>0,rendezvous:state.planes.some(p=>p.alive&&p.reachedRendezvous&&(state.currentObjective.runnerIds||[]).includes(p.id))};
       for(const key of ['contact','rendezvous'])if(events[key]&&cues[key]&&!announced.has('event:'+key)){announced.add('event:'+key);radioQueue.push(cues[key]);}
       if(radioQueue.length){pendingFinish=true;state.phase='radio';showRadio();return;}
+    }
+    if(state.victoryLocked&&state.currentObjective?.type==='finale'){
+      if(Finale.optionalDone(state)||(!state.planes.some(p=>p.team==='player'&&p.alive&&!p.autonomous)&&!(state.pendingReinforcements||[]).some(w=>w.team==='player'&&w.fleet.some(p=>!p.autonomous)))){finaleEpilogue('victory');return;}
+      advance();return;
     }
     if(state.victoryLocked){
       const alive=state.planes.some(p=>p.team==='player'&&p.alive), enemy=state.planes.some(p=>p.team==='enemy'&&p.alive);
@@ -178,6 +186,7 @@ var MissionRuntime = (() => {
       radioQueue.push({call:'CONTROLLO COSTIERO',text});
       pendingFinish=true;state.phase='radio';showRadio();return;
     }
+    if(outcome==='defeat'&&o?.type==='finale'){finaleEpilogue('defeat');return;}
     if(outcome==='defeat'){
       let reason;
       if(o?.type==='bridges')reason=o.attackerTeam==='enemy'?'La colonna non ha raggiunto l’altra sponda.':'La colonna ha raggiunto l’altra sponda.';
@@ -212,20 +221,42 @@ var MissionRuntime = (() => {
       state.victoryLocked=true;state.victoryStars=MissionRules.stars(state,state.currentMissionData?.stars||[],state.currentMissionData?.cumulativeStars===true);saveBest();
       const remaining=state.planes.some(p=>p.team==='enemy'&&p.alive)||(state.pendingReinforcements||[]).some(w=>w.team==='enemy'&&w.fleet?.length);
       const canFight=state.planes.some(p=>p.team==='player'&&p.alive&&!p.autonomous)||(state.pendingReinforcements||[]).some(w=>w.team==='player'&&w.fleet?.length);
+      if(o?.type==='finale'){result(true);return;}
       result(remaining && canFight && !state.currentObjective?.finishOnSuccess);return;
     }
     advance();
   }
+  function finaleEpilogue(outcome){
+    if(finaleResolution)return;
+    finaleResolution=outcome;state.phase='radio';state.finaleOptional=false;
+    document.getElementById('gameOverModal').classList.add('hidden');document.getElementById('gameOverModal').classList.remove('flex');
+    document.getElementById('finishAfterVictory').hidden=true;
+    if(typeof CampaignMusic!=='undefined')CampaignMusic.epilogue?.();
+    const lines=Finale.rollCall(state);
+    radioQueue=[{call:'ULTIMO APPELLO',text:lines.length?lines.join('\n'):'Nessun velivolo rientrato in formazione.'}];showRadio();
+  }
+  function finaleResult(){
+    const won=finaleResolution==='victory';finaleResolution=null;
+    if(won){state.victoryStars=Math.max(state.victoryStars,MissionRules.stars(state,state.currentMissionData?.stars||[],state.currentMissionData?.cumulativeStars===true));saveBest();result(false);}
+    else{state.phase='gameover';document.getElementById('victoryStars').hidden=true;showGameOverModal(false,state.planes.filter(p=>p.team==='player'&&(p.alive||p.escaped)).length,'La missione non ha raggiunto il suo obiettivo.');controls(false);}
+    const entries=CAMPAIGN_MISSIONS.slice(1).filter(m=>!m.isTestScenario),front=state.currentMissionData.front;
+    const total=entries.reduce((sum,m)=>sum+best(m,front),0);
+    document.getElementById('gameOverTitle').textContent=won?'Campagna completata':'Ultimo appello';
+    document.getElementById('gameOverDesc').textContent=(won?'Vittoria confermata.':'Missione non riuscita.')+'\nStelle campagna · '+total+' su '+entries.length*3;
+    updateHUD();
+  }
   function connect(){
-    document.getElementById('radioContinue').addEventListener('click',()=>{radioQueue.shift();showRadio();if(!radioQueue.length&&pendingFinish){pendingFinish=false;finish();}});
+    document.getElementById('radioContinue').addEventListener('click',()=>{radioQueue.shift();showRadio();if(!radioQueue.length&&finaleResolution){finaleResult();return;}if(!radioQueue.length&&pendingFinish){pendingFinish=false;finish();}});
     document.getElementById('continueVictory').addEventListener('click',()=>{
       document.getElementById('gameOverModal').classList.add('hidden');document.getElementById('gameOverModal').classList.remove('flex');
       state.continuingVictory=true;
+      if(state.currentObjective?.type==='finale'){state.finaleOptional=true;if(Finale.optionalDone(state)){finaleEpilogue('victory');return;}advance();return;}
       const enemies=state.planes.some(p=>p.team==='enemy'&&p.alive),future=(state.pendingReinforcements||[]).some(w=>w.team==='enemy');
       if(!enemies&&!future){result(false);return;}
       if(state.victoryAtStart){state.victoryAtStart=false;state.phase='planning';document.getElementById('finishAfterVictory').hidden=false;updateHUD();return;}advance();
     });
-    document.getElementById('finishAfterVictory').addEventListener('click',()=>{const next=document.getElementById('nextMissionBtn');if(!next.classList.contains('hidden'))next.click();else result(false);});
+    document.getElementById('finishFinale').addEventListener('click',()=>finaleEpilogue('victory'));
+    document.getElementById('finishAfterVictory').addEventListener('click',()=>{if(state.currentObjective?.type==='finale'){finaleEpilogue('victory');return;}const next=document.getElementById('nextMissionBtn');if(!next.classList.contains('hidden'))next.click();else result(false);});
   }
   return {init,markers,radar,finish,connect,best,announce,radioText};
 })();

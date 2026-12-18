@@ -366,3 +366,29 @@ for(const front of ['allied','axis'])test(`IV-4 unlock, cloud cover and jet arri
  for(const file of ['content/grafica/inverno/carta.svg','content/grafica/malta/me262.svg'])assert.ok(readFileSync('gioco.html','utf8').includes(readFileSync(file).toString('base64')));
  assert.equal(run('CampaignMenu.hasNext(19)'),false);
 });
+
+for(const front of ['allied','axis'])test(`IV-5 unlock, waves, ace and finale decision - ${front}`,()=>{
+ const saved={[starsKey]:JSON.stringify({'atto4-rumore-futuro':2})};
+ const {nodes,context}=startGame(saved),run=code=>vm.runInContext(code,context);
+ nodes.frontSelect.value=front;nodes.frontSelect.onchange();run("CampaignMenu.open();CampaignMenu.launch('20')");
+ assert.equal(run('state.currentMissionData.id'),'atto4-ultimo-appello');assert.equal(run('MissionRules.outcome(state)'),null);
+ assert.equal(run('state.currentMissionData.front'),front);assert.equal(run("state.planes.filter(p=>p.team==='player'&&!p.autonomous).length"),front==='allied'?6:4);
+ run('startTurnSimulation();stepSimulation(TURN_DURATION)');assert.equal(run('state.turn'),2);
+ for(const turn of [5,6,9,11,14,18,21,24]){
+   run('state.turn='+turn+';deployReinforcements()');
+   assert.ok(run("state.planes.filter(p=>p.team==='player'&&p.alive&&!p.autonomous).length")<=7,'turn '+turn);
+ }
+ assert.equal(run("state.planes.filter(p=>p.livery).length"),1);
+ assert.equal(run("state.planes.find(p=>p.livery).team"),'enemy');
+ assert.equal(run("state.planes.find(p=>p.livery).name"),front==='allied'?'Falco Rosso':'Asso RAF');
+ assert.equal(run("state.planes.find(p=>p.id==='m3').hp"),run("Math.floor(state.planes.find(p=>p.id==='m3').maxHp/2)"));
+ assert.equal(run("state.planes.filter(p=>state.currentObjective.missingIds.includes(p.id)&&p.autonomous).length"),3);
+ if(front==='allied')run("state.groundUnits.filter(g=>state.currentObjective.corridorIds.includes(g.id)).forEach(g=>g.alive=false);state.planes.filter(p=>state.currentObjective.bomberIds.includes(p.id)).slice(0,3).forEach(p=>{p.escaped=true;p.alive=false})");
+ else run("state.planes.filter(p=>state.currentObjective.bomberIds.includes(p.id)).slice(0,2).forEach(p=>p.alive=false)");
+ assert.equal(run('MissionRules.outcome(state)'),'victory');run('MissionRuntime.finish()');
+ assert.equal(run('state.phase'),'victory_choice');assert.equal(nodes.finishFinale.hidden,false);nodes.finishFinale.onclick();
+ assert.match(nodes.radioMessage.textContent,/IN VOLO|RIENTRATO|PERDUTO/);nodes.radioContinue.onclick();
+ assert.equal(run('state.phase'),'gameover');assert.match(nodes.gameOverDesc.textContent,/Stelle campagna.*su 60/);
+ for(const file of ['content/grafica/appello/carta.svg','content/grafica/appello/me262-falco.svg'])assert.ok(readFileSync('gioco.html','utf8').includes(readFileSync(file).toString('base64')));
+ assert.equal(run('CampaignMenu.hasNext(20)'),false);
+});

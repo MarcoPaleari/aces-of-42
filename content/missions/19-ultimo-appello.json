@@ -1,0 +1,589 @@
+{
+  "id": "atto4-ultimo-appello",
+  "title": "IV-5. Ultimo appello",
+  "sectorTag": "ATTO IV • PRIMAVERA 1945 • GERMANIA",
+  "aircraftSet": "painted",
+  "biome": "ocean",
+  "visualTheme": "painted",
+  "history": "Primavera 1945. Le armate alleate attraversano la Germania e le basi aeree avanzano con loro. Le piste conquistate servono al rifornimento e all’evacuazione. Sopra le città segnate dalla guerra, le ultime missioni chiedono ancora equipaggi e aerei.",
+  "story": "«Uno, presente. Due, presente.» La voce passa da una cuffia all’altra. Sotto di voi il fiume attraversa una città ferita. Due piste sono segnate sulla carta. «Apriamo il corridoio. Poi riportiamo a casa tutti quelli che possiamo.»",
+  "objective": {
+    "type": "finale",
+    "runnerTeam": "player",
+    "bomberIds": [
+      "b1",
+      "b2",
+      "b3",
+      "b4"
+    ],
+    "required": 3,
+    "corridorIds": [
+      "flak1",
+      "flak2",
+      "flak3"
+    ],
+    "interceptIds": [
+      "e1",
+      "e2",
+      "e3",
+      "e4"
+    ],
+    "exit": {
+      "x": 3300,
+      "y": 1200,
+      "radius": 300,
+      "label": "CASA"
+    },
+    "limitTurn": 30,
+    "missingIds": [
+      "m1",
+      "m2",
+      "m3"
+    ],
+    "label": "Apri il corridoio e riporta almeno tre bombardieri al segnale di casa. Dopo il rientro potrai cercare i dispersi."
+  },
+  "tacticalTip": "Apri il corridoio eliminando le batterie o gli intercettori iniziali. I bombardieri proseguono autonomamente. Quando il rientro è assicurato puoi chiudere la missione o cercare i dispersi.",
+  "axisBriefing": {
+    "label": "Impedisci l’apertura del corridoio o il rientro di tre bombardieri. Dopo puoi cercare i dispersi.",
+    "story": "«Campo nord, rispondete. Campo sud, rispondete.» La linea crepita. Oltre le colline si avvicina una formazione. «Tenete aperta la frequenza. Finché qualcuno risponde, siamo ancora in volo.»",
+    "tacticalTip": "Proteggi le batterie e gli intercettori iniziali. Se il corridoio si apre, ferma i bombardieri prima che raggiungano casa.",
+    "stars": [
+      {
+        "type": "max_losses",
+        "max": 4,
+        "label": "Al massimo quattro perdite"
+      },
+      {
+        "type": "finale_missing",
+        "min": 2,
+        "label": "Intercetta almeno due dispersi"
+      }
+    ],
+    "radio": [
+      {
+        "turn": 5,
+        "call": "TORRE",
+        "text": "Prima formazione in volo."
+      },
+      {
+        "turn": 14,
+        "call": "CAMPO SUD",
+        "text": "Seconda pattuglia in arrivo."
+      },
+      {
+        "turn": 18,
+        "call": "RADIO",
+        "text": "Tre segnali deboli. Attendiamo conferma."
+      }
+    ]
+  },
+  "stars": [
+    {
+      "type": "max_losses",
+      "max": 3,
+      "label": "Al massimo tre perdite"
+    },
+    {
+      "type": "finale_missing",
+      "min": 2,
+      "label": "Riporta almeno due dispersi"
+    }
+  ],
+  "playerFleet": [
+    {
+      "id": "p1",
+      "name": "Spitfire 1",
+      "planeClass": "spitfire",
+      "dx": -1450,
+      "dy": -600,
+      "angle": 0
+    },
+    {
+      "id": "p2",
+      "name": "Spitfire 2",
+      "planeClass": "spitfire",
+      "dx": -1300,
+      "dy": -400,
+      "angle": 0
+    },
+    {
+      "id": "p3",
+      "name": "Spitfire 3",
+      "planeClass": "spitfire",
+      "dx": -1450,
+      "dy": -180,
+      "angle": 0
+    },
+    {
+      "id": "p4",
+      "name": "Spitfire 4",
+      "planeClass": "spitfire",
+      "dx": -1300,
+      "dy": 180,
+      "angle": 0
+    },
+    {
+      "id": "p5",
+      "name": "Spitfire 5",
+      "planeClass": "spitfire",
+      "dx": -1450,
+      "dy": 400,
+      "angle": 0
+    },
+    {
+      "id": "p6",
+      "name": "Spitfire 6",
+      "planeClass": "spitfire",
+      "dx": -1050,
+      "dy": 650,
+      "angle": 0,
+      "enemyAce": {
+        "name": "Asso RAF",
+        "planeClass": "spitfire",
+        "livery": {
+          "src": "content/grafica/malta/spitfire-raf-blu.svg",
+          "width": 101,
+          "height": 101
+        }
+      }
+    }
+  ],
+  "enemyFleet": [
+    {
+      "id": "e1",
+      "name": "Fw 190 1",
+      "planeClass": "fw190",
+      "dx": 450,
+      "dy": -650,
+      "angle": 3.141592653589793
+    },
+    {
+      "id": "e2",
+      "name": "Bf 109 2",
+      "planeClass": "bf109",
+      "dx": 550,
+      "dy": -220,
+      "angle": 3.141592653589793
+    },
+    {
+      "id": "e3",
+      "name": "Fw 190 3",
+      "planeClass": "fw190",
+      "dx": 550,
+      "dy": 220,
+      "angle": 3.141592653589793
+    },
+    {
+      "id": "e4",
+      "name": "Bf 109 4",
+      "planeClass": "bf109",
+      "dx": 450,
+      "dy": 650,
+      "angle": 3.141592653589793
+    }
+  ],
+  "groundUnits": [
+    {
+      "id": "flak1",
+      "name": "Batteria 1",
+      "structure": "flak",
+      "unitType": "flak",
+      "team": "enemy",
+      "x": 1570,
+      "y": 650,
+      "hp": 100,
+      "range": 300,
+      "damage": 1.3
+    },
+    {
+      "id": "flak2",
+      "name": "Batteria 2",
+      "structure": "flak",
+      "unitType": "flak",
+      "team": "enemy",
+      "x": 1850,
+      "y": 1200,
+      "hp": 100,
+      "range": 300,
+      "damage": 1.3
+    },
+    {
+      "id": "flak3",
+      "name": "Batteria 3",
+      "structure": "flak",
+      "unitType": "flak",
+      "team": "enemy",
+      "x": 2110,
+      "y": 1800,
+      "hp": 100,
+      "range": 300,
+      "damage": 1.3
+    }
+  ],
+  "reinforcements": [
+    {
+      "turn": 5,
+      "team": "enemy",
+      "edge": "east",
+      "x": 3600,
+      "y": 1100,
+      "fleet": [
+        {
+          "id": "e5",
+          "name": "Fw 190 5",
+          "planeClass": "fw190",
+          "dx": 0,
+          "dy": -190,
+          "angle": 3.141592653589793,
+          "enemyAce": {
+            "name": "Falco Rosso",
+            "planeClass": "me262",
+            "livery": {
+              "src": "content/grafica/appello/me262-falco.svg",
+              "width": 101,
+              "height": 101
+            }
+          }
+        },
+        {
+          "id": "e6",
+          "name": "Bf 109 6",
+          "planeClass": "bf109",
+          "dx": 0,
+          "dy": 0,
+          "angle": 3.141592653589793
+        },
+        {
+          "id": "e7",
+          "name": "Fw 190 7",
+          "planeClass": "fw190",
+          "dx": 0,
+          "dy": 190,
+          "angle": 3.141592653589793
+        }
+      ]
+    },
+    {
+      "turn": 6,
+      "team": "player",
+      "edge": "west",
+      "x": 0,
+      "y": 1000,
+      "fleet": [
+        {
+          "id": "b1",
+          "name": "B-25 1",
+          "planeClass": "b25",
+          "dx": 0,
+          "dy": -100,
+          "angle": 0,
+          "autonomous": true
+        },
+        {
+          "id": "b2",
+          "name": "B-25 2",
+          "planeClass": "b25",
+          "dx": 0,
+          "dy": 100,
+          "angle": 0,
+          "autonomous": true
+        }
+      ]
+    },
+    {
+      "turn": 9,
+      "team": "player",
+      "edge": "west",
+      "x": 0,
+      "y": 1450,
+      "fleet": [
+        {
+          "id": "b3",
+          "name": "B-25 3",
+          "planeClass": "b25",
+          "dx": 0,
+          "dy": -100,
+          "angle": 0,
+          "autonomous": true
+        },
+        {
+          "id": "b4",
+          "name": "B-25 4",
+          "planeClass": "b25",
+          "dx": 0,
+          "dy": 100,
+          "angle": 0,
+          "autonomous": true
+        }
+      ]
+    },
+    {
+      "turn": 11,
+      "team": "player",
+      "edge": "west",
+      "x": 0,
+      "y": 1200,
+      "fleet": [
+        {
+          "id": "p7",
+          "name": "Spitfire 7",
+          "planeClass": "spitfire",
+          "dx": 0,
+          "dy": -240.0,
+          "angle": 0,
+          "autonomous": true
+        },
+        {
+          "id": "p8",
+          "name": "Spitfire 8",
+          "planeClass": "spitfire",
+          "dx": 0,
+          "dy": -80.0,
+          "angle": 0,
+          "autonomous": true
+        },
+        {
+          "id": "p9",
+          "name": "Spitfire 9",
+          "planeClass": "spitfire",
+          "dx": 0,
+          "dy": 80.0,
+          "angle": 0,
+          "autonomous": true
+        },
+        {
+          "id": "p10",
+          "name": "Spitfire 10",
+          "planeClass": "spitfire",
+          "dx": 0,
+          "dy": 240.0,
+          "angle": 0,
+          "autonomous": true
+        }
+      ]
+    },
+    {
+      "turn": 14,
+      "team": "enemy",
+      "edge": "north",
+      "x": 2200,
+      "y": 0,
+      "fleet": [
+        {
+          "id": "e8",
+          "name": "Fw 190 8",
+          "planeClass": "fw190",
+          "dx": -225.0,
+          "dy": 0,
+          "angle": 1.5707963267948966
+        },
+        {
+          "id": "e9",
+          "name": "Fw 190 9",
+          "planeClass": "fw190",
+          "dx": -75.0,
+          "dy": 0,
+          "angle": 1.5707963267948966
+        },
+        {
+          "id": "e10",
+          "name": "Fw 190 10",
+          "planeClass": "fw190",
+          "dx": 75.0,
+          "dy": 0,
+          "angle": 1.5707963267948966
+        },
+        {
+          "id": "e11",
+          "name": "Fw 190 11",
+          "planeClass": "fw190",
+          "dx": 225.0,
+          "dy": 0,
+          "angle": 1.5707963267948966
+        }
+      ]
+    },
+    {
+      "turn": 18,
+      "team": "player",
+      "edge": "west",
+      "x": 0,
+      "y": 1200,
+      "fleet": [
+        {
+          "id": "m1",
+          "name": "Disperso 1",
+          "planeClass": "spitfire",
+          "dx": 0,
+          "dy": -240,
+          "angle": 0,
+          "autonomous": true
+        },
+        {
+          "id": "m2",
+          "name": "Disperso 2",
+          "planeClass": "spitfire",
+          "dx": 0,
+          "dy": 0,
+          "angle": 0,
+          "autonomous": true
+        },
+        {
+          "id": "m3",
+          "name": "Disperso 3",
+          "planeClass": "spitfire",
+          "dx": 0,
+          "dy": 240,
+          "angle": 0,
+          "autonomous": true,
+          "hpPercent": 50
+        }
+      ]
+    },
+    {
+      "turn": 21,
+      "team": "player",
+      "edge": "south",
+      "x": 1500,
+      "y": 2400,
+      "fleet": [
+        {
+          "id": "p11",
+          "name": "P-47 1",
+          "planeClass": "p47",
+          "dx": -160,
+          "dy": 0,
+          "angle": -1.5707963267948966,
+          "autonomous": true
+        },
+        {
+          "id": "p12",
+          "name": "P-47 2",
+          "planeClass": "p47",
+          "dx": 0,
+          "dy": 0,
+          "angle": -1.5707963267948966,
+          "autonomous": true
+        },
+        {
+          "id": "p13",
+          "name": "P-47 3",
+          "planeClass": "p47",
+          "dx": 160,
+          "dy": 0,
+          "angle": -1.5707963267948966,
+          "autonomous": true
+        }
+      ]
+    },
+    {
+      "turn": 24,
+      "team": "enemy",
+      "edge": "east",
+      "x": 3600,
+      "y": 1350,
+      "fleet": [
+        {
+          "id": "e12",
+          "name": "Bf 109 12",
+          "planeClass": "bf109",
+          "dx": 0,
+          "dy": -160,
+          "angle": 3.141592653589793
+        },
+        {
+          "id": "e13",
+          "name": "Bf 109 13",
+          "planeClass": "bf109",
+          "dx": 0,
+          "dy": 0,
+          "angle": 3.141592653589793
+        },
+        {
+          "id": "e14",
+          "name": "Bf 109 14",
+          "planeClass": "bf109",
+          "dx": 0,
+          "dy": 160,
+          "angle": 3.141592653589793
+        }
+      ]
+    }
+  ],
+  "cloudBanks": [
+    {
+      "x": 1250,
+      "y": 850,
+      "rx": 320,
+      "ry": 120
+    },
+    {
+      "x": 2400,
+      "y": 1450,
+      "rx": 360,
+      "ry": 130
+    }
+  ],
+  "radio": [
+    {
+      "turn": 5,
+      "call": "SCORTA",
+      "text": "Nuovi contatti verso il fiume."
+    },
+    {
+      "turn": 11,
+      "call": "TORRE",
+      "text": "La frequenza è aperta. Vi ascoltiamo."
+    },
+    {
+      "turn": 18,
+      "call": "RADIO",
+      "text": "Controllo a formazione, abbiamo tre segnali. Rispondete all’appello."
+    }
+  ],
+  "gridRotation": 15,
+  "aircraftStyle": "chart",
+  "mapSize": {
+    "width": 3600,
+    "height": 2400
+  },
+  "mapImage": {
+    "src": "content/grafica/appello/carta.svg",
+    "showGrid": false,
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 3600,
+      "height": 2400
+    }
+  },
+  "terrainLayout": null,
+  "islands": [],
+  "windStreams": [],
+  "abilityLimits": {
+    "spitfire": [
+      "tight_turn",
+      "turbo"
+    ],
+    "p47": [
+      "overdrive",
+      "turbo"
+    ],
+    "b25": [
+      "repair",
+      "evade"
+    ]
+  },
+  "enemyAbilityLimits": {
+    "fw190": [
+      "overdrive",
+      "immelmann"
+    ],
+    "bf109": [
+      "overdrive",
+      "turbo"
+    ]
+  },
+  "groupRadio": true,
+  "showWaves": true
+}

@@ -27,14 +27,15 @@ for(const m of missions){
     if(!Number.isInteger(wave.turn)||wave.turn<2||!['player','enemy'].includes(wave.team)||!Number.isFinite(wave.x)||!Number.isFinite(wave.y)||wave.x<0||wave.x>mapWidth||wave.y<0||wave.y>mapHeight||(wave.edge!==undefined&&!['west','east','north','south'].includes(wave.edge))||!Array.isArray(wave.fleet)||!wave.fleet.length)throw Error(`Rinforzi non validi: ${m.title}`);
     const side=reinforcementRules.edge(wave,mapWidth,mapHeight);
     for(const unit of wave.fleet){
+      if(unit.hpPercent!==undefined&&(!Number.isFinite(unit.hpPercent)||unit.hpPercent<=0||unit.hpPercent>100))throw Error('Salute rinforzo non valida: '+unit.id);
       const offset=side==='west'||side==='east'?wave.y+unit.dy:wave.x+unit.dx;
       const limit=side==='west'||side==='east'?mapHeight:mapWidth;
       if(!unit.id||ids.has(unit.id)||!runtimeClasses[unit.planeClass]||!Number.isFinite(unit.dx)||!Number.isFinite(unit.dy)||!Number.isFinite(unit.angle)||offset<40||offset>limit-40||!reinforcementRules.pointsInward(side,unit.angle))throw Error(`Aereo rinforzo non valido o non diretto verso l'interno: ${unit.id||m.title}`);
       ids.add(unit.id);
     }
   }
-  if(!['eliminate_all','protect_ground','destroy_ground','assassinate_boss','protect_targets','engage_air','raid','pursuit','convoy','escape','survive','crossing','overlord','battery_hunt','recon','bridges'].includes(m.objective.type))throw Error(`Obiettivo sconosciuto: ${m.objective.type}`);
-  if(!['eliminate_all','engage_air','pursuit','escape','survive','crossing','overlord','battery_hunt','recon','bridges'].includes(m.objective.type)&&!ids.has(m.objective.targetId))throw Error(`Bersaglio inesistente: ${m.objective.targetId}`);
+  if(!['eliminate_all','protect_ground','destroy_ground','assassinate_boss','protect_targets','engage_air','raid','pursuit','convoy','escape','survive','crossing','overlord','battery_hunt','recon','bridges','finale'].includes(m.objective.type))throw Error(`Obiettivo sconosciuto: ${m.objective.type}`);
+  if(!['eliminate_all','engage_air','pursuit','escape','survive','crossing','overlord','battery_hunt','recon','bridges','finale'].includes(m.objective.type)&&!ids.has(m.objective.targetId))throw Error(`Bersaglio inesistente: ${m.objective.targetId}`);
   if(m.objective.lossLimit!==undefined&&(!Number.isInteger(m.objective.lossLimit)||m.objective.lossLimit<1||m.objective.type!=='eliminate_all'))throw Error('Soglia di ritirata non valida: '+m.title);
   if(m.objective.type==='engage_air'&&(!Number.isInteger(m.objective.minTurns)||m.objective.minTurns<1))throw Error(`Turni di ingaggio non validi: ${m.title}`);
   const enemies=[...m.enemyFleet,...(m.reinforcements||[]).filter(w=>w.team==='enemy').flatMap(w=>w.fleet)];
@@ -44,6 +45,11 @@ for(const m of missions){
   if(zone&&(!(zone.x>=0&&zone.x<=mapWidth&&zone.y>=0&&zone.y<=mapHeight&&zone.radius>0)||
     (m.objective.type==='crossing'&&(!Number.isInteger(m.objective.strikeTurn)||m.objective.strikeTurn<1||m.objective.strikeTurn>=m.objective.limitTurn))))
     throw Error('Zona o scadenza non valida: '+m.title);
+  if(m.objective.type==='finale'){
+    const o=m.objective,runner=o.runnerTeam,formation=[...m[runner+'Fleet']||[],...(m.reinforcements||[]).filter(w=>w.team===runner&&w.turn<=o.limitTurn).flatMap(w=>w.fleet)],other=runner==='player'?'enemy':'player',z=o.exit;
+    const group=(a,n)=>Array.isArray(a)&&a.length>=n&&new Set(a).size===a.length;
+    if(!['player','enemy'].includes(runner)||!group(o.bomberIds,1)||!group(o.missingIds,3)||o.missingIds.length!==3||o.bomberIds.some(id=>o.missingIds.includes(id))||[...o.bomberIds,...o.missingIds].some(id=>!formation.some(p=>p.id===id))||!group(o.corridorIds,1)||o.corridorIds.some(id=>!m.groundUnits?.some(g=>g.id===id&&g.team===other))||!group(o.interceptIds,1)||o.interceptIds.some(id=>!m[other+'Fleet'].some(p=>p.id===id))||!Number.isInteger(o.required)||o.required<1||o.required>o.bomberIds.length||!Number.isInteger(o.limitTurn)||o.limitTurn<25||o.limitTurn>32||!z||!(z.x>=0&&z.x<=mapWidth&&z.y>=0&&z.y<=mapHeight&&z.radius>0))throw Error('Finale non valido: '+m.title);
+  }
   if(m.cloudBanks!==undefined&&(!Array.isArray(m.cloudBanks)||m.cloudBanks.some(b=>!Number.isFinite(b.x)||!Number.isFinite(b.y)||!Number.isFinite(b.rx)||!Number.isFinite(b.ry)||b.rx<=0||b.ry<=0||b.x<0||b.x>mapWidth||b.y<0||b.y>mapHeight)))throw Error('Nubi operative non valide: '+m.title);
   if(m.objective.type==='bridges'){
     const {attackerTeam,targetId,bridgeIds,engineId,trainIds,routes,limitTurn}=m.objective;
@@ -104,7 +110,8 @@ for(const m of missions){
   if(m.axisBriefing&&(!m.axisBriefing.label||!Array.isArray(m.axisBriefing.stars)))throw Error(`Fronte Asse non valido: ${m.title}`);
   if(m.objective.type==='protect_targets'&&(!Array.isArray(m.objective.requiredIds)||!m.objective.requiredIds.length||m.objective.requiredIds.some(id=>!enemies.some(p=>p.id===id))))throw Error(`Bersagli richiesti non validi: ${m.title}`);
   if(m.objective.type==='protect_targets'&&!(m.groundUnits||[]).some(g=>g.id===m.objective.targetId&&g.team==='player'))throw Error(`Struttura protetta non valida: ${m.title}`);
-  if((m.stars||[]).length>2||(m.stars||[]).some(s=>!['escaped','max_turn','max_losses','structure_health','structures_alive','structures_destroyed','recon_photos'].includes(s.type)||
+  if((m.stars||[]).length>2||(m.stars||[]).some(s=>!['escaped','max_turn','max_losses','structure_health','structures_alive','structures_destroyed','recon_photos','finale_missing'].includes(s.type)||
+    (s.type==='finale_missing'&&(m.objective.type!=='finale'||!Number.isInteger(s.min)||s.min<1||s.min>3))||
     (s.type==='recon_photos'&&(m.objective.type!=='recon'||!Number.isInteger(s.min)||s.min<1||s.min>2))||
     (s.type==='escaped'&&(m.objective.type!=='escape'||!Number.isInteger(s.min)||s.min<1||s.min>m.objective.bomberIds.length))||
     (['structures_alive','structures_destroyed'].includes(s.type)&&(!Array.isArray(s.ids)||!s.ids.length||s.ids.some(id=>!m.groundUnits?.some(g=>g.id===id))))||(s.type==='max_turn'&&(!Number.isInteger(s.max)||s.max<1))||(s.type==='max_losses'&&(!Number.isInteger(s.max)||s.max<0))||(s.type==='structure_health'&&(!(m.groundUnits||[]).some(g=>g.id===s.targetId)||!Number.isFinite(s.minPercent)||s.minPercent<0||s.minPercent>100))))throw Error(`Condizioni stelle non valide: ${m.title}`);

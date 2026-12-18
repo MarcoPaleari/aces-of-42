@@ -1,6 +1,6 @@
 # Aces of ’42 · Seconda metà della campagna
 
-Le missioni 11–19 sono disponibili. La missione 20 è proposta. Prima di scrivere ciascuna introduzione, documentare luogo, data, reparti e mezzi disponibili come per [l’Atto I](fonti-atto-i.md). Inserire nel selettore soltanto missioni giocabili da entrambi i fronti.
+Le missioni 11–20 sono disponibili. Prima di scrivere ciascuna introduzione, documentare luogo, data, reparti e mezzi disponibili come per [l’Atto I](fonti-atto-i.md). Inserire nel selettore soltanto missioni giocabili da entrambi i fronti.
 
 ## III · Oltre lo Stretto · Italia, 1943–44
 
@@ -73,3 +73,11 @@ Inverno 1944–45, Germania. Il [National Museum of the United States Air Force]
 La valle, i Mitchell e le ondate sono di fantasia. Tre dei quattro bombardieri devono raggiungere il corridoio. Le nubi basse interrompono la visibilità nel gioco. L’arrivo dei nuovi velivoli interrompe il rientro e obbliga la scorta a riconsiderare la rotta.
 
 Restano da verificare in partita la leggibilità delle nubi, il ritmo dell’arrivo e il bilanciamento sui due fronti.
+
+## IV-5 · Ultimo appello
+
+Primavera 1945, Germania. La [storia ufficiale degli aeroporti USAAF](https://www.dafhistory.af.mil/Portals/16/documents/Timelines/World%20War%20II/usaaf_european_airfields.pdf?ver=2016-08-30-150750-583#page=13) descrive l’uso delle piste oltre il Reno per rifornimento ed evacuazione. La [storia delle unità aeree](https://www.dafhistory.af.mil/Portals/16/documents/Studies/101-150/AFD-090529-056.pdf#page=223) documenta le operazioni fino alla resa tedesca. La città, i due campi e la missione sono di fantasia.
+
+Il corridoio si apre quando cadono tutte le batterie o gli intercettori iniziali. I bombardieri proseguono autonomamente verso casa. Dopo il rientro di tre, il giocatore può chiudere con il risultato acquisito o continuare per tre dispersi, uno dei quali danneggiato. Sul fronte opposto si cerca di impedire il rientro. L’appello conclude la campagna.
+
+Restano da verificare in partita la leggibilità delle fasi, la scelta finale e il ritmo delle ondate.

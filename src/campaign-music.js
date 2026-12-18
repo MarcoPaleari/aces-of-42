@@ -36,7 +36,7 @@ var CampaignMusic=(()=>{
   const peaks={descent:[18.9,51],'1':[28.3,58]};
   const last=new Map(),mission=new Map();
   const key=mood=>'aces.lastMusic.'+mood;
-  let stage='Riflessione',playlist=0,active=null,outgoing=null,ducked=false,restoreTimer;
+  let stage='Riflessione',playlist=0,active=null,outgoing=null,ducked=false,restoreTimer,fadeGain=1,fadeEpoch=0;
   let contactTurn=0,launched=false,previous=new Map(),quietTurns=0,peakUntil=0;
   function automatic(){
     if(mission.has(stage))return mission.get(stage);
@@ -49,7 +49,7 @@ var CampaignMusic=(()=>{
     for(const layer of [active,outgoing]){
       if(!layer)continue;
       const base=Math.min(1,Number(volume.value)/100*layer.gain);
-      layer.audio.volume=base*layer.level*(ducked ? .28 : 1);
+      layer.audio.volume=base*layer.level*(ducked ? .28 : 1)*fadeGain;
     }
   }
   function stop(layer){
@@ -140,7 +140,7 @@ var CampaignMusic=(()=>{
     if(control.value==='auto')select();
   }
   function forMission(){
-    launched=false;contactTurn=quietTurns=peakUntil=0;previous.clear();mission.clear();
+    fadeEpoch++;fadeGain=1;launched=false;contactTurn=quietTurns=peakUntil=0;previous.clear();mission.clear();
     stage='Riflessione';
     select();
   }
@@ -179,8 +179,9 @@ var CampaignMusic=(()=>{
     clearTimeout(restoreTimer);ducked=true;mix();
     restoreTimer=setTimeout(()=>{ducked=false;mix();},950);
   }
+  function epilogue(){const start=performance.now(),from=fadeGain,epoch=++fadeEpoch;function frame(t){if(epoch!==fadeEpoch)return;fadeGain=from*Math.max(0,1-(t-start)/1200);mix();if(fadeGain>0)requestAnimationFrame(frame);}requestAnimationFrame(frame);}
   control.addEventListener('change',()=>{save('aces.music',control.value);select();});
   volume.addEventListener('input',()=>{mix();save('aces.musicVolume',volume.value);});
   document.addEventListener('pointerdown',()=>{if(active?.retry)play(active);});
-  return {forMission,launch,observe,turn,radio,result:won=>cue(won?'Trionfo':'Lutto')};
+  return {forMission,launch,observe,turn,radio,epilogue,result:won=>cue(won?'Trionfo':'Lutto')};
 })();

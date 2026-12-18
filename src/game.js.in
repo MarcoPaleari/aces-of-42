@@ -1004,6 +1004,18 @@
       state.floatingTexts.push({ x, y, text, color, life: 1.5, maxLife: 1.5 });
     }
 
+    function planFinaleAutonomous(p){
+      const o=state.currentObjective,runner=[...o.bomberIds,...o.missingIds].includes(p.id);
+      let target=runner?o.exit:null;
+      if(!runner){
+        const contacts=state.planes.filter(q=>q.alive&&q.team!==p.team&&Clouds.visible(p,q,state));
+        target=contacts.reduce((best,q)=>!best||dist(p.x,p.y,q.x,q.y)<dist(p.x,p.y,best.x,best.y)?q:best,null);
+        if(!target){const escorts=state.planes.filter(q=>q.alive&&q.team===p.team&&[...o.bomberIds,...o.missingIds].includes(q.id));target=escorts.reduce((best,q)=>!best||dist(p.x,p.y,q.x,q.y)<dist(p.x,p.y,best.x,best.y)?q:best,null);}
+      }
+      if(!target){const d=(getPlaneStats(p).minSpeed+getPlaneStats(p).maxSpeed)*.5;target={x:p.x+Math.cos(p.angle)*d,y:p.y+Math.sin(p.angle)*d};}
+      p.plan=computeFlightPlan(p,target.x,target.y);
+    }
+
     function deployReinforcements() {
       const {due,pending}=Reinforcements.takeDue(state.pendingReinforcements || [],state.turn);
       state.pendingReinforcements=pending;
@@ -1011,7 +1023,10 @@
         for(const p of wave.fleet) {
           if(wave.team==='enemy')state.seenEnemyClasses.add(p.planeClass);
           const point=Reinforcements.entry(wave,p,MAP_WIDTH,MAP_HEIGHT);
-          state.planes.push(createPlane(p.id,p.name || p.id,wave.team,p.planeClass,point.x,point.y,p.angle,!!p.isBoss,p.livery));
+          const plane=createPlane(p.id,p.name || p.id,wave.team,p.planeClass,point.x,point.y,p.angle,!!p.isBoss,p.livery);
+          if(state.currentObjective?.type==='finale'&&(p.autonomous||(wave.team==='player'&&state.planes.filter(q=>q.team==='player'&&q.alive&&!q.autonomous).length>=7))){plane.autonomous=true;planFinaleAutonomous(plane);}
+          if(p.hpPercent!==undefined)plane.hp=Math.max(1,Math.floor(plane.maxHp*p.hpPercent/100));
+          state.planes.push(plane);
         }
       }
       if(due.length){
@@ -1958,6 +1973,12 @@
       });
 
       MissionRuntime.radar(x, y, w, h);
+      if(state.currentObjective?.type==='finale'){
+        const o=state.currentObjective,arrived=state.planes.filter(p=>o.bomberIds.includes(p.id)&&p.escaped).length;
+        ctx.fillStyle='#193436';ctx.fillRect(x,y+h,w,36);ctx.font='bold 11px Inter';ctx.textAlign='center';ctx.fillStyle='#ffe4a0';
+        ctx.fillText(Finale.corridorOpen(state)?'CORRIDOIO APERTO':'APRIRE IL CORRIDOIO',x+w/2,y+h+14);
+        ctx.fillText('Rientri '+arrived+'/'+o.required+' · T'+o.limitTurn,x+w/2,y+h+29);
+      }
       if(state.currentObjective?.type==='overlord'){
         const o=state.currentObjective;
         const {landed,arrived}=MissionRules.landingStatus(state);
@@ -2281,6 +2302,7 @@
       ctx.translate(-state.camera.x, -state.camera.y);
 
       drawCartographicMap();
+      if(state.currentObjective?.type==='finale'){ctx.save();ctx.globalAlpha=.07+.025*Math.sin(performance.now()/8000);ctx.fillStyle='#f6d69d';ctx.fillRect(0,0,MAP_WIDTH,MAP_HEIGHT);ctx.restore();}
       Act2World.draw();
       Bridges.draw(state);
       Airlift.draw(state,ctx);
