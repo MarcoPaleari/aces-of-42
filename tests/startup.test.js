@@ -153,10 +153,10 @@ for(const front of ['allied','axis'])test('Act III sequential unlock, radio and 
        else state.turn=o.limitTurn;
      }else if(o.type==='pursuit'){
        const group=state.planes.filter(p=>o.runnerIds.includes(p.id));
-       if(allied)group.forEach(p=>Object.assign(p,{escaped:true,alive:false,reachedRendezvous:true}));else group.forEach(p=>p.alive=false);
+       if(allied)group.forEach(p=>Object.assign(p,{reachedRendezvous:true}));else group.forEach(p=>p.alive=false);
      }else if(o.type==='crossing'){
        if(allied){state.groundUnits.slice(0,2).forEach(g=>g.alive=false);state.planes.find(p=>p.id===o.bomberIds[0]).closedPier=true;
-         for(const p of state.planes)if(p.team===o.attackerTeam)Object.assign(p,{escaped:true,alive:false});
+         for(const p of state.planes)if(p.team===o.attackerTeam)p.reachedRendezvous=true;
          state.pendingReinforcements=[];}
        else state.turn=o.limitTurn;
      }else if(o.type==='raid'){
@@ -209,4 +209,34 @@ test('III-2 • either B-25 can reach its nearer pier or the centre at cruise sp
  })()`,context);
  assert.equal(arrivals.length,4);
  assert.ok(arrivals.every(t=>t>=5 && t<=8));
+});
+
+test('III-2 • western AA comes online in stages and returning pilots can continue fighting',()=>{
+ const {context,nodes}=startGame();
+ const run=code=>vm.runInContext(code,context);
+ run("initGame('12','allied')");
+ const count=()=>run('state.groundUnits.filter(g=>g.readyTurn&&g.alive).length');
+ assert.equal(count(),0);
+ run('state.turn=2;MissionRuntime.finish()');
+ assert.equal(count(),1);
+ run('MissionRuntime.finish()');
+ assert.equal(count(),2);
+ run(`state.turn=7;deployReinforcements();
+   state.groundUnits.slice(0,2).forEach(g=>g.alive=false);
+   state.planes.find(p=>p.id==='p1').closedPier=true;
+   for(const p of state.planes)if(p.team==='player')Object.assign(p,state.currentObjective.exit);
+   Act2World.step(0,0);MissionRuntime.finish();`);
+ assert.equal(run("state.planes.filter(p=>p.planeClass==='mosquito'&&p.alive&&p.reachedRendezvous).length"),2);
+ assert.equal(nodes.victoryChoice.hidden,false);
+ nodes.continueVictory.onclick();
+ assert.equal(run("state.phase==='planning'&&state.victoryLocked&&state.continuingVictory"),true);
+});
+test('III-5 • briefing only gives own wave times on both fronts',()=>{
+ for(const front of ['axis','allied']){
+   const {context,nodes}=startGame();
+   vm.runInContext("initGame('15','"+front+"')",context);
+   const times=Object.values(nodes).filter(n=>n.className==='briefing-quantity').map(n=>n.textContent).join(' ');
+   assert.match(times,front==='allied'?/T6 da nord/:/T5 da/);
+   assert.doesNotMatch(times,front==='allied'?/T(5|10) da/:/T(6|9) da/);
+ }
 });

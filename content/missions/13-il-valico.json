@@ -10,7 +10,6 @@
   "objective": {
     "type": "eliminate_all",
     "label": "Costringi alla ritirata la pattuglia nemica. A tre perdite si lascia la gola. In parità si continua.",
-    "finishOnSuccess": true,
     "lossLimit": 3
   },
   "axisBriefing": {

@@ -115,7 +115,9 @@ var MissionRuntime = (() => {
     controls(choice);document.getElementById('finishAfterVictory').hidden=true;updateHUD();
   }
   function advance(){
-    state.turn++;const arrivals=deployReinforcements();state.phase='planning';state.undoStack=[];
+    state.turn++;
+    for(const g of state.groundUnits||[])if(g.readyTurn===state.turn)g.alive=true;
+    const arrivals=deployReinforcements();state.phase='planning';state.undoStack=[];
     state.planes.forEach(p=>{if(!p.alive)return;p.activeAbilityId=null;p.fireAbilityId=null;p.customPlanned=false;const c=getPlaneStats(p),d=(c.minSpeed+c.maxSpeed)*.5;p.plan=computeFlightPlan(p,p.x+Math.cos(p.angle)*d,p.y+Math.sin(p.angle)*d);});
     if(!state.planes.some(p=>p.id===state.selectedPlaneId&&p.alive))state.selectedPlaneId=state.planes.find(p=>p.alive&&p.team==='player')?.id||null;
     planEnemyTurns();updateHUD();document.getElementById('finishAfterVictory').hidden=!state.continuingVictory;
@@ -150,7 +152,7 @@ var MissionRuntime = (() => {
       const closed=state.groundUnits.filter(g=>o.targetIds.includes(g.id)&&!g.alive).length;
       if(closed>=o.required){
         announced.add('return');
-        const order=o.attackerTeam==='player'?'Vedette in posizione. Tutti al segnale, scorta compresa. Coprite i Mitchell!':'Vedette nemiche sullo Stretto. Intercettate i Mitchell prima che entrino sotto copertura!';
+        const order=o.attackerTeam==='player'?'Rotta ovest, tutti al segnale sulla costa. Chi è già passato copra i Mitchell!':'Virano a ovest. Intercettate i Mitchell prima che raggiungano la costa!';
         radioQueue.push({call:'STRETTO DI MESSINA',text:order});
         pendingFinish=true;state.phase='radio';showRadio();return;
       }
@@ -182,10 +184,10 @@ var MissionRuntime = (() => {
       }
       if(o?.type==='crossing'&&o.exit){
         const closed=state.groundUnits.filter(g=>o.targetIds.includes(g.id)&&!g.alive).length;
-        reason=o.attackerTeam==='enemy'?'Due moli chiusi. I superstiti sono rientrati sotto la copertura delle vedette.'
+        reason=o.attackerTeam==='enemy'?'Due moli chiusi. I superstiti sono rientrati sotto la copertura delle batterie.'
           :!state.planes.some(p=>o.bomberIds.includes(p.id)&&(p.alive||p.escaped))?'Nessun B-25 è sopravvissuto.'
           :closed<o.required?'All’alba erano ancora aperti almeno due moli.'
-          :state.planes.some(p=>p.closedPier&&p.escaped)?'Tempo scaduto. Parte della formazione è rimasta fuori dal punto di raccolta.'
+          :state.planes.some(p=>p.closedPier&&p.alive&&p.reachedRendezvous)?'Tempo scaduto. Parte della formazione è rimasta fuori dal punto di raccolta.'
           :'Nessuno dei B-25 che hanno chiuso i moli è tornato al segnale.';
       }
       if(o?.type==='pursuit'&&o.requireAll)reason=o.runnerTeam==='player'?'Uno dei due dispersi è caduto prima del ricongiungimento.':'I due dispersi hanno superato il blocco.';
@@ -198,7 +200,8 @@ var MissionRuntime = (() => {
     if(outcome==='victory'){
       state.victoryLocked=true;state.victoryStars=MissionRules.stars(state,state.currentMissionData?.stars||[],state.currentMissionData?.cumulativeStars===true);saveBest();
       const remaining=state.planes.some(p=>p.team==='enemy'&&p.alive)||(state.pendingReinforcements||[]).some(w=>w.team==='enemy'&&w.fleet?.length);
-      result(remaining && !state.currentObjective?.finishOnSuccess);return;
+      const canFight=state.planes.some(p=>p.team==='player'&&p.alive)||(state.pendingReinforcements||[]).some(w=>w.team==='player'&&w.fleet?.length);
+      result(remaining && canFight && !state.currentObjective?.finishOnSuccess);return;
     }
     advance();
   }

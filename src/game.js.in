@@ -582,7 +582,7 @@
       state.groundUnits = (missionData.groundUnits || []).map(g => ({
         ...g,
         maxHp: g.hp,
-        alive: !g.deployOnReturn
+        alive: !(g.readyTurn>1)
       }));
     }
 
@@ -1755,7 +1755,17 @@
 
     function drawGroundUnits() {
       for (const g of state.groundUnits) {
-        if (!g.alive) continue;
+        if (!g.alive) {
+          if(g.readyTurn>state.turn){
+            ctx.save();ctx.translate(g.x,g.y);
+            ctx.scale(1/state.camera.zoom,1/state.camera.zoom);
+            ctx.beginPath();ctx.arc(0,0,15,0,Math.PI*2);
+            ctx.setLineDash([4,3]);ctx.lineWidth=2;ctx.strokeStyle='#f8e7b5';ctx.stroke();
+            ctx.fillStyle='#213535';ctx.font='bold 12px Inter';ctx.textAlign='center';
+            ctx.fillText('AA',0,4);ctx.fillText('Montaggio · T'+g.readyTurn,0,32);ctx.restore();
+          }
+          continue;
+        }
         const isAlly = g.team === 'player';
         ctx.save();
 
@@ -1934,14 +1944,14 @@
         const down=state.planes.filter(p=>!p.escaped&&!p.alive&&o.bomberIds.includes(p.id)).length;
         ctx.fillStyle='#193436';ctx.fillRect(x,y+h,w,23);
         ctx.font='bold 11px Inter';ctx.textAlign='center';ctx.fillStyle='#ffe4a0';
-        ctx.fillText('Sud '+through+'/'+o.required+' · Persi '+down,x+w/2,y+h+16);
+        ctx.fillText('Sud '+through+' · Persi '+down+' · T'+o.limitTurn,x+w/2,y+h+16);
       }
       if(state.currentObjective?.type==='crossing'){
         const o=state.currentObjective;
         const closed=state.groundUnits.filter(g=>!g.alive&&o.targetIds.includes(g.id)).length;
         ctx.fillStyle='#193436';ctx.fillRect(x,y+h,w,23);
         ctx.font='bold 12px Inter';ctx.textAlign='center';ctx.fillStyle='#ffe4a0';
-        const left=state.planes.filter(p=>p.alive&&p.team===o.attackerTeam).length+
+        const left=state.planes.filter(p=>p.alive&&!p.reachedRendezvous&&p.team===o.attackerTeam).length+
           (state.pendingReinforcements||[]).reduce((n,w)=>n+(w.team===o.attackerTeam?w.fleet.length:0),0);
         ctx.fillText(closed>=o.required?'Mancano '+left+' · T'+o.limitTurn:'Moli '+closed+'/'+o.required+' · T'+(o.strikeTurn||o.limitTurn),x+w/2,y+h+16);
       }
@@ -2285,7 +2295,7 @@
         const name=painted && canvas.width<600 ? String(plane.id).toUpperCase() : plane.name;
         const runner=(state.currentObjective?.requireAll||state.currentObjective?.extractSurvivors)&&state.currentObjective.runnerIds.includes(plane.id);
         const loaded=state.currentObjective?.strikeIds?.includes(plane.id)&&!plane.released;
-        const label=loaded?'◆ '+name:runner?(plane.reachedRendezvous?'✓ ':'◆ ')+name:name.includes(shortTag)?name:name+' ['+shortTag+']';
+        const label=plane.reachedRendezvous?'✓ '+name:loaded?'◆ '+name:runner?'◆ '+name:name.includes(shortTag)?name:name+' ['+shortTag+']';
         if (painted) {
           ctx.save();ctx.lineJoin='round';ctx.lineWidth=3*markerScale;ctx.strokeStyle='#102832';
           ctx.strokeText(label,plane.x,by-5);ctx.restore();

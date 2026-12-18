@@ -19,7 +19,6 @@
       "b4",
       "b5"
     ],
-    "finishOnSuccess": true,
     "limitTurn": 15,
     "interceptRaid": true
   },

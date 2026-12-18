@@ -34,9 +34,8 @@ var Act2World=(()=>{
   }
   const o=state.currentObjective;
   if(o?.type==='crossing'&&o.exit&&state.groundUnits.filter(g=>o.targetIds.includes(g.id)&&!g.alive).length>=o.required){
-    for(const g of state.groundUnits)if(g.deployOnReturn&&!g.deployed){g.deployed=true;g.alive=true;}
     for(const p of state.planes)if(p.alive&&p.team===o.attackerTeam&&Math.hypot(p.x-o.exit.x,p.y-o.exit.y)<=o.exit.radius){
-      p.escaped=true;p.alive=false;
+      p.reachedRendezvous=true;
     }
   }
   if(o?.type==='escape')for(const p of state.planes){
@@ -44,7 +43,6 @@ var Act2World=(()=>{
   }
   if(o?.type==='pursuit'&&o.rendezvous)for(const p of state.planes){if(p.alive&&(o.runnerIds||[]).includes(p.id)&&Math.hypot(p.x-o.rendezvous.x,p.y-o.rendezvous.y)<=o.rendezvous.radius) {
     p.reachedRendezvous=true;
-    if(o.extractSurvivors){p.escaped=true;p.alive=false;}
    }
   }
   state.gasClouds ||= [];

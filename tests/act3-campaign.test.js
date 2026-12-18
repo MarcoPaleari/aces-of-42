@@ -10,7 +10,7 @@ for(const name of ['perspective','mission-rules','act2-world','presentation'])
 function start(i,front){
   const m=c.MissionPerspective.apply(campaign[i],front);
   const planes=['player','enemy'].flatMap(team=>m[team+'Fleet'].map(p=>({...p,alive:true,team})));
-  c.state={planes,currentObjective:m.objective,groundUnits:m.groundUnits.map(g=>({...g,alive:!g.deployOnReturn})),
+  c.state={planes,currentObjective:m.objective,groundUnits:m.groundUnits.map(g=>({...g,alive:!(g.readyTurn>1)})),
     turn:1,pendingReinforcements:m.reinforcements};
   assert.equal(c.MissionRules.outcome(c.state),null);
   return c.state;
@@ -22,7 +22,7 @@ for(const front of ['allied','axis']){
     const [a,b,d]=s.planes.filter(p=>o.runnerIds.includes(p.id));
     Object.assign(a,o.rendezvous);
     c.Act2World.step(1/60,1/60);
-    assert.ok(a.escaped&&!a.alive);
+    assert.ok(a.reachedRendezvous&&a.alive);
     assert.equal(c.MissionRules.outcome(s),null);
     b.alive=false;
     Object.assign(d,o.rendezvous);
@@ -35,27 +35,23 @@ for(const front of ['allied','axis']){
     s.turn=o.strikeTurn;
     s.groundUnits[0].alive=false;
     assert.equal(c.MissionRules.outcome(s),axisWins);
-    const boats=s.groundUnits.filter(g=>g.deployOnReturn);
-    c.Act2World.step(1/60,1/60);
-    assert.equal(boats.length,2);
-    assert.ok(boats.every(g=>!g.alive&&g.team===o.attackerTeam&&g.unitType==='flak'));
     s.groundUnits[1].alive=false;
     a.closedPier=true;
     Object.assign(b,o.exit);
     c.Act2World.step(1/60,1/60);
-    assert.ok(b.escaped&&boats.every(g=>g.alive));
+    assert.ok(b.reachedRendezvous&&b.alive);
     a.alive=false;
     assert.equal(c.MissionRules.outcome(s),axisWins);
     a.alive=true;
-    boats[0].alive=false;
+    Object.assign(b,{x:1600,y:500});
     Object.assign(a,o.exit);
     c.Act2World.step(1/60,1/60);
-    assert.ok(a.escaped&&!boats[0].alive);
+    assert.ok(a.reachedRendezvous&&a.alive&&b.reachedRendezvous);
     assert.equal(c.MissionRules.outcome(s),null);
     s.turn=o.limitTurn;
     assert.equal(c.MissionRules.outcome(s),axisWins);
     s.turn=o.strikeTurn;
-    const escort=s.planes.filter(p=>p.alive&&p.team===o.attackerTeam);
+    const escort=s.planes.filter(p=>p.alive&&p.team===o.attackerTeam&&!o.bomberIds.includes(p.id));
     escort[0].alive=false;
     Object.assign(escort[1],o.exit);
     c.Act2World.step(1/60,1/60);
@@ -63,7 +59,7 @@ for(const front of ['allied','axis']){
     s.pendingReinforcements=[];
     s.turn=o.limitTurn;
     assert.equal(c.MissionRules.outcome(s),alliedWins);
-    a.escaped=false;
+    a.alive=false;
     assert.equal(c.MissionRules.outcome(s),axisWins);
   });
   test('III-3 • '+front+' • both groups must be stopped',()=>{
@@ -170,4 +166,28 @@ test('III-5 • four Liberators arrive together between two interception waves',
   const b=loadContent().aircraft.b24;
   assert.equal(b.propellers.length,4);
   assert.equal(new Set(b.weapons.map(w=>w.angle)).size,4);
+});
+
+test('III-5 • destroyers approach from the south and cover the flanks by T16',()=>{
+ const s=start(15,'allied'),z=s.currentObjective.exit;
+ assert.equal(s.groundUnits.length,2);
+ for(const ship of s.groundUnits){
+   assert.ok(ship.y>z.y&&ship.unitType==='flak'&&ship.team==='player');
+   assert.ok(!c.Act2World.project(ship,14).arrived);
+   const end=c.Act2World.project(ship,15);
+   assert.ok(end.arrived&&end.y<z.y&&Math.abs(z.x-end.x)>ship.range);
+   assert.ok(Math.hypot(z.x-end.x,z.y-end.y)<ship.range+z.radius);
+ }
+});
+test('III-5 • third arrival secures victory at the deadline, fourth earns the bonus',()=>{
+ const s=start(15,'allied'),o=s.currentObjective;
+ const group=o.bomberIds.map((id,i)=>({id,team:o.attackerTeam,alive:i===3,escaped:i!==3}));
+ s.pendingReinforcements=[];s.planes.push(...group);
+ s.turn=o.limitTurn-1;
+ assert.equal(c.MissionRules.outcome(s),null);
+ s.turn=o.limitTurn;
+ assert.equal(c.MissionRules.outcome(s),'victory');
+ assert.equal(c.MissionRules.stars(s,campaign[15].stars),2);
+ Object.assign(group[3],{alive:false,escaped:true});
+ assert.equal(c.MissionRules.stars(s,campaign[15].stars),3);
 });

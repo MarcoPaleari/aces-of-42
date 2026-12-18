@@ -28,8 +28,7 @@
     ],
     "scanRadius": 270,
     "dropRadius": 95,
-    "limitTurn": 16,
-    "finishOnSuccess": true
+    "limitTurn": 16
   },
   "tacticalTip": "Entra in un cerchio tratteggiato con qualsiasi aereo. Dalla mossa successiva un P-38 con ◆ può colpire sorvolando il cerchio dorato. Una sola bomba a testa. Gli Fw 190 vincono sul frontale, i Mosquito possono evitarli in looping.",
   "axisBriefing": {

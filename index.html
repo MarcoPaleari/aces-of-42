@@ -2764,11 +2764,11 @@ var MissionBriefing=(()=>{
       const section=document.createElement('section');section.className='briefing-force '+side;
       const title=document.createElement('h3');title.textContent=label;section.appendChild(title);
       // Mostra a parte le formazioni annunciate, senza gonfiare la pattuglia iniziale.
-      if(m.showWaves&&!(side==='enemy'&&m.enemyTypesHidden)){
+      if(m.showWaves&&side==='player'){
         for(const wave of m.reinforcements.filter(w=>w.team===side)){
           const counts=new Map();
           for(const p of wave.fleet)counts.set(p.planeClass,(counts.get(p.planeClass)||0)+1);
-          for(const [type,count] of counts)list.push({type,count:side==='player'?count:null,wave});
+          for(const [type,count] of counts)list.push({type,count,wave});
         }
       }
       for(const entry of list){
@@ -3145,9 +3145,9 @@ var MissionRules = (() => {
       const closed=ground.filter(g=>o.targetIds.includes(g.id)&&!g.alive).length;
       if(closed>=o.required){
         if(!o.exit)return result(o.attackerTeam);
-        const struck=planes.filter(p=>p.closedPier&&o.bomberIds.includes(p.id));
-        if(!struck.some(p=>p.alive||p.escaped))return result(other(o.attackerTeam));
-        if(struck.some(p=>p.escaped)&&!planes.some(p=>p.team===o.attackerTeam&&p.alive)&&!pending(s,o.attackerTeam))return result(o.attackerTeam);
+        const airborne=planes.filter(p=>p.alive&&p.team===o.attackerTeam);
+        if(!airborne.some(p=>p.closedPier&&o.bomberIds.includes(p.id)))return result(other(o.attackerTeam));
+        if(airborne.every(p=>p.reachedRendezvous)&&!pending(s,o.attackerTeam))return result(o.attackerTeam);
       }else if(s.turn>=o.strikeTurn||!idsAlive(o.bomberIds))return result(other(o.attackerTeam));
       if(s.turn>=o.limitTurn)return result(other(o.attackerTeam));
       return null;
@@ -3161,8 +3161,9 @@ var MissionRules = (() => {
     }
     if(o.type==='pursuit'){
       if(o.extractSurvivors&&o.rendezvous){
-        if(idsAlive(o.runnerIds))return null;
-        return result(planes.some(p=>p.escaped&&o.runnerIds.includes(p.id))?o.runnerTeam:other(o.runnerTeam));
+        const runners=planes.filter(p=>p.alive&&o.runnerIds.includes(p.id));
+        if(!runners.length)return result(other(o.runnerTeam));
+        return runners.every(p=>p.reachedRendezvous)?result(o.runnerTeam):null;
       }
       if(o.requireAll&&o.rendezvous){
         const group=o.runnerIds.map(id=>planes.find(p=>p.id===id&&p.alive));
@@ -3185,8 +3186,12 @@ var MissionRules = (() => {
       const group=planes.filter(p=>o.bomberIds.includes(p.id));
       const arrived=group.filter(p=>p.escaped).length;
       const due=(s.pendingReinforcements||[]).flatMap(w=>w.fleet||[]).filter(p=>o.bomberIds.includes(p.id)).length;
-      if(arrived>=required)return result(o.attackerTeam);
-      if(arrived+due+group.filter(p=>p.alive&&!p.escaped).length<required||s.turn>=o.limitTurn)return result(other(o.attackerTeam));
+      const remaining=due+group.filter(p=>p.alive&&!p.escaped).length;
+      if(arrived>=required){
+        if(o.transit&&remaining&&s.turn<o.limitTurn)return null;
+        return result(o.attackerTeam);
+      }
+      if(arrived+remaining<required||s.turn>=o.limitTurn)return result(other(o.attackerTeam));
       if(!allies.length&&!pending(s,'player'))return 'defeat';
       return null;
     }
@@ -3208,6 +3213,7 @@ var MissionRules = (() => {
   }
   function stars(s,conditions=[],cumulative=false){
     const results=conditions.slice(0,2).map(c=>{
+      if(c.type==='escaped')return s.planes.filter(p=>p.escaped&&s.currentObjective.bomberIds.includes(p.id)).length>=c.min;
       if(c.type==='max_turn')return s.turn<=c.max;
       if(c.type==='max_losses')return s.planes.filter(p=>p.team==='player'&&!p.alive&&!p.escaped).length<=c.max;
       if(c.type==='structures_destroyed')return c.ids.every(id=>s.groundUnits.some(g=>g.id===id&&!g.alive));
@@ -3280,9 +3286,8 @@ var Act2World=(()=>{
   }
   const o=state.currentObjective;
   if(o?.type==='crossing'&&o.exit&&state.groundUnits.filter(g=>o.targetIds.includes(g.id)&&!g.alive).length>=o.required){
-    for(const g of state.groundUnits)if(g.deployOnReturn&&!g.deployed){g.deployed=true;g.alive=true;}
     for(const p of state.planes)if(p.alive&&p.team===o.attackerTeam&&Math.hypot(p.x-o.exit.x,p.y-o.exit.y)<=o.exit.radius){
-      p.escaped=true;p.alive=false;
+      p.reachedRendezvous=true;
     }
   }
   if(o?.type==='escape')for(const p of state.planes){
@@ -3290,7 +3295,6 @@ var Act2World=(()=>{
   }
   if(o?.type==='pursuit'&&o.rendezvous)for(const p of state.planes){if(p.alive&&(o.runnerIds||[]).includes(p.id)&&Math.hypot(p.x-o.rendezvous.x,p.y-o.rendezvous.y)<=o.rendezvous.radius) {
     p.reachedRendezvous=true;
-    if(o.extractSurvivors){p.escaped=true;p.alive=false;}
    }
   }
   state.gasClouds ||= [];
@@ -3442,7 +3446,9 @@ var MissionRuntime = (() => {
     controls(choice);document.getElementById('finishAfterVictory').hidden=true;updateHUD();
   }
   function advance(){
-    state.turn++;const arrivals=deployReinforcements();state.phase='planning';state.undoStack=[];
+    state.turn++;
+    for(const g of state.groundUnits||[])if(g.readyTurn===state.turn)g.alive=true;
+    const arrivals=deployReinforcements();state.phase='planning';state.undoStack=[];
     state.planes.forEach(p=>{if(!p.alive)return;p.activeAbilityId=null;p.fireAbilityId=null;p.customPlanned=false;const c=getPlaneStats(p),d=(c.minSpeed+c.maxSpeed)*.5;p.plan=computeFlightPlan(p,p.x+Math.cos(p.angle)*d,p.y+Math.sin(p.angle)*d);});
     if(!state.planes.some(p=>p.id===state.selectedPlaneId&&p.alive))state.selectedPlaneId=state.planes.find(p=>p.alive&&p.team==='player')?.id||null;
     planEnemyTurns();updateHUD();document.getElementById('finishAfterVictory').hidden=!state.continuingVictory;
@@ -3477,7 +3483,7 @@ var MissionRuntime = (() => {
       const closed=state.groundUnits.filter(g=>o.targetIds.includes(g.id)&&!g.alive).length;
       if(closed>=o.required){
         announced.add('return');
-        const order=o.attackerTeam==='player'?'Vedette in posizione. Tutti al segnale, scorta compresa. Coprite i Mitchell!':'Vedette nemiche sullo Stretto. Intercettate i Mitchell prima che entrino sotto copertura!';
+        const order=o.attackerTeam==='player'?'Rotta ovest, tutti al segnale sulla costa. Chi è già passato copra i Mitchell!':'Virano a ovest. Intercettate i Mitchell prima che raggiungano la costa!';
         radioQueue.push({call:'STRETTO DI MESSINA',text:order});
         pendingFinish=true;state.phase='radio';showRadio();return;
       }
@@ -3509,10 +3515,10 @@ var MissionRuntime = (() => {
       }
       if(o?.type==='crossing'&&o.exit){
         const closed=state.groundUnits.filter(g=>o.targetIds.includes(g.id)&&!g.alive).length;
-        reason=o.attackerTeam==='enemy'?'Due moli chiusi. I superstiti sono rientrati sotto la copertura delle vedette.'
+        reason=o.attackerTeam==='enemy'?'Due moli chiusi. I superstiti sono rientrati sotto la copertura delle batterie.'
           :!state.planes.some(p=>o.bomberIds.includes(p.id)&&(p.alive||p.escaped))?'Nessun B-25 è sopravvissuto.'
           :closed<o.required?'All’alba erano ancora aperti almeno due moli.'
-          :state.planes.some(p=>p.closedPier&&p.escaped)?'Tempo scaduto. Parte della formazione è rimasta fuori dal punto di raccolta.'
+          :state.planes.some(p=>p.closedPier&&p.alive&&p.reachedRendezvous)?'Tempo scaduto. Parte della formazione è rimasta fuori dal punto di raccolta.'
           :'Nessuno dei B-25 che hanno chiuso i moli è tornato al segnale.';
       }
       if(o?.type==='pursuit'&&o.requireAll)reason=o.runnerTeam==='player'?'Uno dei due dispersi è caduto prima del ricongiungimento.':'I due dispersi hanno superato il blocco.';
@@ -3525,7 +3531,8 @@ var MissionRuntime = (() => {
     if(outcome==='victory'){
       state.victoryLocked=true;state.victoryStars=MissionRules.stars(state,state.currentMissionData?.stars||[],state.currentMissionData?.cumulativeStars===true);saveBest();
       const remaining=state.planes.some(p=>p.team==='enemy'&&p.alive)||(state.pendingReinforcements||[]).some(w=>w.team==='enemy'&&w.fleet?.length);
-      result(remaining && !state.currentObjective?.finishOnSuccess);return;
+      const canFight=state.planes.some(p=>p.team==='player'&&p.alive)||(state.pendingReinforcements||[]).some(w=>w.team==='player'&&w.fleet?.length);
+      result(remaining && canFight && !state.currentObjective?.finishOnSuccess);return;
     }
     advance();
   }
@@ -7461,7 +7468,7 @@ var WeaponVisuals = (() => {
     "sectorTag": "ATTO II • 1942 • MEDITERRANEO",
     "aircraftSet": "painted",
     "biome": "ocean",
-    "story": "Inseguiti sul mare, scegli se attraversare l’isola o aggirarla. All’uscita ovest ogni aereo è al sicuro. Copri la ritirata fino al passaggio dell’ultimo superstite.",
+    "story": "Inseguiti sul mare, scegli se attraversare l’isola o aggirarla. Passa al segnale ovest, poi copri chi è ancora in rotta. Anche chi ha raggiunto il segnale resta in combattimento.",
     "objective": {
       "type": "pursuit",
       "label": "Porta tutti i superstiti della formazione in fuga all’uscita ovest.",
@@ -7487,8 +7494,7 @@ var WeaponVisuals = (() => {
         "y": 1280,
         "radius": 90
       },
-      "extractSurvivors": true,
-      "finishOnSuccess": true
+      "extractSurvivors": true
     },
     "axisBriefing": {
       "label": "Ferma tutti i fuggitivi prima che raggiungano l’uscita ovest.",
@@ -8848,8 +8854,7 @@ var WeaponVisuals = (() => {
       ],
       "scanRadius": 270,
       "dropRadius": 95,
-      "limitTurn": 16,
-      "finishOnSuccess": true
+      "limitTurn": 16
     },
     "tacticalTip": "Entra in un cerchio tratteggiato con qualsiasi aereo. Dalla mossa successiva un P-38 con ◆ può colpire sorvolando il cerchio dorato. Una sola bomba a testa. Gli Fw 190 vincono sul frontale, i Mosquito possono evitarli in looping.",
     "axisBriefing": {
@@ -9189,10 +9194,10 @@ var WeaponVisuals = (() => {
     "biome": "ocean",
     "visualTheme": "painted",
     "history": "Agosto 1943. Palermo e Catania sono cadute. Le truppe tedesche e italiane ripiegano su Messina. Per sottrarre uomini, camion e materiali all’accerchiamento, i comandi dell’Asse organizzano un ponte di traghetti verso la Calabria. Di notte le colonne scendono alle spiagge d’imbarco. Sull’altra sponda ogni molo ancora aperto significa un altro viaggio prima dell’alba.",
-    "story": "I fari dei camion spariscono uno a uno nelle stive. «Due moli prima dell’alba. Per il ritorno vi mando i Mosquito.» Sul tavolo del controllo un ufficiale sposta due segnalini da sud. Puntano alla via di casa.",
+    "story": "I fari dei camion spariscono uno a uno nelle stive. «Due moli prima dell’alba. Per il ritorno vi mando i Mosquito.» Sulla costa siciliana, a ovest, gli artiglieri stanno preparando due batterie contraeree a difesa del punto di evacuazione.",
     "objective": {
       "type": "crossing",
-      "label": "Chiudi due moli entro il turno 11. Entro il 18 riporta al segnale tutti i superstiti, compreso almeno un B-25 che ha colpito.",
+      "label": "Chiudi due moli entro il turno 11. Entro il 21 fai passare tutti i superstiti al segnale ovest, compreso un B-25 che ha colpito.",
       "attackerTeam": "player",
       "targetIds": [
         "nord",
@@ -9204,20 +9209,19 @@ var WeaponVisuals = (() => {
         "p1",
         "p2"
       ],
-      "limitTurn": 18,
-      "finishOnSuccess": true,
+      "limitTurn": 21,
       "strikeTurn": 11,
       "exit": {
-        "x": 940,
+        "x": 420,
         "y": 960,
-        "radius": 290,
-        "label": "RIENTRO"
+        "radius": 270,
+        "label": "RACCOLTA OVEST"
       }
     },
     "axisBriefing": {
-      "label": "Difendi due moli fino a fine turno 11 o impedisci alla formazione di rientrare al completo entro il 18.",
+      "label": "Difendi due moli fino a fine turno 11 o impedisci alla formazione di rientrare al completo entro il 21.",
       "story": "«Messina chiama Calabria. Abbiamo ancora una colonna in attesa sulla spiaggia.» Dal molo centrale si vedono le luci dei traghetti in arrivo. Poi la torre segnala due formazioni sullo Stretto. «Con un solo approdo non faremo in tempo.»",
-      "tacticalTip": "Intercetta i B-25 che hanno colpito prima che raggiungano le vedette contraeree. Se ne passa uno, trattieni la scorta lontano dal segnale.",
+      "tacticalTip": "Le batterie in costruzione sulla costa ovest copriranno il rientro. Taglia la strada ai Mitchell prima che raggiungano la Sicilia.",
       "stars": [
         {
           "type": "structures_alive",
@@ -9235,6 +9239,11 @@ var WeaponVisuals = (() => {
         }
       ],
       "radio": [
+        {
+          "turn": 2,
+          "call": "OSSERVATORIO",
+          "text": "Autocarri sulla costa siciliana. Stanno piazzando due batterie ai lati del segnale."
+        },
         {
           "turn": 6,
           "call": "BIMOTORI",
@@ -9358,41 +9367,31 @@ var WeaponVisuals = (() => {
       },
       {
         "unitType": "flak",
-        "visualType": "ship",
+        "visualType": "chart_flak",
         "hp": 85,
-        "range": 320,
+        "range": 380,
         "damage": 1.25,
-        "image": {
-          "src": "content/grafica/nave.svg",
-          "width": 120,
-          "height": 45
-        },
-        "id": "aa-n",
-        "name": "Vedetta",
-        "structure": "ship",
+        "id": "aa-nord",
+        "name": "Batteria nord",
+        "structure": "flak",
         "team": "player",
-        "x": 990,
+        "x": 175,
         "y": 750,
-        "deployOnReturn": true
+        "readyTurn": 3
       },
       {
         "unitType": "flak",
-        "visualType": "ship",
+        "visualType": "chart_flak",
         "hp": 85,
-        "range": 320,
+        "range": 380,
         "damage": 1.25,
-        "image": {
-          "src": "content/grafica/nave.svg",
-          "width": 120,
-          "height": 45
-        },
-        "id": "aa-s",
-        "name": "Vedetta",
-        "structure": "ship",
+        "id": "aa-sud",
+        "name": "Batteria sud",
+        "structure": "flak",
         "team": "player",
-        "x": 990,
+        "x": 175,
         "y": 1170,
-        "deployOnReturn": true
+        "readyTurn": 4
       }
     ],
     "terrainLayout": {
@@ -9494,9 +9493,14 @@ var WeaponVisuals = (() => {
         "turbo"
       ]
     },
-    "tacticalTip": "Dopo il secondo centro due vedette copriranno il rientro sullo Stretto. Anche Spitfire e Mosquito devono passare nel cerchio. Chi lo attraversa è al sicuro.",
+    "tacticalTip": "Dopo il secondo centro passa nel cerchio a ovest con ogni aereo, scorta compresa. Il segno di spunta conferma il passaggio. Resti in volo e sotto tiro finché non rientra l’ultimo.",
     "turnSound": "flyby",
     "radio": [
+      {
+        "turn": 2,
+        "call": "SICILIA",
+        "text": "I pezzi stanno arrivando sulla costa ovest. Armiamo prima la postazione nord, poi quella a sud."
+      },
       {
         "turn": 4,
         "call": "SICILIA",
@@ -9589,7 +9593,6 @@ var WeaponVisuals = (() => {
         "b4",
         "b5"
       ],
-      "finishOnSuccess": true,
       "limitTurn": 15,
       "interceptRaid": true
     },
@@ -9926,7 +9929,6 @@ var WeaponVisuals = (() => {
     "objective": {
       "type": "eliminate_all",
       "label": "Costringi alla ritirata la pattuglia nemica. A tre perdite si lascia la gola. In parità si continua.",
-      "finishOnSuccess": true,
       "lossLimit": 3
     },
     "axisBriefing": {
@@ -10251,7 +10253,7 @@ var WeaponVisuals = (() => {
     "biome": "ocean",
     "visualTheme": "painted",
     "history": "1944. Dalle basi dell’Italia meridionale decollano i bombardieri pesanti della Fifteenth Air Force. La rotta di rientro può durare ore. Per chi ha perso la formazione, riconoscere la costa è soltanto il primo passo.",
-    "story": "«Controllo, qui il quattro. Sono in coda alla formazione. Vedo le scie degli altri tre.» Gli Spitfire prendono il largo. I Liberator scendono lungo la costa da nord, ma tra loro e casa stanno già salendo i caccia.",
+    "story": "«Controllo, qui il quattro. Sono in coda alla formazione. Vedo le scie degli altri tre.» Gli Spitfire prendono il largo. I Liberator scendono lungo la costa da nord, ma tra loro e casa stanno già salendo i caccia. Due cacciatorpediniere risalgono dal margine sud verso i lati dell’uscita, con i cannoni contraerei pronti a coprire il rientro.",
     "objective": {
       "type": "escape",
       "attackerTeam": "player",
@@ -10269,14 +10271,13 @@ var WeaponVisuals = (() => {
         "radius": 305,
         "label": "ROTTA SUD"
       },
-      "finishOnSuccess": true,
-      "label": "Porta almeno 3 dei 4 B-24 nel cerchio sud entro il turno 21. Entrano da nord al turno 6.",
+      "label": "Salva almeno 3 dei 4 B-24 a sud entro il turno 21. Arrivano da nord al turno 6. Scorta anche il quarto finché resta in volo.",
       "transit": true
     },
     "axisBriefing": {
       "label": "Ferma almeno due B-24 o impedisci che tre raggiungano il cerchio sud entro il turno 21.",
       "story": "La prima pattuglia britannica ha lasciato la costa. Dietro di lei, quattro quadrimotori diretti a sud. «Se passiamo in coda ci prendono tutte le torrette. Voglio vedere i loro parabrezza.»",
-      "tacticalTip": "I Bf 109 possono precedere i bombardieri. I bimotori reggono più colpi ma virano larghi. Isola un Liberator o concentrati sul varco a sud.",
+      "tacticalTip": "I Bf 109 possono precedere i bombardieri. I bimotori reggono più colpi ma virano larghi. Due cacciatorpediniere risalgono verso i lati dell’uscita. Il centro offre meno copertura alleata, mentre sui fianchi si rischia il loro fuoco.",
       "stars": [
         {
           "type": "max_losses",
@@ -10302,8 +10303,8 @@ var WeaponVisuals = (() => {
         },
         {
           "turn": 10,
-          "call": "INTERCETTORI",
-          "text": "Saliamo dal largo. Lasciateci spazio per un passaggio frontale."
+          "call": "POSTO COSTIERO",
+          "text": "Navi alleate in risalita verso il corridoio sud. Attenzione al fuoco contraereo sui fianchi."
         }
       ]
     },
@@ -10314,9 +10315,9 @@ var WeaponVisuals = (() => {
         "label": "Al massimo due perdite"
       },
       {
-        "type": "max_turn",
-        "max": 17,
-        "label": "Porta il terzo Liberator a sud entro il turno 17"
+        "type": "escaped",
+        "min": 4,
+        "label": "Porta in salvo tutti e quattro i Liberator"
       }
     ],
     "playerFleet": [
@@ -10395,7 +10396,58 @@ var WeaponVisuals = (() => {
         "angle": 3.141592653589793
       }
     ],
-    "groundUnits": [],
+    "groundUnits": [
+      {
+        "unitType": "flak",
+        "visualType": "ship",
+        "hp": 160,
+        "range": 320,
+        "damage": 1.25,
+        "image": {
+          "src": "content/grafica/nave.svg",
+          "width": 120,
+          "height": 45,
+          "rotation": -90
+        },
+        "id": "caccia-ovest",
+        "name": "Cacciatorpediniere Ovest",
+        "structure": "ship",
+        "team": "player",
+        "x": 1340,
+        "y": 2690,
+        "motion": {
+          "x": 1340,
+          "y": 2240,
+          "speed": 30,
+          "arrivalRadius": 8
+        }
+      },
+      {
+        "unitType": "flak",
+        "visualType": "ship",
+        "hp": 160,
+        "range": 320,
+        "damage": 1.25,
+        "image": {
+          "src": "content/grafica/nave.svg",
+          "width": 120,
+          "height": 45,
+          "rotation": -90
+        },
+        "id": "caccia-est",
+        "name": "Cacciatorpediniere Est",
+        "structure": "ship",
+        "team": "player",
+        "x": 2100,
+        "y": 2690,
+        "motion": {
+          "x": 2100,
+          "y": 2240,
+          "speed": 30,
+          "arrivalRadius": 8
+        }
+      }
+    ],
     "terrainLayout": {
       "type": "coast_left",
       "coastX": 650,
@@ -10590,7 +10642,7 @@ var WeaponVisuals = (() => {
       "width": 3320,
       "height": 2700
     },
-    "tacticalTip": "Gli Spitfire virano più stretti, ma i Bf 109 corrono e sparano da più lontano. Attirali lontano dalla costa o resta fra i Liberator. Le torrette coprono fianchi e coda, la prua resta esposta.",
+    "tacticalTip": "La rotta centrale è più diretta, ma passa fra le zone di tiro delle navi. Avvicinarsi ai lati offre copertura contraerea nell’ultimo tratto, al prezzo di una deviazione. Proteggi la prua dei Liberator e tieni conto della scadenza.",
     "turnSound": "flyby",
     "radio": [
       {
@@ -10605,8 +10657,13 @@ var WeaponVisuals = (() => {
       },
       {
         "turn": 10,
-        "call": "CONTROLLO",
-        "text": "Altri tre dal largo. Puntano alla testa della formazione!"
+        "call": "MARINA",
+        "text": "Cacciatorpediniere in rotta verso i lati del corridoio sud. Portate i bombardieri sotto la nostra copertura."
+      },
+      {
+        "turn": 15,
+        "call": "MARINA",
+        "text": "Siamo prossimi alle posizioni. Le nostre batterie coprono gli accessi laterali."
       }
     ],
     "groupRadio": true,
@@ -11193,7 +11250,7 @@ var WeaponVisuals = (() => {
       state.groundUnits = (missionData.groundUnits || []).map(g => ({
         ...g,
         maxHp: g.hp,
-        alive: !g.deployOnReturn
+        alive: !(g.readyTurn>1)
       }));
     }
 
@@ -11442,6 +11499,20 @@ function planEnemyTurnsTeam() {
     const confidence=(ace ? 1 : advanced ? .6 : 0)*(depth ? .5 : 1);
     return TacticalAI.predict(p,getPlaneStats(p),memory?.tracks.get(p.id),offset,confidence);
   }
+  // Verifica due rotte successive senza consumare abilità: ogni curva usa gli
+  // stessi limiti, vento, bordo e poligoni usati durante il turno reale.
+  function hasTerrainEscape(plane,plan,depth){
+    if(plan.boundaryHit!=null||plan.terrainHit!=null)return false;
+    if(depth===0)return true;
+    const next={...plane,x:plan.endX,y:plan.endY,angle:plan.endAngle,activeAbilityId:null};
+    const stats=getPlaneStats(next);
+    for(const turn of [0,-.5,.5,-1,1])for(const distance of [stats.minSpeed,stats.maxSpeed]){
+      const angle=next.angle+turn*stats.maxTurnAngle;
+      const route=computeFlightPlan(next,next.x+Math.cos(angle)*distance,next.y+Math.sin(angle)*distance);
+      if(hasTerrainEscape(next,route,depth-1))return true;
+    }
+    return false;
+  }
   // Finché un settore non è stato fotografato, l'attaccante vede solo le due coordinate.
   const hunt=state.currentObjective?.type==='battery_hunt'?state.currentObjective:null;
   const assignments=new Map();
@@ -11482,9 +11553,9 @@ function planEnemyTurnsTeam() {
     // Ogni volo rivaluta la distanza dagli approdi aperti.
     const crossing=objective?.type==='crossing';
     const ports=crossing?state.groundUnits.filter(g=>g.alive&&objective.targetIds.includes(g.id)):[];
-    const returning=crossing&&objective.exit&&objective.targetIds.length-ports.length>=objective.required;
-    const fleeing=objective?.extractSurvivors&&objective.runnerTeam==='enemy'&&objective.runnerIds.includes(enemy.id);
-    const priority=fleeing?objective.rendezvous:returning?objective.exit:ports.sort((a,b)=>dist(enemy.x,enemy.y,a.x,a.y)-dist(enemy.x,enemy.y,b.x,b.y))[0];
+    const returning=!state.victoryLocked&&crossing&&objective.exit&&objective.targetIds.length-ports.length>=objective.required;
+    const fleeing=!state.victoryLocked&&!enemy.reachedRendezvous&&objective?.extractSurvivors&&objective.runnerTeam==='enemy'&&objective.runnerIds.includes(enemy.id);
+    const priority=fleeing?objective.rendezvous:returning?(enemy.reachedRendezvous?null:objective.exit):state.victoryLocked?null:ports.sort((a,b)=>dist(enemy.x,enemy.y,a.x,a.y)-dist(enemy.x,enemy.y,b.x,b.y))[0];
     const samples=ship&&base.bombRadius>0 ? Array.from({length:13},(_,i)=>shipAt(i/12)) : null;
     // Le tre ipotesi di volo dipendono solo dallo stato pubblico, non dalla manovra in esame.
     const forecasts=[-.3,0,.3].map(offset=>opponents.map(p=>forecast(p,offset,depth)));
@@ -11668,7 +11739,7 @@ function planEnemyTurnsTeam() {
           if(objective.transit)score-=Math.abs(normalizeAngle(Math.atan2(goal.y-enemy.y,goal.x-enemy.x)-plan.endAngle))*160;
           if(goal===exit && d<exit.radius)score+=2000;
         }
-        if(!fleeing&&objective?.type==='pursuit'&&objective.runnerTeam==='enemy'&&(objective.runnerIds||[]).includes(enemy.id)&&opponents.length){
+        if(!objective?.extractSurvivors&&objective?.type==='pursuit'&&objective.runnerTeam==='enemy'&&(objective.runnerIds||[]).includes(enemy.id)&&opponents.length){
           const nearest=Math.min(...opponents.map(p=>dist(plan.endX,plan.endY,p.x,p.y)));score+=Math.min(nearest,900)*.25;if(objective.rendezvous&&!enemy.reachedRendezvous)score-=dist(plan.endX,plan.endY,objective.rendezvous.x,objective.rendezvous.y)*.65;
         }
         if(objective?.type==='pursuit'&&objective.rendezvous?.kind==='meeting'){
@@ -11689,7 +11760,16 @@ function planEnemyTurnsTeam() {
     options.sort((a,b)=>b.score-a.score);
     // Evita che le prime scelte siano quasi identiche e lascia spazio a manovre di squadra.
     const selected=[];
-    for(const option of options){if(selected.every(o=>Math.hypot(o.plan.endX-option.plan.endX,o.plan.endY-option.plan.endY)>45||(!ace&&o.id!==option.id)))selected.push(option);if(selected.length>=TEAM_SEARCH_CONFIG.choicesPerPlane)break;}
+    const deferred=[];
+    for(const option of options){
+      if(!selected.every(o=>Math.hypot(o.plan.endX-option.plan.endX,o.plan.endY-option.plan.endY)>45||(!ace&&o.id!==option.id)))continue;
+      if(depth===0&&state.islands?.length&&!hasTerrainEscape(enemy,option.plan,2)){deferred.push(option);continue;}
+      selected.push(option);
+      if(selected.length>=TEAM_SEARCH_CONFIG.choicesPerPlane)break;
+    }
+    // Il campionamento è finito: se non trova un'uscita, conserva comunque la
+    // migliore rotta immediatamente praticabile, senza promettere la salvezza.
+    if(!selected.length&&deferred.length)selected.push(deferred[0]);
     return selected.length?selected:options.slice(0,1);
   }
   function expand(snapshot,depth,remaining){
@@ -13035,7 +13115,17 @@ var ChartLight = (() => {
 
     function drawGroundUnits() {
       for (const g of state.groundUnits) {
-        if (!g.alive) continue;
+        if (!g.alive) {
+          if(g.readyTurn>state.turn){
+            ctx.save();ctx.translate(g.x,g.y);
+            ctx.scale(1/state.camera.zoom,1/state.camera.zoom);
+            ctx.beginPath();ctx.arc(0,0,15,0,Math.PI*2);
+            ctx.setLineDash([4,3]);ctx.lineWidth=2;ctx.strokeStyle='#f8e7b5';ctx.stroke();
+            ctx.fillStyle='#213535';ctx.font='bold 12px Inter';ctx.textAlign='center';
+            ctx.fillText('AA',0,4);ctx.fillText('Montaggio · T'+g.readyTurn,0,32);ctx.restore();
+          }
+          continue;
+        }
         const isAlly = g.team === 'player';
         ctx.save();
 
@@ -13214,14 +13304,14 @@ var ChartLight = (() => {
         const down=state.planes.filter(p=>!p.escaped&&!p.alive&&o.bomberIds.includes(p.id)).length;
         ctx.fillStyle='#193436';ctx.fillRect(x,y+h,w,23);
         ctx.font='bold 11px Inter';ctx.textAlign='center';ctx.fillStyle='#ffe4a0';
-        ctx.fillText('Sud '+through+'/'+o.required+' · Persi '+down,x+w/2,y+h+16);
+        ctx.fillText('Sud '+through+' · Persi '+down+' · T'+o.limitTurn,x+w/2,y+h+16);
       }
       if(state.currentObjective?.type==='crossing'){
         const o=state.currentObjective;
         const closed=state.groundUnits.filter(g=>!g.alive&&o.targetIds.includes(g.id)).length;
         ctx.fillStyle='#193436';ctx.fillRect(x,y+h,w,23);
         ctx.font='bold 12px Inter';ctx.textAlign='center';ctx.fillStyle='#ffe4a0';
-        const left=state.planes.filter(p=>p.alive&&p.team===o.attackerTeam).length+
+        const left=state.planes.filter(p=>p.alive&&!p.reachedRendezvous&&p.team===o.attackerTeam).length+
           (state.pendingReinforcements||[]).reduce((n,w)=>n+(w.team===o.attackerTeam?w.fleet.length:0),0);
         ctx.fillText(closed>=o.required?'Mancano '+left+' · T'+o.limitTurn:'Moli '+closed+'/'+o.required+' · T'+(o.strikeTurn||o.limitTurn),x+w/2,y+h+16);
       }
@@ -13565,7 +13655,7 @@ var ChartLight = (() => {
         const name=painted && canvas.width<600 ? String(plane.id).toUpperCase() : plane.name;
         const runner=(state.currentObjective?.requireAll||state.currentObjective?.extractSurvivors)&&state.currentObjective.runnerIds.includes(plane.id);
         const loaded=state.currentObjective?.strikeIds?.includes(plane.id)&&!plane.released;
-        const label=loaded?'◆ '+name:runner?(plane.reachedRendezvous?'✓ ':'◆ ')+name:name.includes(shortTag)?name:name+' ['+shortTag+']';
+        const label=plane.reachedRendezvous?'✓ '+name:loaded?'◆ '+name:runner?'◆ '+name:name.includes(shortTag)?name:name+' ['+shortTag+']';
         if (painted) {
           ctx.save();ctx.lineJoin='round';ctx.lineWidth=3*markerScale;ctx.strokeStyle='#102832';
           ctx.strokeText(label,plane.x,by-5);ctx.restore();

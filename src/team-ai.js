@@ -16,6 +16,20 @@ function planEnemyTurnsTeam() {
     const confidence=(ace ? 1 : advanced ? .6 : 0)*(depth ? .5 : 1);
     return TacticalAI.predict(p,getPlaneStats(p),memory?.tracks.get(p.id),offset,confidence);
   }
+  // Verifica due rotte successive senza consumare abilità: ogni curva usa gli
+  // stessi limiti, vento, bordo e poligoni usati durante il turno reale.
+  function hasTerrainEscape(plane,plan,depth){
+    if(plan.boundaryHit!=null||plan.terrainHit!=null)return false;
+    if(depth===0)return true;
+    const next={...plane,x:plan.endX,y:plan.endY,angle:plan.endAngle,activeAbilityId:null};
+    const stats=getPlaneStats(next);
+    for(const turn of [0,-.5,.5,-1,1])for(const distance of [stats.minSpeed,stats.maxSpeed]){
+      const angle=next.angle+turn*stats.maxTurnAngle;
+      const route=computeFlightPlan(next,next.x+Math.cos(angle)*distance,next.y+Math.sin(angle)*distance);
+      if(hasTerrainEscape(next,route,depth-1))return true;
+    }
+    return false;
+  }
   // Finché un settore non è stato fotografato, l'attaccante vede solo le due coordinate.
   const hunt=state.currentObjective?.type==='battery_hunt'?state.currentObjective:null;
   const assignments=new Map();
@@ -56,9 +70,9 @@ function planEnemyTurnsTeam() {
     // Ogni volo rivaluta la distanza dagli approdi aperti.
     const crossing=objective?.type==='crossing';
     const ports=crossing?state.groundUnits.filter(g=>g.alive&&objective.targetIds.includes(g.id)):[];
-    const returning=crossing&&objective.exit&&objective.targetIds.length-ports.length>=objective.required;
-    const fleeing=objective?.extractSurvivors&&objective.runnerTeam==='enemy'&&objective.runnerIds.includes(enemy.id);
-    const priority=fleeing?objective.rendezvous:returning?objective.exit:ports.sort((a,b)=>dist(enemy.x,enemy.y,a.x,a.y)-dist(enemy.x,enemy.y,b.x,b.y))[0];
+    const returning=!state.victoryLocked&&crossing&&objective.exit&&objective.targetIds.length-ports.length>=objective.required;
+    const fleeing=!state.victoryLocked&&!enemy.reachedRendezvous&&objective?.extractSurvivors&&objective.runnerTeam==='enemy'&&objective.runnerIds.includes(enemy.id);
+    const priority=fleeing?objective.rendezvous:returning?(enemy.reachedRendezvous?null:objective.exit):state.victoryLocked?null:ports.sort((a,b)=>dist(enemy.x,enemy.y,a.x,a.y)-dist(enemy.x,enemy.y,b.x,b.y))[0];
     const samples=ship&&base.bombRadius>0 ? Array.from({length:13},(_,i)=>shipAt(i/12)) : null;
     // Le tre ipotesi di volo dipendono solo dallo stato pubblico, non dalla manovra in esame.
     const forecasts=[-.3,0,.3].map(offset=>opponents.map(p=>forecast(p,offset,depth)));
@@ -242,7 +256,7 @@ function planEnemyTurnsTeam() {
           if(objective.transit)score-=Math.abs(normalizeAngle(Math.atan2(goal.y-enemy.y,goal.x-enemy.x)-plan.endAngle))*160;
           if(goal===exit && d<exit.radius)score+=2000;
         }
-        if(!fleeing&&objective?.type==='pursuit'&&objective.runnerTeam==='enemy'&&(objective.runnerIds||[]).includes(enemy.id)&&opponents.length){
+        if(!objective?.extractSurvivors&&objective?.type==='pursuit'&&objective.runnerTeam==='enemy'&&(objective.runnerIds||[]).includes(enemy.id)&&opponents.length){
           const nearest=Math.min(...opponents.map(p=>dist(plan.endX,plan.endY,p.x,p.y)));score+=Math.min(nearest,900)*.25;if(objective.rendezvous&&!enemy.reachedRendezvous)score-=dist(plan.endX,plan.endY,objective.rendezvous.x,objective.rendezvous.y)*.65;
         }
         if(objective?.type==='pursuit'&&objective.rendezvous?.kind==='meeting'){
@@ -263,7 +277,16 @@ function planEnemyTurnsTeam() {
     options.sort((a,b)=>b.score-a.score);
     // Evita che le prime scelte siano quasi identiche e lascia spazio a manovre di squadra.
     const selected=[];
-    for(const option of options){if(selected.every(o=>Math.hypot(o.plan.endX-option.plan.endX,o.plan.endY-option.plan.endY)>45||(!ace&&o.id!==option.id)))selected.push(option);if(selected.length>=TEAM_SEARCH_CONFIG.choicesPerPlane)break;}
+    const deferred=[];
+    for(const option of options){
+      if(!selected.every(o=>Math.hypot(o.plan.endX-option.plan.endX,o.plan.endY-option.plan.endY)>45||(!ace&&o.id!==option.id)))continue;
+      if(depth===0&&state.islands?.length&&!hasTerrainEscape(enemy,option.plan,2)){deferred.push(option);continue;}
+      selected.push(option);
+      if(selected.length>=TEAM_SEARCH_CONFIG.choicesPerPlane)break;
+    }
+    // Il campionamento è finito: se non trova un'uscita, conserva comunque la
+    // migliore rotta immediatamente praticabile, senza promettere la salvezza.
+    if(!selected.length&&deferred.length)selected.push(deferred[0]);
     return selected.length?selected:options.slice(0,1);
   }
   function expand(snapshot,depth,remaining){

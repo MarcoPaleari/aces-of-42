@@ -36,11 +36,11 @@ var MissionBriefing=(()=>{
       const section=document.createElement('section');section.className='briefing-force '+side;
       const title=document.createElement('h3');title.textContent=label;section.appendChild(title);
       // Mostra a parte le formazioni annunciate, senza gonfiare la pattuglia iniziale.
-      if(m.showWaves&&!(side==='enemy'&&m.enemyTypesHidden)){
+      if(m.showWaves&&side==='player'){
         for(const wave of m.reinforcements.filter(w=>w.team===side)){
           const counts=new Map();
           for(const p of wave.fleet)counts.set(p.planeClass,(counts.get(p.planeClass)||0)+1);
-          for(const [type,count] of counts)list.push({type,count:side==='player'?count:null,wave});
+          for(const [type,count] of counts)list.push({type,count,wave});
         }
       }
       for(const entry of list){

@@ -23,10 +23,10 @@ Il piano comprende **20 missioni in quattro atti**, cinque per atto. Sono giocab
 | III · Oltre lo Stretto (1943–44) | Alleati | Asse |
 |---|---|---|
 | 11. I cannoni di paglia | Riconoscere e bombardare due batterie con tre P-38 entro T16 | Conservare almeno una batteria o fermare i Lightning armati |
-| 12. La notte dello Stretto | Chiudere due moli entro T11 e riportare tutti i superstiti alle vedette entro T18, compreso almeno un B-25 che ha colpito | Salvare due moli o impedire il rientro |
+| 12. La notte dello Stretto | Chiudere due moli entro T11 e riportare tutti i superstiti al segnale ovest entro T21, compreso almeno un B-25 che ha colpito | Salvare due moli o impedire il rientro |
 | 13. Pista di fortuna | Con quattro caccia da sud e la contraerea, difendere la pista fino a fine T15 o fermare i cinque Ju 88 | Chiudere la pista attaccando su due direttrici |
 | 14. La gola del diavolo | Infliggere tre perdite e restare in vantaggio a fine turno | Stessa regola. Se le perdite sono pari lo scontro continua |
-| 15. Quattro ombre sul mare | Riportare tre B-24 su quattro a sud entro T21 | Fermarne due o chiudere la rotta fino alla scadenza |
+| 15. Quattro ombre sul mare | Salvare almeno tre B-24 a sud entro T21, con un bonus per tutti e quattro | Fermarne due o chiudere la rotta fino alla scadenza |
 
 Le [schede di progetto](atti-iii-iv.md) descrivono anche le missioni 16–20, ancora da realizzare.
 

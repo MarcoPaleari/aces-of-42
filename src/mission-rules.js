@@ -36,9 +36,9 @@ var MissionRules = (() => {
       const closed=ground.filter(g=>o.targetIds.includes(g.id)&&!g.alive).length;
       if(closed>=o.required){
         if(!o.exit)return result(o.attackerTeam);
-        const struck=planes.filter(p=>p.closedPier&&o.bomberIds.includes(p.id));
-        if(!struck.some(p=>p.alive||p.escaped))return result(other(o.attackerTeam));
-        if(struck.some(p=>p.escaped)&&!planes.some(p=>p.team===o.attackerTeam&&p.alive)&&!pending(s,o.attackerTeam))return result(o.attackerTeam);
+        const airborne=planes.filter(p=>p.alive&&p.team===o.attackerTeam);
+        if(!airborne.some(p=>p.closedPier&&o.bomberIds.includes(p.id)))return result(other(o.attackerTeam));
+        if(airborne.every(p=>p.reachedRendezvous)&&!pending(s,o.attackerTeam))return result(o.attackerTeam);
       }else if(s.turn>=o.strikeTurn||!idsAlive(o.bomberIds))return result(other(o.attackerTeam));
       if(s.turn>=o.limitTurn)return result(other(o.attackerTeam));
       return null;
@@ -52,8 +52,9 @@ var MissionRules = (() => {
     }
     if(o.type==='pursuit'){
       if(o.extractSurvivors&&o.rendezvous){
-        if(idsAlive(o.runnerIds))return null;
-        return result(planes.some(p=>p.escaped&&o.runnerIds.includes(p.id))?o.runnerTeam:other(o.runnerTeam));
+        const runners=planes.filter(p=>p.alive&&o.runnerIds.includes(p.id));
+        if(!runners.length)return result(other(o.runnerTeam));
+        return runners.every(p=>p.reachedRendezvous)?result(o.runnerTeam):null;
       }
       if(o.requireAll&&o.rendezvous){
         const group=o.runnerIds.map(id=>planes.find(p=>p.id===id&&p.alive));
@@ -76,8 +77,12 @@ var MissionRules = (() => {
       const group=planes.filter(p=>o.bomberIds.includes(p.id));
       const arrived=group.filter(p=>p.escaped).length;
       const due=(s.pendingReinforcements||[]).flatMap(w=>w.fleet||[]).filter(p=>o.bomberIds.includes(p.id)).length;
-      if(arrived>=required)return result(o.attackerTeam);
-      if(arrived+due+group.filter(p=>p.alive&&!p.escaped).length<required||s.turn>=o.limitTurn)return result(other(o.attackerTeam));
+      const remaining=due+group.filter(p=>p.alive&&!p.escaped).length;
+      if(arrived>=required){
+        if(o.transit&&remaining&&s.turn<o.limitTurn)return null;
+        return result(o.attackerTeam);
+      }
+      if(arrived+remaining<required||s.turn>=o.limitTurn)return result(other(o.attackerTeam));
       if(!allies.length&&!pending(s,'player'))return 'defeat';
       return null;
     }
@@ -99,6 +104,7 @@ var MissionRules = (() => {
   }
   function stars(s,conditions=[],cumulative=false){
     const results=conditions.slice(0,2).map(c=>{
+      if(c.type==='escaped')return s.planes.filter(p=>p.escaped&&s.currentObjective.bomberIds.includes(p.id)).length>=c.min;
       if(c.type==='max_turn')return s.turn<=c.max;
       if(c.type==='max_losses')return s.planes.filter(p=>p.team==='player'&&!p.alive&&!p.escaped).length<=c.max;
       if(c.type==='structures_destroyed')return c.ids.every(id=>s.groundUnits.some(g=>g.id===id&&!g.alive));

@@ -6,10 +6,10 @@
   "biome": "ocean",
   "visualTheme": "painted",
   "history": "Agosto 1943. Palermo e Catania sono cadute. Le truppe tedesche e italiane ripiegano su Messina. Per sottrarre uomini, camion e materiali all’accerchiamento, i comandi dell’Asse organizzano un ponte di traghetti verso la Calabria. Di notte le colonne scendono alle spiagge d’imbarco. Sull’altra sponda ogni molo ancora aperto significa un altro viaggio prima dell’alba.",
-  "story": "I fari dei camion spariscono uno a uno nelle stive. «Due moli prima dell’alba. Per il ritorno vi mando i Mosquito.» Sul tavolo del controllo un ufficiale sposta due segnalini da sud. Puntano alla via di casa.",
+  "story": "I fari dei camion spariscono uno a uno nelle stive. «Due moli prima dell’alba. Per il ritorno vi mando i Mosquito.» Sulla costa siciliana, a ovest, gli artiglieri stanno preparando due batterie contraeree a difesa del punto di evacuazione.",
   "objective": {
     "type": "crossing",
-    "label": "Chiudi due moli entro il turno 11. Entro il 18 riporta al segnale tutti i superstiti, compreso almeno un B-25 che ha colpito.",
+    "label": "Chiudi due moli entro il turno 11. Entro il 21 fai passare tutti i superstiti al segnale ovest, compreso un B-25 che ha colpito.",
     "attackerTeam": "player",
     "targetIds": [
       "nord",
@@ -21,20 +21,19 @@
       "p1",
       "p2"
     ],
-    "limitTurn": 18,
-    "finishOnSuccess": true,
+    "limitTurn": 21,
     "strikeTurn": 11,
     "exit": {
-      "x": 940,
+      "x": 420,
       "y": 960,
-      "radius": 290,
-      "label": "RIENTRO"
+      "radius": 270,
+      "label": "RACCOLTA OVEST"
     }
   },
   "axisBriefing": {
-    "label": "Difendi due moli fino a fine turno 11 o impedisci alla formazione di rientrare al completo entro il 18.",
+    "label": "Difendi due moli fino a fine turno 11 o impedisci alla formazione di rientrare al completo entro il 21.",
     "story": "«Messina chiama Calabria. Abbiamo ancora una colonna in attesa sulla spiaggia.» Dal molo centrale si vedono le luci dei traghetti in arrivo. Poi la torre segnala due formazioni sullo Stretto. «Con un solo approdo non faremo in tempo.»",
-    "tacticalTip": "Intercetta i B-25 che hanno colpito prima che raggiungano le vedette contraeree. Se ne passa uno, trattieni la scorta lontano dal segnale.",
+    "tacticalTip": "Le batterie in costruzione sulla costa ovest copriranno il rientro. Taglia la strada ai Mitchell prima che raggiungano la Sicilia.",
     "stars": [
       {
         "type": "structures_alive",
@@ -52,6 +51,11 @@
       }
     ],
     "radio": [
+      {
+        "turn": 2,
+        "call": "OSSERVATORIO",
+        "text": "Autocarri sulla costa siciliana. Stanno piazzando due batterie ai lati del segnale."
+      },
       {
         "turn": 6,
         "call": "BIMOTORI",
@@ -162,30 +166,24 @@
       "hp": 55
     },
     {
-      "id": "aa-n",
-      "name": "Vedetta",
-      "structure": "ship",
-      "unitType": "flak",
+      "id": "aa-nord",
+      "name": "Batteria nord",
+      "structure": "flak",
       "team": "player",
-      "x": 990,
+      "x": 175,
       "y": 750,
-      "hp": 85,
-      "range": 320,
-      "damage": 1.25,
-      "deployOnReturn": true
+      "range": 380,
+      "readyTurn": 3
     },
     {
-      "id": "aa-s",
-      "name": "Vedetta",
-      "structure": "ship",
-      "unitType": "flak",
+      "id": "aa-sud",
+      "name": "Batteria sud",
+      "structure": "flak",
       "team": "player",
-      "x": 990,
+      "x": 175,
       "y": 1170,
-      "hp": 85,
-      "range": 320,
-      "damage": 1.25,
-      "deployOnReturn": true
+      "range": 380,
+      "readyTurn": 4
     }
   ],
   "terrainLayout": {
@@ -287,9 +285,14 @@
       "turbo"
     ]
   },
-  "tacticalTip": "Dopo il secondo centro due vedette copriranno il rientro sullo Stretto. Anche Spitfire e Mosquito devono passare nel cerchio. Chi lo attraversa è al sicuro.",
+  "tacticalTip": "Dopo il secondo centro passa nel cerchio a ovest con ogni aereo, scorta compresa. Il segno di spunta conferma il passaggio. Resti in volo e sotto tiro finché non rientra l’ultimo.",
   "turnSound": "flyby",
   "radio": [
+    {
+      "turn": 2,
+      "call": "SICILIA",
+      "text": "I pezzi stanno arrivando sulla costa ovest. Armiamo prima la postazione nord, poi quella a sud."
+    },
     {
       "turn": 4,
       "call": "SICILIA",

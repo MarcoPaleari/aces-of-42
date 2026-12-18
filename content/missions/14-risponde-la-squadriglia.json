@@ -6,7 +6,7 @@
   "biome": "ocean",
   "visualTheme": "painted",
   "history": "1944. Dalle basi dell’Italia meridionale decollano i bombardieri pesanti della Fifteenth Air Force. La rotta di rientro può durare ore. Per chi ha perso la formazione, riconoscere la costa è soltanto il primo passo.",
-  "story": "«Controllo, qui il quattro. Sono in coda alla formazione. Vedo le scie degli altri tre.» Gli Spitfire prendono il largo. I Liberator scendono lungo la costa da nord, ma tra loro e casa stanno già salendo i caccia.",
+  "story": "«Controllo, qui il quattro. Sono in coda alla formazione. Vedo le scie degli altri tre.» Gli Spitfire prendono il largo. I Liberator scendono lungo la costa da nord, ma tra loro e casa stanno già salendo i caccia. Due cacciatorpediniere risalgono dal margine sud verso i lati dell’uscita, con i cannoni contraerei pronti a coprire il rientro.",
   "objective": {
     "type": "escape",
     "attackerTeam": "player",
@@ -24,14 +24,13 @@
       "radius": 305,
       "label": "ROTTA SUD"
     },
-    "finishOnSuccess": true,
-    "label": "Porta almeno 3 dei 4 B-24 nel cerchio sud entro il turno 21. Entrano da nord al turno 6.",
+    "label": "Salva almeno 3 dei 4 B-24 a sud entro il turno 21. Arrivano da nord al turno 6. Scorta anche il quarto finché resta in volo.",
     "transit": true
   },
   "axisBriefing": {
     "label": "Ferma almeno due B-24 o impedisci che tre raggiungano il cerchio sud entro il turno 21.",
     "story": "La prima pattuglia britannica ha lasciato la costa. Dietro di lei, quattro quadrimotori diretti a sud. «Se passiamo in coda ci prendono tutte le torrette. Voglio vedere i loro parabrezza.»",
-    "tacticalTip": "I Bf 109 possono precedere i bombardieri. I bimotori reggono più colpi ma virano larghi. Isola un Liberator o concentrati sul varco a sud.",
+    "tacticalTip": "I Bf 109 possono precedere i bombardieri. I bimotori reggono più colpi ma virano larghi. Due cacciatorpediniere risalgono verso i lati dell’uscita. Il centro offre meno copertura alleata, mentre sui fianchi si rischia il loro fuoco.",
     "stars": [
       {
         "type": "max_losses",
@@ -57,8 +56,8 @@
       },
       {
         "turn": 10,
-        "call": "INTERCETTORI",
-        "text": "Saliamo dal largo. Lasciateci spazio per un passaggio frontale."
+        "call": "POSTO COSTIERO",
+        "text": "Navi alleate in risalita verso il corridoio sud. Attenzione al fuoco contraereo sui fianchi."
       }
     ]
   },
@@ -69,9 +68,9 @@
       "label": "Al massimo due perdite"
     },
     {
-      "type": "max_turn",
-      "max": 17,
-      "label": "Porta il terzo Liberator a sud entro il turno 17"
+      "type": "escaped",
+      "min": 4,
+      "label": "Porta in salvo tutti e quattro i Liberator"
     }
   ],
   "playerFleet": [
@@ -150,7 +149,56 @@
       "angle": 3.141592653589793
     }
   ],
-  "groundUnits": [],
+  "groundUnits": [
+    {
+      "id": "caccia-ovest",
+      "name": "Cacciatorpediniere Ovest",
+      "structure": "ship",
+      "unitType": "flak",
+      "team": "player",
+      "x": 1340,
+      "y": 2690,
+      "hp": 160,
+      "range": 320,
+      "damage": 1.25,
+      "motion": {
+        "x": 1340,
+        "y": 2240,
+        "speed": 30,
+        "arrivalRadius": 8
+      },
+      "image": {
+        "src": "content/grafica/nave.svg",
+        "width": 120,
+        "height": 45,
+        "rotation": -90
+      }
+    },
+    {
+      "id": "caccia-est",
+      "name": "Cacciatorpediniere Est",
+      "structure": "ship",
+      "unitType": "flak",
+      "team": "player",
+      "x": 2100,
+      "y": 2690,
+      "hp": 160,
+      "range": 320,
+      "damage": 1.25,
+      "motion": {
+        "x": 2100,
+        "y": 2240,
+        "speed": 30,
+        "arrivalRadius": 8
+      },
+      "image": {
+        "src": "content/grafica/nave.svg",
+        "width": 120,
+        "height": 45,
+        "rotation": -90
+      }
+    }
+  ],
   "terrainLayout": {
     "type": "coast_left",
     "coastX": 650,
@@ -345,7 +393,7 @@
     "width": 3320,
     "height": 2700
   },
-  "tacticalTip": "Gli Spitfire virano più stretti, ma i Bf 109 corrono e sparano da più lontano. Attirali lontano dalla costa o resta fra i Liberator. Le torrette coprono fianchi e coda, la prua resta esposta.",
+  "tacticalTip": "La rotta centrale è più diretta, ma passa fra le zone di tiro delle navi. Avvicinarsi ai lati offre copertura contraerea nell’ultimo tratto, al prezzo di una deviazione. Proteggi la prua dei Liberator e tieni conto della scadenza.",
   "turnSound": "flyby",
   "radio": [
     {
@@ -360,8 +408,13 @@
     },
     {
       "turn": 10,
-      "call": "CONTROLLO",
-      "text": "Altri tre dal largo. Puntano alla testa della formazione!"
+      "call": "MARINA",
+      "text": "Cacciatorpediniere in rotta verso i lati del corridoio sud. Portate i bombardieri sotto la nostra copertura."
+    },
+    {
+      "turn": 15,
+      "call": "MARINA",
+      "text": "Siamo prossimi alle posizioni. Le nostre batterie coprono gli accessi laterali."
     }
   ],
   "groupRadio": true,
