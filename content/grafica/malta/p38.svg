@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+  <defs>
+    <linearGradient id="metal" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#737e78"/><stop offset=".3" stop-color="#d7dcd0"/><stop offset=".63" stop-color="#aebbb2"/><stop offset="1" stop-color="#687772"/></linearGradient>
+    <linearGradient id="boom" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#65736d"/><stop offset=".33" stop-color="#cbd2c5"/><stop offset=".55" stop-color="#e1e3d6"/><stop offset="1" stop-color="#75837b"/></linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b5d4cb"/><stop offset=".4" stop-color="#6c9691"/><stop offset="1" stop-color="#2a4b50"/></linearGradient>
+    <g id="star"><path d="M-14-3h28v6h-28z" fill="#ebece0"/><circle r="8.5" fill="#263e61" stroke="#e8e9dc" stroke-width=".8"/><path d="M0-7 1.65-2.2 6.7-2.2 2.6.8 4.2 5.7 0 2.7-4.2 5.7-2.6.8-6.7-2.2-1.65-2.2Z" fill="#f2f1e4"/></g>
+    <g id="tailboom"><path d="M38-5 Q38-9 44-10 L117-11 Q132-12 147-10 L157-8 Q164-7 164 0 Q164 7 157 8 L147 10 Q132 12 117 11 L44 10 Q38 9 38 5Z" fill="url(#boom)" stroke="#46554e" stroke-width="1.5"/><path d="M46-6 H111 M116-7 Q136-9 151-6" fill="none" stroke="#f1f1dd" opacity=".7"/><path d="M45-9 Q43-16 48-18 L58-17 63-10 61-6Z" fill="#929f92" stroke="#48584e" stroke-width="1.2"/><path d="M146-10 Q158-10 163-6 L163 6 Q158 10 146 10Z" fill="#77877d" stroke="#46554e" stroke-width="1"/><ellipse cx="164" cy="0" rx="2.5" ry="5" fill="#414e46"/><path d="M84-8v16 M114-10v20" stroke="#63736a" opacity=".6"/></g>
+  </defs>
+  <!-- Straight stabilizer joining the twin tail booms -->
+  <path d="M43 75 60 75 67 165 49 165Z" fill="url(#metal)" stroke="#46554e" stroke-width="1.4"/>
+  <path d="M57 81 62 159" stroke="#f1f2e3" opacity=".55"/>
+  <!-- Long tapered main wing -->
+  <path d="M104 108 112 31 Q113 23 119 22 L133 23 Q137 24 138 31 L145 100 154 109 154 131 145 140 138 209 Q137 216 133 217 L119 218 Q113 217 112 209 L104 132Z" fill="url(#metal)" stroke="#46554e" stroke-width="1.5"/>
+  <path d="M114 34 119 27 131 28 M114 206 119 213 131 212" fill="none" stroke="#f5f3df" opacity=".7"/>
+  <path d="M136 33 141 98 M136 207 141 142 M108 89 143 91 M108 151 143 149" fill="none" stroke="#687a70" stroke-width="1" opacity=".75"/>
+  <use href="#tailboom" x="0" y="76"/><use href="#tailboom" x="0" y="164" transform="translate(0 328) scale(1 -1)"/>
+  <!-- Central cockpit pod, with olive anti-glare panel -->
+  <path d="M91 115 Q98 111 112 110 L152 109 Q170 109 185 112 Q196 114 200 118 Q202 120 200 122 Q196 126 185 128 Q170 131 152 131 L112 130 Q98 129 91 125 Q87 120 91 115Z" fill="url(#boom)" stroke="#46554e" stroke-width="1.5"/>
+  <path d="M155 111 Q178 110 190 114 L193 118 193 122 190 126 Q178 130 155 129Z" fill="#69734d" stroke="#4b5845" stroke-width=".8"/>
+  <path d="M125 110 Q133 107 142 110 L147 114 147 126 142 130 Q133 133 125 130 L121 125 121 115Z" fill="url(#glass)" stroke="#3d5653" stroke-width="1.2"/>
+  <path d="M130 109 130 131 M139 109 139 131 M122 120 H146" stroke="#b4cbc0" stroke-width="1" fill="none"/>
+  <path d="M193 117 200 118 M193 123 200 122" stroke="#d5d9c9" stroke-width="1"/>
+  <use href="#star" x="126" y="46"/><use href="#star" x="126" y="194"/>
+</svg>

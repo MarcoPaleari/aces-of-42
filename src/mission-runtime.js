@@ -139,6 +139,13 @@ var MissionRuntime = (() => {
     }
     const outcome=MissionRules.outcome(state);
     const o=state.currentObjective;
+    if(!outcome&&o?.type==='battery_hunt'&&!announced.has('scan'+state.turn)){
+      const report=BatteryHunt.report(state);
+      if(report){
+        announced.add('scan'+state.turn);radioQueue.push(report);
+        pendingFinish=true;state.phase='radio';showRadio();return;
+      }
+    }
     if(!outcome&&o?.type==='crossing'&&o.exit&&!announced.has('return')){
       const closed=state.groundUnits.filter(g=>o.targetIds.includes(g.id)&&!g.alive).length;
       if(closed>=o.required){
@@ -167,6 +174,8 @@ var MissionRuntime = (() => {
     }
     if(outcome==='defeat'){
       let reason;
+      if(o?.type==='battery_hunt')reason=o.attackerTeam==='enemy'?'Le due batterie hanno smesso di sparare.':
+        state.turn>=o.limitTurn?'I mezzi da sbarco sono ancora sotto tiro.':'I Lightning rimasti non hanno abbastanza bombe.';
       if(o?.lossLimit)reason='La tua pattuglia ha subito troppe perdite e deve lasciare la gola.';
       if(o?.type==='escape'&&o.transit){
         const through=state.planes.filter(p=>p.escaped&&o.bomberIds.includes(p.id)).length;

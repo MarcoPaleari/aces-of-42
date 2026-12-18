@@ -22,7 +22,7 @@ Il piano comprende **20 missioni in quattro atti**, cinque per atto. Sono giocab
 
 | III · Oltre lo Stretto (1943–44) | Alleati | Asse |
 |---|---|---|
-| 11. Una voce sul mare | Riunire i due dispersi ancora in volo o eliminare gli intercettori senza perderli | Fermare almeno un disperso |
+| 11. I cannoni di paglia | Riconoscere e bombardare due batterie con tre P-38 entro T16 | Conservare almeno una batteria o fermare i Lightning armati |
 | 12. La notte dello Stretto | Chiudere due moli entro T8 e riportare un B-25 che ne ha chiuso uno al segnale entro T14 | Salvare due moli o impedire il rientro |
 | 13. Pista di fortuna | Tenere aperta la pista fino a fine T15 o fermare i cinque Ju 88 | Chiudere la pista attaccando su due direttrici |
 | 14. La gola del diavolo | Infliggere tre perdite e restare in vantaggio a fine turno | Stessa regola. Se le perdite sono pari lo scontro continua |
@@ -57,9 +57,15 @@ Il testo distingue il convoglio storico dalle tre navi della missione di fantasi
 
 In Chrome offline, con ordini programmati per gli Alleati verso l’avversario più vicino e seme 42, il primo contatto nelle cinque aperture dell’Atto I avviene al turno 3. Nell’Atto II, invariato, avviene al turno 2 nelle prime tre e al turno 3 nelle ultime due. La prova si ferma dopo quattro turni.
 
-### Atto III · confronto fra ordini programmati nella versione f64816b
+### III-1 · I cannoni di paglia
 
-I risultati qui sotto precedono la revisione dell’IA di Veterano e Asso. Ripetendo le prove sulla versione attuale si possono ottenere scelte diverse.
+Il contesto dello sbarco presso Gela è documentato nella [storia ufficiale dell’esercito americano](https://history.army.mil/portals/143/Images/Publications/catalog/10-8.pdf#page=181). I due settori contengono ciascuno una batteria e una sagoma. Per ogni partita si estrae la piazzola attiva di ciascuna coppia. Qualsiasi velivolo attaccante può identificarla passando entro 270 unità da una delle due piazzole. Dal turno seguente il sorvolo entro 95 unità con un P-38 carico la distrugge. Le armi di bordo non penetrano le postazioni. Il simbolo ◆ indica un carico disponibile.
+
+Gli ID di progressione rimangono invariati. Sono verificati l'identificazione, il consumo del carico, le condizioni di fine missione e l'apertura dei due fronti. Il bilanciamento della nuova III-1 rimane da valutare giocando.
+
+### Atto III · confronto storico fra ordini programmati nella versione f64816b
+
+La riga III-1 riguarda una missione sostituita integralmente. I risultati qui sotto precedono la revisione dell’IA di Veterano e Asso. Ripetendo le prove sulla versione attuale si possono ottenere scelte diverse.
 
 Dopo la build, con Chrome e Playwright disponibili nell’ambiente di sviluppo, eseguire `node scripts/prova-atto-iii.js`. Per una sola missione, per esempio la 13, aggiungere `13`. Nessuna dipendenza aggiuntiva per giocare. Ogni riga riporta missione, fronte e piano. Le tuple contengono seme, primo contatto, turno finale, esito (W vittoria, L sconfitta, ? incompleta dopo 35 turni), aerei rientrati.
 
@@ -73,7 +79,7 @@ Chrome offline, Veterano, tre semi (42, 73, 125) ripetuti per ciascun piano e fr
 | III-4 | 3 | 0 | 1 | 1 | 4 | 9–20 |
 | III-5 | 1 | 0 | 0 | 3 | 3–4 | 11–17 |
 
-- III-1. Gli Alleati puntano al cerchio oppure convergono prima. L’Asse insegue il più vicino o anticipa il secondo disperso con fuoco concentrato. Le due aperture alleate vincono con lo stesso seme. La scelta iniziale potrebbe incidere poco.
+- III-1. Prove archiviate della versione precedente. Nessun dato di queste prove riguarda le batterie costiere.
 - III-2. Moli esterni oppure nord e centro, poi rientro. L’Asse insegue il più vicino o anticipa il primo B-25. Una variante ulteriore con fuoco concentrato attivato in base alla sola distanza ha perso tutte e tre le prove. Il rientro resta difficile da impedire.
 - III-3. Gli Alleati inseguono il più vicino oppure danno priorità ai bombardieri. L’Asse punta alla pista con i bombardieri, mentre la scorta insegue il più vicino oppure precede il gruppo fino all’obiettivo. Prima di correggere la difesa IA, i due piani tedeschi vincevano tutte le prove.
 - III-4. Inseguimento con correzione degli impatti oppure divisione obbligata fra i due rami nelle prime quattro mosse. Il successo sistematico del primo piano alleato in questo piccolo campione merita una verifica manuale.

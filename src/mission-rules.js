@@ -13,6 +13,13 @@ var MissionRules = (() => {
       const ours=lost('player'),theirs=lost('enemy');
       if(Math.max(ours,theirs)>=o.lossLimit&&ours!==theirs)return ours<theirs?'victory':'defeat';
     }
+    if(o.type==='battery_hunt'){
+      const left=ground.filter(g=>g.bombOnly&&!g.decoy&&g.alive).length;
+      if(!left)return result(o.attackerTeam);
+      const armed=planes.filter(p=>p.alive&&o.strikeIds.includes(p.id)&&!p.released).length;
+      if(armed<left||s.turn>=o.limitTurn)return result(other(o.attackerTeam));
+      return null;
+    }
     if(o.type==='survive'){
       const defenders=planes.some(p=>p.alive&&p.team===o.defenderTeam&&o.survivorIds.includes(p.id));
       if(!defenders)return result(other(o.defenderTeam));

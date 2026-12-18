@@ -33,8 +33,8 @@ for(const m of missions){
       ids.add(unit.id);
     }
   }
-  if(!['eliminate_all','protect_ground','destroy_ground','assassinate_boss','protect_targets','engage_air','raid','pursuit','convoy','escape','survive','crossing'].includes(m.objective.type))throw Error(`Obiettivo sconosciuto: ${m.objective.type}`);
-  if(!['eliminate_all','engage_air','pursuit','escape','survive','crossing'].includes(m.objective.type)&&!ids.has(m.objective.targetId))throw Error(`Bersaglio inesistente: ${m.objective.targetId}`);
+  if(!['eliminate_all','protect_ground','destroy_ground','assassinate_boss','protect_targets','engage_air','raid','pursuit','convoy','escape','survive','crossing','battery_hunt'].includes(m.objective.type))throw Error(`Obiettivo sconosciuto: ${m.objective.type}`);
+  if(!['eliminate_all','engage_air','pursuit','escape','survive','crossing','battery_hunt'].includes(m.objective.type)&&!ids.has(m.objective.targetId))throw Error(`Bersaglio inesistente: ${m.objective.targetId}`);
   if(m.objective.lossLimit!==undefined&&(!Number.isInteger(m.objective.lossLimit)||m.objective.lossLimit<1||m.objective.type!=='eliminate_all'))throw Error('Soglia di ritirata non valida: '+m.title);
   if(m.objective.type==='engage_air'&&(!Number.isInteger(m.objective.minTurns)||m.objective.minTurns<1))throw Error(`Turni di ingaggio non validi: ${m.title}`);
   const enemies=[...m.enemyFleet,...(m.reinforcements||[]).filter(w=>w.team==='enemy').flatMap(w=>w.fleet)];
@@ -44,6 +44,16 @@ for(const m of missions){
   if(zone&&(!(zone.x>=0&&zone.x<=mapWidth&&zone.y>=0&&zone.y<=mapHeight&&zone.radius>0)||
     (m.objective.type==='crossing'&&(!Number.isInteger(m.objective.strikeTurn)||m.objective.strikeTurn<1||m.objective.strikeTurn>=m.objective.limitTurn))))
     throw Error('Zona o scadenza non valida: '+m.title);
+  if(m.objective.type==='battery_hunt'){
+    const {pairs,strikeIds,scanRadius,dropRadius,limitTurn,attackerTeam}=m.objective;
+    const fleet=m[attackerTeam+'Fleet'];
+    if(!['player','enemy'].includes(attackerTeam)||!Array.isArray(pairs)||!pairs.length||
+      pairs.some(pair=>!Array.isArray(pair)||pair.length!==2)||new Set(pairs.flat()).size!==pairs.length*2||
+      pairs.flat().some(id=>!m.groundUnits.some(g=>g.id===id&&g.team!==attackerTeam&&g.range<=scanRadius))||
+      !Array.isArray(strikeIds)||new Set(strikeIds).size<pairs.length||strikeIds.some(id=>!fleet.some(p=>p.id===id))||
+      !(scanRadius>dropRadius&&dropRadius>0)||!Number.isInteger(limitTurn)||limitTurn<2)
+      throw Error('Postazioni o carichi non validi: '+m.title);
+  }
   if(m.objective.type==='crossing'){
     const {targetIds,required,attackerTeam,bomberIds,limitTurn}=m.objective;
     if(!['player','enemy'].includes(attackerTeam)||!Number.isInteger(limitTurn)||limitTurn<1||

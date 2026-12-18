@@ -4,17 +4,40 @@ function planEnemyTurnsTeam() {
   const enemies=state.planes.filter(p=>p.alive&&p.team==='enemy');
   const players=state.planes.filter(p=>p.alive&&p.team==='player');
   if(!enemies.length)return;
-  if(!players.length&&!state.currentObjective?.targetId&&!state.currentObjective?.targetIds&&!state.currentObjective?.exit)return;
+  if(!players.length&&!state.currentObjective?.targetId&&!state.currentObjective?.targetIds&&!state.currentObjective?.exit&&state.currentObjective?.type!=='battery_hunt')return;
   const difficulty=document.getElementById('difficultySelect').value;
   const ace=difficulty==='barone',advanced=ace||difficulty==='asso';
   // Non copiare né leggere ordini, abilità selezionate o bersagli privati del giocatore.
-  const visible=players.map(({id,team,planeClass,x,y,angle,hp,maxHp,alive,isBoss})=>
-    ({id,team,planeClass,x,y,angle,hp,maxHp,alive,isBoss}));
+  const visible=players.map(({id,team,planeClass,x,y,angle,hp,maxHp,alive,isBoss,released})=>
+    ({id,team,planeClass,x,y,angle,hp,maxHp,alive,isBoss,released}));
   const memory=advanced?TacticalAI.observe(state.currentMissionData||state.planes,state.turn??1,visible):null;
   const initial={enemies:enemies.map(p=>({...p,plan:null,abilityCooldowns:{...p.abilityCooldowns}})),players:visible};
   function forecast(p,offset,depth){
     const confidence=(ace ? 1 : advanced ? .6 : 0)*(depth ? .5 : 1);
     return TacticalAI.predict(p,getPlaneStats(p),memory?.tracks.get(p.id),offset,confidence);
+  }
+  // Finché un settore non è stato fotografato, l'attaccante vede solo le due coordinate.
+  const hunt=state.currentObjective?.type==='battery_hunt'?state.currentObjective:null;
+  const assignments=new Map();
+  if(hunt?.attackerTeam==='enemy'){
+    const available=enemies.filter(p=>hunt.strikeIds.includes(p.id)&&!p.released);
+    const scouts=enemies.filter(p=>!hunt.strikeIds.includes(p.id));
+    const sites=hunt.pairs.map(ids=>ids.map(id=>state.groundUnits.find(g=>g.id===id)));
+    function assign(planes,points,loaded){
+      if(!planes.length||!points.length)return;
+      const d=(p,g)=>dist(p.x,p.y,g.x,g.y);
+      const best=planes.flatMap(p=>points.map(g=>({p,g}))).sort((a,b)=>d(a.p,a.g)-d(b.p,b.g))[0];
+      assignments.set(best.p.id,{site:best.g,loaded});
+      planes.splice(planes.indexOf(best.p),1);
+    }
+    const open=[];
+    for(const pair of sites){
+      const known=pair[0].scannedAt!=null;
+      const points=known?pair.filter(g=>g.alive&&!g.decoy):pair;
+      if(!known)assign(scouts,points,false);
+      if(points.length){open.push(...points);assign(available,points,true);}
+    }
+    if(open.length)while(available.length)assign(available,open,true);
   }
   function candidates(enemy, opponents, depth){
     const base=getPlaneStats({...enemy,activeAbilityId:null});
@@ -38,7 +61,8 @@ function planEnemyTurnsTeam() {
     const samples=ship&&base.bombRadius>0 ? Array.from({length:13},(_,i)=>shipAt(i/12)) : null;
     // Le tre ipotesi di volo dipendono solo dallo stato pubblico, non dalla manovra in esame.
     const forecasts=[-.3,0,.3].map(offset=>opponents.map(p=>forecast(p,offset,depth)));
-    const fighter=advanced&&base.renderClass!=='bomber';
+    const assignment=assignments.get(enemy.id);
+    const fighter=advanced&&!assignment&&base.renderClass!=='bomber';
     const halfway=ace&&depth===0?opponents.map((p,i)=>{
       const end=forecasts[1][i];
       return {...p,x:(p.x+end.x)/2,y:(p.y+end.y)/2,angle:(p.angle+end.angle)/2};
@@ -50,6 +74,11 @@ function planEnemyTurnsTeam() {
       const target=forecasts[1].reduce((a,b)=>dist(enemy.x,enemy.y,a.x,a.y)<dist(enemy.x,enemy.y,b.x,b.y)?a:b);
       const lead=normalizeAngle(Math.atan2(target.y-enemy.y,target.x-enemy.x)-enemy.angle)/base.maxTurnAngle;
       if(Math.abs(lead)<1&&turns.every(t=>Math.abs(t-lead)>.045))turns.push(lead);
+    }
+    if(assignment){
+      const g=assignment.site;
+      const turn=normalizeAngle(Math.atan2(g.y-enemy.y,g.x-enemy.x)-enemy.angle)/base.maxTurnAngle;
+      if(Math.abs(turn)<1)turns.push(turn);
     }
     const responseWeapons=opponents.map(p=>Weapons.effective(getPlaneStats({...p,activeAbilityId:null}),p.team,null));
     const options=[];
@@ -121,6 +150,23 @@ function planEnemyTurnsTeam() {
           if(mark&&!shot&&enemies.length>1)score+=flank*turn*(ace?16:10);
         }
         score+=targetScore+TacticalAI.abilityScore(ability,enemy,{shot,threat});
+        if(assignment){
+          const {site:g,loaded}=assignment;
+          const ready=loaded&&g.scannedAt!=null;
+          const radius=ready?hunt.dropRadius:hunt.scanRadius;
+          const d=dist(plan.endX,plan.endY,g.x,g.y);
+          score-=d*(ready?1.8:1);
+          for(let i=1;i<=12;i++){
+            const point=cubicBezier(plan.p0,plan.p1,plan.p2,plan.p3,i/12);
+            if(dist(point.x,point.y,g.x,g.y)<=radius){
+              score+=ready?1800:loaded?0:450;
+              break;
+            }
+          }
+        }else if(hunt?.attackerTeam==='player'){
+          const loaded=opponents.filter(p=>hunt.strikeIds.includes(p.id)&&!p.released);
+          if(loaded.length)score-=Math.min(...loaded.map(p=>dist(plan.endX,plan.endY,p.x+180*Math.cos(p.angle),p.y+180*Math.sin(p.angle))))*.4;
+        }
         if(crossing && objective.attackerTeam==='enemy' && priority && objective.bomberIds.includes(enemy.id)){
           const d=dist(plan.endX,plan.endY,priority.x,priority.y);
           score-=d*1.5;

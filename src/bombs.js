@@ -1,6 +1,7 @@
 /* Bombardamento automatico: un rilascio per velivolo e turno, solo sul bersaglio sorvolato. */
 var Bombs=(()=>{
   function step(){
+    if(state.currentObjective?.type==='battery_hunt')return BatteryHunt.step(state);
     for(const plane of state.planes){
       if(!plane.alive||plane.bombLastTurn===state.turn)continue;
       const {bombDamage,bombRadius}=getPlaneStats(plane);

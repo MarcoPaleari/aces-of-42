@@ -44,6 +44,16 @@
       "src": "content/grafica/malta/b24.svg",
       "width": 148,
       "height": 148
+    },
+    "p38": {
+      "src": "content/grafica/malta/p38.svg",
+      "width": 112,
+      "height": 112
+    },
+    "fw190": {
+      "src": "content/grafica/malta/fw190.svg",
+      "width": 89,
+      "height": 89
     }
   }
 }

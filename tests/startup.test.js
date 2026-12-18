@@ -123,12 +123,15 @@ test('II-5 unlocks III-1 on either front without changing earlier stars',()=>{
   run('CampaignMenu.open()');assert.deepEqual(JSON.parse(saved[starsKey]),scores);
  }
 });
-test('III-1 event radio waits for acknowledgement before resolving arrival',()=>{
+test('III-1 identifies a sector by radio once, without an immediate strike',()=>{
  const {nodes,context}=startGame(),run=code=>vm.runInContext(code,context);play(nodes);
- run("initGame('11');state.lastAirEngagementTurn=1;state.planes.filter(p=>state.currentObjective.runnerIds.includes(p.id)).forEach(p=>p.reachedRendezvous=true);MissionRuntime.finish()");
- assert.equal(run('state.phase'),'radio');assert.equal(nodes.radioModal.hidden,false);assert.equal(nodes.radioTitle.textContent,'SCORTA');
- nodes.radioContinue.onclick();assert.equal(nodes.radioTitle.textContent,'SCORTA');nodes.radioContinue.onclick();
- assert.equal(nodes.radioModal.hidden,true);assert.ok(['victory_choice','gameover'].includes(run('state.phase')));
+ run("initGame('11');const scout=state.planes[0];scout.x=state.groundUnits[0].x;scout.y=state.groundUnits[0].y;Bombs.step();MissionRuntime.finish()");
+ assert.equal(run('state.phase'),'radio');
+ assert.equal(nodes.radioTitle.textContent,'OSSERVATORE');
+ nodes.radioContinue.onclick();
+ assert.equal(run('state.turn'),2);
+ assert.equal(run('state.groundUnits.filter(g=>g.scannedAt===1).length'),2);
+ assert.equal(nodes.radioModal.hidden,true);
 });
 
 for(const front of ['allied','axis'])test('Act III sequential unlock, radio and chapter total • '+front,()=>{
@@ -145,7 +148,10 @@ for(const front of ['allied','axis'])test('Act III sequential unlock, radio and 
      const o=state.currentObjective,allied=state.currentMissionData.front==='allied';
      if(o.type==='escape'){state.turn=6;deployReinforcements();}
      state.pendingReinforcements=[];
-     if(o.type==='pursuit'){
+     if(o.type==='battery_hunt'){
+       if(allied)state.groundUnits.filter(g=>!g.decoy).forEach(g=>g.alive=false);
+       else state.turn=o.limitTurn;
+     }else if(o.type==='pursuit'){
        const group=state.planes.filter(p=>o.runnerIds.includes(p.id));
        if(allied)group.forEach(p=>p.reachedRendezvous=true);else group.forEach(p=>p.alive=false);
      }else if(o.type==='crossing'){

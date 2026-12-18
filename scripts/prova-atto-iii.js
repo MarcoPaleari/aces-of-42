@@ -27,14 +27,16 @@ try {
             const targets=state.planes.filter(q=>q.alive&&q.team==='enemy')
               .sort((a,b)=>distance(a,p)-distance(b,p));
             let t=targets[0];
-            const runner=targets.find(q=>objective.runnerIds?.includes(q.id));
             const bomber=targets.find(q=>objective.bomberIds?.includes(q.id));
             if(id===11){
-              if(allied&&objective.runnerIds.includes(p.id)){
-                t=alternate&&state.turn<=2?{x:1550,y:960}:objective.rendezvous;
-              }else if(!allied&&alternate){
-                const lead=targets.find(q=>q.id==='p2')||runner;
-                if(lead)t={x:lead.x-105,y:lead.y-60};
+              const loaded=objective.strikeIds.includes(p.id)&&!p.released;
+              if(!allied&&alternate)t=targets.find(q=>objective.strikeIds.includes(q.id)&&!q.released)||t;
+              if(allied&&(loaded||p.planeClass==='mosquito')){
+                const sites=state.groundUnits.filter(g=>g.alive&&(g.scannedAt==null||!g.decoy));
+                const north=p.id==='p1'||p.id==='p3';
+                const pair=objective.pairs[north?0:1];
+                const sector=sites.filter(g=>pair.includes(g.id));
+                t=sector[alternate?1:0]||sector[0]||sites[0]||t;
               }
             }
             if(id===12){

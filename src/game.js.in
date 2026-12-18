@@ -614,6 +614,7 @@
       state.screenShake = 0;
 
       initCartographicWorld(missionData);
+      BatteryHunt.init(state);
       MissionRuntime.init(missionData);
       CampaignMusic.forMission();
       MissileRuntime.init(missionData);
@@ -922,7 +923,7 @@
 
       // 1. Fuoco contraereo delle batterie Flak al suolo (bersaglio singolo più vicino)
       for (const flak of aliveGround) {
-        if (flak.unitType !== 'flak' || flak.range <= 0) continue;
+        if (flak.decoy || flak.unitType !== 'flak' || flak.range <= 0) continue;
         let closestAir = null;
         let minAirDist = flak.range;
         for (const target of alivePlanes) {
@@ -1758,6 +1759,10 @@
         const isAlly = g.team === 'player';
         ctx.save();
 
+        if(g.bombOnly){
+          BatteryHunt.drawSite(g,state.currentObjective);
+          ctx.restore();continue;
+        }
         if (g.unitType === 'flak' && g.range > 0) {
           drawTurretRing(
             g.x, g.y, g.range,
@@ -1909,6 +1914,14 @@
       });
 
       MissionRuntime.radar(x, y, w, h);
+      if(state.currentObjective?.type==='battery_hunt'){
+        const o=state.currentObjective;
+        const bombs=state.planes.filter(p=>p.alive&&o.strikeIds.includes(p.id)&&!p.released).length;
+        const hits=state.groundUnits.filter(g=>g.bombOnly&&!g.alive).length;
+        ctx.fillStyle='#193436';ctx.fillRect(x,y+h,w,23);
+        ctx.font='bold 11px Inter';ctx.textAlign='center';ctx.fillStyle='#ffe4a0';
+        ctx.fillText('Colpi '+hits+'/'+o.pairs.length+' · Bombe '+bombs,x+w/2,y+h+16);
+      }
       if(state.currentObjective?.lossLimit){
         const lost=team=>state.planes.filter(p=>p.team===team&&!p.alive&&!p.escaped).length;
         ctx.fillStyle='#193436';ctx.fillRect(x,y+h,w,23);
@@ -2269,7 +2282,8 @@
         ctx.fillStyle = plane.team === 'player' ? '#ecfdf5' : '#fecdd3';
         const name=painted && canvas.width<600 ? String(plane.id).toUpperCase() : plane.name;
         const runner=state.currentObjective?.requireAll&&state.currentObjective.runnerIds.includes(plane.id);
-        const label=runner?(plane.reachedRendezvous?'✓ ':'◆ ')+name:name.includes(shortTag)?name:name+' ['+shortTag+']';
+        const loaded=state.currentObjective?.strikeIds?.includes(plane.id)&&!plane.released;
+        const label=loaded?'◆ '+name:runner?(plane.reachedRendezvous?'✓ ':'◆ ')+name:name.includes(shortTag)?name:name+' ['+shortTag+']';
         if (painted) {
           ctx.save();ctx.lineJoin='round';ctx.lineWidth=3*markerScale;ctx.strokeStyle='#102832';
           ctx.strokeText(label,plane.x,by-5);ctx.restore();

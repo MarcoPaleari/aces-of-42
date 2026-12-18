@@ -1,0 +1,61 @@
+{
+  "key": "p38",
+  "label": "P-38",
+  "fullTitle": "P-38 Lightning",
+  "roleHint": "Cacciabombardiere • Una bomba",
+  "briefingDesc": "Rapido sul rettilineo. Il carico si sgancia automaticamente al sorvolo di una batteria identificata.",
+  "maxHp": 125,
+  "minSpeed": 135,
+  "maxSpeed": 335,
+  "maxTurnAngle": 1.19,
+  "gunRange": 295,
+  "gunHalfAngle": 0.29,
+  "damagePerHit": 3.1,
+  "groundDamageMult": 0.12,
+  "turretRange": 0,
+  "turretDamage": 0,
+  "renderClass": "fighter",
+  "abilityIds": [
+    "fighter.overdrive",
+    "fighter.turbo"
+  ],
+  "weapons": [
+    {
+      "id": "front",
+      "position": {
+        "forward": 20,
+        "right": 0
+      },
+      "angle": 0,
+      "halfAngle": 0.29,
+      "range": 295,
+      "airDamage": 3.1,
+      "groundDamage": 0.372,
+      "retarget": "when_invalid",
+      "allowFocus": true,
+      "abilityCone": true,
+      "abilityDamage": true,
+      "abilityNoFire": true,
+      "ambush": true
+    }
+  ],
+  "intel": "Doppia coda e una bomba. Punta a quelli ancora carichi.",
+  "visualSide": "player",
+  "image": {
+    "src": "content/grafica/malta/p38.svg",
+    "width": 112,
+    "height": 112
+  },
+  "propellers": [
+    {
+      "x": 20.53,
+      "y": -20.53,
+      "radius": 8
+    },
+    {
+      "x": 20.53,
+      "y": 20.53,
+      "radius": 8
+    }
+  ]
+}

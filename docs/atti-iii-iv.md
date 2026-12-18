@@ -8,7 +8,7 @@ Cinque episodi indipendenti. Si conservano gli identificativi delle missioni per
 
 | Missione | Alleati | Asse |
 |---|---|---|
-| 11. Una voce sul mare | Riunire i due dispersi ancora in volo o eliminare gli intercettori senza perderli | Fermare almeno un disperso |
+| 11. I cannoni di paglia | Riconoscere e bombardare due batterie con tre P-38 entro T16 | Conservare almeno una batteria o fermare i Lightning armati |
 | 12. La notte dello Stretto | Chiudere due moli entro T8 e riportare un B-25 che ne ha chiuso uno al segnale entro T14 | Salvare due moli o impedire il rientro |
 | 13. Pista di fortuna | Tenere aperta la pista fino a fine T15 o fermare i cinque Ju 88 | Chiudere la pista attaccando su due direttrici |
 | 14. La gola del diavolo | Infliggere tre perdite e restare in vantaggio a fine turno | Stessa regola. Se le perdite sono pari lo scontro continua |
@@ -34,7 +34,7 @@ I [risultati del collaudo](CAMPAIGN.md) riportano gli esiti osservati. Le durate
 
 | Episodio | Novità e decisione | Riscontro in partita |
 |---|---|---|
-| III-1 | Tenaglia, Immelmann e due dispersi da riconoscere | Cinque contro cinque con due coppie in arrivo da est e da ovest |
+| III-1 | Una batteria e un’esca in ciascuno dei due settori. Decidere chi fotografa le piazzole e dove tenere la terza bomba | Mosquito in avanscoperta, P-38 con una bomba e Fw 190 di difesa. Si può sganciare solo dopo il turno di identificazione |
 | III-2 | Il raid si trasforma in un rientro sotto intercettazione | Bf 110 da sud e Mosquito da ovest mentre cambia la luce |
 | III-3 | Dividere la difesa o concentrare gli intercettori sulla prima formazione | Quattordici velivoli, due ondate e pista da 150 punti |
 | III-4 | Usare lo sperone per spezzare il tiro e la scia per chiudere un ramo | Due coppie di rinforzo e ritirata per perdite |

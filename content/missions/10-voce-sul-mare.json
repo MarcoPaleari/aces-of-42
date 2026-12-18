@@ -1,69 +1,58 @@
 {
   "id": "atto3-voce",
-  "title": "III-1. Una voce sul mare",
+  "title": "III-1. I cannoni di paglia",
   "sectorTag": "ATTO III • LUGLIO 1943 • SICILIA",
   "aircraftSet": "painted",
   "biome": "ocean",
-  "story": "«Vedo il bagliore della costa. Del secondo aereo, neanche l’ombra.» Tre Bf 109 fra i dispersi e la Sicilia. Alle loro spalle, sul mare, si avvicinano due bimotori.",
+  "visualTheme": "painted",
+  "history": "10 luglio 1943. Prima dell’alba la Settima Armata americana sbarca in Sicilia. A Gela gli uomini della Prima Divisione e i Ranger prendono terra mentre al largo si accalcano i mezzi da sbarco.",
+  "story": "«Fermi i motori!» Una colonna d’acqua si alza davanti alla prima rampa. Sulla fotografia della costa ci sono quattro piazzole. Un marinaio guarda col binocolo. «Quella canna si piega col vento.» Due batterie sono di paglia. Restano tre bombe per trovare e distruggere le altre due.",
   "objective": {
-    "type": "pursuit",
-    "label": "Porta i due dispersi al punto d’incontro senza perderne nessuno.",
-    "runnerTeam": "player",
-    "runnerIds": [
-      "p1",
-      "p2"
+    "type": "battery_hunt",
+    "attackerTeam": "player",
+    "label": "Trova e distruggi le due batterie entro il turno 16. Una è a nord (A/B), una a sud (C/D).",
+    "pairs": [
+      [
+        "A",
+        "B"
+      ],
+      [
+        "C",
+        "D"
+      ]
     ],
-    "pursuerIds": [
-      "e1",
-      "e2",
-      "e3",
-      "e4",
-      "e5"
+    "strikeIds": [
+      "p3",
+      "p4",
+      "p5"
     ],
-    "reliefIds": [
-      "p3"
-    ],
-    "rendezvous": {
-      "x": 550,
-      "y": 960,
-      "radius": 125,
-      "kind": "meeting",
-      "label": "INCONTRO"
-    },
-    "requireAll": true,
+    "scanRadius": 270,
+    "dropRadius": 95,
+    "limitTurn": 16,
     "finishOnSuccess": true
   },
+  "tacticalTip": "Entra in un cerchio tratteggiato con qualsiasi aereo. Dalla mossa successiva un P-38 con ◆ può colpire sorvolando il cerchio dorato. Una sola bomba a testa. Gli Fw 190 vincono sul frontale, i Mosquito possono evitarli in looping.",
   "axisBriefing": {
-    "label": "Ferma almeno uno dei due dispersi prima che si riuniscano.",
-    "story": "Due Spitfire separati cercano di riunirsi sul mare, protetti da una scorta. Tre Bf 109 sbarrano la rotta dalla costa; due Bf 110 arriveranno da est per chiudere la tenaglia. Una coppia di Spitfire si avvicina da ovest.",
-    "tacticalTip": "Basta abbattere un ◆. I Bf 109 possono anticiparlo sul rettilineo. Usa la salva concentrata quando lo hai nel mirino. Il bersaglio resta valido dopo il passaggio.",
+    "label": "Salva una batteria fino a fine turno 16 o elimina abbastanza P-38 da rendere impossibile il secondo centro.",
+    "story": "Dal porto arriva un carro di paglia. I serventi lo scaricano accanto a una finta canna di legno. Al largo spuntano tre caccia a doppia coda. «Lasciateli cercare. Tenete i 190 fra loro e i pezzi veri.»",
+    "tacticalTip": "Vedi le batterie vere fin dall’inizio. I P-38 con ◆ hanno ancora la bomba. I Mosquito sono più veloci dei tuoi Fw 190, ma la salva frontale dei 190 è più potente.",
     "stars": [
       {
         "type": "max_losses",
-        "max": 1,
-        "label": "Al massimo una perdita"
+        "max": 2,
+        "label": "Al massimo due perdite"
       },
       {
         "type": "max_turn",
-        "max": 7,
-        "label": "Concludi entro il turno 7"
+        "max": 12,
+        "label": "Spezza il raid entro il turno 12"
       }
     ],
-    "eventRadio": {
-      "contact": {
-        "call": "CAPO PATTUGLIA",
-        "text": "Contatto visivo. Stringiamo sui due dispersi prima che passi la scorta."
-      },
-      "rendezvous": {
-        "call": "CAPO PATTUGLIA",
-        "text": "Uno dei dispersi ha raggiunto il punto d’incontro."
-      }
-    },
     "radio": [
       {
-        "turn": 2,
-        "call": "CONTROLLO",
-        "text": "I bimotori stanno arrivando da est. Attenzione agli Spitfire in avvicinamento dalla costa."
+        "turn": 3,
+        "call": "OSSERVATORIO",
+        "text": "Doppia coda, motori distanti. Quelli portano le bombe."
       }
     ]
   },
@@ -75,125 +64,201 @@
     },
     {
       "type": "max_turn",
-      "max": 7,
-      "label": "Concludi entro il turno 7"
+      "max": 12,
+      "label": "Silenzia i cannoni entro il turno 12"
     }
   ],
   "playerFleet": [
     {
       "id": "p1",
-      "name": "Disperso 1",
-      "planeClass": "spitfire",
-      "dx": 990,
-      "dy": -480,
+      "name": "Mosquito 1",
+      "planeClass": "mosquito",
+      "dx": 600,
+      "dy": -545,
       "angle": 3.141592653589793
     },
     {
       "id": "p2",
-      "name": "Disperso 2",
-      "planeClass": "spitfire",
-      "dx": 890,
-      "dy": 450,
+      "name": "Mosquito 2",
+      "planeClass": "mosquito",
+      "dx": 600,
+      "dy": 550,
       "angle": 3.141592653589793
     },
     {
       "id": "p3",
-      "name": "Scorta",
-      "planeClass": "spitfire",
-      "dx": 1100,
+      "name": "P-38 · 1",
+      "planeClass": "p38",
+      "dx": 1260,
+      "dy": -740,
+      "angle": 3.141592653589793
+    },
+    {
+      "id": "p4",
+      "name": "P-38 · 2",
+      "planeClass": "p38",
+      "dx": 1260,
       "dy": 0,
+      "angle": 3.141592653589793
+    },
+    {
+      "id": "p5",
+      "name": "P-38 · 3",
+      "planeClass": "p38",
+      "dx": 1260,
+      "dy": 740,
       "angle": 3.141592653589793
     }
   ],
   "enemyFleet": [
     {
       "id": "e1",
-      "name": "Bf 109 1",
-      "planeClass": "bf109",
-      "dx": -830,
-      "dy": -720,
-      "angle": 0.45
+      "name": "Fw 190 · 1",
+      "planeClass": "fw190",
+      "dx": -1130,
+      "dy": -780,
+      "angle": 0
     },
     {
       "id": "e2",
-      "name": "Bf 109 2",
-      "planeClass": "bf109",
-      "dx": -830,
-      "dy": 720,
-      "angle": -0.45
+      "name": "Fw 190 · 2",
+      "planeClass": "fw190",
+      "dx": -1130,
+      "dy": 770,
+      "angle": 0
     },
     {
       "id": "e3",
-      "name": "Bf 109 3",
+      "name": "Bf 109 · 1",
       "planeClass": "bf109",
-      "dx": -760,
-      "dy": 0,
+      "dx": -990,
+      "dy": -235,
+      "angle": 0
+    },
+    {
+      "id": "e4",
+      "name": "Bf 109 · 2",
+      "planeClass": "bf109",
+      "dx": -990,
+      "dy": 240,
       "angle": 0
     }
   ],
-  "groundUnits": [],
-  "terrainLayout": null,
-  "islands": [],
-  "windStreams": [],
   "reinforcements": [
     {
+      "turn": 6,
       "team": "enemy",
-      "turn": 3,
-      "edge": "east",
-      "x": 2560,
-      "y": 960,
+      "edge": "west",
+      "x": 0,
+      "y": 1248,
       "fleet": [
         {
-          "id": "e4",
-          "name": "Bf 110 1",
-          "planeClass": "bf110",
+          "id": "e5",
+          "name": "Fw 190 · 3",
+          "planeClass": "fw190",
           "dx": 0,
-          "dy": -420,
-          "angle": 3.141592653589793
+          "dy": -400,
+          "angle": 0
         },
         {
-          "id": "e5",
-          "name": "Bf 110 2",
-          "planeClass": "bf110",
+          "id": "e6",
+          "name": "Fw 190 · 4",
+          "planeClass": "fw190",
           "dx": 0,
-          "dy": 420,
-          "angle": 3.141592653589793
+          "dy": 400,
+          "angle": 0
         }
       ]
     },
     {
+      "turn": 5,
       "team": "player",
-      "turn": 3,
-      "edge": "west",
-      "x": 0,
-      "y": 960,
+      "edge": "south",
+      "x": 1550,
+      "y": 2496,
       "fleet": [
         {
-          "id": "p4",
-          "name": "Rinforzo 1",
+          "id": "p6",
+          "name": "Spitfire 1",
           "planeClass": "spitfire",
-          "dx": 0,
-          "dy": -300,
-          "angle": 0
+          "dx": -200,
+          "dy": 0,
+          "angle": -1.5707963267948966
         },
         {
-          "id": "p5",
-          "name": "Rinforzo 2",
+          "id": "p7",
+          "name": "Spitfire 2",
           "planeClass": "spitfire",
-          "dx": 0,
-          "dy": 300,
-          "angle": 0
+          "dx": 200,
+          "dy": 0,
+          "angle": -1.5707963267948966
         }
       ]
     }
   ],
+  "groundUnits": [
+    {
+      "id": "A",
+      "name": "A",
+      "structure": "flak",
+      "team": "enemy",
+      "x": 225,
+      "y": 285,
+      "hp": 60,
+      "range": 195,
+      "damage": 1.1
+    },
+    {
+      "id": "B",
+      "name": "B",
+      "structure": "flak",
+      "team": "enemy",
+      "x": 276,
+      "y": 830,
+      "hp": 60,
+      "range": 195,
+      "damage": 1.1
+    },
+    {
+      "id": "C",
+      "name": "C",
+      "structure": "flak",
+      "team": "enemy",
+      "x": 185,
+      "y": 1510,
+      "hp": 60,
+      "range": 195,
+      "damage": 1.1
+    },
+    {
+      "id": "D",
+      "name": "D",
+      "structure": "flak",
+      "team": "enemy",
+      "x": 214,
+      "y": 2040,
+      "hp": 60,
+      "range": 195,
+      "damage": 1.1
+    }
+  ],
+  "terrainLayout": null,
+  "islands": [],
+  "windStreams": [],
   "gridRotation": 15,
   "aircraftStyle": "chart",
   "abilityLimits": {
+    "mosquito": [
+      "looping",
+      "turbo"
+    ],
+    "p38": [
+      "overdrive",
+      "turbo"
+    ],
     "spitfire": [
       "tight_turn",
-      "turbo",
-      "immelmann"
+      "turbo"
     ]
   },
   "enemyAbilityLimits": {
@@ -201,44 +266,31 @@
       "overdrive",
       "turbo"
     ],
-    "bf110": [
-      "evade",
-      "turbo"
+    "fw190": [
+      "overdrive",
+      "immelmann"
     ]
   },
-  "lessons": [],
   "mapSize": {
-    "width": 2560,
-    "height": 1920
+    "width": 3328,
+    "height": 2496
   },
-  "visualTheme": "painted",
   "mapImage": {
     "src": "content/grafica/sicilia/carta.png",
     "showGrid": false,
     "bounds": {
       "x": 0,
       "y": 0,
-      "width": 2560,
-      "height": 1920
+      "width": 3328,
+      "height": 2496
     }
   },
-  "history": "Nel luglio 1943 gli Alleati sbarcano in Sicilia. Gli Spitfire basati a Malta partecipano alla copertura aerea, mentre i Bf 109 dell’Asse operano nel teatro.",
-  "tacticalTip": "I due ◆ devono passare dal cerchio e restare vivi. I 109 aprono il fuoco prima, ma lo Spitfire stringe la curva. L’Immelmann inverte la rotta e impedisce di sparare.",
-  "eventRadio": {
-    "contact": {
-      "call": "SCORTA",
-      "text": "Caccia in vista! Proteggete i dispersi e cercate un varco."
-    },
-    "rendezvous": {
-      "call": "SCORTA",
-      "text": "Contatto sul mare. Controllate che ci siano entrambi gli aerei."
-    }
-  },
+  "turnSound": "flyby",
   "radio": [
     {
-      "turn": 2,
-      "call": "CONTROLLO",
-      "text": "Due bimotori segnalati alle vostre spalle. La nostra coppia si avvicina dalla costa."
+      "turn": 3,
+      "call": "SPIAGGIA",
+      "text": "Abbiamo gli uomini sulle rampe. Cercate i lampi dietro le dune, non le sagome."
     }
   ],
   "groupRadio": true,
