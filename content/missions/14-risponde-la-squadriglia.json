@@ -45,6 +45,11 @@
     ],
     "radio": [
       {
+        "turn": 2,
+        "call": "SCORTA",
+        "text": "Uno Spitfire con le estremità blu davanti alla formazione. È lo stesso che ci ha intercettati sul porto."
+      },
+      {
         "turn": 4,
         "call": "RADAR",
         "text": "Quattro echi a nord. I caccia davanti a voi sono la scorta."
@@ -56,8 +61,8 @@
       },
       {
         "turn": 10,
-        "call": "FALCO ROSSO",
-        "text": "Qui Falco Rosso. Prendo il quadrimotore di coda. State fuori dal tiro delle navi."
+        "call": "POSTO COSTIERO",
+        "text": "Navi alleate in risalita verso il corridoio sud. Attenzione al fuoco contraereo sui fianchi."
       }
     ]
   },
@@ -104,7 +109,16 @@
       "planeClass": "spitfire",
       "dx": -950,
       "dy": 255,
-      "angle": 0
+      "angle": 0,
+      "enemyAce": {
+        "name": "Asso RAF",
+        "planeClass": "spitfire",
+        "livery": {
+          "src": "content/grafica/malta/spitfire-raf-blu.svg",
+          "width": 101,
+          "height": 101
+        }
+      }
     }
   ],
   "enemyFleet": [
@@ -340,15 +354,19 @@
         },
         {
           "id": "a1",
-          "name": "Falco Rosso",
-          "planeClass": "fw190",
+          "name": "Bf 109 · 9",
+          "planeClass": "bf109",
           "dx": 0,
           "dy": 0,
           "angle": 3.141592653589793,
-          "livery": {
-            "src": "content/grafica/malta/fw190-falco.svg",
-            "width": 89,
-            "height": 89
+          "enemyAce": {
+            "name": "Falco Rosso",
+            "planeClass": "fw190",
+            "livery": {
+              "src": "content/grafica/malta/fw190-falco.svg",
+              "width": 89,
+              "height": 89
+            }
           }
         },
         {

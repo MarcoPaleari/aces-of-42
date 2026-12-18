@@ -36,9 +36,9 @@
     ],
     "radio": [
       {
-        "turn": 9,
-        "call": "FALCO ROSSO",
-        "text": "Qui Falco Rosso. Vedo il porto tra le nuvole. Copro io la picchiata dello Junkers."
+        "turn": 5,
+        "call": "SCORTA",
+        "text": "Riconosco quelle punte blu. È lo Spitfire del Blitz. Tenetelo lontano dagli Junkers."
       }
     ]
   },
@@ -207,7 +207,16 @@
           "planeClass": "spitfire",
           "dx": 0,
           "dy": 100,
-          "angle": 0
+          "angle": 0,
+          "enemyAce": {
+            "name": "Asso RAF",
+            "planeClass": "spitfire",
+            "livery": {
+              "src": "content/grafica/malta/spitfire-raf-blu.svg",
+              "width": 101,
+              "height": 101
+            }
+          }
         }
       ]
     },
@@ -253,15 +262,19 @@
         },
         {
           "id": "e5",
-          "name": "Falco Rosso",
+          "name": "Scorta",
           "planeClass": "bf109",
           "dx": 0,
           "dy": 100,
           "angle": 3.141592653589793,
-          "livery": {
-            "src": "content/grafica/malta/bf109-falco.svg",
-            "width": 101,
-            "height": 101
+          "enemyAce": {
+            "name": "Falco Rosso",
+            "planeClass": "bf109",
+            "livery": {
+              "src": "content/grafica/malta/bf109-falco.svg",
+              "width": 101,
+              "height": 101
+            }
           }
         }
       ]

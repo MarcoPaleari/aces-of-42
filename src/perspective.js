@@ -3,7 +3,17 @@ var MissionPerspective=(()=>{
  const opposite=team=>team==='player'?'enemy':team==='enemy'?'player':team;
  function apply(base,front){
   const m=JSON.parse(JSON.stringify(base));
-  if(front!=='axis'||!m.axisBriefing){m.front='allied';return m;}
+  const axis=front==='axis'&&!!m.axisBriefing;
+  // La formazione del giocatore conserva sempre i velivoli di serie.
+  const opposing=axis?'player':'enemy';
+  const formation=axis?m.playerFleet:m.enemyFleet;
+  const incoming=(m.reinforcements||[]).filter(w=>w.team===opposing).flatMap(w=>w.fleet);
+  for(const p of [...(formation||[]),...incoming]){
+    if(!p.enemyAce)continue;
+    const {name,planeClass,livery}=p.enemyAce;
+    Object.assign(p,{name,planeClass,livery});
+  }
+  if(!axis){m.front='allied';return m;}
   [m.playerFleet,m.enemyFleet]=[m.enemyFleet,m.playerFleet];
   for(const g of m.groundUnits||[])g.team=opposite(g.team);
   for(const w of m.reinforcements||[])w.team=opposite(w.team);

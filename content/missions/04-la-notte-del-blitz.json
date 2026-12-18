@@ -374,15 +374,19 @@
         },
         {
           "id": "e2",
-          "name": "Falco Rosso",
+          "name": "Scorta 2",
           "planeClass": "bf109",
           "dx": 0,
           "dy": -70,
           "angle": 3.141592653589793,
-          "livery": {
-            "src": "content/grafica/malta/bf109-falco.svg",
-            "width": 101,
-            "height": 101
+          "enemyAce": {
+            "name": "Falco Rosso",
+            "planeClass": "bf109",
+            "livery": {
+              "src": "content/grafica/malta/bf109-falco.svg",
+              "width": 101,
+              "height": 101
+            }
           }
         }
       ]
@@ -401,7 +405,16 @@
           "planeClass": "spitfire",
           "dx": 0,
           "dy": -150,
-          "angle": 0
+          "angle": 0,
+          "enemyAce": {
+            "name": "Asso RAF",
+            "planeClass": "spitfire",
+            "livery": {
+              "src": "content/grafica/malta/spitfire-raf-blu.svg",
+              "width": 101,
+              "height": 101
+            }
+          }
         },
         {
           "id": "p4",
@@ -438,9 +451,9 @@
         "text": "Qui capofila. Per qualche secondo la frequenza è rimasta muta. Adesso vi ricevo."
       },
       {
-        "turn": 5,
-        "call": "FALCO ROSSO",
-        "text": "Qui Falco Rosso. Ho la seconda ondata in vista. Mi metto in coda agli Junkers."
+        "turn": 6,
+        "call": "SCORTA",
+        "text": "Spitfire in avvicinamento. Quello con le ali blu punta dritto sui nostri bombardieri!"
       }
     ],
     "objective": {

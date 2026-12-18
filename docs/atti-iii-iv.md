@@ -44,6 +44,6 @@ I [risultati del collaudo](CAMPAIGN.md) riportano gli esiti osservati. Le durate
 
 Per ciascun fronte provare due scelte iniziali con gli stessi semi e annotare primo contatto, durata, esito e stelle. Se ripetere gli ordini senza intervenire produce sempre il risultato migliore, rivedere la partenza. Controllare che sia possibile capire perché si è perso e quale alternativa provare. Verificare anche la selezione dopo lo sblocco, la conservazione dei record, il gioco offline e la lettura delle rotte su schermo stretto.
 
-## Il Falco Rosso
+## Assi nei finali
 
-La livrea B ha estremità alari rosse, fasce avorio e dorso antracite. Il pilota entra con la scorta su Bf 109 in I-5 e II-5 e su Fw 190 in III-5. Per IV-5 è previsto un Me 262 con gli stessi segni distintivi.
+Nei finali ordinari compare soltanto l’asso avversario. Con gli Alleati si incontra il Falco Rosso, su Bf 109 in I-5 e II-5 e su Fw 190 in III-5. Con l’Asse si incontra lo Spitfire blu dell’asso RAF. Gli aerei del giocatore restano di serie. Per IV-5 è previsto un Me 262 per il Falco. Gli scontri diretti fra i due assi sono riservati a future missioni speciali.

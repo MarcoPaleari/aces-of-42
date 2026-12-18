@@ -262,22 +262,30 @@ test('III-3 • live planner assigns a bomber screen or two interception pairs o
  assert.equal(run('sections'),null);
 });
 
-test('Falco Rosso • only the named reinforcement wears the livery on either front and in replay',()=>{
+test('finali ordinari • un solo asso, sempre avversario, anche nei replay',()=>{
  const {context}=startGame(),run=code=>vm.runInContext(code,context);
- for(const [key,turn,model] of [[5,5,'bf109'],[10,9,'bf109'],[15,10,'fw190']]){
-   for(const front of ['allied','axis']){
-     run("initGame('"+key+"','"+front+"');state.turn="+(turn-1)+";deployReinforcements()");
-     assert.equal(run("state.planes.some(p=>p.livery)"),false);
-     run('state.turn++;deployReinforcements()');
-     const aces=run('TurnReplay.capture(state).planes.filter(p=>p.livery)');
+ for(const [key,redTurn,blueTurn,redModel] of [[5,5,6,'bf109'],[10,9,5,'bf109'],[15,10,1,'fw190']]){
+   for(const front of ['allied','axis','allied']){
+     const axis=front==='axis',turn=axis?blueTurn:redTurn;
+     run("initGame('"+key+"','"+front+"')");
+     if(turn>1){
+       run('state.turn='+(turn-1)+';deployReinforcements()');
+       assert.equal(run("state.planes.some(p=>p.livery)"),false);
+       run('state.turn++;deployReinforcements()');
+     }
+     assert.equal(run("state.planes.filter(p=>p.livery).length"),1);
+     run('state.turn=15;deployReinforcements()');
+     const planes=run('TurnReplay.capture(state).planes');
+     const aces=planes.filter(p=>p.livery);
      assert.equal(aces.length,1);
      const [ace]=aces;
-     assert.equal(ace.name,'Falco Rosso');
-     assert.equal(ace.planeClass,model);
-     assert.equal(ace.team,front==='axis'?'player':'enemy');
+     assert.equal(ace.name,axis?'Asso RAF':'Falco Rosso');
+     assert.equal(ace.planeClass,axis?'spitfire':redModel);
+     assert.equal(ace.team,'enemy');
      assert.equal(ace.isBoss,false);
-     assert.equal(context.miniatureFor(ace).src,'content/grafica/malta/'+model+'-falco.svg');
-     assert.ok(run("state.planes.filter(p=>!p.livery).every(p=>!miniatureFor(p)?.src.includes('-falco'))"));
+     assert.equal(context.miniatureFor(ace).src,'content/grafica/malta/'+(axis?'spitfire-raf-blu':redModel+'-falco')+'.svg');
+     assert.ok(planes.filter(p=>p.team==='player').every(p=>!p.livery&&!/Falco Rosso|Asso RAF/.test(p.name)));
+     if(axis&&key===15)assert.equal(planes.find(p=>p.id==='a1').planeClass,'bf109');
    }
  }
 });

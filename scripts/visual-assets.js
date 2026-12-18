@@ -24,7 +24,13 @@ export function compileVisualImages(structures,missions,aircraft){
   }
   for(const mission of missions){
     const units=[...mission.playerFleet||[],...mission.enemyFleet||[],...(mission.reinforcements||[]).flatMap(w=>w.fleet)];
-    for(const pilot of units)if(pilot.livery!=null)extra.push({image:pilot.livery});
+    for(const pilot of units){
+      if(pilot.livery!=null)extra.push({image:pilot.livery});
+      const ace=pilot.enemyAce;
+      if(ace===undefined)continue;
+      if(!ace?.name||!Object.hasOwn(aircraft,ace.planeClass)||!ace.livery)throw Error('Asso non valido in '+mission.title);
+      extra.push({image:ace.livery});
+    }
     if(mission.aircraftImages!==undefined){
       const images=mission.aircraftImages;
       if(!images||typeof images!=='object'||Array.isArray(images))throw Error(`Immagini aerei missione non valide: ${mission.title}`);

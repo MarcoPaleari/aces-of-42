@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 250">
+<defs>
+<linearGradient id="wing"><stop stop-color="#303f42"/><stop offset=".5" stop-color="#667674"/><stop offset="1" stop-color="#384344"/></linearGradient>
+<linearGradient id="body" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#253535"/><stop offset=".27" stop-color="#82928a"/><stop offset=".55" stop-color="#626e64"/><stop offset="1" stop-color="#283531"/></linearGradient>
+<linearGradient id="paint" x1="0" x2="1"><stop stop-color="#173d90"/><stop offset=".6" stop-color="#418df5"/><stop offset="1" stop-color="#173d90"/></linearGradient>
+<linearGradient id="glass" x2=".2" y2="1"><stop stop-color="#acced0"/><stop offset=".4" stop-color="#4e858a"/><stop offset="1" stop-color="#1b353b"/></linearGradient>
+</defs>
+<g id="upper">
+<path d="M99 125Q106 40 133 39Q162 39 161 125Z" fill="url(#wing)" stroke="#273537" stroke-width="1.7"/>
+<path d="M105 88Q115 39 133 39Q153 39 158 82Z" fill="url(#paint)"/>
+<path d="M105 85L158 79L159 86L104 92Z" fill="#fff3d4"/>
+<path d="M111 104L115 92L140 90L148 103L122 109Z" fill="#879486" opacity=".39"/>
+<path d="M126 42Q117 66 113 103M108 102H149" stroke="#1b2326" fill="none" stroke-opacity=".65"/>
+<circle cx="130" cy="65" r="11.5" fill="#f3d9a2"/><circle cx="130" cy="65" r="10" fill="#233e69"/><circle cx="130" cy="65" r="6.8" fill="#fff3de"/><circle cx="130" cy="65" r="4.3" fill="#b52d29"/>
+<path d="M54 126Q48 92 59 92Q72 89 86 126Z" fill="url(#paint)" stroke="#2e3534" stroke-width="1.5"/>
+<path d="M59 93L60 118" stroke="#243334" opacity=".55"/>
+</g>
+<use href="#upper" transform="translate(0 250) scale(1 -1)"/>
+<path d="M44 125L59 121L113 115Q136 110 192 117V133Q136 140 113 135L59 129Z" fill="url(#body)" stroke="#2a3739" stroke-width="1.5"/>
+<path d="M84 118L90 117V133L84 132Z" fill="#ffefce"/>
+<path d="M168 115L193 117Q202 125 193 133L168 135Z" fill="url(#paint)"/>
+<path d="M171 115V135M191 117V133" stroke="#263b3b" stroke-width="2"/>
+<path d="M44 125L56 121H79L85 125L79 129H56Z" fill="url(#paint)"/>
+<ellipse cx="134" cy="125" rx="18" ry="8" fill="url(#glass)" stroke="#202f36" stroke-width="2"/>
+<path d="M128 118V132M144 118V132M117 125H151" stroke="#c3d6c6" opacity=".68"/>
+<path d="M94 118L105 122L113 121L109 125L113 129L105 128L94 132L100 125Z" fill="#fff1ce"/>
+</svg>
