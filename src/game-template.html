@@ -209,6 +209,7 @@
   <!-- Canvas Principale -->
   <canvas id="gameCanvas"></canvas>
   <div id="formationOrders" hidden></div>
+  <div id="bridgeOrders" hidden style="position:fixed;top:125px;left:12px;z-index:25;padding:8px;background:#28352d;color:#ffe7a7;border:1px solid #bea36d;border-radius:10px;font-size:12px"><strong>Rotta colonna</strong><br><button id="bridge-west" class="brass-btn" style="padding:8px;margin:4px">Ponte ovest</button><button id="bridge-east" class="brass-btn" style="padding:8px;margin:4px">Ponte est</button></div>
 
   <!-- Barra Superiore (HUD Stato Battaglia & Controlli Telecamera) -->
   <header class="fixed top-0 left-0 right-0 z-20 pointer-events-none safe-top px-3 flex items-start justify-between gap-2">
@@ -477,6 +478,7 @@ TacticalPresentation.loadSprites(@@SPRITES@@);
 @@MODULE:mission-rules.js@@
 @@MODULE:perspective.js@@
 @@MODULE:act2-world.js@@
+@@MODULE:bridges.js@@
 @@MODULE:mission-runtime.js@@
 @@MODULE:battery-hunt.js@@
 @@MODULE:recon.js@@

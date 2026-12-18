@@ -1,0 +1,450 @@
+{
+  "id": "atto4-ponte-troppo-lontano",
+  "title": "IV-3. Un ponte troppo lontano",
+  "sectorTag": "ATTO IV • SETTEMBRE 1944 • PAESI BASSI",
+  "aircraftSet": "painted",
+  "biome": "ocean",
+  "visualTheme": "painted",
+  "history": "Paesi Bassi, settembre 1944. Durante Market Garden, le forze aviotrasportate e la colonna di terra cercano di aprire un corridoio attraverso i ponti. A Nijmegen il ponte ferroviario attraversa la Waal accanto a quello stradale.",
+  "story": "La carta sul cofano si arriccia sotto la pioggia. La colonna avanza verso il bivio. A ovest il ponte è vicino, ma le vedette segnalano una difesa fitta. A est la strada corre allo scoperto lungo l’argine. «Scegliete il passaggio. Vi seguiremo.»",
+  "objective": {
+    "type": "bridges",
+    "attackerTeam": "enemy",
+    "targetId": "column",
+    "bridgeIds": [
+      "west",
+      "east"
+    ],
+    "engineId": "loco",
+    "trainIds": [
+      "aa1",
+      "aa2"
+    ],
+    "limitTurn": 21,
+    "routes": {
+      "west": {
+        "waypoints": [
+          {
+            "x": 2300,
+            "y": 600
+          }
+        ],
+        "x": 3450,
+        "y": 600,
+        "speed": 175
+      },
+      "east": {
+        "waypoints": [
+          {
+            "x": 2750,
+            "y": 1800
+          }
+        ],
+        "x": 3450,
+        "y": 1800,
+        "speed": 175
+      }
+    },
+    "label": "Porta la colonna oltre uno dei due ponti entro il turno 21."
+  },
+  "tacticalTip": "Al bivio scegli il ponte per la colonna. Il passaggio ovest è molto difeso; quello est è scoperto, con una batteria amica. Il treno nemico si muove lungo la ferrovia.",
+  "axisBriefing": {
+    "label": "Ferma la colonna o chiudi entrambi i ponti prima del passaggio.",
+    "story": "«Il treno è in movimento.» Dalla cabina si vedono i canali e la strada fra i campi. La colonna avanza verso il bivio. «Se supera il fiume, la perdiamo.»",
+    "tacticalTip": "La colonna deve attraversare uno dei due ponti. La locomotiva tiene in movimento i vagoni del treno.",
+    "stars": [
+      {
+        "type": "max_losses",
+        "max": 3,
+        "label": "Al massimo tre perdite"
+      },
+      {
+        "type": "max_turn",
+        "max": 15,
+        "label": "Ferma la colonna entro il turno 15"
+      }
+    ]
+  },
+  "stars": [
+    {
+      "type": "max_losses",
+      "max": 2,
+      "label": "Al massimo due perdite"
+    },
+    {
+      "type": "max_turn",
+      "max": 18,
+      "label": "Attraversa entro il turno 18"
+    }
+  ],
+  "playerFleet": [
+    {
+      "id": "p1",
+      "name": "Spitfire 1",
+      "planeClass": "spitfire",
+      "dx": -1450,
+      "dy": -700,
+      "angle": 0
+    },
+    {
+      "id": "p2",
+      "name": "Spitfire 2",
+      "planeClass": "spitfire",
+      "dx": -1350,
+      "dy": -350,
+      "angle": 0
+    },
+    {
+      "id": "p3",
+      "name": "Spitfire 3",
+      "planeClass": "spitfire",
+      "dx": -1450,
+      "dy": 350,
+      "angle": 0
+    },
+    {
+      "id": "p4",
+      "name": "P-47 1",
+      "planeClass": "p47",
+      "dx": -1350,
+      "dy": 700,
+      "angle": 0
+    },
+    {
+      "id": "p5",
+      "name": "P-47 2",
+      "planeClass": "p47",
+      "dx": -1150,
+      "dy": 0,
+      "angle": 0
+    }
+  ],
+  "enemyFleet": [
+    {
+      "id": "e1",
+      "name": "Fw 190 1",
+      "planeClass": "fw190",
+      "dx": 300,
+      "dy": -850,
+      "angle": 3.141592653589793
+    },
+    {
+      "id": "e2",
+      "name": "Fw 190 2",
+      "planeClass": "fw190",
+      "dx": 350,
+      "dy": 0,
+      "angle": 3.141592653589793
+    },
+    {
+      "id": "e3",
+      "name": "Fw 190 3",
+      "planeClass": "fw190",
+      "dx": 300,
+      "dy": 850,
+      "angle": 3.141592653589793
+    },
+    {
+      "id": "e4",
+      "name": "Ju 88 4",
+      "planeClass": "ju88",
+      "dx": 650,
+      "dy": -300,
+      "angle": 3.141592653589793
+    },
+    {
+      "id": "e5",
+      "name": "Ju 88 5",
+      "planeClass": "ju88",
+      "dx": 650,
+      "dy": 300,
+      "angle": 3.141592653589793
+    }
+  ],
+  "groundUnits": [
+    {
+      "id": "column",
+      "name": "Colonna",
+      "structure": "convoy",
+      "unitType": "convoy",
+      "team": "player",
+      "x": 500,
+      "y": 1200,
+      "hp": 180,
+      "motion": {
+        "x": 1550,
+        "y": 1200,
+        "speed": 175,
+        "arrivalRadius": 10,
+        "waypoints": [
+          {
+            "x": 1550,
+            "y": 1200
+          }
+        ]
+      },
+      "image": {
+        "src": "content/grafica/olanda/colonna.svg",
+        "width": 112,
+        "height": 46
+      }
+    },
+    {
+      "id": "west",
+      "name": "Ponte ovest",
+      "structure": "bridge",
+      "unitType": "bridge",
+      "team": "player",
+      "x": 2300,
+      "y": 600,
+      "hp": 120,
+      "image": {
+        "src": "content/grafica/olanda/ponte.svg",
+        "width": 220,
+        "height": 88
+      }
+    },
+    {
+      "id": "east",
+      "name": "Ponte est",
+      "structure": "bridge",
+      "unitType": "bridge",
+      "team": "player",
+      "x": 2750,
+      "y": 1800,
+      "hp": 120,
+      "image": {
+        "src": "content/grafica/olanda/ponte.svg",
+        "width": 220,
+        "height": 88
+      }
+    },
+    {
+      "id": "loco",
+      "name": "Locomotiva",
+      "structure": "train",
+      "unitType": "locomotive",
+      "team": "enemy",
+      "x": 680,
+      "y": 2140,
+      "hp": 100,
+      "visualType": "locomotive",
+      "image": {
+        "src": "content/grafica/olanda/locomotiva.svg",
+        "width": 110,
+        "height": 45
+      },
+      "motion": {
+        "x": 3450,
+        "y": 2140,
+        "speed": 95,
+        "arrivalRadius": 10
+      }
+    },
+    {
+      "id": "aa1",
+      "name": "Vagone 1",
+      "structure": "train",
+      "unitType": "flak",
+      "team": "enemy",
+      "x": 550,
+      "y": 2140,
+      "hp": 100,
+      "visualType": "train_car",
+      "image": {
+        "src": "content/grafica/olanda/vagone.svg",
+        "width": 100,
+        "height": 45
+      },
+      "motion": {
+        "x": 3450,
+        "y": 2140,
+        "speed": 95,
+        "arrivalRadius": 10
+      },
+      "range": 320,
+      "damage": 1.2
+    },
+    {
+      "id": "aa2",
+      "name": "Vagone 2",
+      "structure": "train",
+      "unitType": "flak",
+      "team": "enemy",
+      "x": 430,
+      "y": 2140,
+      "hp": 100,
+      "visualType": "train_car",
+      "image": {
+        "src": "content/grafica/olanda/vagone.svg",
+        "width": 100,
+        "height": 45
+      },
+      "motion": {
+        "x": 3450,
+        "y": 2140,
+        "speed": 95,
+        "arrivalRadius": 10
+      },
+      "range": 320,
+      "damage": 1.2
+    },
+    {
+      "id": "westAA",
+      "name": "Difesa ovest",
+      "structure": "flak",
+      "unitType": "flak",
+      "team": "enemy",
+      "x": 2070,
+      "y": 650,
+      "hp": 95,
+      "range": 360,
+      "damage": 1.5
+    },
+    {
+      "id": "eastAA",
+      "name": "Difesa est",
+      "structure": "flak",
+      "unitType": "flak",
+      "team": "player",
+      "x": 3000,
+      "y": 1960,
+      "hp": 95,
+      "range": 360,
+      "damage": 1.2
+    }
+  ],
+  "terrainLayout": null,
+  "islands": [],
+  "windStreams": [],
+  "reinforcements": [
+    {
+      "turn": 6,
+      "team": "enemy",
+      "edge": "east",
+      "x": 3600,
+      "y": 1200,
+      "fleet": [
+        {
+          "id": "e6",
+          "name": "Bf 109 1",
+          "planeClass": "bf109",
+          "dx": 0,
+          "dy": -300,
+          "angle": 3.141592653589793
+        },
+        {
+          "id": "e7",
+          "name": "Bf 109 2",
+          "planeClass": "bf109",
+          "dx": 0,
+          "dy": 300,
+          "angle": 3.141592653589793
+        },
+        {
+          "id": "e10",
+          "name": "Fw 190 5",
+          "planeClass": "fw190",
+          "dx": 0,
+          "dy": 620,
+          "angle": 3.141592653589793
+        }
+      ]
+    },
+    {
+      "turn": 7,
+      "team": "player",
+      "edge": "west",
+      "x": 0,
+      "y": 1200,
+      "fleet": [
+        {
+          "id": "p6",
+          "name": "Spitfire 4",
+          "planeClass": "spitfire",
+          "dx": 0,
+          "dy": 0,
+          "angle": 0
+        }
+      ]
+    },
+    {
+      "turn": 10,
+      "team": "enemy",
+      "edge": "north",
+      "x": 2600,
+      "y": 0,
+      "fleet": [
+        {
+          "id": "e8",
+          "name": "Fw 190 4",
+          "planeClass": "fw190",
+          "dx": -170,
+          "dy": 0,
+          "angle": 1.5707963267948966
+        },
+        {
+          "id": "e9",
+          "name": "Ju 88 3",
+          "planeClass": "ju88",
+          "dx": 170,
+          "dy": 0,
+          "angle": 1.5707963267948966
+        }
+      ]
+    }
+  ],
+  "gridRotation": 15,
+  "aircraftStyle": "chart",
+  "mapSize": {
+    "width": 3600,
+    "height": 2400
+  },
+  "mapImage": {
+    "src": "content/grafica/olanda/carta.svg",
+    "showGrid": false,
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 3600,
+      "height": 2400
+    }
+  },
+  "abilityLimits": {
+    "spitfire": [
+      "tight_turn",
+      "turbo"
+    ],
+    "p47": [
+      "overdrive",
+      "turbo"
+    ]
+  },
+  "enemyAbilityLimits": {
+    "fw190": [
+      "overdrive",
+      "immelmann"
+    ],
+    "bf109": [
+      "overdrive",
+      "turbo"
+    ],
+    "ju88": [
+      "evade"
+    ]
+  },
+  "radio": [
+    {
+      "turn": 3,
+      "call": "COLONNA",
+      "text": "Ci avviciniamo al bivio. Attendiamo la vostra indicazione."
+    },
+    {
+      "turn": 8,
+      "call": "VEDETTA",
+      "text": "Il treno si muove lungo l’argine. Ricevuto."
+    }
+  ],
+  "groupRadio": true,
+  "showWaves": true
+}

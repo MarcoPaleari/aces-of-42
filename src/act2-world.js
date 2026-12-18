@@ -27,7 +27,10 @@ var Act2World=(()=>{
   return {x,y,leg,heading,arrived:leg===points.length&&Math.hypot(m.x-x,m.y-y)<=(m.arrivalRadius??8)};
  }
  function step(seconds,turnFraction){
+  const bridgeObjective=state.currentObjective?.type==='bridges'?state.currentObjective:null;
+  if(bridgeObjective)Bridges.step(state,turnFraction,project);
   for(const g of state.groundUnits||[]){
+   if(bridgeObjective&&[bridgeObjective.targetId,bridgeObjective.engineId,...bridgeObjective.trainIds].includes(g.id))continue;
    if(!g.alive||!g.motion)continue;
    if(g.arrived){dock(g,turnFraction);continue;}
    Object.assign(g,project(g,turnFraction));

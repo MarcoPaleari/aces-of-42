@@ -332,3 +332,22 @@ for(const front of ['allied','axis'])test(`IV-2 unlock and startup - ${front}`,(
  assert.equal(run('state.planes.find(p=>p.id===state.currentObjective.scoutId).team'),front==='allied'?'player':'enemy');
  assert.equal(run('CampaignMenu.hasNext(17)'),false);
 });
+
+for(const front of ['allied','axis'])test(`IV-3 unlock, startup and route progression - ${front}`,()=>{
+ const saved={[starsKey]:JSON.stringify({'atto4-occhio-del-cielo':2})};
+ const {nodes,context}=startGame(saved),run=code=>vm.runInContext(code,context);
+ nodes.frontSelect.value=front;nodes.frontSelect.onchange();
+ run("CampaignMenu.open();CampaignMenu.launch('18')");
+ assert.equal(run('state.currentMissionData.id'),'atto4-ponte-troppo-lontano');
+ assert.equal(run('state.currentMissionData.front'),front);
+ assert.equal(run('MissionRules.outcome(state)'),null);
+ assert.equal(nodes.bridgeOrders.hidden,front==='axis');
+ assert.equal(run("state.groundUnits.find(g=>g.id==='column').bridgeChoice"),'west');
+ if(front==='allied'){nodes['bridge-east'].onclick();assert.equal(run("state.groundUnits.find(g=>g.id==='column').bridgeChoice"),'east');}
+ run("startTurnSimulation();stepSimulation(TURN_DURATION)");
+ assert.equal(run('state.turn'),2);
+ assert.ok(run("state.groundUnits.find(g=>g.id==='column').x")>500);
+ assert.equal(run("state.groundUnits.filter(g=>g.image?.src?.includes('/olanda/')).length"),6);
+ for(const name of ["carta","colonna","ponte","locomotiva","vagone"])assert.ok(readFileSync("gioco.html","utf8").includes(readFileSync("content/grafica/olanda/"+name+".svg").toString("base64")));
+ assert.equal(run('CampaignMenu.hasNext(18)'),false);
+});

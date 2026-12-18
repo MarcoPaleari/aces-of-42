@@ -619,6 +619,7 @@
       initCartographicWorld(missionData);
       BatteryHunt.init(state);
       Recon.init(state);
+      Bridges.init(state);
       MissionRuntime.init(missionData);
       CampaignMusic.forMission();
       MissileRuntime.init(missionData);
@@ -1775,6 +1776,8 @@
     function drawGroundUnits() {
       for (const g of state.groundUnits) {
         if (!g.alive) {
+          if(state.currentObjective?.type==='bridges'&&state.currentObjective.bridgeIds.includes(g.id))Bridges.drawRuined(g,state);
+          if(state.currentObjective?.type==='bridges'&&state.currentObjective.engineId===g.id)Bridges.drawStoppedEngine(g,state);
           if(g.readyTurn>state.turn){
             ctx.save();ctx.translate(g.x,g.y);
             ctx.scale(1/state.camera.zoom,1/state.camera.zoom);
@@ -2268,6 +2271,7 @@
 
       drawCartographicMap();
       Act2World.draw();
+      Bridges.draw(state);
       Airlift.draw(state,ctx);
       for (const plane of state.planes) {
         const image=miniatureFor(plane);
@@ -2455,6 +2459,7 @@
     // --- AGGIORNAMENTO HUD & INTERAZIONE UI ---
     function updateHUD() {
       FormationOrders.refresh();
+      Bridges.refresh(state);
       const limit=state.currentObjective?.limitTurn;
       document.getElementById('turnNumber').textContent = limit ? state.turn+'/'+limit : state.turn;
       const phaseEl = document.getElementById('phaseLabel');
@@ -2663,6 +2668,7 @@
     document.getElementById('replayClose').addEventListener('click', closeReplay);
     document.addEventListener('keydown', e => { if (replayActive && e.key === 'Escape') closeReplay(); });
 
+    for(const id of ['west','east'])document.getElementById('bridge-'+id).addEventListener('click',()=>{if(Bridges.choose(state,id))updateHUD();});
     document.getElementById('executeTurnBtn').addEventListener('click', startTurnSimulation);
     document.getElementById('centerCamBtn').addEventListener('click', () => {
       audio.playClick(500);

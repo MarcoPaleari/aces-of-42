@@ -1,6 +1,6 @@
 # Aces of ’42 · Seconda metà della campagna
 
-Le missioni 11–17 sono giocabili. Le missioni 18–20 sono proposte. Prima di scrivere ciascuna introduzione, documentare luogo, data, reparti e mezzi disponibili come per [l’Atto I](fonti-atto-i.md). Inserire nel selettore soltanto missioni giocabili da entrambi i fronti.
+Le missioni 11–18 sono disponibili. Le missioni 19–20 sono proposte. Prima di scrivere ciascuna introduzione, documentare luogo, data, reparti e mezzi disponibili come per [l’Atto I](fonti-atto-i.md). Inserire nel selettore soltanto missioni giocabili da entrambi i fronti.
 
 ## III · Oltre lo Stretto · Italia, 1943–44
 
@@ -57,3 +57,11 @@ Francia, agosto 1944. La [storia operativa della RAF](https://www.raf.mod.uk/wha
 La carta presenta quattro siti possibili. Due sono autentici a ogni partita. Il Mosquito disarmato raccoglie le fotografie durante un passaggio rettilineo e deve tornare al segnale con almeno una foto valida. Cercare il secondo sito vale una stella aggiuntiva. Sul fronte dell’Asse l’obiettivo è impedire il rientro del ricognitore con le foto. La scorta e gli intercettori hanno il compito di rendere difficile la scelta.
 
 Restano da verificare in partita leggibilità dei passaggi, ritmo, possibilità di rientro e bilanciamento sui due fronti.
+
+## IV-3 · Un ponte troppo lontano
+
+Settembre 1944, Paesi Bassi. [National Army Museum](https://www.nam.ac.uk/explore/market-garden) documenta il tentativo di raggiungere Arnhem attraverso i ponti. La [storia ufficiale canadese](https://www.canada.ca/content/dam/themes/defence/caf/militaryhistory/dhh/official/book-1960-army-ww2-3-en.pdf#page=470) distingue il ponte ferroviario da quello stradale sulla Waal a Nijmegen. La carta e la colonna della missione sono di fantasia.
+
+Il giocatore sceglie la rotta mentre la colonna si avvicina al bivio. La via ovest è difesa; a est la strada è esposta, con una batteria amica. Sul binario meridionale corre un treno tedesco con due vagoni di contraerea. La locomotiva ferma l’intero treno quando viene neutralizzata. I ponti possono essere chiusi dall’Asse.
+
+Restano da verificare in partita la leggibilità dei due percorsi, il ritmo delle ondate e l’esito sui due fronti.

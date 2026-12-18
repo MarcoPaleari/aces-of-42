@@ -20,6 +20,14 @@ var MissionRules = (() => {
       const ours=lost('player'),theirs=lost('enemy');
       if(Math.max(ours,theirs)>=o.lossLimit&&ours!==theirs)return ours<theirs?'victory':'defeat';
     }
+    if(o.type==='bridges'){
+      const column=ground.find(g=>g.id===o.targetId);
+      const bridges=o.bridgeIds.map(id=>ground.find(g=>g.id===id));
+      if(!column?.alive||bridges.every(g=>!g?.alive)||(column.bridgeCommitted&&!ground.find(g=>g.id===column.bridgeCommitted)?.alive))return result(o.attackerTeam);
+      if(column.arrived)return result(other(o.attackerTeam));
+      if(s.turn>=o.limitTurn)return result(o.attackerTeam);
+      return null;
+    }
     if(o.type==='recon'){
       const scout=planes.find(p=>p.id===o.scoutId&&p.team===o.attackerTeam);
       if(scout?.alive&&scout.reconReturned)return result(o.attackerTeam);

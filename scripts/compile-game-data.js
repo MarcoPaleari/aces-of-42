@@ -33,8 +33,8 @@ for(const m of missions){
       ids.add(unit.id);
     }
   }
-  if(!['eliminate_all','protect_ground','destroy_ground','assassinate_boss','protect_targets','engage_air','raid','pursuit','convoy','escape','survive','crossing','overlord','battery_hunt','recon'].includes(m.objective.type))throw Error(`Obiettivo sconosciuto: ${m.objective.type}`);
-  if(!['eliminate_all','engage_air','pursuit','escape','survive','crossing','overlord','battery_hunt','recon'].includes(m.objective.type)&&!ids.has(m.objective.targetId))throw Error(`Bersaglio inesistente: ${m.objective.targetId}`);
+  if(!['eliminate_all','protect_ground','destroy_ground','assassinate_boss','protect_targets','engage_air','raid','pursuit','convoy','escape','survive','crossing','overlord','battery_hunt','recon','bridges'].includes(m.objective.type))throw Error(`Obiettivo sconosciuto: ${m.objective.type}`);
+  if(!['eliminate_all','engage_air','pursuit','escape','survive','crossing','overlord','battery_hunt','recon','bridges'].includes(m.objective.type)&&!ids.has(m.objective.targetId))throw Error(`Bersaglio inesistente: ${m.objective.targetId}`);
   if(m.objective.lossLimit!==undefined&&(!Number.isInteger(m.objective.lossLimit)||m.objective.lossLimit<1||m.objective.type!=='eliminate_all'))throw Error('Soglia di ritirata non valida: '+m.title);
   if(m.objective.type==='engage_air'&&(!Number.isInteger(m.objective.minTurns)||m.objective.minTurns<1))throw Error(`Turni di ingaggio non validi: ${m.title}`);
   const enemies=[...m.enemyFleet,...(m.reinforcements||[]).filter(w=>w.team==='enemy').flatMap(w=>w.fleet)];
@@ -44,6 +44,11 @@ for(const m of missions){
   if(zone&&(!(zone.x>=0&&zone.x<=mapWidth&&zone.y>=0&&zone.y<=mapHeight&&zone.radius>0)||
     (m.objective.type==='crossing'&&(!Number.isInteger(m.objective.strikeTurn)||m.objective.strikeTurn<1||m.objective.strikeTurn>=m.objective.limitTurn))))
     throw Error('Zona o scadenza non valida: '+m.title);
+  if(m.objective.type==='bridges'){
+    const {attackerTeam,targetId,bridgeIds,engineId,trainIds,routes,limitTurn}=m.objective;
+    const ground=m.groundUnits||[],unit=id=>ground.find(g=>g.id===id),motion=r=>r&&Number.isFinite(r.x)&&Number.isFinite(r.y)&&r.x>=0&&r.x<=mapWidth&&r.y>=0&&r.y<=mapHeight&&Number.isFinite(r.speed)&&r.speed>0&&(!r.waypoints||Array.isArray(r.waypoints)&&r.waypoints.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=0&&p.x<=mapWidth&&p.y>=0&&p.y<=mapHeight));
+    if(!['player','enemy'].includes(attackerTeam)||!unit(targetId)||unit(targetId).team===attackerTeam||!motion(unit(targetId).motion)||!Array.isArray(bridgeIds)||bridgeIds.length!==2||new Set(bridgeIds).size!==2||bridgeIds.some(id=>!unit(id)||unit(id).team===attackerTeam||!motion(routes?.[id]))||!unit(engineId)||!motion(unit(engineId).motion)||!Array.isArray(trainIds)||!trainIds.length||new Set([engineId,...trainIds]).size!==trainIds.length+1||trainIds.some(id=>!unit(id)||unit(id).unitType!=='flak'||!motion(unit(id).motion))||!Number.isInteger(limitTurn)||limitTurn<1)throw Error('Attraversamenti o treno non validi: '+m.title);
+  }
   if(m.objective.type==='recon'){
     const {attackerTeam,scoutId,siteIds,exit,photoRadius,limitTurn}=m.objective;
     if(!['player','enemy'].includes(attackerTeam)||!m[attackerTeam+'Fleet'].some(p=>p.id===scoutId)||!Array.isArray(siteIds)||siteIds.length<2||new Set(siteIds).size!==siteIds.length||siteIds.some(id=>!m.groundUnits?.some(g=>g.id===id&&g.unitType==='recon_site'&&g.team!==attackerTeam))||!exit||!(exit.x>=0&&exit.x<=mapWidth&&exit.y>=0&&exit.y<=mapHeight&&exit.radius>0)||!(Number.isFinite(photoRadius)&&photoRadius>0)||!Number.isInteger(limitTurn)||limitTurn<1)throw Error('Ricognizione non valida: '+m.title);

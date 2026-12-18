@@ -54,6 +54,29 @@ function planEnemyTurnsTeam() {
     if(open.length)while(available.length)assign(available,open,true);
   }
   const mission=state.currentObjective;
+  const bridges=mission?.type==='bridges'&&!state.victoryLocked?mission:null;
+  const bridgeColumn=bridges?state.groundUnits.find(g=>g.id===bridges.targetId):null;
+  const bridgeTargets=bridges?[bridges.targetId,...(bridgeColumn?.bridgeCommitted?[bridgeColumn.bridgeCommitted]:(bridges.bridgeIds||[]))]
+    .map(id=>state.groundUnits.find(g=>g.id===id&&g.alive&&!g.arrived)).filter(Boolean):[];
+  function bridgePosition(g,turns){
+    return g.motion&&typeof Act2World!=='undefined'?{...g,...Act2World.project(g,turns)}:g;
+  }
+  // Distribuisce le pedine con un obiettivo di superficie fra i bersagli ancora presenti.
+  const bridgeAssignments=new Map();
+  if(bridges?.attackerTeam==='enemy'){
+    const bombers=enemies.filter(p=>getPlaneStats(p).bombRadius>0);
+    const usage=new Map();
+    for(const p of bombers){
+      const target=bridgeTargets.reduce((best,g)=>{
+        const cost=q=>{
+          const at=bridgePosition(q,1);
+          return dist(p.x,p.y,at.x,at.y)+(usage.get(q.id)||0)*650;
+        };
+        return !best||cost(g)<cost(best)?g:best;
+      },null);
+      if(target){bridgeAssignments.set(p.id,target.id);usage.set(target.id,(usage.get(target.id)||0)+1);}
+    }
+  }
   const recon=mission?.type==='recon'&&!state.victoryLocked?mission:null;
   // La squadra conosce soltanto le coordinate dei siti e le foto già raccolte.
   const reconPhotos=new Set(state.reconPhotos||[]);
@@ -117,6 +140,19 @@ function planEnemyTurnsTeam() {
     // Le tre ipotesi di volo dipendono solo dallo stato pubblico, non dalla manovra in esame.
     const forecasts=[-.3,0,.3].map(offset=>opponents.map(p=>forecast(p,offset,depth)));
     const assignment=assignments.get(enemy.id);
+    const bridgeTarget=bridgeTargets.find(g=>g.id===bridgeAssignments.get(enemy.id));
+    const bridgeEscort=bridges?.attackerTeam==='enemy'&&!bridgeTarget&&!(base.bombRadius>0)?
+      squad.filter(p=>bridgeAssignments.has(p.id)).reduce((best,p)=>
+        !best||dist(enemy.x,enemy.y,p.x,p.y)<dist(enemy.x,enemy.y,best.x,best.y)?p:best,null):null;
+    const bridgeScreen=bridgeEscort?(()=>{
+      const s=getPlaneStats(bridgeEscort),d=(s.minSpeed+s.maxSpeed)*.25;
+      const side=enemies.indexOf(enemy)%2?1:-1;
+      return {x:bridgeEscort.x+Math.cos(bridgeEscort.angle)*d-Math.sin(bridgeEscort.angle)*side*180,
+        y:bridgeEscort.y+Math.sin(bridgeEscort.angle)*d+Math.cos(bridgeEscort.angle)*side*180};
+    })():null;
+    const bridgeAim=bridgeTarget?bridgePosition(bridgeTarget,depth+1):null;
+    const bridgeSamples=bridgeTarget?Array.from({length:13},(_,i)=>bridgePosition(bridgeTarget,depth+i/12)):null;
+    const bridgeInbound=bridges?.attackerTeam==='player'?opponents.filter(p=>getPlaneStats(p).bombRadius>0):[];
     const reconScout=recon?.attackerTeam==='enemy'&&enemy.id===recon.scoutId;
     const reconEscort=recon?.attackerTeam==='enemy'&&!reconScout?squad.find(p=>p.id===recon.scoutId&&p.alive):null;
     const reconContactPlane=recon?.attackerTeam==='player'?opponents.find(p=>p.id===recon.scoutId):null;
@@ -153,7 +189,7 @@ function planEnemyTurnsTeam() {
       const turn=normalizeAngle(Math.atan2(g.y-enemy.y,g.x-enemy.x)-enemy.angle)/base.maxTurnAngle;
       if(Math.abs(turn)<1)turns.push(turn);
     }
-    const reconAim=reconTarget||reconStation||reconIntercept;
+    const reconAim=reconTarget||reconStation||reconIntercept||bridgeAim||bridgeScreen;
     if(reconAim&&base.maxTurnAngle>0){
       const turn=normalizeAngle(Math.atan2(reconAim.y-enemy.y,reconAim.x-enemy.x)-enemy.angle)/base.maxTurnAngle;
       if(Math.abs(turn)<=1)turns.push(turn);
@@ -252,6 +288,29 @@ function planEnemyTurnsTeam() {
         }
         if(reconStation)score-=Math.max(0,dist(plan.endX,plan.endY,reconStation.x,reconStation.y)-100)*.8;
         if(reconIntercept)score-=dist(plan.endX,plan.endY,reconIntercept.x,reconIntercept.y)*.9;
+        if(bridgeTarget){
+          const at=bridgePosition(bridgeTarget,depth+1);
+          score-=dist(plan.endX,plan.endY,at.x,at.y)*1.3;
+          let closest=Infinity;
+          for(let i=0;i<=12;i++){
+            const p=cubicBezier(plan.p0,plan.p1,plan.p2,plan.p3,i/12),g=bridgeSamples[i];
+            closest=Math.min(closest,dist(p.x,p.y,g.x,g.y));
+          }
+          if(closest<=base.bombRadius)score+=500;
+        }
+        if(bridgeScreen)score-=Math.max(0,dist(plan.endX,plan.endY,bridgeScreen.x,bridgeScreen.y)-120)*.7;
+        if(bridgeInbound.length){
+          const column=state.groundUnits.find(g=>g.id===bridges.targetId);
+          if(column){
+            const at=bridgePosition(column,depth+1);
+            const costs=bridgeInbound.map(p=>{
+              const s=getPlaneStats(p),d=(s.minSpeed+s.maxSpeed)*.5;
+              return dist(plan.endX,plan.endY,p.x+Math.cos(p.angle)*d,p.y+Math.sin(p.angle)*d)
+                +dist(p.x,p.y,at.x,at.y)*.2;
+            });
+            score-=Math.min(...costs)*.55;
+          }
+        }
         if(assignment){
           const {site:g,loaded}=assignment;
           const ready=loaded&&g.scannedAt!=null;
