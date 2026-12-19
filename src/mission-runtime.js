@@ -120,6 +120,7 @@ var MissionRuntime = (() => {
   }
   function advance(){
     state.turn++;
+    if(state.currentObjective?.type==='overlord')Airlift.activate(state);
     for(const g of state.groundUnits||[])if(g.readyTurn===state.turn)g.alive=true;
     const arrivals=deployReinforcements();state.phase='planning';state.undoStack=[];
     state.planes.forEach(p=>{if(!p.alive)return;if(p.autonomous){if(state.currentObjective?.type==='finale')planFinaleAutonomous(p);return;}p.activeAbilityId=null;p.fireAbilityId=null;p.customPlanned=false;const c=getPlaneStats(p),d=(c.minSpeed+c.maxSpeed)*.5;p.plan=computeFlightPlan(p,p.x+Math.cos(p.angle)*d,p.y+Math.sin(p.angle)*d);});

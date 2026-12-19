@@ -30,7 +30,7 @@ Il piano comprende **20 missioni in quattro atti**, cinque per atto. Sono giocab
 
 | IV · La strada di casa (1944–45) | Alleati | Asse |
 |---|---|---|
-| 16. Il giorno più lungo | Far atterrare tre dei cinque Horsa e sbarcare almeno due dei quattro mezzi entro T20 | Fermare tre alianti o tre mezzi da sbarco |
+| 16. Il giorno più lungo | Far atterrare tre dei cinque Horsa e sbarcare almeno due dei quattro mezzi entro T26 | Fermare tre alianti o tre mezzi da sbarco |
 | 17. L’occhio del cielo | Riportare almeno una fotografia valida | Impedire il rientro del ricognitore |
 | 18. Un ponte troppo lontano | Portare la colonna oltre un ponte | Fermare la colonna o chiudere entrambi i ponti |
 | 19. Il rumore del futuro | Riportare almeno tre Mitchell | Fermare i bombardieri |
@@ -116,3 +116,7 @@ La valle invernale è una carta di fantasia. Il [RAF Museum](https://www.rafmuse
 ### IV-5 · Ultimo appello
 
 La carta della Germania primaverile è una ricostruzione di fantasia. La [storia ufficiale degli aeroporti USAAF](https://www.dafhistory.af.mil/Portals/16/documents/Timelines/World%20War%20II/usaaf_european_airfields.pdf?ver=2016-08-30-150750-583#page=13) documenta l’uso delle piste tedesche per rifornimento ed evacuazione nel 1945. La missione conclude la campagna con la scelta di cercare i dispersi dopo il rientro principale. Il bilanciamento e l’esperienza sui due fronti restano da verificare.
+
+### IV-1 · Revisione della carta e delle partenze
+
+La prova umana ha rilevato affollamento e scarsa difendibilità dei traini. La nuova carta amplia il settore, separa le direttrici e usa partenze scaglionate. La scorta impiega P-38 e P-47 con abilità differenziate. La revisione resta da verificare in partita su entrambi i fronti.

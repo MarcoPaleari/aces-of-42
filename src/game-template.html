@@ -191,6 +191,7 @@
     #replayOverlay { position:fixed; inset:0; z-index:100; background:transparent; }
     #replayBar { position:absolute; top:12px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:14px; padding:8px 12px; border:1px solid #c5aa6f; border-radius:12px; background:#192820ed; color:#f5e8ca; font-weight:700; white-space:nowrap; }
     @media(max-width:600px){ #replayTurnBtn { padding:9px 6px; font-size:10px; } #replayActions { gap:3px; } }
+    body.landing-mission #rosterContainer{gap:3px;overflow-x:auto;scrollbar-width:thin} body.landing-mission #rosterContainer button{min-height:44px;min-width:48px;padding:4px 4px;display:flex;flex-direction:column;gap:0;line-height:1.05;font-size:10px} body.landing-mission #rosterContainer button span:first-child{font-size:12px} body.landing-mission #selectedClassBadge{display:none}
     #formationOrders{position:fixed;left:12px;top:calc(var(--sat,0px) + 71px);max-width:min(330px,92vw);z-index:21;font:13px Inter,sans-serif;color:#f8efd3}
     body.replaying #formationOrders,#formationOrders[hidden]{display:none}
     #formationOrders button,#formationOrders select{border:1px solid #aa9565;border-radius:6px;padding:5px 9px;background:#102e30f5;color:#f5e6bf;min-height:40px;font-weight:600}

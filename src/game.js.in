@@ -608,6 +608,7 @@
       const missionData=MissionPerspective.apply(rawMission,front);
       document.getElementById('chapterIntro').hidden=true;
       document.body.classList.toggle('painted-chart',missionData.visualTheme==='painted');
+      document.body.classList.toggle('landing-mission',missionData.objective?.type==='overlord');
       MAP_WIDTH=missionData.mapSize?.width??2560;MAP_HEIGHT=missionData.mapSize?.height??1920;
 
       if (missionData.recommendedDiff) {
@@ -1153,7 +1154,7 @@
     }
 
     function findTouchedHandleOrPlane(wx, wy) {
-      return PlanningControls.pickPlanningTarget(state.planes.filter(p=>p.team==='player'||!Clouds.hidden(p.x,p.y,state)), wx, wy, state.camera.zoom);
+      return PlanningControls.pickPlanningTarget(state.planes.filter(p=>p.team==='player'||!Clouds.hidden(p.x,p.y,state)), wx, wy, state.camera.zoom,state.currentObjective?.type==='overlord');
     }
 
     function checkRadarClick(sx, sy) {
@@ -2334,6 +2335,7 @@
         const cls = PLANE_CLASSES[plane.planeClass];
         const shortTag = plane.team === 'player' ? cls.label : (cls.label);
         drawBiplane(plane, plane.x, plane.y, plane.angle, false);
+        if(state.currentObjective?.type==='overlord'&&(plane.autonomous||plane.team==='player'))return;
 
         const painted = miniatureFor(plane);
         const markerScale = Math.max(1, (painted ? .94 : .75) / state.camera.zoom);
@@ -2377,6 +2379,12 @@
         ctx.fillText(label, plane.x, by - 5);
         if (crowded || beside) ctx.restore();
       });
+
+      if(state.currentObjective?.type==='overlord'){
+        const own=state.planes.filter(p=>p.alive&&p.team==='player'&&!p.autonomous);
+        own.forEach((p,i)=>{const scale=1/state.camera.zoom,dx=(i-(own.length-1)/2)*28*scale,dy=-42*scale;
+          ctx.save();ctx.translate(p.x,p.y);ctx.strokeStyle=p.id===state.selectedPlaneId?'#ffcf53':'#66f3d4';ctx.lineWidth=2.5*scale;ctx.beginPath();ctx.moveTo(0,-12*scale);ctx.lineTo(dx,dy+9*scale);ctx.stroke();ctx.translate(dx,dy);ctx.scale(scale,scale);ctx.fillStyle='#153e3d';ctx.strokeStyle=p.id===state.selectedPlaneId?'#ffcf53':'#66f3d4';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(-15,-10,30,20,5);ctx.fill();ctx.stroke();ctx.textAlign='center';ctx.font='bold 11px Inter';ctx.fillStyle='#fff7d6';ctx.fillText(String(p.id).toUpperCase(),0,4);ctx.restore();});
+      }
 
       if(state.phase==='planning'){
         const selected=state.planes.find(p=>p.alive&&p.team==='player'&&p.id===state.selectedPlaneId);
@@ -2511,12 +2519,13 @@
 
       const rosterEl = document.getElementById('rosterContainer');
       rosterEl.innerHTML = '';
-      const playerPlanes = state.planes.filter(p => p.team === 'player' && !p.autonomous);
+      const landing=state.currentObjective?.type==='overlord';
+      const playerPlanes = state.planes.filter(p => p.team === 'player' && !p.autonomous && (!landing||p.alive));
       playerPlanes.forEach(p => {
         const cls = PLANE_CLASSES[p.planeClass];
         const isSel = p.id === state.selectedPlaneId && p.alive;
         const btn = document.createElement('button');
-        btn.disabled = !p.alive || state.phase !== 'planning';
+        btn.disabled = !p.alive || (!landing && state.phase !== 'planning');
         btn.className = `px-2.5 py-1.5 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 shrink-0 ${
           !p.alive
             ? 'bg-stone-900/50 border-stone-800 text-stone-600 line-through'
@@ -2524,8 +2533,10 @@
               ? 'bg-amber-500/25 border-amber-400 text-amber-200 shadow-sm'
               : 'bg-stone-900/80 border-stone-700 text-stone-300 hover:border-amber-700'
         }`;
-        const statusDot = p.alive ? (p.customPlanned ? '✓' : '•') : '✕';
-        btn.innerHTML = `<span>${statusDot}</span><span>${cls.label}</span><span class="text-[10px] opacity-80">${Math.ceil(p.hp)}hp</span>`;
+        const hazard=p.plan?.boundaryHit!=null||p.plan?.terrainHit!=null;
+        const statusDot = p.alive ? (hazard?'!':p.customPlanned ? '✓' : '•') : '✕';
+        if(landing){const status=hazard?'rotta pericolosa':p.customPlanned?'rotta assegnata':'rotta iniziale';btn.setAttribute('aria-label',`${p.name}, ${Math.ceil(p.hp)} punti salute, ${status}${isSel?', selezionato':''}`);btn.setAttribute('aria-pressed',String(isSel));btn.title=`${p.name} · ${status}`;btn.innerHTML=`<span>${String(p.id).toUpperCase()}</span><span>${statusDot}</span><span>${Math.ceil(p.hp)} HP</span>`;}
+        else btn.innerHTML = `<span>${statusDot}</span><span>${cls.label}</span><span class="text-[10px] opacity-80">${Math.ceil(p.hp)}hp</span>`;
         btn.onclick = () => {
           state.selectedPlaneId = p.id;
           state.camera.x = p.x;

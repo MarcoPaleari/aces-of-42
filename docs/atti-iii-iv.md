@@ -81,3 +81,9 @@ Primavera 1945, Germania. La [storia ufficiale degli aeroporti USAAF](https://ww
 Il corridoio si apre quando cadono tutte le batterie o gli intercettori iniziali. I bombardieri proseguono autonomamente verso casa. Dopo il rientro di tre, il giocatore può chiudere con il risultato acquisito o continuare per tre dispersi, uno dei quali danneggiato. Sul fronte opposto si cerca di impedire il rientro. L’appello conclude la campagna.
 
 Restano da verificare in partita la leggibilità delle fasi, la scelta finale e il ritmo delle ondate.
+
+### IV-1 · Revisione dopo la prova umana
+
+La prima prova ha mostrato una carta affollata e traini difficili da difendere. La carta della Normandia ora separa i corridoi settentrionali dalle spiagge meridionali. I traini partono in tre gruppi e i mezzi in due. La scorta iniziale comprende due P-38 e due P-47, con un P-38 di rinforzo. Le abilità della missione distinguono la velocità dei P-38 dalla resistenza dei P-47. La scadenza prevista passa al turno 26 per accogliere le partenze scaglionate.
+
+Restano da verificare in partita la possibilità di difendere entrambe le direttrici e il ritmo dello sbarco sui due fronti.

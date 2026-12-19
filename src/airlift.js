@@ -4,18 +4,24 @@ var Airlift=(()=>{
     const o=s.currentObjective,a=o?.airlift;
     if(!a)return;
     const team=o.attackerTeam==='player'?'enemy':'player';
-    a.lanes.forEach(({y},i)=>{
+    a.lanes.forEach(({y,delay=0},i)=>{
       const x=a.startX+(i%2)*110;
       for(const [type,offset] of [['c47',0],['horsa',a.gap]]){
         const p=create(type+i,(type==='c47'?'C-47 ':'Horsa ')+(i+1),team,type,x+offset,y,Math.PI);
-        Object.assign(p,{autonomous:true,lane:i,plan:null});
+        Object.assign(p,{autonomous:true,lane:i,plan:null,airliftReadyTurn:1+delay,airliftPending:delay>0});
+        if(p.airliftPending)p.alive=false;
         s.planes.push(p);
       }
     });
+    for(const g of s.groundUnits||[])if(o.shipIds.includes(g.id)&&g.motion?.delay>0){g.airliftReadyTurn=1+g.motion.delay;g.airliftPending=true;g.alive=false;}
+  }
+  function activate(s){
+    for(const u of [...s.planes,...(s.groundUnits||[])])if(u.airliftPending&&s.turn>=u.airliftReadyTurn){u.airliftPending=false;u.alive=true;}
   }
   function step(s,dt){
     const a=s.currentObjective?.airlift;
     if(!a)return;
+    activate(s);
     for(const p of s.planes){
       if(!p.autonomous||!p.alive)continue;
       if(p.planeClass==='c47'){
@@ -62,7 +68,7 @@ var Airlift=(()=>{
       ctx.fillRect(-75,-30,150,60);ctx.strokeRect(-75,-30,150,60);
       ctx.scale(scale,scale);ctx.textAlign='center';ctx.font='bold 12px Inter';
       ctx.fillStyle=p.landed?'#fff5ce':'#203a37';
-      ctx.fillText(p.landed?'✓':p.alive?'Z '+(p.lane+1):'×',0,4);ctx.restore();
+      ctx.fillText(p.landed?'✓':p.airliftPending?'T'+p.airliftReadyTurn:p.alive?'Z '+(p.lane+1):'×',0,4);ctx.restore();
       if(!p.alive)continue;
       const tug=s.planes.find(t=>t.id==='c47'+p.lane);
       if(!p.released&&tug.alive){
@@ -72,5 +78,5 @@ var Airlift=(()=>{
     }
     ctx.restore();
   }
-  return {init,step,draw};
+  return {init,activate,step,draw};
 })();

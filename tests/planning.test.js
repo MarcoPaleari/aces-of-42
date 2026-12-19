@@ -20,3 +20,9 @@ test('mission limits abilities without affecting other classes',()=>{
   assert.equal(availablePlayerAbilities('fighter',abilities,{fighter:['two']})[0].id,'two');
   assert.equal(availablePlayerAbilities('bomber',abilities,{fighter:['two']}).length,2);
 });
+
+test('IV-1 prioritizza un controllabile su nemici sovrapposti senza cambiare le altre missioni',()=>{
+ const own=p('p1',106,100,300,100),foe={id:'e',team:'enemy',alive:true,x:100,y:100};
+ assert.equal(pickPlanningTarget([foe,own],100,100,1,true).plane.id,'p1');
+ assert.equal(pickPlanningTarget([foe,own],100,100,1).plane.id,'e');
+});

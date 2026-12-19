@@ -6,7 +6,7 @@ var MissionRules = (() => {
     const gliders=s.planes.filter(p=>p.autonomous&&p.planeClass==='horsa');
     const ships=s.groundUnits.filter(g=>o.shipIds.includes(g.id));
     return {landed:gliders.filter(p=>p.landed).length,arrived:ships.filter(g=>g.arrived).length,
-      possibleAir:gliders.filter(p=>p.landed||p.alive).length,possibleSea:ships.filter(g=>g.arrived||g.alive).length};
+      possibleAir:gliders.filter(p=>p.landed||p.alive||p.airliftPending).length,possibleSea:ships.filter(g=>g.arrived||g.alive||g.airliftPending).length};
   }
   function outcome(s){
     const o=s.currentObjective, planes=s.planes, ground=s.groundUnits;
@@ -136,9 +136,9 @@ var MissionRules = (() => {
       if(c.type==='recon_photos')return (s.reconPhotos||[]).filter(id=>(s.reconTrueIds||[]).includes(id)).length>=c.min;
       if(c.type==='escaped')return s.planes.filter(p=>p.escaped&&s.currentObjective.bomberIds.includes(p.id)).length>=c.min;
       if(c.type==='max_turn')return s.turn<=c.max;
-      if(c.type==='max_losses')return s.planes.filter(p=>p.team==='player'&&!p.alive&&!p.escaped).length<=c.max;
-      if(c.type==='structures_destroyed')return c.ids.every(id=>s.groundUnits.some(g=>g.id===id&&!g.alive));
-      if(c.type==='structures_alive')return c.ids.every(id=>s.groundUnits.some(g=>g.id===id&&g.alive));
+      if(c.type==='max_losses')return s.planes.filter(p=>p.team==='player'&&!p.alive&&!p.escaped&&!p.airliftPending).length<=c.max;
+      if(c.type==='structures_destroyed')return c.ids.every(id=>s.groundUnits.some(g=>g.id===id&&!g.alive&&!g.airliftPending));
+      if(c.type==='structures_alive')return c.ids.every(id=>s.groundUnits.some(g=>g.id===id&&(g.alive||g.airliftPending)));
       if(c.type==='structure_health'){const g=s.groundUnits.find(g=>g.id===c.targetId);return !!g&&g.maxHp>0&&g.hp/g.maxHp*100>=c.minPercent;}
       return false;
     });

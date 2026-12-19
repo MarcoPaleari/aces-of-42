@@ -4,10 +4,11 @@ var FormationOrders = (() => {
   const root = () => document.getElementById('formationOrders');
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const units = () => state.planes.filter(p => p.alive && p.team === 'player' && !p.autonomous);
+  const enabled=()=>state.currentObjective?.type!=='overlord';
   function init(){ selected.clear(); leaderId = null; following = false; open = false; const el=root(); if(el){el.hidden=true;el.innerHTML='';} }
   function refresh(){
     const el=root(); if(!el)return;
-    const visible=state.phase==='planning' && state.currentMissionKey!=='procedural' && !!state.currentMissionData && !state.currentMissionData.tutorial && units().length>1;
+    const visible=enabled() && state.phase==='planning' && state.currentMissionKey!=='procedural' && !!state.currentMissionData && !state.currentMissionData.tutorial && units().length>1;
     el.hidden=!visible; if(!visible)return;
     const planes=units(); selected=new Set([...selected].filter(id=>planes.some(p=>p.id===id)));
     if(!selected.has(leaderId)){leaderId=null;following=false;}
@@ -24,7 +25,7 @@ var FormationOrders = (() => {
     const target=el.querySelector?.('[data-target]');if(target && previous && candidates.some(p=>p.id===previous))target.value=previous;
   }
   function apply(mode,target){
-    if(!target || !selected.size || (mode==='protect' ? target.team!=='player' : target.team==='player'))return false;
+    if(!enabled() || !target || !selected.size || (mode==='protect' ? target.team!=='player' : target.team==='player'))return false;
     const group=units().filter(p=>selected.has(p.id));
     if(typeof pushGroupSnapshot==='function')pushGroupSnapshot(group);
     group.forEach((p,i)=>{const a=target.angle||0, side=mode==='pincer'?(i%2?1:-1):0, spread=mode==='protect'?115*(i-(group.length-1)/2):side*(130+75*Math.floor(i/2));
@@ -36,19 +37,19 @@ var FormationOrders = (() => {
     }); following=false;return group.length>0;
   }
   function snapshot(leader){
-    if(!following||leader.id!==leaderId)return false;
+    if(!enabled()||!following||leader.id!==leaderId)return false;
     pushGroupSnapshot(units().filter(p=>selected.has(p.id)));
     return true;
   }
   function follow(leader){
-    if(!following||!leader||leader.id!==leaderId||!leader.plan||state.phase!=='planning')return false;
+    if(!enabled()||!following||!leader||leader.id!==leaderId||!leader.plan||state.phase!=='planning')return false;
     const members=units().filter(p=>selected.has(p.id)&&p.id!==leader.id);
     members.forEach(p=>{p.plan=computeFlightPlan(p,leader.plan.endX+p.x-leader.x,leader.plan.endY+p.y-leader.y);p.customPlanned=true;});
     return members.length>0;
   }
   function connect(){const el=root();if(!el||connected)return;connected=true;
-    el.addEventListener('change',e=>{const id=e.target.dataset.plane;if(id){if(e.target.checked)selected.add(id);else selected.delete(id);refresh();}});
-    el.addEventListener('click',e=>{const action=e.target.dataset.action;if(!action)return;
+    el.addEventListener('change',e=>{if(!enabled())return;const id=e.target.dataset.plane;if(id){if(e.target.checked)selected.add(id);else selected.delete(id);refresh();}});
+    el.addEventListener('click',e=>{if(!enabled())return;const action=e.target.dataset.action;if(!action)return;
       if(action==='toggle'){open=!open;if(open&&!selected.size&&state.selectedPlaneId)selected.add(state.selectedPlaneId);refresh();return;}
       if(action==='follow'){if(following){following=false;leaderId=null;refresh();return;}const p=units().find(p=>p.id===state.selectedPlaneId);if(p&&selected.has(p.id)&&selected.size>1){leaderId=p.id;following=true;open=false;if(p.plan){snapshot(p);follow(p);}}refresh();return;}
       const target=state.planes.find(p=>p.id===el.querySelector('[data-target]')?.value && p.alive);if(apply(action,target)){open=false;if(typeof updateHUD==='function')updateHUD();}

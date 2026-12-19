@@ -15,3 +15,10 @@ test('group orders use visible positions and skip autonomous aircraft',()=>{
  handlers.click({target:{dataset:{action:'pincer'}}});assert.equal(a.customPlanned,true);assert.equal(b.customPlanned,true);
 });
 
+
+test('group controls and event handlers are disabled for IV-1',()=>{
+ const h={},el={hidden:false,innerHTML:'',addEventListener:(n,f)=>h[n]=f,querySelector:()=>({value:'e'})};
+ const a={id:'a',team:'player',alive:true},b={id:'b',team:'player',alive:true},state={planes:[a,b],phase:'planning',currentMissionKey:'16',currentMissionData:{},currentObjective:{type:'overlord'},selectedPlaneId:'a'};
+ const ctx={state,document:{getElementById:()=>el},computeFlightPlan:()=>{throw Error('disabled');}};vm.createContext(ctx);vm.runInContext(fs.readFileSync('src/formation-orders.js','utf8'),ctx);
+ const f=ctx.FormationOrders;f.connect();f.refresh();assert.equal(el.hidden,true);h.change({target:{dataset:{plane:'a'},checked:true}});h.click({target:{dataset:{action:'toggle'}}});assert.equal(f.follow(a),false);assert.equal(f.snapshot(a),false);assert.equal(a.plan,undefined);
+});

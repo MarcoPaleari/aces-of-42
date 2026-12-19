@@ -6,8 +6,8 @@ function startGame(saved={}){
  const nodes={},noop=()=>{};let next=0;
  function node(id){
   if(nodes[id])return nodes[id];
-  return nodes[id]={id,value:id==='frontSelect'?'allied':id==='difficultySelect'?'asso':'',hidden:false,style:{},dataset:{},classList:{add:noop,remove:noop,contains:()=>false,toggle:noop},
-   addEventListener(event,callback){this['on'+event]=callback;},appendChild:noop,replaceChildren:noop,setAttribute:noop,focus:noop,
+  return nodes[id]={id,children:[],attributes:{},value:id==='frontSelect'?'allied':id==='difficultySelect'?'asso':'',hidden:false,style:{},dataset:{},classList:{add:noop,remove:noop,contains:()=>false,toggle:noop},
+   addEventListener(event,callback){this['on'+event]=callback;},appendChild(child){this.children.push(child);},replaceChildren:noop,setAttribute(name,value){this.attributes[name]=value;},focus:noop,
    querySelector(selector){return node(id+selector);},getBoundingClientRect:()=>({width:800,height:600,left:0,top:0}),
    getContext:()=>new Proxy({createLinearGradient:()=>({addColorStop:noop}),createRadialGradient:()=>({addColorStop:noop}),measureText:()=>({width:20}),canvas:{width:800,height:600}},{get:(obj,key)=>key in obj?obj[key]:noop,set:(obj,key,val)=>(obj[key]=val,true)})};
  }
@@ -295,26 +295,23 @@ for(const front of ['allied','axis'])test('IV-1 • '+front+' • tow, release a
  run("initGame('16','"+front+"')");
  const win=front==='allied'?'victory':'defeat';
  assert.equal(run("state.planes.filter(p=>p.autonomous&&!p.plan).length"),10);
- assert.equal(run("state.planes.filter(p=>p.team==='player'&&!p.autonomous).length"),front==='allied'?5:4);
+ assert.equal(run("state.planes.filter(p=>p.team==='player'&&!p.autonomous).length"),front==='allied'?4:3);
  assert.equal(run("state.planes.filter(p=>p.autonomous).every(p=>p.team!==state.currentObjective.attackerTeam)"),true);
  run("startTurnSimulation();stepSimulation(TURN_DURATION)");
  assert.equal(run("state.turn"),2);
  assert.equal(run("state.planes.filter(p=>p.autonomous&&!p.plan).length"),10);
  run("state.planes.find(p=>p.id==='c470').alive=false");
- run("for(let t=0;t<60*9;t++)Airlift.step(state,1/60)");
+ run("for(let turn=2;turn<=state.currentObjective.limitTurn;turn++){state.turn=turn;Airlift.activate(state);for(let t=0;t<60;t++){Airlift.step(state,1/60);Act2World.step(1/60,1/60);}}");
  assert.ok(run("state.planes.find(p=>p.id==='horsa0').short"));
  assert.ok(run("state.planes.find(p=>p.id==='horsa1').released"));
- run("for(let t=0;t<60*8;t++)Airlift.step(state,1/60)");
  assert.equal(run("MissionRules.landingStatus(state).landed"),4);
- assert.equal(run("MissionRules.outcome(state)"),null);
- run("state.turn=18;for(let t=0;t<60*17;t++)Act2World.step(1/60,1/60)");
  assert.equal(run("MissionRules.landingStatus(state).arrived"),4);
  assert.equal(run("MissionRules.outcome(state)"),win);
 });
 test('IV-1 • failure in either sector ends the operation',()=>{
  const {context}=startGame(),run=code=>vm.runInContext(code,context);
- for(const failure of ["state.planes.filter(p=>p.planeClass==='horsa').slice(0,3).forEach(p=>p.alive=false)","state.groundUnits.filter(g=>state.currentObjective.shipIds.includes(g.id)).slice(0,3).forEach(g=>g.alive=false)","state.turn=20"]){
-   run("initGame('16','allied');"+failure);
+ for(const failure of ["state.planes.filter(p=>p.planeClass==='horsa').slice(0,3).forEach(p=>p.alive=false)","state.groundUnits.filter(g=>state.currentObjective.shipIds.includes(g.id)).slice(0,3).forEach(g=>g.alive=false)","state.turn=26"]){
+   run("initGame('16','allied');state.turn=7;Airlift.activate(state);"+failure);
    assert.equal(run("MissionRules.outcome(state)"),'defeat');
  }
 });
@@ -391,4 +388,17 @@ for(const front of ['allied','axis'])test(`IV-5 unlock, waves, ace and finale de
  assert.equal(run('state.phase'),'gameover');assert.match(nodes.gameOverDesc.textContent,/Stelle campagna.*su 60/);
  for(const file of ['content/grafica/appello/carta.svg','content/grafica/appello/me262-falco.svg'])assert.ok(readFileSync('gioco.html','utf8').includes(readFileSync(file).toString('base64')));
  assert.equal(run('CampaignMenu.hasNext(20)'),false);
+});
+
+for(const front of ['allied','axis'])test('IV-1 '+front+': roster diretto e formazione disabilitata',()=>{
+ const {context,nodes}=startGame(),run=code=>vm.runInContext(code,context);
+ run("initGame('16','"+front+"')");
+ assert.equal(nodes.formationOrders.hidden,true);
+ const count=run("state.planes.filter(p=>p.team==='player'&&p.alive&&!p.autonomous).length");
+ const buttons=nodes.rosterContainer.children.slice(-count);assert.equal(buttons.length,count);
+ assert.equal(new Set(buttons.map(b=>b.attributes['aria-label'])).size,count);
+ assert.ok(buttons.every(b=>/punti salute, rotta iniziale/.test(b.attributes['aria-label'])));
+ const chosen=run("state.planes.filter(p=>p.team==='player'&&p.alive&&!p.autonomous)[1]");
+ buttons[1].onclick();assert.equal(run('state.selectedPlaneId'),chosen.id);assert.equal(run('state.camera.x'),chosen.x);assert.equal(run('state.camera.y'),chosen.y);
+ run("state.phase='simulating';updateHUD()");assert.ok(nodes.rosterContainer.children.slice(-count).every(b=>!b.disabled));
 });

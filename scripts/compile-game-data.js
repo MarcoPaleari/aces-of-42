@@ -65,10 +65,10 @@ for(const m of missions){
     if(!a?.lanes?.length||!shipIds?.length||new Set(shipIds).size!==shipIds.length||
        ![requiredShips,requiredGliders,limitTurn].every(n=>Number.isInteger(n)&&n>0)||
        requiredShips>shipIds.length||requiredGliders>a.lanes.length||
-       shipIds.some(id=>!m.groundUnits.some(g=>g.id===id&&g.motion&&g.team!==m.objective.attackerTeam))||
+       shipIds.some(id=>!m.groundUnits.some(g=>g.id===id&&g.motion&&g.team!==m.objective.attackerTeam&&(g.motion.delay===undefined||Number.isInteger(g.motion.delay)&&g.motion.delay>=0&&g.motion.delay<limitTurn)))||
        ![a.towSpeed,a.glideSpeed,a.releaseX,a.startX,a.gap,a.glideRange].every(n=>Number.isFinite(n)&&n>0)||
        a.startX+a.gap+110>=mapWidth||a.releaseX>=a.startX||
-       a.lanes.some(({x,y},i)=>!(x>0&&x<a.releaseX&&y>0&&y<mapHeight)||x+a.glideRange<a.releaseX+a.gap||ids.has('c47'+i)||ids.has('horsa'+i)))
+       a.lanes.some(({x,y,delay=0},i)=>!Number.isInteger(delay)||delay<0||delay>=limitTurn||!(x>0&&x<a.releaseX&&y>0&&y<mapHeight)||x+a.glideRange<a.releaseX+a.gap||ids.has('c47'+i)||ids.has('horsa'+i)))
       throw Error('Sbarco non valido: '+m.title);
   }
   if(m.objective.type==='battery_hunt'){

@@ -18,35 +18,40 @@
     ],
     "requiredShips": 2,
     "requiredGliders": 3,
-    "limitTurn": 20,
-    "label": "Porta a terra 3 Horsa su 5 e fai arrivare 2 mezzi da sbarco su 4 entro il turno 20.",
+    "limitTurn": 26,
+    "label": "Porta a terra 3 Horsa su 5 e fai arrivare 2 mezzi da sbarco su 4 entro il turno 26.",
     "airlift": {
-      "startX": 2930,
-      "releaseX": 1440,
+      "startX": 3750,
+      "releaseX": 1700,
       "gap": 225,
-      "glideRange": 1170,
-      "towSpeed": 185,
-      "glideSpeed": 138,
+      "glideRange": 1550,
+      "towSpeed": 220,
+      "glideSpeed": 155,
       "lanes": [
         {
-          "x": 585,
-          "y": 330
+          "x": 750,
+          "y": 400,
+          "delay": 0
         },
         {
-          "x": 650,
-          "y": 560
+          "x": 800,
+          "y": 650,
+          "delay": 0
         },
         {
-          "x": 585,
-          "y": 790
+          "x": 750,
+          "y": 900,
+          "delay": 3
         },
         {
-          "x": 650,
-          "y": 1020
+          "x": 800,
+          "y": 1150,
+          "delay": 3
         },
         {
-          "x": 585,
-          "y": 1250
+          "x": 750,
+          "y": 1400,
+          "delay": 6
         }
       ]
     }
@@ -54,7 +59,7 @@
   "axisBriefing": {
     "label": "Ferma almeno 3 Horsa o 3 mezzi da sbarco prima che arrivino a terra.",
     "story": "Dalla costa si distinguono due colonne. A nord, dietro ogni bimotore si allunga il cavo di un aliante. A sud i mezzi da sbarco attraversano la foschia. «I bombardieri sono in arrivo. Dove vi serve la scorta?»",
-    "tacticalTip": "Colpisci i traini al largo. Vicino alla costa gli alianti possono planare da soli. Per attaccare a sud, porta i Ju 88 sulla verticale dei mezzi evitando le navi di scorta.",
+    "tacticalTip": "I traini e i mezzi arrivano in gruppi separati. Segui il loro avanzamento. I Ju 88 raggiungono il settore sud dalla costa.",
     "stars": [
       {
         "type": "max_losses",
@@ -71,12 +76,12 @@
       {
         "turn": 4,
         "call": "POSTO COSTIERO",
-        "text": "Cinque traini al largo. Finché sono sul mare, puntate ai bimotori."
+        "text": "Traini al largo. Ci sono altri mezzi in avvicinamento."
       },
       {
-        "turn": 7,
+        "turn": 10,
         "call": "BOMBARDIERI",
-        "text": "I mezzi da sbarco sono davanti alla spiaggia. Attenti al fuoco delle navi di scorta."
+        "text": "Siamo sulla costa. I caccia nemici sono in zona."
       }
     ]
   },
@@ -100,42 +105,34 @@
   "playerFleet": [
     {
       "id": "p1",
-      "name": "Spitfire 1",
-      "planeClass": "spitfire",
-      "dx": 500,
-      "dy": -830,
+      "name": "P-38 1",
+      "planeClass": "p38",
+      "dx": 950,
+      "dy": -1000,
       "angle": 3.141592653589793
     },
     {
       "id": "p2",
-      "name": "Spitfire 2",
-      "planeClass": "spitfire",
-      "dx": 550,
-      "dy": -450,
+      "name": "P-38 2",
+      "planeClass": "p38",
+      "dx": 850,
+      "dy": -380,
       "angle": 3.141592653589793
     },
     {
       "id": "p3",
       "name": "P-47 1",
       "planeClass": "p47",
-      "dx": 400,
-      "dy": 0,
+      "dx": 1000,
+      "dy": 600,
       "angle": 3.141592653589793
     },
     {
       "id": "p4",
       "name": "P-47 2",
       "planeClass": "p47",
-      "dx": 650,
-      "dy": 350,
-      "angle": 3.141592653589793
-    },
-    {
-      "id": "p5",
-      "name": "Spitfire 3",
-      "planeClass": "spitfire",
-      "dx": 650,
-      "dy": 700,
+      "dx": 900,
+      "dy": 1150,
       "angle": 3.141592653589793
     }
   ],
@@ -144,32 +141,24 @@
       "id": "e1",
       "name": "Bf 109 1",
       "planeClass": "bf109",
-      "dx": -1300,
-      "dy": -830,
+      "dx": -500,
+      "dy": -970,
       "angle": 0
     },
     {
       "id": "e2",
       "name": "Fw 190 1",
       "planeClass": "fw190",
-      "dx": -1200,
-      "dy": -400,
+      "dx": -450,
+      "dy": -320,
       "angle": 0
     },
     {
       "id": "e3",
-      "name": "Bf 109 2",
-      "planeClass": "bf109",
-      "dx": -1300,
-      "dy": 50,
-      "angle": 0
-    },
-    {
-      "id": "e4",
       "name": "Fw 190 2",
       "planeClass": "fw190",
-      "dx": -1200,
-      "dy": 600,
+      "dx": -550,
+      "dy": 850,
       "angle": 0
     }
   ],
@@ -180,13 +169,14 @@
       "team": "player",
       "structure": "ship",
       "hp": 100,
-      "x": 3000,
-      "y": 1500,
+      "x": 3950,
+      "y": 1900,
       "motion": {
-        "x": 1139,
-        "y": 1500,
-        "speed": 112,
-        "arrivalRadius": 10
+        "x": 1050,
+        "y": 1900,
+        "speed": 155,
+        "arrivalRadius": 10,
+        "delay": 0
       },
       "image": {
         "src": "content/grafica/malta/lcvp.svg",
@@ -201,13 +191,14 @@
       "team": "player",
       "structure": "ship",
       "hp": 100,
-      "x": 3000,
-      "y": 1720,
+      "x": 3950,
+      "y": 2200,
       "motion": {
-        "x": 1118,
-        "y": 1720,
-        "speed": 112,
-        "arrivalRadius": 10
+        "x": 1050,
+        "y": 2200,
+        "speed": 155,
+        "arrivalRadius": 10,
+        "delay": 0
       },
       "image": {
         "src": "content/grafica/malta/lcvp.svg",
@@ -222,13 +213,14 @@
       "team": "player",
       "structure": "ship",
       "hp": 100,
-      "x": 3000,
-      "y": 1940,
+      "x": 3950,
+      "y": 2500,
       "motion": {
-        "x": 1085,
-        "y": 1940,
-        "speed": 112,
-        "arrivalRadius": 10
+        "x": 1050,
+        "y": 2500,
+        "speed": 155,
+        "arrivalRadius": 10,
+        "delay": 4
       },
       "image": {
         "src": "content/grafica/malta/lcvp.svg",
@@ -243,13 +235,14 @@
       "team": "player",
       "structure": "ship",
       "hp": 100,
-      "x": 3000,
-      "y": 2160,
+      "x": 3950,
+      "y": 2800,
       "motion": {
-        "x": 1169,
-        "y": 2160,
-        "speed": 112,
-        "arrivalRadius": 10
+        "x": 1050,
+        "y": 2800,
+        "speed": 155,
+        "arrivalRadius": 10,
+        "delay": 4
       },
       "image": {
         "src": "content/grafica/malta/lcvp.svg",
@@ -267,13 +260,14 @@
       "hp": 150,
       "range": 310,
       "damage": 1.25,
-      "x": 2900,
-      "y": 1560,
+      "x": 3850,
+      "y": 1980,
       "motion": {
         "x": 1350,
-        "y": 1560,
-        "speed": 90,
-        "arrivalRadius": 10
+        "y": 1980,
+        "speed": 125,
+        "arrivalRadius": 10,
+        "delay": 0
       },
       "image": {
         "src": "content/grafica/nave.svg",
@@ -291,13 +285,14 @@
       "hp": 150,
       "range": 310,
       "damage": 1.25,
-      "x": 2900,
-      "y": 2050,
+      "x": 3850,
+      "y": 2630,
       "motion": {
         "x": 1350,
-        "y": 2050,
-        "speed": 90,
-        "arrivalRadius": 10
+        "y": 2630,
+        "speed": 125,
+        "arrivalRadius": 10,
+        "delay": 4
       },
       "image": {
         "src": "content/grafica/nave.svg",
@@ -315,7 +310,7 @@
       "range": 300,
       "damage": 1.25,
       "x": 980,
-      "y": 1560,
+      "y": 1980,
       "structure": "flak"
     },
     {
@@ -327,19 +322,19 @@
       "range": 300,
       "damage": 1.25,
       "x": 980,
-      "y": 2070,
+      "y": 2630,
       "structure": "flak"
     }
   ],
   "terrainLayout": {
     "type": "coast_left",
-    "coastX": 1100,
+    "coastX": 960,
     "landName": "Normandia",
-    "dawnStart": 0.53,
+    "dawnStart": 0.65,
     "dawnTurns": 10,
     "beach": {
-      "from": 1350,
-      "to": 2330
+      "from": 1840,
+      "to": 2690
     }
   },
   "islands": [],
@@ -347,25 +342,17 @@
   "reinforcements": [
     {
       "team": "player",
-      "turn": 7,
+      "turn": 8,
       "edge": "east",
-      "x": 3600,
-      "y": 1650,
+      "x": 4400,
+      "y": 1700,
       "fleet": [
         {
-          "id": "p6",
-          "name": "P-47 3",
-          "planeClass": "p47",
+          "id": "p5",
+          "name": "P-38 3",
+          "planeClass": "p38",
           "dx": 0,
           "dy": -180,
-          "angle": 3.141592653589793
-        },
-        {
-          "id": "p7",
-          "name": "Spitfire 4",
-          "planeClass": "spitfire",
-          "dx": 0,
-          "dy": 180,
           "angle": 3.141592653589793
         }
       ]
@@ -375,30 +362,47 @@
       "turn": 7,
       "edge": "west",
       "x": 0,
-      "y": 1950,
+      "y": 2150,
       "fleet": [
+        {
+          "id": "e4",
+          "name": "Ju 88 1",
+          "planeClass": "ju88",
+          "dx": 0,
+          "dy": -130,
+          "angle": 0
+        },
         {
           "id": "e5",
           "name": "Fw 190 3",
           "planeClass": "fw190",
           "dx": 0,
-          "dy": -300,
+          "dy": 130,
           "angle": 0
-        },
+        }
+      ]
+    },
+    {
+      "team": "enemy",
+      "turn": 12,
+      "edge": "west",
+      "x": 0,
+      "y": 2600,
+      "fleet": [
         {
           "id": "e6",
-          "name": "Ju 88 1",
+          "name": "Ju 88 2",
           "planeClass": "ju88",
           "dx": 0,
-          "dy": 0,
+          "dy": -130,
           "angle": 0
         },
         {
           "id": "e7",
-          "name": "Ju 88 2",
+          "name": "Ju 88 3",
           "planeClass": "ju88",
           "dx": 0,
-          "dy": 300,
+          "dy": 130,
           "angle": 0
         }
       ]
@@ -407,13 +411,12 @@
   "gridRotation": 15,
   "aircraftStyle": "chart",
   "abilityLimits": {
-    "spitfire": [
-      "tight_turn",
+    "p38": [
       "turbo"
     ],
     "p47": [
       "overdrive",
-      "turbo"
+      "immelmann"
     ]
   },
   "enemyAbilityLimits": {
@@ -430,27 +433,37 @@
     ]
   },
   "mapSize": {
-    "width": 3600,
-    "height": 2500
+    "width": 4400,
+    "height": 3000
   },
-  "tacticalTip": "I C-47 e gli Horsa volano da soli. Proteggi i traini fino allo sgancio e gli alianti fino ai campi segnati. A sud i P-47 possono tenere lontani i bombardieri. Usa Formazione per dividere la scorta.",
+  "tacticalTip": "I P-38 veloci possono spostarsi tra le corsie con Turbo. I P-47 robusti presidiano un settore con Salva o Immelmann. Segui i traini a nord e i mezzi a sud. I rinforzi arrivano dalla costa inglese.",
   "radio": [
     {
       "turn": 3,
       "call": "SCORTA",
-      "text": "Scorta, tenete i caccia lontani dai cavi. A questa distanza non arriviamo a terra da soli."
+      "text": "Tenete libere le corsie dei traini. La scorta è in posizione."
     },
     {
-      "turn": 8,
+      "turn": 9,
       "call": "MARINA",
-      "text": "Mezzi da sbarco in avvicinamento. Chiediamo copertura sul settore sud."
+      "text": "Prima ondata davanti alla spiaggia. Chiediamo copertura."
     },
     {
-      "turn": 14,
+      "turn": 16,
       "call": "MARINA",
-      "text": "La spiaggia è in vista. Coprite gli ultimi metri!"
+      "text": "La seconda ondata si avvicina alla riva. Restate con noi."
     }
   ],
   "groupRadio": true,
-  "showWaves": true
+  "showWaves": true,
+  "mapImage": {
+    "src": "content/grafica/normandia/carta.svg",
+    "showGrid": false,
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 4400,
+      "height": 3000
+    }
+  }
 }
