@@ -17,7 +17,7 @@ var WeaponCombat = (() => {
         state.tracers=state.tracers.filter(t=>t.weaponKey!==key);
         state.tracers.push({x1:shot.origin.x,y1:shot.origin.y,x2:hx,y2:hy,life:.13,maxLife:.13,weaponKey:key,color:w.abilityNoFire?(shooter.startedInCover?'#34d399':(shooter.team==='player'?'#fde047':'#fb7185')):(shooter.team==='player'?'#38bdf8':'#f43f5e')});
         if(w.abilityNoFire)audio.playGunshot();
-        const damage=shot.damage*(shot.kind==='air'&&w.ambush&&shooter.startedInCover?1.35:1);
+        const damage=shot.damage*(shot.kind==='air'&&w.ambush&&shooter.startedInCover?1.35:1)*(shot.kind==='air'&&typeof Energy!=='undefined'?Energy.shotMultiplier(shooter):1);
         if(shot.kind==='air')applyDamage(target,damage,hx,hy);
         else{
           target.hp-=damage;

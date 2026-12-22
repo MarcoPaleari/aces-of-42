@@ -150,6 +150,11 @@ var MissionRuntime = (() => {
     }
     const outcome=MissionRules.outcome(state);
     const o=state.currentObjective;
+    if(outcome&&state.currentMissionData?.isHangar){
+      state.phase='gameover';
+      HangarUI.result(outcome);
+      return;
+    }
     if(!outcome&&o?.airlift&&!announced.has('release')&&state.planes.some(p=>p.alive&&p.planeClass==='horsa'&&p.released)){
       announced.add('release');
       radioQueue.push({call:o.attackerTeam==='player'?'OSSERVATORIO':'TRAINO',text:o.attackerTeam==='player'?'Primi alianti in volo libero. Lasciate i traini e puntate agli Horsa!':'Primo cavo sganciato. Coprite gli alianti fino ai campi!'});

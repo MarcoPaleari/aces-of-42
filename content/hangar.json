@@ -1,0 +1,412 @@
+{
+  "profiles": {
+    "spitfire": {
+      "label": "Spitfire",
+      "role": "Caccia agile",
+      "advantage": "Cambia direzione con facilità.",
+      "limitation": "Perde energia nelle virate strette.",
+      "action": {
+        "id": "agile",
+        "label": "Virata pronta",
+        "description": "Una virata più pronta per questo turno.",
+        "cost": 18
+      },
+      "hangarEnergy": {
+        "initial": 80,
+        "max": 100,
+        "recover": 18,
+        "turnCost": 12,
+        "acceleration": 0.9,
+        "inertia": 0.2
+      }
+    },
+    "p38": {
+      "label": "P-38",
+      "role": "Intercettore veloce",
+      "advantage": "Recupera velocità rapidamente.",
+      "limitation": "Le virate costano energia.",
+      "action": {
+        "id": "dash",
+        "label": "Scatto",
+        "description": "Un breve aumento di velocità.",
+        "cost": 24
+      },
+      "hangarEnergy": {
+        "initial": 80,
+        "max": 100,
+        "recover": 16,
+        "turnCost": 15,
+        "acceleration": 1.2,
+        "inertia": 0.35
+      }
+    },
+    "p47": {
+      "label": "P-47",
+      "role": "Caccia pesante",
+      "advantage": "Buona tenuta nelle manovre.",
+      "limitation": "Risponde lentamente ai cambi di rotta.",
+      "action": {
+        "id": "steady",
+        "label": "Potenza",
+        "description": "Rafforza l’attacco per questo turno.",
+        "cost": 16
+      },
+      "hangarEnergy": {
+        "initial": 80,
+        "max": 100,
+        "recover": 20,
+        "turnCost": 10,
+        "acceleration": 0.75,
+        "inertia": 0.5
+      }
+    },
+    "bf109": {
+      "label": "Bf 109",
+      "role": "Caccia leggero",
+      "advantage": "Risposta rapida nei cambi di rotta.",
+      "limitation": "Le manovre ripetute consumano energia.",
+      "action": {
+        "id": "climb",
+        "label": "Picchiata",
+        "description": "Aumenta la velocità e rafforza il primo colpo aereo di ogni attivazione.",
+        "cost": 18
+      },
+      "hangarEnergy": {
+        "initial": 80,
+        "max": 100,
+        "recover": 17,
+        "turnCost": 13,
+        "acceleration": 1,
+        "inertia": 0.25
+      }
+    },
+    "fw190": {
+      "label": "Fw 190",
+      "role": "Caccia robusto",
+      "advantage": "Mantiene energia nelle manovre brevi.",
+      "limitation": "Richiede spazio per invertire la rotta.",
+      "action": {
+        "id": "brace",
+        "label": "Tenuta",
+        "description": "Riduce i danni subiti e migliora leggermente la virata.",
+        "cost": 16
+      },
+      "hangarEnergy": {
+        "initial": 80,
+        "max": 100,
+        "recover": 19,
+        "turnCost": 11,
+        "acceleration": 0.85,
+        "inertia": 0.45
+      }
+    },
+    "me262": {
+      "label": "Me 262",
+      "role": "Reattore veloce",
+      "advantage": "Grande accelerazione sul rettilineo.",
+      "limitation": "La risposta ai cambi di rotta è lenta.",
+      "action": {
+        "id": "surge",
+        "label": "Accelerazione",
+        "description": "Aumenta la velocità per un turno.",
+        "cost": 28
+      },
+      "hangarEnergy": {
+        "initial": 80,
+        "max": 100,
+        "recover": 14,
+        "turnCost": 17,
+        "acceleration": 1.3,
+        "inertia": 0.6
+      }
+    }
+  },
+  "fronts": {
+    "allied": {
+      "models": [
+        "spitfire",
+        "p38",
+        "p47"
+      ],
+      "stages": [
+        {
+          "id": 1,
+          "title": "Primo contatto",
+          "brief": "Due Spitfire affrontano una coppia di Bf 109. Scegli come distribuire l’energia.",
+          "preset": [
+            "spitfire",
+            "spitfire",
+            null
+          ],
+          "opponents": [
+            "bf109",
+            "bf109"
+          ],
+          "layout": {
+            "allied": [
+              [
+                550,
+                850
+              ],
+              [
+                550,
+                1350
+              ],
+              [
+                400,
+                1100
+              ]
+            ],
+            "opponent": [
+              [
+                2650,
+                850
+              ],
+              [
+                2650,
+                1350
+              ],
+              [
+                2800,
+                1100
+              ]
+            ]
+          }
+        },
+        {
+          "id": 2,
+          "title": "Velocità e virata",
+          "brief": "I P-38 entrano in squadra. La formazione avversaria comprende anche un Fw 190.",
+          "preset": [
+            "spitfire",
+            "p38",
+            "p38"
+          ],
+          "opponents": [
+            "bf109",
+            "fw190",
+            "fw190"
+          ],
+          "layout": {
+            "allied": [
+              [
+                500,
+                750
+              ],
+              [
+                400,
+                1200
+              ],
+              [
+                650,
+                1550
+              ]
+            ],
+            "opponent": [
+              [
+                2600,
+                900
+              ],
+              [
+                2750,
+                1300
+              ],
+              [
+                2650,
+                1650
+              ]
+            ]
+          }
+        },
+        {
+          "id": 3,
+          "title": "Tre profili",
+          "brief": "Una formazione mista incontra tre avversari. Prova il ruolo di ciascun velivolo.",
+          "preset": [
+            "spitfire",
+            "p38",
+            "p47"
+          ],
+          "opponents": [
+            "bf109",
+            "fw190",
+            "me262"
+          ],
+          "layout": {
+            "allied": [
+              [
+                550,
+                700
+              ],
+              [
+                350,
+                1100
+              ],
+              [
+                600,
+                1500
+              ]
+            ],
+            "opponent": [
+              [
+                2600,
+                700
+              ],
+              [
+                2800,
+                1100
+              ],
+              [
+                2550,
+                1500
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    "axis": {
+      "models": [
+        "bf109",
+        "fw190",
+        "me262"
+      ],
+      "stages": [
+        {
+          "id": 1,
+          "title": "Primo contatto",
+          "brief": "Due Bf 109 affrontano una coppia di Spitfire. Scegli come distribuire l’energia.",
+          "preset": [
+            "bf109",
+            "bf109",
+            null
+          ],
+          "opponents": [
+            "spitfire",
+            "spitfire"
+          ],
+          "layout": {
+            "allied": [
+              [
+                550,
+                850
+              ],
+              [
+                550,
+                1350
+              ],
+              [
+                400,
+                1100
+              ]
+            ],
+            "opponent": [
+              [
+                2650,
+                850
+              ],
+              [
+                2650,
+                1350
+              ],
+              [
+                2800,
+                1100
+              ]
+            ]
+          }
+        },
+        {
+          "id": 2,
+          "title": "Tenuta e agilità",
+          "brief": "I Fw 190 entrano in squadra. La formazione avversaria combina caccia diversi.",
+          "preset": [
+            "bf109",
+            "fw190",
+            "fw190"
+          ],
+          "opponents": [
+            "spitfire",
+            "p38",
+            "p38"
+          ],
+          "layout": {
+            "allied": [
+              [
+                500,
+                750
+              ],
+              [
+                400,
+                1200
+              ],
+              [
+                650,
+                1550
+              ]
+            ],
+            "opponent": [
+              [
+                2600,
+                900
+              ],
+              [
+                2750,
+                1300
+              ],
+              [
+                2650,
+                1650
+              ]
+            ]
+          }
+        },
+        {
+          "id": 3,
+          "title": "Tre profili",
+          "brief": "Il reattore si unisce alla formazione. Prova i tre profili nello stesso ingaggio.",
+          "preset": [
+            "bf109",
+            "fw190",
+            "me262"
+          ],
+          "opponents": [
+            "spitfire",
+            "p38",
+            "p47"
+          ],
+          "layout": {
+            "allied": [
+              [
+                550,
+                700
+              ],
+              [
+                350,
+                1100
+              ],
+              [
+                600,
+                1500
+              ]
+            ],
+            "opponent": [
+              [
+                2600,
+                700
+              ],
+              [
+                2800,
+                1100
+              ],
+              [
+                2550,
+                1500
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

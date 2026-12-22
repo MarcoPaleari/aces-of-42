@@ -1945,6 +1945,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     body.landing-mission footer > div{width:min(100%,48rem)}
     body.landing-mission footer > div > div:first-of-type, body.landing-mission footer > div > div:nth-of-type(2) > div:not(#replayActions){display:flex !important}
     body.landing-mission #rosterContainer{gap:3px;overflow-x:auto;scrollbar-width:thin} body.landing-mission #rosterContainer button{min-height:44px;min-width:48px;padding:4px 4px;display:flex;flex-direction:column;gap:0;line-height:1.05;font-size:10px} body.landing-mission #rosterContainer button span:first-child{font-size:12px} body.landing-mission #selectedClassBadge{display:none}
+    #hangarScreen[hidden],#hangarResult[hidden],#hangarEnergy[hidden]{display:none!important}
+    #hangarScreen,#hangarResult{position:fixed;inset:0;z-index:90;overflow:auto;overscroll-behavior:contain;background:radial-gradient(ellipse at 75% 0,#43594c,#132a2a 45%,#08191c);color:#f5e9cf;padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));font-family:Inter,sans-serif}
+    .hangar-shell{max-width:1100px;margin:auto}.hangar-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.hangar-head h1{font:700 clamp(28px,5vw,47px) Georgia,serif;color:#f8dfaa}.hangar-eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#d4be8e;font-weight:700}.hangar-lead{max-width:65ch;color:#c9d4c7;margin:12px 0 20px;line-height:1.55}.hangar-switch,.hangar-stages,.hangar-slots{display:flex;gap:8px;flex-wrap:wrap}.hangar-control,.hangar-switch button,.hangar-stages button,.hangar-shell select{min-height:44px;padding:9px 13px;border:1px solid #9c926f;border-radius:6px;background:#1a3534;color:#fff0cd;font-weight:700}.hangar-switch button[aria-pressed=true],.hangar-stages button[aria-pressed=true]{background:#e8c781;color:#142d2a}.hangar-stages button:disabled{opacity:.42}.hangar-layout{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;margin-top:18px}.hangar-panel{border:1px solid #b5a47680;border-radius:10px;background:#102527d9;padding:18px}.hangar-panel h2{font:700 22px Georgia,serif;color:#f1d59b;margin-bottom:10px}.hangar-panel p{font-size:13px;line-height:1.5;color:#d5ddcf}.hangar-slots label{display:grid;gap:4px;flex:1;min-width:120px;font-size:12px;color:#d8c99f}.hangar-slots select{width:100%;font-size:13px}.hangar-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.hangar-primary{background:#e9c47b;color:#162a27;border-color:#e9c47b}.hangar-cards{display:grid;gap:9px}.hangar-card{display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center;border-top:1px solid #aeb9a144;padding-top:10px}.hangar-card canvas{width:72px;height:72px;background:#324d46;border-radius:6px}.hangar-card h3{font-weight:750;color:#ffe1a0}.hangar-card small{display:block;color:#b8cbbc;line-height:1.4}.hangar-card .stats{color:#f4dfb2;font-size:11px;margin:3px 0}.hangar-note{color:#e5c27e;font-size:12px;min-height:1.5em;margin-top:8px}.hangar-result-box{max-width:520px;margin:12vh auto 0}.hangar-result-box h2{font:700 32px Georgia,serif;color:#f3d9a1;margin:10px 0}.hangar-result-box p{color:#d5ddcf;line-height:1.5}
+    #hangarEnergy{position:fixed;left:12px;bottom:150px;z-index:24;max-width:min(330px,calc(100vw - 24px));background:#102b2deF;color:#f9edce;border:1px solid #c7a86f;border-radius:9px;padding:8px 10px;font:12px Inter,sans-serif;pointer-events:auto}#hangarEnergy strong{display:block;color:#ffdf98}#hangarEnergy .energy-row{display:flex;gap:7px;align-items:center}#hangarEnergy progress{width:80px;height:8px;accent-color:#70d5b5}#hangarEnergy select{max-width:180px;padding:5px;color:#fff1cf;background:#1c3c39;border:1px solid #b8a472;border-radius:4px}#hangarEnergy small{display:block;color:#c9d8c7;margin-top:4px}body.hangar-battle #abilityBtn{display:none}body.hangar-battle footer > div{width:min(100%,48rem)}body.hangar-battle footer > div > div:first-of-type,body.hangar-battle footer > div > div:nth-of-type(2) > div:not(#replayActions){display:flex!important}
+    @media(max-width:700px){.hangar-layout{grid-template-columns:1fr}.hangar-panel{padding:14px}.hangar-card{grid-template-columns:58px 1fr}.hangar-card canvas{width:58px;height:58px}#hangarEnergy{bottom:165px}}
     #formationOrders{position:fixed;left:12px;top:calc(var(--sat,0px) + 71px);max-width:min(330px,92vw);z-index:21;font:13px Inter,sans-serif;color:#f8efd3}
     body.replaying #formationOrders,#formationOrders[hidden]{display:none}
     #formationOrders button,#formationOrders select{border:1px solid #aa9565;border-radius:6px;padding:5px 9px;background:#102e30f5;color:#f5e6bf;min-height:40px;font-weight:600}
@@ -1963,6 +1968,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <!-- Canvas Principale -->
   <canvas id="gameCanvas"></canvas>
   <div id="formationOrders" hidden></div>
+  <div id="hangarEnergy" hidden aria-live="polite"></div>
+  <section id="hangarScreen" hidden role="dialog" aria-modal="true" aria-labelledby="hangarTitle"><div class="hangar-shell">
+    <div class="hangar-head"><div><p class="hangar-eyebrow">Laboratorio di volo · separato dalla campagna</p><h1 id="hangarTitle">Hangar sperimentale</h1></div><button id="hangarBack" class="hangar-control">← Campagna</button></div>
+    <p class="hangar-lead">Scegli una squadriglia, confronta i modelli e prova il combattimento energetico. Le tue stelle della campagna restano separate.</p>
+    <div id="hangarFront" class="hangar-switch" aria-label="Fronte"></div><div id="hangarStages" class="hangar-stages" aria-label="Tappe" style="margin-top:10px"></div>
+    <div class="hangar-layout"><div class="hangar-panel"><p class="hangar-eyebrow" id="hangarModeLabel"></p><h2 id="hangarStageTitle"></h2><p id="hangarStageBrief"></p><div id="hangarSlots" class="hangar-slots" style="margin-top:16px"></div><p id="hangarNotice" class="hangar-note" role="status"></p><div class="hangar-actions"><button id="hangarPreset" class="hangar-control">Ripristina formazione</button><button id="hangarLaunch" class="hangar-control hangar-primary">Vola →</button></div></div><div class="hangar-panel"><p class="hangar-eyebrow">Schede di confronto</p><h2>Conosci i tuoi aerei</h2><div id="hangarCards" class="hangar-cards"></div></div></div>
+  </div></section>
+  <section id="hangarResult" hidden role="dialog" aria-modal="true" aria-labelledby="hangarResultTitle"><div class="hangar-panel hangar-result-box"><p class="hangar-eyebrow">Rapporto di volo</p><h2 id="hangarResultTitle"></h2><p id="hangarResultText"></p><div class="hangar-actions"><button id="hangarRetry" class="hangar-control">Riprova</button><button id="hangarNext" class="hangar-control hangar-primary">Prosegui →</button><button id="hangarReturn" class="hangar-control">Torna all’hangar</button></div></div></section>
   <div id="bridgeOrders" hidden style="position:fixed;top:125px;left:12px;z-index:25;padding:8px;background:#28352d;color:#ffe7a7;border:1px solid #bea36d;border-radius:10px;font-size:12px"><strong>Rotta colonna</strong><br><button id="bridge-west" class="brass-btn" style="padding:8px;margin:4px">Ponte ovest</button><button id="bridge-east" class="brass-btn" style="padding:8px;margin:4px">Ponte est</button></div>
 
   <!-- Barra Superiore (HUD Stato Battaglia & Controlli Telecamera) -->
@@ -2135,6 +2148,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         </div>
       </div>
       <p id="campaignStartError" role="alert"></p>
+      <button id="openHangar" class="mission-link" style="margin:14px 0;border-color:#e5c580;color:#ffe5a9">✈ Hangar sperimentale · prova i nuovi aerei →</button>
       <div class="campaign-log">
         <button id="campaignSchool"></button>
         <span id="campaignTotals"></span>
@@ -3212,6 +3226,146 @@ var Finale=(()=>{
   return {corridorOpen,outcome,optionalDone,missingCount,rollCall};
 })();
 
+/* Hangar separato dalla campagna. I dati sono incorporati durante la build. */
+var Hangar=(()=>{
+ const data={"profiles":{"spitfire":{"label":"Spitfire","role":"Caccia agile","advantage":"Cambia direzione con facilità.","limitation":"Perde energia nelle virate strette.","action":{"id":"agile","label":"Virata pronta","description":"Una virata più pronta per questo turno.","cost":18},"hangarEnergy":{"initial":80,"max":100,"recover":18,"turnCost":12,"acceleration":0.9,"inertia":0.2},"image":{"src":"content/grafica/malta/spitfire.webp","width":101,"height":101}},"p38":{"label":"P-38","role":"Intercettore veloce","advantage":"Recupera velocità rapidamente.","limitation":"Le virate costano energia.","action":{"id":"dash","label":"Scatto","description":"Un breve aumento di velocità.","cost":24},"hangarEnergy":{"initial":80,"max":100,"recover":16,"turnCost":15,"acceleration":1.2,"inertia":0.35},"image":{"src":"content/grafica/malta/p38.svg","width":112,"height":112}},"p47":{"label":"P-47","role":"Caccia pesante","advantage":"Buona tenuta nelle manovre.","limitation":"Risponde lentamente ai cambi di rotta.","action":{"id":"steady","label":"Potenza","description":"Rafforza l’attacco per questo turno.","cost":16},"hangarEnergy":{"initial":80,"max":100,"recover":20,"turnCost":10,"acceleration":0.75,"inertia":0.5},"image":{"src":"content/grafica/malta/p47.svg","width":101,"height":101,"propellers":[{"x":38.3,"y":0,"radius":7}]}},"bf109":{"label":"Bf 109","role":"Caccia leggero","advantage":"Risposta rapida nei cambi di rotta.","limitation":"Le manovre ripetute consumano energia.","action":{"id":"climb","label":"Picchiata","description":"Aumenta la velocità e rafforza il primo colpo aereo di ogni attivazione.","cost":18},"hangarEnergy":{"initial":80,"max":100,"recover":17,"turnCost":13,"acceleration":1,"inertia":0.25},"image":{"src":"content/grafica/malta/bf109.webp","width":101,"height":101}},"fw190":{"label":"Fw 190","role":"Caccia robusto","advantage":"Mantiene energia nelle manovre brevi.","limitation":"Richiede spazio per invertire la rotta.","action":{"id":"brace","label":"Tenuta","description":"Riduce i danni subiti e migliora leggermente la virata.","cost":16},"hangarEnergy":{"initial":80,"max":100,"recover":19,"turnCost":11,"acceleration":0.85,"inertia":0.45},"image":{"src":"content/grafica/malta/fw190.svg","width":89,"height":89}},"me262":{"label":"Me 262","role":"Reattore veloce","advantage":"Grande accelerazione sul rettilineo.","limitation":"La risposta ai cambi di rotta è lenta.","action":{"id":"surge","label":"Accelerazione","description":"Aumenta la velocità per un turno.","cost":28},"hangarEnergy":{"initial":80,"max":100,"recover":14,"turnCost":17,"acceleration":1.3,"inertia":0.6},"image":{"src":"content/grafica/malta/me262.svg","width":101,"height":101}}},"fronts":{"allied":{"models":["spitfire","p38","p47"],"stages":[{"id":1,"title":"Primo contatto","brief":"Due Spitfire affrontano una coppia di Bf 109. Scegli come distribuire l’energia.","preset":["spitfire","spitfire",null],"opponents":["bf109","bf109"],"layout":{"allied":[[550,850],[550,1350],[400,1100]],"opponent":[[2650,850],[2650,1350],[2800,1100]]}},{"id":2,"title":"Velocità e virata","brief":"I P-38 entrano in squadra. La formazione avversaria comprende anche un Fw 190.","preset":["spitfire","p38","p38"],"opponents":["bf109","fw190","fw190"],"layout":{"allied":[[500,750],[400,1200],[650,1550]],"opponent":[[2600,900],[2750,1300],[2650,1650]]}},{"id":3,"title":"Tre profili","brief":"Una formazione mista incontra tre avversari. Prova il ruolo di ciascun velivolo.","preset":["spitfire","p38","p47"],"opponents":["bf109","fw190","me262"],"layout":{"allied":[[550,700],[350,1100],[600,1500]],"opponent":[[2600,700],[2800,1100],[2550,1500]]}}]},"axis":{"models":["bf109","fw190","me262"],"stages":[{"id":1,"title":"Primo contatto","brief":"Due Bf 109 affrontano una coppia di Spitfire. Scegli come distribuire l’energia.","preset":["bf109","bf109",null],"opponents":["spitfire","spitfire"],"layout":{"allied":[[550,850],[550,1350],[400,1100]],"opponent":[[2650,850],[2650,1350],[2800,1100]]}},{"id":2,"title":"Tenuta e agilità","brief":"I Fw 190 entrano in squadra. La formazione avversaria combina caccia diversi.","preset":["bf109","fw190","fw190"],"opponents":["spitfire","p38","p38"],"layout":{"allied":[[500,750],[400,1200],[650,1550]],"opponent":[[2600,900],[2750,1300],[2650,1650]]}},{"id":3,"title":"Tre profili","brief":"Il reattore si unisce alla formazione. Prova i tre profili nello stesso ingaggio.","preset":["bf109","fw190","me262"],"opponents":["spitfire","p38","p47"],"layout":{"allied":[[550,700],[350,1100],[600,1500]],"opponent":[[2600,700],[2800,1100],[2550,1500]]}}]}}};
+ const key='aces-of-42-hangar-v1';
+ let memory={allied:1,axis:1};
+ function read(){
+  try{
+   if(typeof localStorage!=='undefined'){
+    const saved=JSON.parse(localStorage.getItem(key)||'null');
+    if(saved)for(const front of Object.keys(data.fronts)){
+     const n=saved[front];if(Number.isInteger(n)&&n>=1&&n<=3)memory[front]=Math.max(memory[front],n);
+    }
+   }
+  }catch{}
+  return memory;
+ }
+ function unlocked(front){return data.fronts[front]?read()[front]:0;}
+ function recordWin(front,stage){
+  if(!data.fronts[front]||!Number.isInteger(stage)||stage<1||stage>unlocked(front))return unlocked(front);
+  memory[front]=Math.max(memory[front],Math.min(3,stage+1));
+  try{if(typeof localStorage!=='undefined')localStorage.setItem(key,JSON.stringify(memory));}catch{}
+  return memory[front];
+ }
+ function available(front,stage,free=false){
+  const f=data.fronts[front];
+  if(!f||!Number.isInteger(stage)||stage<1||stage>f.stages.length)return [];
+  return f.models.slice(0,free?f.models.length:stage);
+ }
+ function valid(front,stage,slots,free=false){
+  const models=available(front,stage,free);
+  if(!models.length||(!free&&stage>unlocked(front))||!Array.isArray(slots)||slots.length!==3)return false;
+  const chosen=slots.filter(x=>x!==null&&x!==''&&x!==undefined);
+  return chosen.length>0&&chosen.every(x=>models.includes(x)&&chosen.filter(y=>y===x).length<=2);
+ }
+ function mission(front,stage,slots,free=false){
+  if(!valid(front,stage,slots,free))throw Error('Formazione Hangar non valida');
+  const st=data.fronts[front].stages[stage-1],cx=1600,cy=1100;
+  function plane(id,model,point,angle){
+   const [x,y]=point;
+   return {id,name:data.profiles[model].label+' '+id.slice(1),planeClass:model,dx:x-cx,dy:y-cy,angle};
+  }
+  const playerFleet=slots.flatMap((model,i)=>model?[plane('p'+(i+1),model,st.layout.allied[i],0)]:[]);
+  const enemyFleet=st.opponents.map((model,i)=>plane('e'+(i+1),model,st.layout.opponent[i],Math.PI));
+  const images=Object.fromEntries(Object.entries(data.profiles).map(([id,p])=>[id,p.image]));
+  return {id:'hangar-'+front+'-'+stage,title:'Hangar · '+st.title,front,isHangar:true,hangarStage:stage,hangarFree:!!free,
+   sectorTag:'HANGAR · PROVA '+stage,story:st.brief,history:'',visualTheme:'painted',biome:'ocean',
+   mapSize:{width:3200,height:2200},aircraftImages:images,playerFleet,enemyFleet,groundUnits:[],
+   terrainLayout:null,islands:[],windStreams:[],reinforcements:[],
+   objective:{type:'eliminate_all',label:'Resta in volo dopo aver eliminato la formazione avversaria.'},
+   tacticalTip:'Pianifica la rotta di ogni velivolo e osserva il consumo di energia.',
+   stars:[],abilityLimits:Object.fromEntries(Object.keys(data.profiles).map(id=>[id,[]])),enemyAbilityLimits:Object.fromEntries(Object.keys(data.profiles).map(id=>[id,[]])),radio:[],aircraftStyle:'chart',gridRotation:15};
+ }
+ return {data,unlocked,recordWin,available,valid,mission};
+})();
+
+/* Energia e azioni del solo prototipo Hangar. */
+var Energy=(()=>{
+  const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
+  const norm=a=>Math.atan2(Math.sin(a),Math.cos(a));
+  const profile=p=>typeof state!=='undefined'&&state.currentMissionData?.isHangar&&typeof Hangar!=='undefined'
+    ?Hangar.data.profiles[p?.planeClass]:null;
+  const action=(p,id=p?.hangarActionId)=>{
+    const a=profile(p)?.action;
+    return a&&a.id===id&&(p.energy??profile(p).hangarEnergy.initial)>=a.cost?a:null;
+  };
+  function initPlane(p){
+    const e=profile(p)?.hangarEnergy;if(!e)return p;
+    p.maxEnergy=e.max;p.energy=clamp(e.initial,0,e.max);
+    p.hangarSpeed=null;p.hangarTurn=0;p.hangarActionId=null;
+    p.hangarAttackThisTurn=false;
+    return p;
+  }
+  function actionOptions(p){const a=profile(p)?.action;return a&&action(p,a.id)?[a]:[];}
+  function stats(p,base,id=p?.hangarActionId){
+    const a=action(p,id);if(!a)return base;
+    const s={...base};
+    switch(a.id){
+      case 'agile':s.maxTurnAngle*=1.4;break;
+      case 'dash':s.minSpeed*=1.18;s.maxSpeed*=1.3;break;
+      case 'steady':
+        s.damagePerHit*=1.5;
+        if(s.weapons)s.weapons=s.weapons.map(w=>({...w,airDamage:(w.airDamage||0)*1.5,groundDamage:(w.groundDamage||0)*1.5}));
+        break;
+      case 'climb':s.maxSpeed*=1.1;break;
+      case 'brace':s.maxTurnAngle*=1.1;break;
+      case 'surge':s.minSpeed*=1.18;s.maxSpeed*=1.4;s.maxTurnAngle*=.85;break;
+    }
+    return s;
+  }
+  // Angolo richiesto e distanza richiesta sono quelli della rotta puntata.
+  function flight(p,desiredTurn,rawDist,stats,id=p?.hangarActionId){
+    const e=profile(p)?.hangarEnergy;if(!e)return null;
+    const inertia=clamp(e.inertia,0,1),a=action(p,id);
+    const previous=Number.isFinite(p.hangarTurn)?p.hangarTurn:0;
+    const active=typeof getActiveAbilityObj==='function'?getActiveAbilityObj(p):null;
+    const maxTurn=stats.maxTurnAngle*(active?.turnMult||1);
+    const blend=inertia*(a?.id==='agile'?.35:1)*.35;
+    const angleDiff=clamp(desiredTurn*(1-blend)+previous*blend,-maxTurn,maxTurn);
+    const old=Number.isFinite(p.hangarSpeed)?p.hangarSpeed:(stats.minSpeed+stats.maxSpeed)/2;
+    const step=(stats.maxSpeed-stats.minSpeed)*clamp(e.acceleration*(a?.id==='dash'?1.35:.7),.15,1.5);
+    const energyRatio=clamp((p.energy??e.initial)/e.max,0,1);
+    const speedMult=active?.speedMult||1,minSpeed=stats.minSpeed*speedMult;
+    const maxSpeed=Math.max(minSpeed,stats.maxSpeed*speedMult*(.75+.25*energyRatio));
+    const speed=clamp(clamp(rawDist,old-step,old+step),minSpeed,maxSpeed);
+    return {angleDiff,travelDist:speed};
+  }
+  function exposure(p,plan){
+    if(!profile(p)||!plan)return 0;
+    const dx=plan.endX-p.x,dy=plan.endY-p.y;
+    const lateral=Math.abs(-Math.sin(p.angle)*dx+Math.cos(p.angle)*dy);
+    return clamp(lateral/Math.max(1,plan.travelDist||Math.hypot(dx,dy))*.32,0,.28);
+  }
+  function plan(p,route,id=p?.hangarActionId){
+    const e=profile(p)?.hangarEnergy;if(!e||!route)return route;
+    const a=action(p,id),turn=norm(route.endAngle-p.angle);
+    const baseTurn=typeof PLANE_CLASSES!=='undefined'?PLANE_CLASSES[p.planeClass]?.maxTurnAngle:1.3;
+    const fraction=clamp(Math.abs(turn)/Math.max(.01,baseTurn||1.3),0,1);
+    const speed=route.travelDist||0,old=Number.isFinite(p.hangarSpeed)?p.hangarSpeed:speed;
+    const acceleration=Math.max(0,speed-old)/Math.max(1,speed);
+    const cost=(a?.cost||0)+e.turnCost*fraction*fraction+6*acceleration;
+    const endEnergy=clamp((p.energy??e.initial)+e.recover*(1-fraction)-cost,0,e.max);
+    return {...route,endEnergy,hangarActionId:a?.id||null,hangarSpeed:speed,hangarTurn:turn,hangarExposure:exposure(p,route)};
+  }
+  function apply(p,route){
+    if(!profile(p)||!route||!Number.isFinite(route.endEnergy))return;
+    p.energy=route.endEnergy;p.hangarSpeed=route.hangarSpeed;p.hangarTurn=route.hangarTurn;
+    p.hangarAttackThisTurn=false;
+  }
+  function damageMultiplier(p){
+    if(!profile(p))return 1;
+    const a=action(p,p.plan?.hangarActionId||p.hangarActionId);
+    return (1-clamp(p.plan?.hangarExposure||0,0,.28))*(a?.id==='brace'?.55:1);
+  }
+  function shotMultiplier(p){
+    if(p.planeClass!=='bf109'||action(p)?.id!=='climb'||p.hangarAttackThisTurn)return 1;
+    p.hangarAttackThisTurn=true;return 1.4;
+  }
+  return {initPlane,actionOptions,stats,flight,plan,apply,exposure,damageMultiplier,shotMultiplier};
+})();
+
 /* Regole indipendenti dall'interfaccia, utilizzabili anche nei test. */
 var MissionRules = (() => {
   const pending=(s,team)=>(s.pendingReinforcements||[]).some(w=>w.team===team&&w.fleet?.length);
@@ -3700,6 +3854,11 @@ var MissionRuntime = (() => {
     }
     const outcome=MissionRules.outcome(state);
     const o=state.currentObjective;
+    if(outcome&&state.currentMissionData?.isHangar){
+      state.phase='gameover';
+      HangarUI.result(outcome);
+      return;
+    }
     if(!outcome&&o?.airlift&&!announced.has('release')&&state.planes.some(p=>p.alive&&p.planeClass==='horsa'&&p.released)){
       announced.add('release');
       radioQueue.push({call:o.attackerTeam==='player'?'OSSERVATORIO':'TRAINO',text:o.attackerTeam==='player'?'Primi alianti in volo libero. Lasciate i traini e puntate agli Horsa!':'Primo cavo sganciato. Coprite gli alianti fino ai campi!'});
@@ -4136,7 +4295,7 @@ var WeaponCombat = (() => {
         state.tracers=state.tracers.filter(t=>t.weaponKey!==key);
         state.tracers.push({x1:shot.origin.x,y1:shot.origin.y,x2:hx,y2:hy,life:.13,maxLife:.13,weaponKey:key,color:w.abilityNoFire?(shooter.startedInCover?'#34d399':(shooter.team==='player'?'#fde047':'#fb7185')):(shooter.team==='player'?'#38bdf8':'#f43f5e')});
         if(w.abilityNoFire)audio.playGunshot();
-        const damage=shot.damage*(shot.kind==='air'&&w.ambush&&shooter.startedInCover?1.35:1);
+        const damage=shot.damage*(shot.kind==='air'&&w.ambush&&shooter.startedInCover?1.35:1)*(shot.kind==='air'&&typeof Energy!=='undefined'?Energy.shotMultiplier(shooter):1);
         if(shot.kind==='air')applyDamage(target,damage,hx,hy);
         else{
           target.hp-=damage;
@@ -5799,7 +5958,7 @@ var WeaponVisuals = (() => {
       if (activeAb && activeAb.coneMult) {
         stats.gunHalfAngle *= activeAb.coneMult;
       }
-      return stats;
+      return typeof state!=='undefined'&&state.currentMissionData?.isHangar&&typeof Energy!=='undefined'?Energy.stats(plane,stats):stats;
     }
 
     function getActiveAbilityObj(plane) {
@@ -6001,13 +6160,14 @@ var WeaponVisuals = (() => {
       const speedMult = (activeAb && activeAb.speedMult) ? activeAb.speedMult : 1.0;
 
       const effectiveMaxTurn = cls.maxTurnAngle * turnMult;
-      angleDiff = clamp(angleDiff, -effectiveMaxTurn, effectiveMaxTurn);
-      const endAngle = normalizeAngle(plane.angle + angleDiff);
-
       const minD = cls.minSpeed * speedMult;
       const maxD = cls.maxSpeed * speedMult;
       const rawDist = Math.hypot(dx, dy);
-      const travelDist = clamp(rawDist, minD, maxD);
+      let travelDist = clamp(rawDist, minD, maxD);
+      if(typeof state!=='undefined'&&state.currentMissionData?.isHangar&&typeof Energy!=='undefined'){
+        ({angleDiff,travelDist}=Energy.flight(plane,angleDiff,rawDist,cls,plane.hangarActionId));
+      }else angleDiff = clamp(angleDiff, -effectiveMaxTurn, effectiveMaxTurn);
+      const endAngle = normalizeAngle(plane.angle + angleDiff);
 
       const midX = plane.x + Math.cos(plane.angle + angleDiff * 0.5) * travelDist * 0.5;
       const midY = plane.y + Math.sin(plane.angle + angleDiff * 0.5) * travelDist * 0.5;
@@ -6041,6 +6201,7 @@ var WeaponVisuals = (() => {
       const requested = computeRawFlightPlan(plane, rawTargetX, rawTargetY);
       requested.boundaryHit = FlightBoundary.contact(requested, MAP_WIDTH, MAP_HEIGHT);
       requested.terrainHit = TerrainCollision.contact(requested, state.islands);
+      if(typeof state!=='undefined'&&state.currentMissionData?.isHangar&&typeof Energy!=='undefined')return {...Energy.plan(plane,requested,plane.hangarActionId),requestedX:rawTargetX,requestedY:rawTargetY};
       return requested;
     }
 
@@ -14818,6 +14979,7 @@ var WeaponVisuals = (() => {
         startedInCover: false,
         plan: null
       };
+      if(state.currentMissionData?.isHangar&&typeof Energy!=='undefined')Energy.initPlane(plane);
       const defaultDist = (stats.minSpeed + stats.maxSpeed) * 0.5;
       const tx = x + Math.cos(angle) * defaultDist;
       const ty = y + Math.sin(angle) * defaultDist;
@@ -15002,14 +15164,15 @@ var FormationOrders = (() => {
   return {init,connect,refresh,follow,snapshot};
 })();
 
-    function initGame(missionKeyOverride = null, front = document.getElementById('frontSelect').value) {
+    function initGame(missionKeyOverride = null, front = document.getElementById('frontSelect').value, missionOverride = null) {
       resetReplay();
       if (missionKeyOverride !== null) {
         state.currentMissionKey = missionKeyOverride;
       }
 
       const rawMission = state.currentMissionKey === 'procedural' ? (MAP_WIDTH=2560,MAP_HEIGHT=1920,generateProceduralMission()) : (CAMPAIGN_MISSIONS[parseInt(state.currentMissionKey, 10)] || CAMPAIGN_MISSIONS[0]);
-      const missionData=MissionPerspective.apply(rawMission,front);
+      const missionData=missionOverride?JSON.parse(JSON.stringify(missionOverride)):MissionPerspective.apply(rawMission,front);
+      document.body.classList.toggle('hangar-battle',!!missionData.isHangar);
       document.getElementById('chapterIntro').hidden=true;
       document.body.classList.toggle('painted-chart',missionData.visualTheme==='painted');
       document.body.classList.toggle('landing-mission',missionData.objective?.type==='overlord');
@@ -15070,7 +15233,7 @@ var FormationOrders = (() => {
       document.getElementById('gameOverModal').classList.remove('flex');
       TutorialCoach.startMission(missionData);
       showMissionBriefing(missionData);
-      ChapterIntro.start(missionData);
+      if(!missionData.isHangar)ChapterIntro.start(missionData);
     }
 
     /**
@@ -15099,15 +15262,16 @@ var FormationOrders = (() => {
 
     // --- GESTIONE UNDO & RESET DELLE ROTTE ---
     function pushGroupSnapshot(planes){
-      state.undoStack.push({group:planes.map(p=>({id:p.id,plan:p.plan,customPlanned:p.customPlanned}))});
+      state.undoStack.push({group:planes.map(p=>({id:p.id,plan:p.plan,customPlanned:p.customPlanned,hangarActionId:p.hangarActionId}))});
       if(state.undoStack.length>30)state.undoStack.shift();
     }
     function pushUndoSnapshot(plane) {
       if (!plane) return;
       state.undoStack.push({
         planeId: plane.id,
-        endX: plane.plan.endX,
-        endY: plane.plan.endY,
+        endX: plane.plan.requestedX??plane.plan.endX,
+        endY: plane.plan.requestedY??plane.plan.endY,
+        hangarActionId:plane.hangarActionId,
         activeAbilityId: plane.activeAbilityId,
         fireAbilityId: plane.fireAbilityId,
         customPlanned: plane.customPlanned
@@ -15122,7 +15286,7 @@ var FormationOrders = (() => {
       if(snap.group){
         for(const entry of snap.group){
           const p=state.planes.find(p=>p.id===entry.id&&p.alive);
-          if(p){p.plan=entry.plan;p.customPlanned=entry.customPlanned;}
+          if(p){p.plan=entry.plan;p.customPlanned=entry.customPlanned;if(state.currentMissionData?.isHangar)p.hangarActionId=entry.hangarActionId;}
         }
         updateHUD();return;
       }
@@ -15131,6 +15295,7 @@ var FormationOrders = (() => {
         state.selectedPlaneId = plane.id;
         plane.activeAbilityId = snap.activeAbilityId;
         plane.fireAbilityId = snap.fireAbilityId;
+        if(state.currentMissionData?.isHangar)plane.hangarActionId=snap.hangarActionId??null;
         plane.customPlanned = snap.customPlanned;
         plane.plan = computeFlightPlan(plane, snap.endX, snap.endY);
         audio.playClick(410);
@@ -15385,8 +15550,10 @@ function planEnemyTurnsTeam(groupIds=null) {
   }
   function candidates(enemy, opponents, depth, squad){
     opponents=opponents.filter(p=>observedBy.get(enemy.id)?.has(p.id)&&canSee(enemy,p));
-    const base=getPlaneStats({...enemy,activeAbilityId:null});
+    const base=getPlaneStats({...enemy,activeAbilityId:null,hangarActionId:null});
     const abilities=TacticalAI.abilityOptions(base.abilities||[],enemy.abilityCooldowns,state.enemyAbilityLimits,enemy.planeClass);
+    const hangarActions=state.currentMissionData?.isHangar&&typeof Energy!=='undefined'?
+      [null,...Energy.actionOptions(enemy).map(a=>a.id)]:[null];
     const objective=state.currentObjective;
     const invasion=objective?.type==='overlord'&&!state.victoryLocked;
     const barges=invasion?state.groundUnits.filter(g=>g.alive&&!g.arrived&&objective.shipIds.includes(g.id)):[];
@@ -15505,13 +15672,14 @@ function planEnemyTurnsTeam(groupIds=null) {
     }
     const responseWeapons=opponents.map(p=>Weapons.effective(getPlaneStats({...p,activeAbilityId:null}),p.team,null));
     const options=[];
-    for(const id of abilities){
-      const plane={...enemy,activeAbilityId:id}, ability=(base.abilities||[]).find(a=>a.id===id)||null;
+    for(const id of abilities)for(const actionId of hangarActions){
+      const plane={...enemy,activeAbilityId:id,hangarActionId:actionId}, ability=(base.abilities||[]).find(a=>a.id===id)||null;
+      const actionBase=getPlaneStats({...plane,activeAbilityId:null});
       const stats=getPlaneStats(plane);
       const weapons=Weapons.effective(stats,enemy.team,ability);
       for(const turn of turns)for(const speed of [.35,1]){
-        const angle=enemy.angle+turn*base.maxTurnAngle*(ability?.turnMult||1);
-        const distance=base.minSpeed+(base.maxSpeed-base.minSpeed)*speed;
+        const angle=enemy.angle+turn*actionBase.maxTurnAngle*(ability?.turnMult||1);
+        const distance=actionBase.minSpeed+(actionBase.maxSpeed-actionBase.minSpeed)*speed;
         const plan=computeFlightPlan(plane,enemy.x+Math.cos(angle)*distance,enemy.y+Math.sin(angle)*distance);
         let score=TacticalAI.formationScore(plan,[],MAP_WIDTH,MAP_HEIGHT);
         if(plan.boundaryHit!==null||plan.terrainHit!==null)score-=1000000;
@@ -15568,7 +15736,9 @@ function planEnemyTurnsTeam(groupIds=null) {
         if(advanced){
           const danger=exposure/forecasts.length;
           const vulnerability=enemy.hp<enemy.maxHp*.4?1.35:1;
-          score-=Math.min(2.5,danger)*(ace?108:72)*vulnerability*(ability?.dmgTakenMult??1);
+          const energyGuard=state.currentMissionData?.isHangar&&typeof Energy!=='undefined'?
+            Energy.damageMultiplier({...plane,plan}):1;
+          score-=Math.min(2.5,danger)*(ace?108:72)*vulnerability*(ability?.dmgTakenMult??1)*energyGuard;
           // Preferenza stabile per sortita solo tra approcci di valore simile.
           if(!order&&mark&&!shot&&enemies.length>1)score+=flank*turn*(ace?16:10);
         }
@@ -15584,6 +15754,13 @@ function planEnemyTurnsTeam(groupIds=null) {
           if(fireMask)score+=ace?65:45;
         }
         score+=targetScore+TacticalAI.abilityScore(ability,enemy,{shot,threat});
+        if(state.currentMissionData?.isHangar&&typeof Energy!=='undefined'){
+          const hit=projections.some(p=>p.shots.length>0);
+          score+=((plan.endEnergy??enemy.energy)-enemy.energy)*.85;
+          if((actionId==='steady'||actionId==='climb')&&hit)score+=42;
+          if(actionId==='brace'&&threat)score+=55;
+          if((actionId==='dash'||actionId==='surge')&&!shot&&opponents.some(p=>dist(enemy.x,enemy.y,p.x,p.y)>500))score+=20;
+        }
         if(reconTarget){
           const d=dist(plan.endX,plan.endY,reconTarget.x,reconTarget.y);
           const heading=Math.atan2(reconTarget.y-plan.endY,reconTarget.x-plan.endX);
@@ -15766,7 +15943,7 @@ function planEnemyTurnsTeam(groupIds=null) {
         }
         if(state.portZones.length&&enemy.planeClass==='scout')score-=dist(plan.endX,plan.endY,state.portZones[0].x,state.portZones[0].y)*.14;
         if(difficulty==='cadetto')score+=(Math.random()-.5)*95;
-        options.push({plan,id,score,mark,bearing,pilot:enemy.id,partner:order?.partner,fireMask});
+        options.push({plan,id,actionId,score,mark,bearing,pilot:enemy.id,partner:order?.partner,fireMask,shot});
       }
     }
     options.sort((a,b)=>b.score-a.score);
@@ -15818,7 +15995,11 @@ function planEnemyTurnsTeam(groupIds=null) {
         if(recon&&!reconReturning&&p.id===recon.scoutId&&recon.attackerTeam==='enemy'&&reconStraight(choice.plan,p.angle)){
           visited=[...visited,...reconSites.filter(g=>!reconPhotos.has(g.id)&&!visited.includes(g.id)&&reconContact(choice.plan,g,recon.photoRadius)).map(g=>g.id)];
         }
-        return {...p,x:choice.plan.endX,y:choice.plan.endY,angle:choice.plan.endAngle,activeAbilityId:null,abilityCooldowns:cooldowns,reconVisited:visited};}),
+        const next={...p,x:choice.plan.endX,y:choice.plan.endY,angle:choice.plan.endAngle,activeAbilityId:null,abilityCooldowns:cooldowns,reconVisited:visited};
+        if(state.currentMissionData?.isHangar&&typeof Energy!=='undefined'){
+          Energy.apply(next,choice.plan);
+        }
+        return next;}),
         players:snapshot.players.map(p=>{
           const next=forecast(p,0,depth);
           return {...next,x:Math.max(0,Math.min(MAP_WIDTH,next.x)),y:Math.max(0,Math.min(MAP_HEIGHT,next.y))};
@@ -15828,7 +16009,8 @@ function planEnemyTurnsTeam(groupIds=null) {
   const search=finale?{...TEAM_SEARCH_CONFIG,horizon:1,beamWidth:1,maxNodes:3}:TEAM_SEARCH_CONFIG;
   const result=TacticalAI.searchTeam({initial,...search,expand});
   if(result.plans.length!==enemies.length){planEnemyTurnsLegacy();return;}
-  result.plans.forEach((choice,i)=>{enemies[i].plan=choice.plan;enemies[i].activeAbilityId=choice.id;});
+  result.plans.forEach((choice,i)=>{enemies[i].plan=choice.plan;enemies[i].activeAbilityId=choice.id;
+    if(state.currentMissionData?.isHangar)enemies[i].hangarActionId=choice.actionId;});
 }
 
     function planEnemyTurns() { planEnemyTurnsTeam(); }
@@ -15972,13 +16154,16 @@ const TurnSimulation = (() => {
         afterStep: current => replayFrames.push(TurnReplay.capture(current))
       });
       if (currStep>prevStep && state.simProgress<1) CampaignMusic.observe(state);
-      if (state.simProgress >= 1) finishTurnSimulation();
+      if (state.simProgress >= 1) {
+        if(state.currentMissionData?.isHangar)for(const p of state.planes){if(p.alive&&p.plan)Energy.apply(p,p.plan);p.hangarActionId=null;}
+        finishTurnSimulation();
+      }
     }
 
     function applyDamage(target, amount, hitX, hitY) {
       const activeAb = getActiveAbilityObj(target);
       const dmgTakenMult = (activeAb && activeAb.dmgTakenMult) ? activeAb.dmgTakenMult : 1.0;
-      const finalDmg = amount * dmgTakenMult;
+      const finalDmg = amount * dmgTakenMult * (state.currentMissionData?.isHangar?Energy.damageMultiplier(target):1);
       target.hp -= finalDmg;
 
       state.particles.push({
@@ -17824,8 +18009,9 @@ var ChartLight = (() => {
     }
 
     // --- LOOP PRINCIPALE ---
-    let lastTimestamp = 0;
+    let lastTimestamp = 0, lastLoopFrame=-1, gameLoopStarted=false;
     function gameLoop(timestamp) {
+      if(lastLoopFrame===timestamp)return;lastLoopFrame=timestamp;gameLoopStarted=true;
       if (!document.getElementById('campaignFrontModal').hidden) { requestAnimationFrame(gameLoop); return; }
       const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000 || 0.016);
       lastTimestamp = timestamp;
@@ -17878,6 +18064,7 @@ var ChartLight = (() => {
     function updateHUD() {
       FormationOrders.refresh();
       Bridges.refresh(state);
+      HangarUI.updateBattle();
       const limit=state.currentObjective?.limitTurn;
       document.getElementById('turnNumber').textContent = limit ? state.turn+'/'+limit : state.turn;
       const phaseEl = document.getElementById('phaseLabel');
@@ -18089,6 +18276,73 @@ var ChartLight = (() => {
     document.getElementById('replayClose').addEventListener('click', closeReplay);
     document.addEventListener('keydown', e => { if (replayActive && e.key === 'Escape') closeReplay(); });
 
+    /* Interfaccia separata: nessun percorso di progressione della campagna. */
+    const HangarUI=(()=>{
+      const el=id=>document.getElementById(id);
+      const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      let front='allied',stage=1,free=false,slots=[],lastResult=null;
+      const setup=()=>Hangar.data.fronts[front].stages[stage-1];
+      function preset(){slots=[...setup().preset];}
+      function paintCard(canvas,profile){
+        const c=canvas.getContext('2d');if(!c)return;
+        const draw=()=>{c.clearRect(0,0,canvas.width,canvas.height);c.save();c.translate(canvas.width/2,canvas.height/2);const scale=65/Math.max(profile.image.width,profile.image.height);c.scale(scale,scale);TacticalPresentation.drawConfiguredAircraft(c,profile.image);c.restore();};
+        draw();TacticalPresentation.onImageReady?.(profile.image,draw);
+      }
+      function draw(){
+        const f=Hangar.data.fronts[front],unlocked=Hangar.unlocked(front),models=Hangar.available(front,stage,free),st=setup();
+        el('hangarFront').innerHTML=['allied','axis'].map(id=>`<button type="button" data-front="${id}" aria-pressed="${id===front}">${id==='allied'?'Alleati':'Asse'}</button>`).join('')+`<button type="button" data-mode="free" aria-pressed="${free}">Prova libera ${free?'✓':''}</button>`;
+        el('hangarStages').innerHTML=f.stages.map((x,i)=>`<button type="button" data-stage="${i+1}" aria-pressed="${stage===i+1}" ${!free&&i+1>unlocked?'disabled':''}>${i+1}. ${esc(x.title)}${!free&&i+1>unlocked?' · Bloccata':''}</button>`).join('');
+        el('hangarModeLabel').textContent=free?'Prova libera · tutti i modelli del fronte':'Progressione · '+unlocked+' / 3 sbloccate';
+        el('hangarStageTitle').textContent=st.title;el('hangarStageBrief').textContent=st.brief;
+        el('hangarSlots').innerHTML=slots.map((model,i)=>`<label>Posto ${i+1}<select data-slot="${i}" aria-label="Aereo posto ${i+1}"><option value="">Vuoto</option>${models.map(id=>`<option value="${esc(id)}" ${id===model?'selected':''}>${esc(Hangar.data.profiles[id].label)}</option>`).join('')}</select></label>`).join('');
+        const valid=Hangar.valid(front,stage,slots,free);
+        el('hangarNotice').textContent=valid?'Da uno a tre aerei, massimo due dello stesso modello.':'Scegli almeno un aereo e al massimo due dello stesso modello.';
+        el('hangarLaunch').disabled=!valid;
+        el('hangarCards').innerHTML=models.map(id=>{const p=Hangar.data.profiles[id],c=PLANE_CLASSES[id];return `<article class="hangar-card"><canvas width="72" height="72" data-model="${esc(id)}" aria-hidden="true"></canvas><div><h3>${esc(p.label)} · ${esc(p.role)}</h3><div class="stats">${c.maxHp} HP · velocità ${c.minSpeed}–${c.maxSpeed} · virata ${Math.round(c.maxTurnAngle*180/Math.PI)}°</div><small>${esc(p.advantage)} ${esc(p.limitation)}</small><small>Azione: ${esc(p.action.label)} · ${esc(p.action.description)} · ${p.action.cost} energia</small></div></article>`;}).join('');
+        for(const canvas of el('hangarCards').querySelectorAll('canvas[data-model]'))paintCard(canvas,Hangar.data.profiles[canvas.dataset.model]);
+      }
+      function open(){
+        const modal=el('campaignFrontModal');modal.close?.();modal.hidden=true;
+        el('gameOverModal').classList.add('hidden');el('gameOverModal').classList.remove('flex');el('briefingModal').classList.add('hidden');el('briefingModal').classList.remove('flex');
+        el('hangarResult').hidden=true;el('hangarScreen').hidden=false;draw();el('hangarScreen').scrollTop=0;el('hangarBack').focus?.();
+      }
+      function start(){
+        if(!Hangar.valid(front,stage,slots,free))return;
+        const mission=Hangar.mission(front,stage,slots,free);
+        el('hangarScreen').hidden=true;el('hangarResult').hidden=true;
+        initGame('hangar',front,mission);
+        if(!gameLoopStarted)requestAnimationFrame(gameLoop);
+      }
+      function result(outcome){
+        state.phase='gameover';lastResult=outcome;
+        if(outcome==='victory'&&!free)Hangar.recordWin(front,stage);
+        el('hangarEnergy').hidden=true;el('hangarResultTitle').textContent=outcome==='victory'?'Sortita riuscita':'Sortita conclusa';
+        el('hangarResultText').textContent=outcome==='victory'?(free?'Prova libera completata.':'Tappa completata: la prossima è disponibile, se presente.'):'Rivedi la formazione e riprova.';
+        el('hangarNext').hidden=outcome!=='victory'||free||stage>=3;el('hangarResult').hidden=false;el('hangarRetry').focus?.();
+      }
+      function updateBattle(){
+        const panel=el('hangarEnergy'),p=state.planes.find(p=>p.id===state.selectedPlaneId&&p.alive&&p.team==='player');
+        panel.hidden=!state.currentMissionData?.isHangar||!p||state.phase==='gameover';if(panel.hidden)return;
+        const max=p.maxEnergy||100,now=Math.round(p.energy??0),next=Math.round(p.plan?.endEnergy??now),options=Energy.actionOptions(p);
+        const selected=p.hangarActionId||'',action=options.find(a=>a.id===selected);
+        panel.innerHTML=`<strong>${esc(p.name)} · energia</strong><div class="energy-row"><span>Ora ${now}</span><progress max="${max}" value="${now}" aria-label="Energia attuale"></progress><span>Prevista ${next}</span><progress max="${max}" value="${next}" aria-label="Energia prevista"></progress></div><label>Azione <select id="hangarAction" ${state.phase!=='planning'?'disabled':''}><option value="">Nessuna</option>${options.map(a=>`<option value="${esc(a.id)}" ${a.id===selected?'selected':''}>${esc(a.label)} · ${a.cost}</option>`).join('')}</select></label><small>${esc(action?.description||'Seleziona un’azione per questo turno.')}</small>`;
+        const choice=el('hangarAction');choice.onchange=()=>{const value=choice.value;pushUndoSnapshot(p);p.hangarActionId=value||null;if(p.plan)p.plan=computeFlightPlan(p,p.plan.requestedX??p.plan.endX,p.plan.requestedY??p.plan.endY);updateHUD();};
+      }
+      function connect(){
+        el('openHangar').onclick=()=>{front=el('frontSelect').value==='axis'?'axis':'allied';stage=1;free=false;preset();open();};
+        el('hangarBack').onclick=()=>{el('hangarScreen').hidden=true;CampaignMenu.open();};
+        el('hangarFront').onclick=e=>{const f=e.target.dataset.front,mode=e.target.dataset.mode;if(f){front=f;stage=1;free=false;preset();draw();}else if(mode==='free'){free=!free;if(!free&&stage>Hangar.unlocked(front))stage=Hangar.unlocked(front);preset();draw();}};
+        el('hangarStages').onclick=e=>{const n=Number(e.target.dataset.stage);if(n&&(free||n<=Hangar.unlocked(front))){stage=n;preset();draw();}};
+        el('hangarSlots').onchange=e=>{if(e.target.dataset.slot!==undefined){slots[Number(e.target.dataset.slot)]=e.target.value||null;draw();}};
+        el('hangarPreset').onclick=()=>{preset();draw();};el('hangarLaunch').onclick=start;
+        el('hangarRetry').onclick=start;el('hangarReturn').onclick=open;
+        el('hangarNext').onclick=()=>{if(lastResult==='victory'&&!free&&stage<3){stage++;preset();open();}};
+        if(window.location?.hash==='#hangar'){preset();open();}
+        window.addEventListener('hashchange',()=>{if(window.location?.hash==='#hangar'){preset();open();}});
+      }
+      return {connect,open,retry:start,result,updateBattle};
+    })();
+
     for(const id of ['west','east'])document.getElementById('bridge-'+id).addEventListener('click',()=>{if(Bridges.choose(state,id))updateHUD();});
     document.getElementById('executeTurnBtn').addEventListener('click', startTurnSimulation);
     document.getElementById('centerCamBtn').addEventListener('click', () => {
@@ -18154,6 +18408,7 @@ var ChartLight = (() => {
     });
     document.getElementById('restartGameBtn').addEventListener('click', () => {
       audio.playClick(600);
+      if(state.currentMissionData?.isHangar){HangarUI.retry();return;}
       initGame(null,state.currentMissionData.front);
     });
 
@@ -18519,6 +18774,7 @@ var CampaignMenu=(()=>{
   return {open,launch,hasNext};
 })();
 
-CampaignMenu.open();</script>
+CampaignMenu.open();
+HangarUI.connect();</script>
 </body>
 </html>

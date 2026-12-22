@@ -163,7 +163,7 @@
       if (activeAb && activeAb.coneMult) {
         stats.gunHalfAngle *= activeAb.coneMult;
       }
-      return stats;
+      return typeof state!=='undefined'&&state.currentMissionData?.isHangar&&typeof Energy!=='undefined'?Energy.stats(plane,stats):stats;
     }
 
     function getActiveAbilityObj(plane) {
@@ -365,13 +365,14 @@
       const speedMult = (activeAb && activeAb.speedMult) ? activeAb.speedMult : 1.0;
 
       const effectiveMaxTurn = cls.maxTurnAngle * turnMult;
-      angleDiff = clamp(angleDiff, -effectiveMaxTurn, effectiveMaxTurn);
-      const endAngle = normalizeAngle(plane.angle + angleDiff);
-
       const minD = cls.minSpeed * speedMult;
       const maxD = cls.maxSpeed * speedMult;
       const rawDist = Math.hypot(dx, dy);
-      const travelDist = clamp(rawDist, minD, maxD);
+      let travelDist = clamp(rawDist, minD, maxD);
+      if(typeof state!=='undefined'&&state.currentMissionData?.isHangar&&typeof Energy!=='undefined'){
+        ({angleDiff,travelDist}=Energy.flight(plane,angleDiff,rawDist,cls,plane.hangarActionId));
+      }else angleDiff = clamp(angleDiff, -effectiveMaxTurn, effectiveMaxTurn);
+      const endAngle = normalizeAngle(plane.angle + angleDiff);
 
       const midX = plane.x + Math.cos(plane.angle + angleDiff * 0.5) * travelDist * 0.5;
       const midY = plane.y + Math.sin(plane.angle + angleDiff * 0.5) * travelDist * 0.5;
@@ -405,6 +406,7 @@
       const requested = computeRawFlightPlan(plane, rawTargetX, rawTargetY);
       requested.boundaryHit = FlightBoundary.contact(requested, MAP_WIDTH, MAP_HEIGHT);
       requested.terrainHit = TerrainCollision.contact(requested, state.islands);
+      if(typeof state!=='undefined'&&state.currentMissionData?.isHangar&&typeof Energy!=='undefined')return {...Energy.plan(plane,requested,plane.hangarActionId),requestedX:rawTargetX,requestedY:rawTargetY};
       return requested;
     }
 
@@ -557,6 +559,7 @@
         startedInCover: false,
         plan: null
       };
+      if(state.currentMissionData?.isHangar&&typeof Energy!=='undefined')Energy.initPlane(plane);
       const defaultDist = (stats.minSpeed + stats.maxSpeed) * 0.5;
       const tx = x + Math.cos(angle) * defaultDist;
       const ty = y + Math.sin(angle) * defaultDist;
@@ -598,14 +601,15 @@
 
 @@MODULE:airlift.js@@
 @@MODULE:formation-orders.js@@
-    function initGame(missionKeyOverride = null, front = document.getElementById('frontSelect').value) {
+    function initGame(missionKeyOverride = null, front = document.getElementById('frontSelect').value, missionOverride = null) {
       resetReplay();
       if (missionKeyOverride !== null) {
         state.currentMissionKey = missionKeyOverride;
       }
 
       const rawMission = state.currentMissionKey === 'procedural' ? (MAP_WIDTH=2560,MAP_HEIGHT=1920,generateProceduralMission()) : (CAMPAIGN_MISSIONS[parseInt(state.currentMissionKey, 10)] || CAMPAIGN_MISSIONS[0]);
-      const missionData=MissionPerspective.apply(rawMission,front);
+      const missionData=missionOverride?JSON.parse(JSON.stringify(missionOverride)):MissionPerspective.apply(rawMission,front);
+      document.body.classList.toggle('hangar-battle',!!missionData.isHangar);
       document.getElementById('chapterIntro').hidden=true;
       document.body.classList.toggle('painted-chart',missionData.visualTheme==='painted');
       document.body.classList.toggle('landing-mission',missionData.objective?.type==='overlord');
@@ -666,7 +670,7 @@
       document.getElementById('gameOverModal').classList.remove('flex');
       TutorialCoach.startMission(missionData);
       showMissionBriefing(missionData);
-      ChapterIntro.start(missionData);
+      if(!missionData.isHangar)ChapterIntro.start(missionData);
     }
 
     /**
@@ -695,15 +699,16 @@
 
     // --- GESTIONE UNDO & RESET DELLE ROTTE ---
     function pushGroupSnapshot(planes){
-      state.undoStack.push({group:planes.map(p=>({id:p.id,plan:p.plan,customPlanned:p.customPlanned}))});
+      state.undoStack.push({group:planes.map(p=>({id:p.id,plan:p.plan,customPlanned:p.customPlanned,hangarActionId:p.hangarActionId}))});
       if(state.undoStack.length>30)state.undoStack.shift();
     }
     function pushUndoSnapshot(plane) {
       if (!plane) return;
       state.undoStack.push({
         planeId: plane.id,
-        endX: plane.plan.endX,
-        endY: plane.plan.endY,
+        endX: plane.plan.requestedX??plane.plan.endX,
+        endY: plane.plan.requestedY??plane.plan.endY,
+        hangarActionId:plane.hangarActionId,
         activeAbilityId: plane.activeAbilityId,
         fireAbilityId: plane.fireAbilityId,
         customPlanned: plane.customPlanned
@@ -718,7 +723,7 @@
       if(snap.group){
         for(const entry of snap.group){
           const p=state.planes.find(p=>p.id===entry.id&&p.alive);
-          if(p){p.plan=entry.plan;p.customPlanned=entry.customPlanned;}
+          if(p){p.plan=entry.plan;p.customPlanned=entry.customPlanned;if(state.currentMissionData?.isHangar)p.hangarActionId=entry.hangarActionId;}
         }
         updateHUD();return;
       }
@@ -727,6 +732,7 @@
         state.selectedPlaneId = plane.id;
         plane.activeAbilityId = snap.activeAbilityId;
         plane.fireAbilityId = snap.fireAbilityId;
+        if(state.currentMissionData?.isHangar)plane.hangarActionId=snap.hangarActionId??null;
         plane.customPlanned = snap.customPlanned;
         plane.plan = computeFlightPlan(plane, snap.endX, snap.endY);
         audio.playClick(410);
@@ -917,13 +923,16 @@
         afterStep: current => replayFrames.push(TurnReplay.capture(current))
       });
       if (currStep>prevStep && state.simProgress<1) CampaignMusic.observe(state);
-      if (state.simProgress >= 1) finishTurnSimulation();
+      if (state.simProgress >= 1) {
+        if(state.currentMissionData?.isHangar)for(const p of state.planes){if(p.alive&&p.plan)Energy.apply(p,p.plan);p.hangarActionId=null;}
+        finishTurnSimulation();
+      }
     }
 
     function applyDamage(target, amount, hitX, hitY) {
       const activeAb = getActiveAbilityObj(target);
       const dmgTakenMult = (activeAb && activeAb.dmgTakenMult) ? activeAb.dmgTakenMult : 1.0;
-      const finalDmg = amount * dmgTakenMult;
+      const finalDmg = amount * dmgTakenMult * (state.currentMissionData?.isHangar?Energy.damageMultiplier(target):1);
       target.hp -= finalDmg;
 
       state.particles.push({
@@ -2449,8 +2458,9 @@
     }
 
     // --- LOOP PRINCIPALE ---
-    let lastTimestamp = 0;
+    let lastTimestamp = 0, lastLoopFrame=-1, gameLoopStarted=false;
     function gameLoop(timestamp) {
+      if(lastLoopFrame===timestamp)return;lastLoopFrame=timestamp;gameLoopStarted=true;
       if (!document.getElementById('campaignFrontModal').hidden) { requestAnimationFrame(gameLoop); return; }
       const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000 || 0.016);
       lastTimestamp = timestamp;
@@ -2503,6 +2513,7 @@
     function updateHUD() {
       FormationOrders.refresh();
       Bridges.refresh(state);
+      HangarUI.updateBattle();
       const limit=state.currentObjective?.limitTurn;
       document.getElementById('turnNumber').textContent = limit ? state.turn+'/'+limit : state.turn;
       const phaseEl = document.getElementById('phaseLabel');
@@ -2714,6 +2725,73 @@
     document.getElementById('replayClose').addEventListener('click', closeReplay);
     document.addEventListener('keydown', e => { if (replayActive && e.key === 'Escape') closeReplay(); });
 
+    /* Interfaccia separata: nessun percorso di progressione della campagna. */
+    const HangarUI=(()=>{
+      const el=id=>document.getElementById(id);
+      const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      let front='allied',stage=1,free=false,slots=[],lastResult=null;
+      const setup=()=>Hangar.data.fronts[front].stages[stage-1];
+      function preset(){slots=[...setup().preset];}
+      function paintCard(canvas,profile){
+        const c=canvas.getContext('2d');if(!c)return;
+        const draw=()=>{c.clearRect(0,0,canvas.width,canvas.height);c.save();c.translate(canvas.width/2,canvas.height/2);const scale=65/Math.max(profile.image.width,profile.image.height);c.scale(scale,scale);TacticalPresentation.drawConfiguredAircraft(c,profile.image);c.restore();};
+        draw();TacticalPresentation.onImageReady?.(profile.image,draw);
+      }
+      function draw(){
+        const f=Hangar.data.fronts[front],unlocked=Hangar.unlocked(front),models=Hangar.available(front,stage,free),st=setup();
+        el('hangarFront').innerHTML=['allied','axis'].map(id=>`<button type="button" data-front="${id}" aria-pressed="${id===front}">${id==='allied'?'Alleati':'Asse'}</button>`).join('')+`<button type="button" data-mode="free" aria-pressed="${free}">Prova libera ${free?'✓':''}</button>`;
+        el('hangarStages').innerHTML=f.stages.map((x,i)=>`<button type="button" data-stage="${i+1}" aria-pressed="${stage===i+1}" ${!free&&i+1>unlocked?'disabled':''}>${i+1}. ${esc(x.title)}${!free&&i+1>unlocked?' · Bloccata':''}</button>`).join('');
+        el('hangarModeLabel').textContent=free?'Prova libera · tutti i modelli del fronte':'Progressione · '+unlocked+' / 3 sbloccate';
+        el('hangarStageTitle').textContent=st.title;el('hangarStageBrief').textContent=st.brief;
+        el('hangarSlots').innerHTML=slots.map((model,i)=>`<label>Posto ${i+1}<select data-slot="${i}" aria-label="Aereo posto ${i+1}"><option value="">Vuoto</option>${models.map(id=>`<option value="${esc(id)}" ${id===model?'selected':''}>${esc(Hangar.data.profiles[id].label)}</option>`).join('')}</select></label>`).join('');
+        const valid=Hangar.valid(front,stage,slots,free);
+        el('hangarNotice').textContent=valid?'Da uno a tre aerei, massimo due dello stesso modello.':'Scegli almeno un aereo e al massimo due dello stesso modello.';
+        el('hangarLaunch').disabled=!valid;
+        el('hangarCards').innerHTML=models.map(id=>{const p=Hangar.data.profiles[id],c=PLANE_CLASSES[id];return `<article class="hangar-card"><canvas width="72" height="72" data-model="${esc(id)}" aria-hidden="true"></canvas><div><h3>${esc(p.label)} · ${esc(p.role)}</h3><div class="stats">${c.maxHp} HP · velocità ${c.minSpeed}–${c.maxSpeed} · virata ${Math.round(c.maxTurnAngle*180/Math.PI)}°</div><small>${esc(p.advantage)} ${esc(p.limitation)}</small><small>Azione: ${esc(p.action.label)} · ${esc(p.action.description)} · ${p.action.cost} energia</small></div></article>`;}).join('');
+        for(const canvas of el('hangarCards').querySelectorAll('canvas[data-model]'))paintCard(canvas,Hangar.data.profiles[canvas.dataset.model]);
+      }
+      function open(){
+        const modal=el('campaignFrontModal');modal.close?.();modal.hidden=true;
+        el('gameOverModal').classList.add('hidden');el('gameOverModal').classList.remove('flex');el('briefingModal').classList.add('hidden');el('briefingModal').classList.remove('flex');
+        el('hangarResult').hidden=true;el('hangarScreen').hidden=false;draw();el('hangarScreen').scrollTop=0;el('hangarBack').focus?.();
+      }
+      function start(){
+        if(!Hangar.valid(front,stage,slots,free))return;
+        const mission=Hangar.mission(front,stage,slots,free);
+        el('hangarScreen').hidden=true;el('hangarResult').hidden=true;
+        initGame('hangar',front,mission);
+        if(!gameLoopStarted)requestAnimationFrame(gameLoop);
+      }
+      function result(outcome){
+        state.phase='gameover';lastResult=outcome;
+        if(outcome==='victory'&&!free)Hangar.recordWin(front,stage);
+        el('hangarEnergy').hidden=true;el('hangarResultTitle').textContent=outcome==='victory'?'Sortita riuscita':'Sortita conclusa';
+        el('hangarResultText').textContent=outcome==='victory'?(free?'Prova libera completata.':'Tappa completata: la prossima è disponibile, se presente.'):'Rivedi la formazione e riprova.';
+        el('hangarNext').hidden=outcome!=='victory'||free||stage>=3;el('hangarResult').hidden=false;el('hangarRetry').focus?.();
+      }
+      function updateBattle(){
+        const panel=el('hangarEnergy'),p=state.planes.find(p=>p.id===state.selectedPlaneId&&p.alive&&p.team==='player');
+        panel.hidden=!state.currentMissionData?.isHangar||!p||state.phase==='gameover';if(panel.hidden)return;
+        const max=p.maxEnergy||100,now=Math.round(p.energy??0),next=Math.round(p.plan?.endEnergy??now),options=Energy.actionOptions(p);
+        const selected=p.hangarActionId||'',action=options.find(a=>a.id===selected);
+        panel.innerHTML=`<strong>${esc(p.name)} · energia</strong><div class="energy-row"><span>Ora ${now}</span><progress max="${max}" value="${now}" aria-label="Energia attuale"></progress><span>Prevista ${next}</span><progress max="${max}" value="${next}" aria-label="Energia prevista"></progress></div><label>Azione <select id="hangarAction" ${state.phase!=='planning'?'disabled':''}><option value="">Nessuna</option>${options.map(a=>`<option value="${esc(a.id)}" ${a.id===selected?'selected':''}>${esc(a.label)} · ${a.cost}</option>`).join('')}</select></label><small>${esc(action?.description||'Seleziona un’azione per questo turno.')}</small>`;
+        const choice=el('hangarAction');choice.onchange=()=>{const value=choice.value;pushUndoSnapshot(p);p.hangarActionId=value||null;if(p.plan)p.plan=computeFlightPlan(p,p.plan.requestedX??p.plan.endX,p.plan.requestedY??p.plan.endY);updateHUD();};
+      }
+      function connect(){
+        el('openHangar').onclick=()=>{front=el('frontSelect').value==='axis'?'axis':'allied';stage=1;free=false;preset();open();};
+        el('hangarBack').onclick=()=>{el('hangarScreen').hidden=true;CampaignMenu.open();};
+        el('hangarFront').onclick=e=>{const f=e.target.dataset.front,mode=e.target.dataset.mode;if(f){front=f;stage=1;free=false;preset();draw();}else if(mode==='free'){free=!free;if(!free&&stage>Hangar.unlocked(front))stage=Hangar.unlocked(front);preset();draw();}};
+        el('hangarStages').onclick=e=>{const n=Number(e.target.dataset.stage);if(n&&(free||n<=Hangar.unlocked(front))){stage=n;preset();draw();}};
+        el('hangarSlots').onchange=e=>{if(e.target.dataset.slot!==undefined){slots[Number(e.target.dataset.slot)]=e.target.value||null;draw();}};
+        el('hangarPreset').onclick=()=>{preset();draw();};el('hangarLaunch').onclick=start;
+        el('hangarRetry').onclick=start;el('hangarReturn').onclick=open;
+        el('hangarNext').onclick=()=>{if(lastResult==='victory'&&!free&&stage<3){stage++;preset();open();}};
+        if(window.location?.hash==='#hangar'){preset();open();}
+        window.addEventListener('hashchange',()=>{if(window.location?.hash==='#hangar'){preset();open();}});
+      }
+      return {connect,open,retry:start,result,updateBattle};
+    })();
+
     for(const id of ['west','east'])document.getElementById('bridge-'+id).addEventListener('click',()=>{if(Bridges.choose(state,id))updateHUD();});
     document.getElementById('executeTurnBtn').addEventListener('click', startTurnSimulation);
     document.getElementById('centerCamBtn').addEventListener('click', () => {
@@ -2779,6 +2857,7 @@
     });
     document.getElementById('restartGameBtn').addEventListener('click', () => {
       audio.playClick(600);
+      if(state.currentMissionData?.isHangar){HangarUI.retry();return;}
       initGame(null,state.currentMissionData.front);
     });
 

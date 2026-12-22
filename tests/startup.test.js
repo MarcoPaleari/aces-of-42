@@ -8,7 +8,7 @@ function startGame(saved={}){
   if(nodes[id])return nodes[id];
   return nodes[id]={id,children:[],attributes:{},value:id==='frontSelect'?'allied':id==='difficultySelect'?'asso':'',hidden:false,style:{},dataset:{},classList:{add:noop,remove:noop,contains:()=>false,toggle:noop},
    addEventListener(event,callback){this['on'+event]=callback;},appendChild(child){this.children.push(child);},replaceChildren:noop,setAttribute(name,value){this.attributes[name]=value;},focus:noop,
-   querySelector(selector){return node(id+selector);},getBoundingClientRect:()=>({width:800,height:600,left:0,top:0}),
+   querySelector(selector){return node(id+selector);},querySelectorAll:()=>[],getBoundingClientRect:()=>({width:800,height:600,left:0,top:0}),
    getContext:()=>new Proxy({createLinearGradient:()=>({addColorStop:noop}),createRadialGradient:()=>({addColorStop:noop}),measureText:()=>({width:20}),canvas:{width:800,height:600}},{get:(obj,key)=>key in obj?obj[key]:noop,set:(obj,key,val)=>(obj[key]=val,true)})};
  }
  const document={getElementById:node,createElement:()=>node('created'+next++),querySelector:selector=>({getBoundingClientRect:()=>selector==='header'?{bottom:60}:{top:context.window.innerHeight-130}}),querySelectorAll:()=>[],addEventListener:noop,body:node('body')};
@@ -401,4 +401,36 @@ for(const front of ['allied','axis'])test('IV-1 '+front+': roster diretto e form
  const chosen=run("state.planes.filter(p=>p.team==='player'&&p.alive&&!p.autonomous)[1]");
  buttons[1].onclick();assert.equal(run('state.selectedPlaneId'),chosen.id);assert.equal(run('state.camera.x'),chosen.x);assert.equal(run('state.camera.y'),chosen.y);
  run("state.phase='simulating';updateHUD()");assert.ok(nodes.rosterContainer.children.slice(-count).every(b=>!b.disabled));
+});
+
+test('Hangar UI: selezione, azione, turno e progressi isolati',()=>{
+ const saved={[starsKey]:JSON.stringify({'atto4-giorno-piu-lungo':2})};const before=saved[starsKey];
+ const {nodes,context}=startGame(saved),run=code=>vm.runInContext(code,context);
+ nodes.openHangar.onclick();assert.equal(nodes.hangarScreen.hidden,false);assert.match(nodes.hangarModeLabel.textContent,/Progressione/);
+ nodes.hangarFront.onclick({target:{dataset:{front:'axis'}}});assert.match(nodes.hangarModeLabel.textContent,/Progressione/);
+ nodes.hangarFront.onclick({target:{dataset:{mode:'free'}}});assert.match(nodes.hangarModeLabel.textContent,/Prova libera/);
+ nodes.hangarStages.onclick({target:{dataset:{stage:'3'}}});assert.equal(nodes.hangarLaunch.disabled,false);
+ nodes.hangarLaunch.onclick();assert.equal(run('state.currentMissionData.isHangar'),true);assert.equal(run('state.currentMissionData.front'),'axis');
+ assert.equal(run('state.planes.filter(p=>p.team===\'player\').length'),3);assert.equal(nodes.hangarEnergy.hidden,false);
+ const p=run('getSelectedPlane()');const oldEnergy=p.energy;
+ run('getSelectedPlane().plan=computeFlightPlan(getSelectedPlane(),getSelectedPlane().x-1000,getSelectedPlane().y+1000);updateHUD()');
+ const beforeTurn=run('getSelectedPlane().plan.endAngle'),tx=run('getSelectedPlane().plan.requestedX'),ty=run('getSelectedPlane().plan.requestedY');
+ nodes.hangarAction.value='climb';nodes.hangarAction.onchange();
+ assert.equal(run('getSelectedPlane().plan.requestedX'),tx);assert.equal(run('getSelectedPlane().plan.requestedY'),ty);
+ assert.equal(run('getSelectedPlane().hangarActionId'),'climb');assert.notEqual(run('getSelectedPlane().plan.endEnergy'),oldEnergy);
+ run('undoLastAction()');assert.equal(run('getSelectedPlane().hangarActionId'),null);assert.equal(run('getSelectedPlane().plan.endAngle'),beforeTurn);
+ nodes.hangarAction.value='climb';nodes.hangarAction.onchange();const expected=run('getSelectedPlane().plan.endEnergy');
+ run("state.planes.filter(p=>p.team==='enemy').forEach(p=>p.x=2000);startTurnSimulation();stepSimulation(TURN_DURATION)");
+ assert.equal(p.energy,expected);assert.equal(saved[starsKey],before);
+ run("state.planes.filter(p=>p.team==='enemy').forEach(p=>p.alive=false);MissionRuntime.finish()");
+ assert.equal(nodes.hangarResult.hidden,false);assert.equal(saved[starsKey],before);assert.equal(saved['aces-of-42-hangar-v1'],undefined);
+ nodes.hangarReturn.onclick();assert.equal(nodes.hangarScreen.hidden,false);nodes.hangarBack.onclick();assert.equal(nodes.campaignFrontModal.hidden,false);assert.equal(saved[starsKey],before);
+});
+
+test('Hangar: vittoria sblocca solo il proprio fronte senza scrivere stelle campagna',()=>{
+ const saved={[starsKey]:JSON.stringify({'atto4-giorno-piu-lungo':2})},before=saved[starsKey];
+ const {nodes,context}=startGame(saved),run=code=>vm.runInContext(code,context);nodes.openHangar.onclick();nodes.hangarLaunch.onclick();
+ run("state.planes.filter(p=>p.team==='enemy').forEach(p=>p.alive=false);MissionRuntime.finish()");
+ assert.equal(nodes.hangarResult.hidden,false);assert.equal(run("Hangar.unlocked('allied')"),2);assert.equal(run("Hangar.unlocked('axis')"),1);assert.equal(saved[starsKey],before);
+ nodes.hangarNext.onclick();assert.equal(nodes.hangarScreen.hidden,false);assert.match(nodes.hangarStageTitle.textContent,/Velocità/);
 });
