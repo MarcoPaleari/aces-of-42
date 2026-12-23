@@ -371,7 +371,17 @@
           "dx": 0,
           "dy": 70,
           "angle": 3.141592653589793
-        },
+        }
+      ]
+    },
+    {
+      "turn": 5,
+      "team": "enemy",
+      "edge": "east",
+      "x": 2560,
+      "y": 960,
+      "message": "Radio: seconda ondata nemica da est!",
+      "fleet": [
         {
           "id": "e2",
           "name": "Scorta 2",
@@ -389,7 +399,15 @@
             }
           }
         }
-      ]
+      ],
+      "entryCondition": {
+        "type": "isolated_ace",
+        "maxOtherEnemies": 1
+      },
+      "entryRadio": {
+        "call": "SCORTA",
+        "text": "Quel caccia dal muso rosso… È il Falco!"
+      }
     },
     {
       "turn": 6,

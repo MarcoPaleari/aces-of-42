@@ -25,6 +25,8 @@ for(const m of missions){
   ids.clear();for(const unit of [...m.playerFleet,...m.enemyFleet,...(m.groundUnits||[])]){if(!unit.id||ids.has(unit.id))throw Error(`ID duplicato nella missione ${m.title}: ${unit.id}`);ids.add(unit.id);if(unit.planeClass&&!runtimeClasses[unit.planeClass])throw Error(`Aereo sconosciuto: ${unit.planeClass}`);}
   for(const wave of m.reinforcements||[]){
     if(!Number.isInteger(wave.turn)||wave.turn<2||!['player','enemy'].includes(wave.team)||!Number.isFinite(wave.x)||!Number.isFinite(wave.y)||wave.x<0||wave.x>mapWidth||wave.y<0||wave.y>mapHeight||(wave.edge!==undefined&&!['west','east','north','south'].includes(wave.edge))||!Array.isArray(wave.fleet)||!wave.fleet.length)throw Error(`Rinforzi non validi: ${m.title}`);
+    if(wave.entryCondition&&(wave.entryCondition.type!=='isolated_ace'||!Number.isInteger(wave.entryCondition.maxOtherEnemies)||wave.entryCondition.maxOtherEnemies<0||wave.fleet.length!==1||wave.team!=='enemy'||!wave.fleet[0].enemyAce))throw Error('Ingresso condizionale non valido: '+m.title);
+    if(wave.entryRadio&&(!wave.entryRadio.call||!wave.entryRadio.text))throw Error('Radio ingresso non valida: '+m.title);
     const side=reinforcementRules.edge(wave,mapWidth,mapHeight);
     for(const unit of wave.fleet){
       if(unit.hpPercent!==undefined&&(!Number.isFinite(unit.hpPercent)||unit.hpPercent<=0||unit.hpPercent>100))throw Error('Salute rinforzo non valida: '+unit.id);

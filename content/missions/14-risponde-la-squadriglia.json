@@ -353,6 +353,23 @@
           "angle": 3.141592653589793
         },
         {
+          "id": "a2",
+          "name": "Bf 110 · 8",
+          "planeClass": "bf110",
+          "dx": 0,
+          "dy": 290,
+          "angle": 3.141592653589793
+        }
+      ]
+    },
+    {
+      "turn": 10,
+      "team": "enemy",
+      "edge": "east",
+      "x": 3320,
+      "y": 2060,
+      "fleet": [
+        {
           "id": "a1",
           "name": "Bf 109 · 9",
           "planeClass": "bf109",
@@ -368,16 +385,16 @@
               "height": 89
             }
           }
-        },
-        {
-          "id": "a2",
-          "name": "Bf 110 · 8",
-          "planeClass": "bf110",
-          "dx": 0,
-          "dy": 290,
-          "angle": 3.141592653589793
         }
-      ]
+      ],
+      "entryCondition": {
+        "type": "isolated_ace",
+        "maxOtherEnemies": 1
+      },
+      "entryRadio": {
+        "call": "SCORTA",
+        "text": "Falco Rosso davanti a noi. Tenete d’occhio il quadrimotore."
+      }
     }
   ],
   "gridRotation": 15,

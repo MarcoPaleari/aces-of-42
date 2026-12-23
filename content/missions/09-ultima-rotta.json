@@ -259,7 +259,16 @@
           "dx": 0,
           "dy": -100,
           "angle": 3.141592653589793
-        },
+        }
+      ]
+    },
+    {
+      "team": "enemy",
+      "turn": 9,
+      "edge": "east",
+      "x": 2560,
+      "y": 650,
+      "fleet": [
         {
           "id": "e5",
           "name": "Scorta",
@@ -277,7 +286,15 @@
             }
           }
         }
-      ]
+      ],
+      "entryCondition": {
+        "type": "isolated_ace",
+        "maxOtherEnemies": 1
+      },
+      "entryRadio": {
+        "call": "PORTO",
+        "text": "Il Falco Rosso sopra il porto. Si stacca dagli altri."
+      }
     },
     {
       "team": "enemy",

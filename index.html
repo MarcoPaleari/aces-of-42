@@ -3188,11 +3188,23 @@ var TerrainCollision = (() => {
 
 /* Eventi di ingresso: il turno indica l'inizio della fase di pianificazione. */
 var Reinforcements = (() => {
-  function takeDue(waves,turn){
-    return {due:waves.filter(w=>w.turn<=turn),pending:waves.filter(w=>w.turn>turn)};
+  const optional=(w,s)=>!!(w.entryCondition&&s?.currentMissionData?.front==='allied'&&w.team==='enemy');
+  function eligible(w,waves,turn,s){
+    if(!optional(w,s))return w.turn<=turn;
+    if(turn<2||s.victoryLocked||!s.planes.some(p=>p.alive&&p.team==='player'))return false;
+    if(!(s.lastAirEngagementTurn>0)&&!s.planes.some(p=>p.team==='enemy'&&!p.alive&&!p.escaped))return false;
+    if(s.currentObjective?.limitTurn&&turn>s.currentObjective.limitTurn-2)return false;
+    const enemies=s.planes.filter(p=>p.alive&&p.team==='enemy');
+    if(enemies.length>w.entryCondition.maxOtherEnemies)return false;
+    if(enemies.some(p=>Math.hypot(p.x-w.x,p.y-w.y)<350))return false;
+    return !waves.some(other=>other!==w&&!optional(other,s)&&other.turn<=turn+1);
+  }
+  function takeDue(waves,turn,s){
+    const due=waves.filter(w=>eligible(w,waves,turn,s));
+    return {due,pending:waves.filter(w=>!due.includes(w))};
   }
   function hasEnemyWave(waves){return waves.some(w=>w.team==='enemy'&&w.fleet?.length!==0);}
-  function preview(waves,turn){return waves.filter(w=>w.turn===turn+1);}
+  function preview(waves,turn,s){return waves.filter(w=>!optional(w,s)&&w.turn===turn+1);}
   function edge(w,width,height){
     if(w.edge)return w.edge;
     return [['west',w.x],['east',width-w.x],['north',w.y],['south',height-w.y]].sort((a,b)=>a[1]-b[1])[0][0];
@@ -3205,7 +3217,7 @@ var Reinforcements = (() => {
   function pointsInward(side,angle){
     return ({west:Math.cos(angle),east:-Math.cos(angle),north:Math.sin(angle),south:-Math.sin(angle)})[side]>1e-6;
   }
-  return {takeDue,hasEnemyWave,preview,edge,entry,pointsInward};
+  return {takeDue,hasEnemyWave,preview,edge,entry,pointsInward,optional};
 })();
 
 /* Stato della missione finale, indipendente dall'interfaccia. */
@@ -3368,7 +3380,7 @@ var Energy=(()=>{
 
 /* Regole indipendenti dall'interfaccia, utilizzabili anche nei test. */
 var MissionRules = (() => {
-  const pending=(s,team)=>(s.pendingReinforcements||[]).some(w=>w.team===team&&w.fleet?.length);
+  const pending=(s,team)=>(s.pendingReinforcements||[]).some(w=>w.team===team&&w.fleet?.length&&!(w.entryCondition&&s.currentMissionData?.front==='allied'&&w.team==='enemy'));
   function landingStatus(s){
     const o=s.currentObjective;
     const gliders=s.planes.filter(p=>p.autonomous&&p.planeClass==='horsa');
@@ -3735,10 +3747,11 @@ var MissionRuntime = (() => {
     return (m?.front==='axis'?m.axisBriefing?.radio:m?.radio)||[];
   }
   function announce(){
+    if(state.aceArrival){radioQueue.push(state.aceArrival);state.aceArrival=null;}
     for(const cue of reports()){
       if(cue.turn===state.turn&&!announced.has(cue)){announced.add(cue);radioQueue.push(cue);}
     }
-    const incoming=Reinforcements.preview(state.pendingReinforcements||[],state.turn).filter(w=>!announced.has(w));
+    const incoming=Reinforcements.preview(state.pendingReinforcements||[],state.turn,state).filter(w=>!announced.has(w));
     for(const wave of incoming)announced.add(wave);
     if(state.currentMissionData?.groupRadio&&incoming.length>1){
       if(!radioQueue.length)radioQueue.push({call:'CONTROLLO',text:incoming.map(w=>w.fleet.length+' '+(w.team==='player'?'amici':'nemici')+' da '+directionFor(w)+'.').join(' ')});
@@ -3748,7 +3761,7 @@ var MissionRuntime = (() => {
   }
   function markers(){
     if(state.phase!=='planning')return;
-    for(const w of Reinforcements.preview(state.pendingReinforcements||[],state.turn)){
+    for(const w of Reinforcements.preview(state.pendingReinforcements||[],state.turn,state)){
       const side=Reinforcements.edge(w,MAP_WIDTH,MAP_HEIGHT),anchor=Reinforcements.entry(w,{},MAP_WIDTH,MAP_HEIGHT);
       ctx.save();ctx.translate(anchor.x,anchor.y);ctx.scale(1/state.camera.zoom,1/state.camera.zoom);ctx.strokeStyle=w.team==='player'?'#65d6a5':'#ff9991';ctx.fillStyle=ctx.strokeStyle;ctx.lineWidth=2;
       ctx.beginPath();ctx.arc(0,0,24,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.moveTo(-12,0);ctx.lineTo(12,0);ctx.moveTo(0,-12);ctx.lineTo(0,12);ctx.stroke();
@@ -3765,14 +3778,14 @@ var MissionRuntime = (() => {
   function radar(x,y,w,h){
     if(state.phase!=='planning')return;
     ctx.save();ctx.font='bold 9px Inter,sans-serif';ctx.textAlign='center';
-    for(const wave of Reinforcements.preview(state.pendingReinforcements||[],state.turn)){
+    for(const wave of Reinforcements.preview(state.pendingReinforcements||[],state.turn,state)){
       const entry=Reinforcements.entry(wave,{},MAP_WIDTH,MAP_HEIGHT),px=x+entry.x/MAP_WIDTH*w,py=y+entry.y/MAP_HEIGHT*h;
       ctx.strokeStyle=wave.team==='player'?'#65d6a5':'#ff9991';ctx.fillStyle=ctx.strokeStyle;ctx.lineWidth=1.5;
       ctx.beginPath();ctx.rect(px-4,py-4,8,8);ctx.stroke();ctx.fillText(wave.team==='player'?'A':'N',px,py-6);
     }
     ctx.restore();
   }
-  function init(m){radioQueue=[];announced=new Set();pendingFinish=false;finaleResolution=null;state.finaleOptional=false;state.finaleCorridorOpen=false;document.getElementById('radioModal').hidden=true;state.lastAirEngagementTurn=0;state.gasClouds=[];state.victoryAtStart=false;state.currentMissionData=m;state.victoryLocked=false;state.victoryStars=0;state.continuingVictory=false;const b=document.getElementById('finishAfterVictory');if(b)b.hidden=true;}
+  function init(m){radioQueue=[];announced=new Set();pendingFinish=false;finaleResolution=null;state.finaleOptional=false;state.finaleCorridorOpen=false;document.getElementById('radioModal').hidden=true;state.aceArrival=null;state.lastAirEngagementTurn=0;state.gasClouds=[];state.victoryAtStart=false;state.currentMissionData=m;state.victoryLocked=false;state.victoryStars=0;state.continuingVictory=false;const b=document.getElementById('finishAfterVictory');if(b)b.hidden=true;}
   const scoreKey='aces.missionStars.v1', sessionScores={};
   function scores(){
     try { return JSON.parse(localStorage.getItem(scoreKey)) || {}; }
@@ -3832,8 +3845,8 @@ var MissionRuntime = (() => {
     planEnemyTurns();updateHUD();document.getElementById('finishAfterVictory').hidden=!state.continuingVictory;
     if(!state.victoryLocked&&state.currentObjective?.type==='pursuit'){const reached=MissionRules.outcome(state);if(reached){state.victoryAtStart=reached==='victory';finish();return;}}
     if(typeof CampaignMusic!=='undefined')CampaignMusic.turn(state);
-    const upcoming=Reinforcements.preview(state.pendingReinforcements||[],state.turn);
-    if(upcoming.length||(!state.victoryLocked&&reports().some(c=>c.turn===state.turn)))announce();else if(!arrivals)showToast(state.selectedPlaneId?`Turno ${state.turn}: pianifica le rotte`:(state.currentObjective?.type==='convoy'?'Segui il convoglio: premi ESEGUI':'Attendi i rinforzi: premi ESEGUI'));
+    const upcoming=Reinforcements.preview(state.pendingReinforcements||[],state.turn,state);
+    if(state.aceArrival||upcoming.length||(!state.victoryLocked&&reports().some(c=>c.turn===state.turn)))announce();else if(!arrivals)showToast(state.selectedPlaneId?`Turno ${state.turn}: pianifica le rotte`:(state.currentObjective?.type==='convoy'?'Segui il convoglio: premi ESEGUI':'Attendi i rinforzi: premi ESEGUI'));
   }
   function finish(){
     const m=state.currentMissionData, cues=m?.front==='axis'?m.axisBriefing?.eventRadio:m?.eventRadio;
@@ -3929,7 +3942,7 @@ var MissionRuntime = (() => {
       if(state.currentObjective?.type==='pursuit'&&state.currentObjective.runnerTeam==='enemy'&&state.planes.some(p=>(p.alive||p.escaped)&&p.reachedRendezvous))document.getElementById('gameOverTitle').textContent=state.currentObjective.rendezvous?.kind==='meeting'?'Il nemico ha raggiunto il punto d’incontro':'Il nemico ha raggiunto l’uscita';controls(false);updateHUD();return;}
     if(outcome==='victory'){
       state.victoryLocked=true;state.victoryStars=MissionRules.stars(state,state.currentMissionData?.stars||[],state.currentMissionData?.cumulativeStars===true);saveBest();
-      const remaining=state.planes.some(p=>p.team==='enemy'&&p.alive)||(state.pendingReinforcements||[]).some(w=>w.team==='enemy'&&w.fleet?.length);
+      const remaining=state.planes.some(p=>p.team==='enemy'&&p.alive)||(state.pendingReinforcements||[]).some(w=>w.team==='enemy'&&w.fleet?.length&&!Reinforcements.optional(w,state));
       const canFight=state.planes.some(p=>p.team==='player'&&p.alive&&!p.autonomous)||(state.pendingReinforcements||[]).some(w=>w.team==='player'&&w.fleet?.length);
       if(o?.type==='finale'){result(true);return;}
       result(remaining && canFight && !state.currentObjective?.finishOnSuccess);return;
@@ -7809,7 +7822,17 @@ var WeaponVisuals = (() => {
             "dx": 0,
             "dy": 70,
             "angle": 3.141592653589793
-          },
+          }
+        ]
+      },
+      {
+        "turn": 5,
+        "team": "enemy",
+        "edge": "east",
+        "x": 2560,
+        "y": 960,
+        "message": "Radio: seconda ondata nemica da est!",
+        "fleet": [
           {
             "id": "e2",
             "name": "Scorta 2",
@@ -7827,7 +7850,15 @@ var WeaponVisuals = (() => {
               }
             }
           }
-        ]
+        ],
+        "entryCondition": {
+          "type": "isolated_ace",
+          "maxOtherEnemies": 1
+        },
+        "entryRadio": {
+          "call": "SCORTA",
+          "text": "Quel caccia dal muso rosso… È il Falco!"
+        }
       },
       {
         "turn": 6,
@@ -9649,7 +9680,16 @@ var WeaponVisuals = (() => {
             "dx": 0,
             "dy": -100,
             "angle": 3.141592653589793
-          },
+          }
+        ]
+      },
+      {
+        "team": "enemy",
+        "turn": 9,
+        "edge": "east",
+        "x": 2560,
+        "y": 650,
+        "fleet": [
           {
             "id": "e5",
             "name": "Scorta",
@@ -9667,7 +9707,15 @@ var WeaponVisuals = (() => {
               }
             }
           }
-        ]
+        ],
+        "entryCondition": {
+          "type": "isolated_ace",
+          "maxOtherEnemies": 1
+        },
+        "entryRadio": {
+          "call": "PORTO",
+          "text": "Il Falco Rosso sopra il porto. Si stacca dagli altri."
+        }
       },
       {
         "team": "enemy",
@@ -11738,6 +11786,23 @@ var WeaponVisuals = (() => {
             "angle": 3.141592653589793
           },
           {
+            "id": "a2",
+            "name": "Bf 110 · 8",
+            "planeClass": "bf110",
+            "dx": 0,
+            "dy": 290,
+            "angle": 3.141592653589793
+          }
+        ]
+      },
+      {
+        "turn": 10,
+        "team": "enemy",
+        "edge": "east",
+        "x": 3320,
+        "y": 2060,
+        "fleet": [
+          {
             "id": "a1",
             "name": "Bf 109 · 9",
             "planeClass": "bf109",
@@ -11753,16 +11818,16 @@ var WeaponVisuals = (() => {
                 "height": 89
               }
             }
-          },
-          {
-            "id": "a2",
-            "name": "Bf 110 · 8",
-            "planeClass": "bf110",
-            "dx": 0,
-            "dy": 290,
-            "angle": 3.141592653589793
           }
-        ]
+        ],
+        "entryCondition": {
+          "type": "isolated_ace",
+          "maxOtherEnemies": 1
+        },
+        "entryRadio": {
+          "call": "SCORTA",
+          "text": "Falco Rosso davanti a noi. Tenete d’occhio il quadrimotore."
+        }
       }
     ],
     "gridRotation": 15,
@@ -14041,23 +14106,6 @@ var WeaponVisuals = (() => {
         "y": 1100,
         "fleet": [
           {
-            "id": "e5",
-            "name": "Fw 190 5",
-            "planeClass": "fw190",
-            "dx": 0,
-            "dy": -190,
-            "angle": 3.141592653589793,
-            "enemyAce": {
-              "name": "Falco Rosso",
-              "planeClass": "me262",
-              "livery": {
-                "src": "content/grafica/appello/me262-falco.svg",
-                "width": 101,
-                "height": 101
-              }
-            }
-          },
-          {
             "id": "e6",
             "name": "Bf 109 6",
             "planeClass": "bf109",
@@ -14074,6 +14122,40 @@ var WeaponVisuals = (() => {
             "angle": 3.141592653589793
           }
         ]
+      },
+      {
+        "turn": 5,
+        "team": "enemy",
+        "edge": "east",
+        "x": 3600,
+        "y": 1100,
+        "fleet": [
+          {
+            "id": "e5",
+            "name": "Fw 190 5",
+            "planeClass": "fw190",
+            "dx": 0,
+            "dy": -190,
+            "angle": 3.141592653589793,
+            "enemyAce": {
+              "name": "Falco Rosso",
+              "planeClass": "me262",
+              "livery": {
+                "src": "content/grafica/appello/me262-falco.svg",
+                "width": 101,
+                "height": 101
+              }
+            }
+          }
+        ],
+        "entryCondition": {
+          "type": "isolated_ace",
+          "maxOtherEnemies": 1
+        },
+        "entryRadio": {
+          "call": "TORRE",
+          "text": "Riconosciuta la sagoma del Falco Rosso. Vi ascoltiamo."
+        }
       },
       {
         "turn": 6,
@@ -16258,9 +16340,10 @@ const TurnSimulation = (() => {
     }
 
     function deployReinforcements() {
-      const {due,pending}=Reinforcements.takeDue(state.pendingReinforcements || [],state.turn);
+      const {due,pending}=Reinforcements.takeDue(state.pendingReinforcements || [],state.turn,state);
       state.pendingReinforcements=pending;
       for (const wave of due) {
+        if(Reinforcements.optional(wave,state))state.aceArrival=wave.entryRadio||{call:'SCORTA',text:'Contatto isolato: Falco Rosso in avvicinamento!'};
         for(const p of wave.fleet) {
           if(wave.team==='enemy')state.seenEnemyClasses.add(p.planeClass);
           const point=Reinforcements.entry(wave,p,MAP_WIDTH,MAP_HEIGHT);
@@ -16268,6 +16351,7 @@ const TurnSimulation = (() => {
           if(state.currentObjective?.type==='finale'&&(p.autonomous||(wave.team==='player'&&state.planes.filter(q=>q.team==='player'&&q.alive&&!q.autonomous).length>=7))){plane.autonomous=true;planFinaleAutonomous(plane);}
           if(p.hpPercent!==undefined)plane.hp=Math.max(1,Math.floor(plane.maxHp*p.hpPercent/100));
           state.planes.push(plane);
+          if(Reinforcements.optional(wave,state)){plane.aceArrivalTurn=state.turn;spawnFloatingText(plane.x,plane.y-35,'FALCO ROSSO','#ffd37a');}
         }
       }
       if(due.length){
@@ -17531,6 +17615,7 @@ var ChartLight = (() => {
         ctx.beginPath();
         ctx.arc(px, py, p.id === state.selectedPlaneId ? 3.5 : 2.5, 0, Math.PI * 2);
         ctx.fill();
+        if(state.phase==='planning'&&p.aceArrivalTurn===state.turn){ctx.beginPath();ctx.arc(px,py,6,0,Math.PI*2);ctx.strokeStyle='#ffdc7f';ctx.lineWidth=1.5;ctx.stroke();}
       });
 
       MissionRuntime.radar(x, y, w, h);
@@ -17630,6 +17715,7 @@ var ChartLight = (() => {
       if (!isGhost) { const iconScale=miniature ? miniatureScale() : Math.max(1,.75/state.camera.zoom); drawCtx.scale(iconScale,iconScale); }
       if (plane.isBriefing&&miniature?.width>115)drawCtx.scale(110/miniature.width,110/miniature.width);
       if (isGhost && !plane.isBriefing) drawCtx.globalAlpha=.45;
+      if(!isGhost&&state.phase==='planning'&&plane.aceArrivalTurn===state.turn){drawCtx.strokeStyle='#ffdc7f';drawCtx.lineWidth=3;drawCtx.beginPath();drawCtx.arc(0,0,miniature?miniature.width*.53:40,0,Math.PI*2);drawCtx.stroke();}
       if (selected || inspected) {
         drawCtx.strokeStyle=selected?'rgba(251,191,36,.9)':'rgba(251,113,133,.9)'; drawCtx.lineWidth=2.6;
         drawCtx.beginPath(); drawCtx.arc(0,0,miniature ? miniature.width*.42 : 33,0,Math.PI*2); drawCtx.stroke();

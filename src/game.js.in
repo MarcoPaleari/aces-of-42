@@ -1027,9 +1027,10 @@
     }
 
     function deployReinforcements() {
-      const {due,pending}=Reinforcements.takeDue(state.pendingReinforcements || [],state.turn);
+      const {due,pending}=Reinforcements.takeDue(state.pendingReinforcements || [],state.turn,state);
       state.pendingReinforcements=pending;
       for (const wave of due) {
+        if(Reinforcements.optional(wave,state))state.aceArrival=wave.entryRadio||{call:'SCORTA',text:'Contatto isolato: Falco Rosso in avvicinamento!'};
         for(const p of wave.fleet) {
           if(wave.team==='enemy')state.seenEnemyClasses.add(p.planeClass);
           const point=Reinforcements.entry(wave,p,MAP_WIDTH,MAP_HEIGHT);
@@ -1037,6 +1038,7 @@
           if(state.currentObjective?.type==='finale'&&(p.autonomous||(wave.team==='player'&&state.planes.filter(q=>q.team==='player'&&q.alive&&!q.autonomous).length>=7))){plane.autonomous=true;planFinaleAutonomous(plane);}
           if(p.hpPercent!==undefined)plane.hp=Math.max(1,Math.floor(plane.maxHp*p.hpPercent/100));
           state.planes.push(plane);
+          if(Reinforcements.optional(wave,state)){plane.aceArrivalTurn=state.turn;spawnFloatingText(plane.x,plane.y-35,'FALCO ROSSO','#ffd37a');}
         }
       }
       if(due.length){
@@ -1980,6 +1982,7 @@
         ctx.beginPath();
         ctx.arc(px, py, p.id === state.selectedPlaneId ? 3.5 : 2.5, 0, Math.PI * 2);
         ctx.fill();
+        if(state.phase==='planning'&&p.aceArrivalTurn===state.turn){ctx.beginPath();ctx.arc(px,py,6,0,Math.PI*2);ctx.strokeStyle='#ffdc7f';ctx.lineWidth=1.5;ctx.stroke();}
       });
 
       MissionRuntime.radar(x, y, w, h);
@@ -2079,6 +2082,7 @@
       if (!isGhost) { const iconScale=miniature ? miniatureScale() : Math.max(1,.75/state.camera.zoom); drawCtx.scale(iconScale,iconScale); }
       if (plane.isBriefing&&miniature?.width>115)drawCtx.scale(110/miniature.width,110/miniature.width);
       if (isGhost && !plane.isBriefing) drawCtx.globalAlpha=.45;
+      if(!isGhost&&state.phase==='planning'&&plane.aceArrivalTurn===state.turn){drawCtx.strokeStyle='#ffdc7f';drawCtx.lineWidth=3;drawCtx.beginPath();drawCtx.arc(0,0,miniature?miniature.width*.53:40,0,Math.PI*2);drawCtx.stroke();}
       if (selected || inspected) {
         drawCtx.strokeStyle=selected?'rgba(251,191,36,.9)':'rgba(251,113,133,.9)'; drawCtx.lineWidth=2.6;
         drawCtx.beginPath(); drawCtx.arc(0,0,miniature ? miniature.width*.42 : 33,0,Math.PI*2); drawCtx.stroke();

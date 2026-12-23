@@ -87,3 +87,7 @@ Restano da verificare in partita la leggibilità delle fasi, la scelta finale e 
 La prima prova ha mostrato una carta affollata e traini difficili da difendere. La carta della Normandia ora separa i corridoi settentrionali dalle spiagge meridionali. I traini partono in tre gruppi e i mezzi in due. La scorta iniziale comprende due P-38 e due P-47, con un P-38 di rinforzo. Le abilità della missione distinguono la velocità dei P-38 dalla resistenza dei P-47. La scadenza prevista passa al turno 26 per accogliere le partenze scaglionate.
 
 Restano da verificare in partita la possibilità di difendere entrambe le direttrici e il ritmo dello sbarco sui due fronti.
+
+### Ingresso del Falco Rosso nei finali
+
+Nei quattro finali il Falco Rosso avversario ha un’onda dedicata. Sul fronte Alleati entra quando la situazione della battaglia offre un incontro isolato, secondo la condizione `isolated_ace`. La trasmissione dedicata accompagna il suo ingresso effettivo. Sul fronte Asse il velivolo di serie mantiene l’ingresso originario e l’asso RAF resta invariato. Il Falco è facoltativo per l’esito della missione sul fronte Alleati.

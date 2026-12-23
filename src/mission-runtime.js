@@ -31,10 +31,11 @@ var MissionRuntime = (() => {
     return (m?.front==='axis'?m.axisBriefing?.radio:m?.radio)||[];
   }
   function announce(){
+    if(state.aceArrival){radioQueue.push(state.aceArrival);state.aceArrival=null;}
     for(const cue of reports()){
       if(cue.turn===state.turn&&!announced.has(cue)){announced.add(cue);radioQueue.push(cue);}
     }
-    const incoming=Reinforcements.preview(state.pendingReinforcements||[],state.turn).filter(w=>!announced.has(w));
+    const incoming=Reinforcements.preview(state.pendingReinforcements||[],state.turn,state).filter(w=>!announced.has(w));
     for(const wave of incoming)announced.add(wave);
     if(state.currentMissionData?.groupRadio&&incoming.length>1){
       if(!radioQueue.length)radioQueue.push({call:'CONTROLLO',text:incoming.map(w=>w.fleet.length+' '+(w.team==='player'?'amici':'nemici')+' da '+directionFor(w)+'.').join(' ')});
@@ -44,7 +45,7 @@ var MissionRuntime = (() => {
   }
   function markers(){
     if(state.phase!=='planning')return;
-    for(const w of Reinforcements.preview(state.pendingReinforcements||[],state.turn)){
+    for(const w of Reinforcements.preview(state.pendingReinforcements||[],state.turn,state)){
       const side=Reinforcements.edge(w,MAP_WIDTH,MAP_HEIGHT),anchor=Reinforcements.entry(w,{},MAP_WIDTH,MAP_HEIGHT);
       ctx.save();ctx.translate(anchor.x,anchor.y);ctx.scale(1/state.camera.zoom,1/state.camera.zoom);ctx.strokeStyle=w.team==='player'?'#65d6a5':'#ff9991';ctx.fillStyle=ctx.strokeStyle;ctx.lineWidth=2;
       ctx.beginPath();ctx.arc(0,0,24,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.moveTo(-12,0);ctx.lineTo(12,0);ctx.moveTo(0,-12);ctx.lineTo(0,12);ctx.stroke();
@@ -61,14 +62,14 @@ var MissionRuntime = (() => {
   function radar(x,y,w,h){
     if(state.phase!=='planning')return;
     ctx.save();ctx.font='bold 9px Inter,sans-serif';ctx.textAlign='center';
-    for(const wave of Reinforcements.preview(state.pendingReinforcements||[],state.turn)){
+    for(const wave of Reinforcements.preview(state.pendingReinforcements||[],state.turn,state)){
       const entry=Reinforcements.entry(wave,{},MAP_WIDTH,MAP_HEIGHT),px=x+entry.x/MAP_WIDTH*w,py=y+entry.y/MAP_HEIGHT*h;
       ctx.strokeStyle=wave.team==='player'?'#65d6a5':'#ff9991';ctx.fillStyle=ctx.strokeStyle;ctx.lineWidth=1.5;
       ctx.beginPath();ctx.rect(px-4,py-4,8,8);ctx.stroke();ctx.fillText(wave.team==='player'?'A':'N',px,py-6);
     }
     ctx.restore();
   }
-  function init(m){radioQueue=[];announced=new Set();pendingFinish=false;finaleResolution=null;state.finaleOptional=false;state.finaleCorridorOpen=false;document.getElementById('radioModal').hidden=true;state.lastAirEngagementTurn=0;state.gasClouds=[];state.victoryAtStart=false;state.currentMissionData=m;state.victoryLocked=false;state.victoryStars=0;state.continuingVictory=false;const b=document.getElementById('finishAfterVictory');if(b)b.hidden=true;}
+  function init(m){radioQueue=[];announced=new Set();pendingFinish=false;finaleResolution=null;state.finaleOptional=false;state.finaleCorridorOpen=false;document.getElementById('radioModal').hidden=true;state.aceArrival=null;state.lastAirEngagementTurn=0;state.gasClouds=[];state.victoryAtStart=false;state.currentMissionData=m;state.victoryLocked=false;state.victoryStars=0;state.continuingVictory=false;const b=document.getElementById('finishAfterVictory');if(b)b.hidden=true;}
   const scoreKey='aces.missionStars.v1', sessionScores={};
   function scores(){
     try { return JSON.parse(localStorage.getItem(scoreKey)) || {}; }
@@ -128,8 +129,8 @@ var MissionRuntime = (() => {
     planEnemyTurns();updateHUD();document.getElementById('finishAfterVictory').hidden=!state.continuingVictory;
     if(!state.victoryLocked&&state.currentObjective?.type==='pursuit'){const reached=MissionRules.outcome(state);if(reached){state.victoryAtStart=reached==='victory';finish();return;}}
     if(typeof CampaignMusic!=='undefined')CampaignMusic.turn(state);
-    const upcoming=Reinforcements.preview(state.pendingReinforcements||[],state.turn);
-    if(upcoming.length||(!state.victoryLocked&&reports().some(c=>c.turn===state.turn)))announce();else if(!arrivals)showToast(state.selectedPlaneId?`Turno ${state.turn}: pianifica le rotte`:(state.currentObjective?.type==='convoy'?'Segui il convoglio: premi ESEGUI':'Attendi i rinforzi: premi ESEGUI'));
+    const upcoming=Reinforcements.preview(state.pendingReinforcements||[],state.turn,state);
+    if(state.aceArrival||upcoming.length||(!state.victoryLocked&&reports().some(c=>c.turn===state.turn)))announce();else if(!arrivals)showToast(state.selectedPlaneId?`Turno ${state.turn}: pianifica le rotte`:(state.currentObjective?.type==='convoy'?'Segui il convoglio: premi ESEGUI':'Attendi i rinforzi: premi ESEGUI'));
   }
   function finish(){
     const m=state.currentMissionData, cues=m?.front==='axis'?m.axisBriefing?.eventRadio:m?.eventRadio;
@@ -225,7 +226,7 @@ var MissionRuntime = (() => {
       if(state.currentObjective?.type==='pursuit'&&state.currentObjective.runnerTeam==='enemy'&&state.planes.some(p=>(p.alive||p.escaped)&&p.reachedRendezvous))document.getElementById('gameOverTitle').textContent=state.currentObjective.rendezvous?.kind==='meeting'?'Il nemico ha raggiunto il punto d’incontro':'Il nemico ha raggiunto l’uscita';controls(false);updateHUD();return;}
     if(outcome==='victory'){
       state.victoryLocked=true;state.victoryStars=MissionRules.stars(state,state.currentMissionData?.stars||[],state.currentMissionData?.cumulativeStars===true);saveBest();
-      const remaining=state.planes.some(p=>p.team==='enemy'&&p.alive)||(state.pendingReinforcements||[]).some(w=>w.team==='enemy'&&w.fleet?.length);
+      const remaining=state.planes.some(p=>p.team==='enemy'&&p.alive)||(state.pendingReinforcements||[]).some(w=>w.team==='enemy'&&w.fleet?.length&&!Reinforcements.optional(w,state));
       const canFight=state.planes.some(p=>p.team==='player'&&p.alive&&!p.autonomous)||(state.pendingReinforcements||[]).some(w=>w.team==='player'&&w.fleet?.length);
       if(o?.type==='finale'){result(true);return;}
       result(remaining && canFight && !state.currentObjective?.finishOnSuccess);return;

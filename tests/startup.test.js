@@ -273,6 +273,7 @@ test('finali ordinari • un solo asso, sempre avversario, anche nei replay',()=
        assert.equal(run("state.planes.some(p=>p.livery)"),false);
        run('state.turn++;deployReinforcements()');
      }
+     if(!axis)run("state.planes.filter(p=>p.team==='enemy').forEach(p=>p.alive=false);state.pendingReinforcements=state.pendingReinforcements.filter(w=>w.entryCondition);state.lastAirEngagementTurn=1;deployReinforcements()");
      assert.equal(run("state.planes.filter(p=>p.livery).length"),1);
      run('state.turn=15;deployReinforcements()');
      const planes=run('TurnReplay.capture(state).planes');
@@ -375,6 +376,7 @@ for(const front of ['allied','axis'])test(`IV-5 unlock, waves, ace and finale de
    run('state.turn='+turn+';deployReinforcements()');
    assert.ok(run("state.planes.filter(p=>p.team==='player'&&p.alive&&!p.autonomous).length")<=7,'turn '+turn);
  }
+ if(front==='allied')run("state.turn=25;state.planes.filter(p=>p.team==='enemy').forEach(p=>p.alive=false);state.pendingReinforcements=state.pendingReinforcements.filter(w=>w.entryCondition);state.lastAirEngagementTurn=1;deployReinforcements()");
  assert.equal(run("state.planes.filter(p=>p.livery).length"),1);
  assert.equal(run("state.planes.find(p=>p.livery).team"),'enemy');
  assert.equal(run("state.planes.find(p=>p.livery).name"),front==='allied'?'Falco Rosso':'Asso RAF');
@@ -433,4 +435,11 @@ test('Hangar: vittoria sblocca solo il proprio fronte senza scrivere stelle camp
  run("state.planes.filter(p=>p.team==='enemy').forEach(p=>p.alive=false);MissionRuntime.finish()");
  assert.equal(nodes.hangarResult.hidden,false);assert.equal(run("Hangar.unlocked('allied')"),2);assert.equal(run("Hangar.unlocked('axis')"),1);assert.equal(saved[starsKey],before);
  nodes.hangarNext.onclick();assert.equal(nodes.hangarScreen.hidden,false);assert.match(nodes.hangarStageTitle.textContent,/Velocità/);
+});
+
+test('Falco condizionale: ingresso, radio e segnale conservato nel replay',()=>{
+ const {context,nodes}=startGame(),run=code=>vm.runInContext(code,context);run("initGame('5','allied');state.turn=3;state.lastAirEngagementTurn=1;state.planes.filter(p=>p.team==='enemy').forEach(p=>p.alive=false);deployReinforcements()");
+ assert.equal(run("state.planes.filter(p=>p.livery).length"),1);assert.equal(run("state.planes.find(p=>p.livery).aceArrivalTurn"),3);
+ assert.equal(run("TurnReplay.capture(state).planes.find(p=>p.livery).aceArrivalTurn"),3);
+ nodes.radioModal.hidden=true;run('MissionRuntime.announce()');assert.equal(nodes.radioModal.hidden,false);assert.ok(nodes.radioMessage.textContent.length>0);
 });

@@ -229,23 +229,6 @@
       "y": 1100,
       "fleet": [
         {
-          "id": "e5",
-          "name": "Fw 190 5",
-          "planeClass": "fw190",
-          "dx": 0,
-          "dy": -190,
-          "angle": 3.141592653589793,
-          "enemyAce": {
-            "name": "Falco Rosso",
-            "planeClass": "me262",
-            "livery": {
-              "src": "content/grafica/appello/me262-falco.svg",
-              "width": 101,
-              "height": 101
-            }
-          }
-        },
-        {
           "id": "e6",
           "name": "Bf 109 6",
           "planeClass": "bf109",
@@ -262,6 +245,40 @@
           "angle": 3.141592653589793
         }
       ]
+    },
+    {
+      "turn": 5,
+      "team": "enemy",
+      "edge": "east",
+      "x": 3600,
+      "y": 1100,
+      "fleet": [
+        {
+          "id": "e5",
+          "name": "Fw 190 5",
+          "planeClass": "fw190",
+          "dx": 0,
+          "dy": -190,
+          "angle": 3.141592653589793,
+          "enemyAce": {
+            "name": "Falco Rosso",
+            "planeClass": "me262",
+            "livery": {
+              "src": "content/grafica/appello/me262-falco.svg",
+              "width": 101,
+              "height": 101
+            }
+          }
+        }
+      ],
+      "entryCondition": {
+        "type": "isolated_ace",
+        "maxOtherEnemies": 1
+      },
+      "entryRadio": {
+        "call": "TORRE",
+        "text": "Riconosciuta la sagoma del Falco Rosso. Vi ascoltiamo."
+      }
     },
     {
       "turn": 6,

@@ -1,6 +1,6 @@
 /* Regole indipendenti dall'interfaccia, utilizzabili anche nei test. */
 var MissionRules = (() => {
-  const pending=(s,team)=>(s.pendingReinforcements||[]).some(w=>w.team===team&&w.fleet?.length);
+  const pending=(s,team)=>(s.pendingReinforcements||[]).some(w=>w.team===team&&w.fleet?.length&&!(w.entryCondition&&s.currentMissionData?.front==='allied'&&w.team==='enemy'));
   function landingStatus(s){
     const o=s.currentObjective;
     const gliders=s.planes.filter(p=>p.autonomous&&p.planeClass==='horsa');
